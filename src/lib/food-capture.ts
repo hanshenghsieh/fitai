@@ -1,5 +1,6 @@
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import type { FoodDna, FrequentFood } from '@/lib/food-memory'
+import { isOffline } from '@/lib/offline-pending-sync'
 import { isNativeIOS } from '@/lib/capacitor-native'
 import type { PhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
 import { apiFetch } from '@/lib/api/client'
@@ -28,6 +29,7 @@ export type FoodPhotoErrorCode =
   | 'PHOTO_FORMAT_UNSUPPORTED'
   | 'PHOTO_PERMISSION_DENIED'
   | 'PHOTO_OFFLINE'
+  | 'PHOTO_CONNECTION_ERROR'
   | 'PHOTO_SERVER_ERROR'
   | 'PHOTO_TIMEOUT'
   | 'PHOTO_CANCELLED'
@@ -338,9 +340,12 @@ async function sendFoodPhotoRequest(options: RequestInit): Promise<PhotoParseRes
         '照片上傳時間過久，請檢查網路後重試。'
       )
     }
+    if (isOffline()) {
+      throw new FoodPhotoError('PHOTO_OFFLINE', '目前沒有網路，照片已保留，連線後可重新嘗試。')
+    }
     throw new FoodPhotoError(
-      'PHOTO_OFFLINE',
-      '目前沒有網路，照片已保留，連線後可重新嘗試。'
+      'PHOTO_CONNECTION_ERROR',
+      '暫時無法連上照片辨識服務，照片已保留。你可以重新嘗試辨識，或選擇品牌與商品。'
     )
   } finally {
     window.clearTimeout(timer)
