@@ -343,3 +343,27 @@ test('a counted KFC order submits the exact Taiwan single-product label', async 
     cleanup()
   }
 })
+
+for (const query of ['漢堡王雙層華堡', '星巴克大杯拿鐵', '肯德基雞腿堡']) {
+  test(query + ' keeps the brand and requested serving through the no-match button', async () => {
+    const { body, picked, estimateCreated, act, cleanup } = await renderHarness(query)
+    try {
+      assert.ok(body.textContent?.includes('找不到「' + query + '」'))
+      assert.doesNotMatch(body.textContent ?? '', /我找到幾個相近食材|資料庫估算|蛋白質.*官方資料/)
+      await act(async () => {
+        findPrimaryButton(body).click()
+        await new Promise(resolve => dom.window.setTimeout(resolve, 0))
+      })
+      assert.deepEqual(fetchCalls.filter(call => call.url.includes('/api/food-text/ai-estimate')).map(call => call.body), [{ query }])
+      assert.equal(picked.length, 0)
+      await act(async () => {
+        aiEstimateResolve!({ status: 200, body: { success: false, reason: 'unresolved' } })
+        await new Promise(resolve => dom.window.setTimeout(resolve, 0))
+      })
+      assert.deepEqual(estimateCreated, [query])
+      assert.equal(picked.length, 0)
+    } finally {
+      cleanup()
+    }
+  })
+}

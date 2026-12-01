@@ -28,6 +28,13 @@ function declaredSize(label: string): string | undefined {
 
 /** These words change the serving. Category similarity cannot establish an equivalent value. */
 export function sameRestaurantServing(request: string, candidate: string) {
+  const key = (name: string) => name.normalize('NFKC').replace(/\s+/g, '').toLowerCase()
+  const requestedName = key(request)
+  const candidateName = key(restaurantQuery(candidate)?.foodName ?? candidate)
+  // A shared trailing category (雞腿堡) cannot identify a recipe (咔啦脆雞腿堡), in either direction.
+  if (candidateName !== requestedName && (candidateName.endsWith(requestedName) || requestedName.endsWith(candidateName))) {
+    return false
+  }
   const requestedSize = declaredSize(request)
   if (requestedSize && requestedSize !== declaredSize(candidate)) return false
   const combo = /套餐|組合餐|(?:[+＋]|搭配)\s*(?:[大中小]?薯|飲料|飲品|可樂|沙拉)/

@@ -1,5 +1,6 @@
 import { getP0Catalog, getP0FoodByNormalizedLabel } from './catalog'
 import { readFoodQuantity } from '../food-quantity'
+import { restaurantQuery } from '../restaurant-query'
 import { portionFromQuery } from './portion-from-query'
 import { normalizeP0Name, preserveFoodState } from './normalize'
 import { searchP0CommonFoods } from './search'
@@ -32,7 +33,7 @@ export function resolveP0FoodByLabel(
   if (exact) return quantity && !portionFromQuery(exact, trimmed) ? null : exact
 
   // Store prefix aliases (711竹筍湯) must not fuzzy-resolve after stripping the prefix.
-  if (hadStorePrefix || quantity || /^(?:生|熟|乾).+(?:肉|米|麥片)/.test(cleaned)) return null
+  if (hadStorePrefix || quantity || restaurantQuery(trimmed) || /^(?:生|熟|乾).+(?:肉|米|麥片)/.test(cleaned)) return null
 
   const minScore = options?.minScore ?? RESOLVE_MIN_SCORE
   const hits = searchP0CommonFoods(cleaned, 5)
@@ -45,7 +46,7 @@ export function resolveP0FoodByLabel(
 export function findP0FoodCandidates(label: string, limit = 5): P0SearchHit[] {
   // The primary search already considered exact foods for a declared quantity.
   // Offering an unrelated ingredient here bypasses the manual/AI fallback.
-  if (readFoodQuantity(label)) return []
+  if (readFoodQuantity(label) || restaurantQuery(label)) return []
   const cleaned = cleanLabelForP0Resolve(label)
   if (!cleaned) return []
   return searchP0CommonFoods(cleaned, limit)
