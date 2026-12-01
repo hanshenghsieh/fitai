@@ -451,6 +451,27 @@ export function AccuracyConfirmSection({
               : accuracy.ui_message || '請依實際食用份量確認食材估算。'
             : '營養資料來自官方資料庫，確認後點下方「加入今日紀錄」。'}
         </p>
+        {isAiEstimate && (
+          <fieldset className="space-y-1">
+            <legend className="text-[13px] font-semibold">實際吃了多少？</legend>
+            <p className="text-[12px]" style={{ color: TODAY.textSecondary }}>
+              1 份是 AI 依餐點名稱估算的份量。
+            </p>
+            <div className="flex flex-wrap gap-3">
+              {([['half', '0.5 份'], ['one', '1 份'], ['two', '2 份']] as const).map(([value, label]) => (
+                <label key={value} className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-[14px]">
+                  <input
+                    type="radio"
+                    name="photo-estimate-serving"
+                    checked={(accuracy.answers.portion_size ?? 'one') === value}
+                    onChange={() => onAccuracyChange({ portion_size: value })}
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         {accuracy.is_ai_estimate && !confirmed && (
           <button
             type="button"
@@ -606,7 +627,7 @@ function ReviewStep({
   onSavePhotoOnly?: () => void
   onRetryUpload?: () => void
 }) {
-  const iosLiteMode = isNativeIOS() && accuracyEnabled && !draft.accuracy
+  const iosLiteMode = isNativeIOS() && accuracyEnabled === true && !draft.accuracy
   const accuracyMode = accuracyEnabled && !!draft.accuracy
   const macroDisplay = draft.accuracy
     ? photoAccuracyDisplayMacros(draft.accuracy)

@@ -151,6 +151,8 @@ export function updatePhotoAccuracyState(
   }
 
   v2 = updatePhotoV2State(v2, {
+    answers: state.estimate_provenance === 'ai_estimate' && patch.portion_size
+      ? { portion_size: patch.portion_size } : undefined,
     user_confirmed: patch.user_confirmed,
     selected_candidate_id: patch.selected_candidate_id,
   })

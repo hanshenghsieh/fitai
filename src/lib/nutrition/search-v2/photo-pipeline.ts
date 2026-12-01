@@ -238,11 +238,27 @@ export function resolvePhotoV2Outcome(state: PhotoV2State): SearchV2Outcome {
 /** User-selected or auto-resolved verified candidate. */
 export function resolvePhotoOfficialRecord(state: PhotoV2State): SearchV2Candidate | undefined {
   const resolved = resolvePhotoV2Outcome(state)
-  if (state.selected_candidate_id) {
-    const picked = resolved.candidates.find(c => c.id === state.selected_candidate_id)
-    if (picked && picked.source_tier !== 'unknown') return picked
+  const selected = resolved.candidates.find(c => c.id === state.selected_candidate_id && c.source_tier !== 'unknown')
+  const candidate = selected ?? resolved.official_record
+  if (candidate?.estimate_provenance !== 'ai_estimate') return candidate
+  const portion = state.answers.portion_size
+  if (portion !== 'half' && portion !== 'two') return candidate
+  const multiplier = portion === 'half' ? 0.5 : 2
+  const scale = (amount: number | null, precision = 10) =>
+    amount == null ? null : Math.round(amount * multiplier * precision) / precision
+  const base = candidate.macros
+  return {
+    ...candidate,
+    macros: {
+      calories: scale(base.calories, 1),
+      protein: scale(base.protein),
+      carbs: scale(base.carbs),
+      fat: scale(base.fat),
+      fiber: scale(base.fiber),
+      sugar: scale(base.sugar),
+      sodium: scale(base.sodium, 1),
+    },
   }
-  return resolved.official_record
 }
 
 /** Photo cannot be looser than text search — Level A only without confirm */
@@ -393,10 +409,12 @@ export function finalizePhotoV2ToFoodLogPayload(
     }
   }
 
+  const serving = official.estimate_provenance === 'ai_estimate' ? state.answers.portion_size : undefined
+  const servingLabel = serving === 'half' ? '0.5 份' : serving === 'two' ? '2 份' : null
   return {
     id: opts.id,
     name: official.name,
-    display_label: official.name,
+    display_label: servingLabel ? `${official.name}（${servingLabel}）` : official.name,
     user_input_label: state.detected_label,
     matched_item_label: official.name,
     matched_restaurant: official.store,
