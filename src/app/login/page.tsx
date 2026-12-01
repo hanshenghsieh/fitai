@@ -125,7 +125,7 @@ export default function LoginPage() {
                 required
               />
             </div>
-            <button type="submit" disabled={loadingProvider === 'email'} className="v2-btn-primary w-full disabled:opacity-40">
+            <button type="submit" disabled={loadingProvider !== null} className="v2-btn-primary w-full disabled:opacity-40">
               {loadingProvider === 'email' ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : '登入'}
             </button>
             <div className="flex items-center gap-3" aria-hidden="true">
@@ -135,7 +135,7 @@ export default function LoginPage() {
             </div>
             <button
               type="button"
-              disabled={loadingProvider === 'google'}
+              disabled={loadingProvider !== null}
               onClick={() => void handleProvider('google')}
               className="w-full min-h-[44px] rounded-xl border flex items-center justify-center gap-2 text-[14px] font-semibold disabled:opacity-40"
               style={{ borderColor: BB_V2.border, color: BB_V2.text.primary, backgroundColor: BB_V2.bg.card }}
@@ -145,7 +145,7 @@ export default function LoginPage() {
             </button>
             <button
               type="button"
-              disabled={loadingProvider === 'apple'}
+              disabled={loadingProvider !== null}
               onClick={() => void handleProvider('apple')}
               className="w-full min-h-[44px] rounded-md flex items-center justify-center gap-2 text-[14px] font-semibold disabled:opacity-40"
               style={{ color: '#fff', backgroundColor: '#000' }}

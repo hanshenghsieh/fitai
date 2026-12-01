@@ -14,7 +14,6 @@ import { BB_V2 } from '@/lib/betterbit-v2'
 import { calculateGoalPlan } from '@/lib/goal-calculator'
 import { formatDeficitPlain, formatProteinPlain } from '@/lib/coach-copy'
 import { pickZaiJianLine, zaijian } from '@/lib/copy/zaijian'
-import ZaiJian from '@/components/character/ZaiJian'
 import { OnboardingCard, OnboardingChip } from '@/components/onboarding/OnboardingChip'
 import type { ActivityLevel, FitnessLevel, Goal, UserProfile } from '@/types'
 import { apiFetch, apiUrl } from '@/lib/api/client'
@@ -85,7 +84,7 @@ const requiredFieldLabels: Record<string, string> = {
 function missingOnboardingFields(data: FormData): string[] {
   const missing: string[] = []
   if (!data.gender) missing.push('gender')
-  if (!Number.isFinite(Number(data.age)) || Number(data.age) <= 0) missing.push('age')
+  if (!Number.isInteger(Number(data.age)) || Number(data.age) <= 0) missing.push('age')
   if (!Number.isFinite(Number(data.height_cm)) || Number(data.height_cm) <= 0) {
     missing.push('height_cm')
   }
@@ -339,7 +338,6 @@ export default function OnboardingPage() {
           days?: Array<{ date?: string; daily_targets?: { calories?: number } }>
         }
       }
-      console.info('[ONBOARDING_PLAN_RESPONSE_JSON]', result)
       const resolvedWeek = resolveGeneratePlanWeekStart(result)
       diagnosticContext = {
         ...diagnosticContext,
@@ -480,7 +478,7 @@ export default function OnboardingPage() {
   }
 
   const canNext = () => {
-    if (step === 1) return data.gender && data.age && data.height_cm && data.weight_kg && data.goal_type
+    if (step === 1) return missingOnboardingFields(data).length === 0
     if (step === 2) return !!data.activity_level
     return true
   }
@@ -495,7 +493,7 @@ export default function OnboardingPage() {
       style={{ backgroundColor: BB_V2.bg.canvas, fontFamily: BB_V2.font }}
     >
       <div className="w-full mx-auto space-y-5" style={{ maxWidth: Math.min(BB_V2.maxWidth, 360) }}>
-        <ZaiJian size="md" line={pickZaiJianLine(`onboarding_${Math.min(step, 4)}` as 'onboarding_1')} layout="bubble" />
+        <h1 className="text-xl font-semibold" style={{ color: BB_V2.text.primary }}>設定我的計畫</h1>
         <div className="flex justify-between text-[12px] px-0.5" style={{ color: BB_V2.text.secondary }}>
           <span>認識一下</span>
           <span>{step} / {TOTAL_STEPS}</span>
@@ -531,6 +529,7 @@ export default function OnboardingPage() {
           {step > 1 && (
             <button
               type="button"
+              disabled={loading}
               onClick={() => setStep(s => s - 1)}
               className="flex-1 py-3 text-[15px] font-semibold flex items-center justify-center gap-1 active:opacity-90"
               style={{ ...buttonGhostStyle, borderRadius: BB_V2.radius.button }}
@@ -557,7 +556,7 @@ export default function OnboardingPage() {
               style={{ ...buttonPrimaryStyle, borderRadius: BB_V2.radius.button }}
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              開始我的計畫
+              {loading ? '正在建立計畫…' : '開始我的計畫'}
             </button>
           )}
         </div>
@@ -567,6 +566,8 @@ export default function OnboardingPage() {
 }
 
 function StepStart({ data, set }: { data: FormData; set: (k: keyof FormData, v: unknown) => void }) {
+  const invalidMeasurements = missingOnboardingFields(data)
+    .filter(field => (field === 'age' || field === 'height_cm' || field === 'weight_kg') && data[field] !== '')
   const goals = [
     { val: 'lose_fat', label: '想瘦一點（減脂）' },
     { val: 'lose_weight', label: '體重輕一點' },
@@ -598,6 +599,11 @@ function StepStart({ data, set }: { data: FormData; set: (k: keyof FormData, v: 
           <Input id="weight" type="number" placeholder="70" value={data.weight_kg} onChange={e => set('weight_kg', e.target.value)} step="0.1" className="mt-1" />
         </div>
       </div>
+      {invalidMeasurements.length > 0 && (
+        <p role="alert" className="text-sm">
+          請確認{fieldsMessage(invalidMeasurements)}。年齡請填正整數，身高與體重需大於 0。
+        </p>
+      )}
       <div>
         <Label className="text-[13px]">目標</Label>
         <div className="grid grid-cols-1 gap-2 mt-2">

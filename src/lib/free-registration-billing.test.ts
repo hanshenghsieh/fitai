@@ -129,6 +129,14 @@ describe('email registration no longer creates trial analytics', () => {
     ])
   })
 
+  it('lets a new user register without a nickname', async () => {
+    const { handlers, calls, request } = await registrationHarness()
+    const response = await handlers.POST(request({ email: ' test@example.test ', password: 'test-password' }))
+    assert.equal(response.status, 200)
+    assert.equal((await response.json()).email, 'test@example.test')
+    assert.equal(calls.filter(([kind]) => kind === 'analytics').length, 1)
+  })
+
   it('still rejects incomplete fields before any network or analytics', async () => {
     const { handlers, calls, request } = await registrationHarness()
     assert.equal((await handlers.POST(request({ email: 'test@example.test' }))).status, 400)

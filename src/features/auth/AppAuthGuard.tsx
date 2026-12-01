@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { waitForSession } from '@/lib/supabase/wait-for-session'
-import AppAuthLoadingShell from '@/features/auth/AppAuthLoadingShell'
+import AppAuthLoadingShell, { AppAuthRetry } from '@/features/auth/AppAuthLoadingShell'
 import { isE2EAuthBypass } from '@/lib/e2e-auth-bypass'
 
 interface Props {
@@ -14,6 +14,7 @@ interface Props {
 export default function AppAuthGuard({ children }: Props) {
   const router = useRouter()
   const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
   const mountedRef = useRef(true)
 
   useEffect(() => {
@@ -52,7 +53,7 @@ export default function AppAuthGuard({ children }: Props) {
           return
         }
 
-        const { data: profile } = await supabase
+        const { data: profile, error } = await supabase
           .from('user_profiles')
           .select('onboarding_completed')
           .eq('id', session.user.id)
@@ -60,6 +61,7 @@ export default function AppAuthGuard({ children }: Props) {
 
         if (!mountedRef.current) return
 
+        if (error) throw error
         if (!profile?.onboarding_completed) {
           console.log('[GUARD] decision = redirect /onboarding (incomplete)')
           router.replace('/onboarding')
@@ -68,10 +70,9 @@ export default function AppAuthGuard({ children }: Props) {
 
         console.log('[GUARD] decision = render app')
         setReady(true)
-      } catch (err) {
+      } catch {
         if (!mountedRef.current) return
-        console.log('[GUARD] decision = redirect /login (error):', err instanceof Error ? err.message : String(err))
-        router.replace('/login')
+        setFailed(true)
       }
     }
 
@@ -82,6 +83,7 @@ export default function AppAuthGuard({ children }: Props) {
     }
   }, [router])
 
+  if (failed) return <AppAuthRetry />
   if (!ready) {
     return <AppAuthLoadingShell />
   }
