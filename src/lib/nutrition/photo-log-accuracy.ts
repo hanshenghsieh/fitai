@@ -47,6 +47,7 @@ export interface PhotoAccuracyState {
   is_ai_estimate: boolean
   /** Build 38 BUG 4 — only set when is_ai_estimate is true; see EstimateProvenance. */
   estimate_provenance?: EstimateProvenance
+  reviewed_serving?: { macros: SearchV2Candidate['macros']; servings: number; size?: string }
   nutrition_status: 'official' | 'estimated' | 'unknown'
 }
 
@@ -115,6 +116,7 @@ function buildPhotoAccuracyStateFromV2(v2: PhotoV2State): PhotoAccuracyState {
     show_candidate_picker: showCandidatePicker,
     is_ai_estimate: levelC,
     estimate_provenance: levelC ? picked?.estimate_provenance : undefined,
+    reviewed_serving: picked?.reference_serving ? { ...picked.reference_serving, size: picked.serving_size } : undefined,
     nutrition_status: unknown ? 'unknown' : levelC ? 'estimated' : 'official',
   }
 }
@@ -153,7 +155,7 @@ export function updatePhotoAccuracyState(
   }
 
   v2 = updatePhotoV2State(v2, {
-    answers: (state.estimate_provenance === 'ai_estimate' || state.estimate_provenance === 'generic_menu_estimate') && patch.portion_size
+    answers: (state.reviewed_serving || state.estimate_provenance === 'ai_estimate' || state.estimate_provenance === 'generic_menu_estimate') && patch.portion_size
       ? { portion_size: patch.portion_size } : undefined,
     user_confirmed: patch.user_confirmed,
     selected_candidate_id: patch.selected_candidate_id,

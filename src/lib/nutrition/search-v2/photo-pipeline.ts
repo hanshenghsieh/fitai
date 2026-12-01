@@ -12,6 +12,7 @@ import type {
   SearchV2Outcome,
 } from '@/lib/nutrition/search-v2/types'
 import { photoMenuOutcome } from './photo-menu-reference'
+import { readFoodQuantity } from '../food-quantity'
 export { applyReviewedPhotoProduct } from './photo-menu-reference'
 import { NULL_MACROS } from '@/lib/nutrition/search-v2/types'
 import { searchNutritionV2Client as searchNutritionV2, finalizeClarification } from '@/lib/nutrition/search-v2/search-client'
@@ -72,6 +73,7 @@ export interface PhotoV2FoodLogPayload {
   nutrition_source?: string
   nutrition_source_url?: string
   serving_size?: string
+  reference_serving?: SearchV2Candidate['reference_serving']
   photo_ai_meta?: PhotoAiMeta
 }
 
@@ -245,15 +247,24 @@ export function resolvePhotoOfficialRecord(state: PhotoV2State): SearchV2Candida
   const resolved = resolvePhotoV2Outcome(state)
   const selected = resolved.candidates.find(c => c.id === state.selected_candidate_id && c.source_tier !== 'unknown')
   const candidate = selected ?? resolved.official_record
-  if (candidate?.estimate_provenance !== 'ai_estimate' && candidate?.estimate_provenance !== 'generic_menu_estimate') return candidate
+  if (!candidate) return undefined
+  const reference = candidate.reference_serving
+  if (!reference && candidate.estimate_provenance !== 'ai_estimate' && candidate.estimate_provenance !== 'generic_menu_estimate') return candidate
   const portion = state.answers.portion_size
-  if (portion !== 'half' && portion !== 'two') return candidate
-  const multiplier = portion === 'half' ? 0.5 : 2
-  const scale = (amount: number | null, precision = 10) =>
-    amount == null ? null : Math.round(amount * multiplier * precision) / precision
-  const base = candidate.macros
+  const defaultCount = reference && state.answers.reviewed_product_portion
+    ? readFoodQuantity(state.answers.reviewed_product_portion)?.value : undefined
+  const multiplier = portion === 'half' ? 0.5 : portion === 'two' ? 2 : portion === 'one' ? 1 :
+    defaultCount ?? reference?.servings ?? 1
+  if (!reference && multiplier === 1) return candidate
+  const scale = (amount: number | null, precision = 10) => {
+    if (amount == null) return null
+    if (reference) return Number((amount * multiplier).toFixed(6))
+    return Math.round(amount * multiplier * precision) / precision
+  }
+  const base = reference?.macros ?? candidate.macros
   return {
     ...candidate,
+    reference_serving: reference ? { ...reference, servings: multiplier } : undefined,
     macros: {
       calories: scale(base.calories, 1),
       protein: scale(base.protein),
@@ -415,8 +426,8 @@ export function finalizePhotoV2ToFoodLogPayload(
     }
   }
 
-  const serving = official.estimate_provenance === 'ai_estimate' || isGenericMenuEstimate ? state.answers.portion_size : undefined
-  const servingLabel = serving === 'half' ? '0.5 份' : serving === 'two' ? '2 份' : state.answers.reviewed_product_portion
+  const serving = official.reference_serving || official.estimate_provenance === 'ai_estimate' || isGenericMenuEstimate ? state.answers.portion_size : undefined
+  const servingLabel = serving === 'half' ? '0.5 份' : serving === 'two' ? '2 份' : serving === 'one' ? undefined : state.answers.reviewed_product_portion
   return {
     id: opts.id,
     name: official.name,
@@ -447,6 +458,7 @@ export function finalizePhotoV2ToFoodLogPayload(
     nutrition_source: official.nutrition_source,
     nutrition_source_url: official.nutrition_source_url,
     serving_size: official.serving_size,
+    reference_serving: official.reference_serving,
     photo_data_url: opts.photo_data_url,
     photo_ai_meta,
   }

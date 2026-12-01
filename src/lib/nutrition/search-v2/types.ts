@@ -67,6 +67,7 @@ export interface SearchV2Candidate {
   nutrition_source: string
   nutrition_source_url?: string
   serving_size?: string
+  reference_serving?: { macros: NutritionMacros; servings: number }
   source_tier: SearchSourceTier
   match_score: number
   explanation: string

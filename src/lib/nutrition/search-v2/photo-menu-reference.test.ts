@@ -60,7 +60,8 @@ for (const [originalLabel, previousKcal, previousProtein, correctedQuery, kcal, 
     assert.equal(state.photo_id, raw.photo_id)
     assert.equal(state.image_hash, raw.image_hash)
     assert.equal(state.visual_parse, raw.visual_parse)
-    assert.deepEqual(state.answers, {})
+    const chosenCount = oldSelection.answers.portion_size === 'half' ? 0.5 : 1
+    assert.equal(state.answers.portion_size, oldSelection.answers.portion_size)
     const accuracy = photoAccuracyStateFromV2(state)
     assert.equal(accuracy.ready_for_food_log, true)
     const { payload } = buildPhotoLogCommitFromAccuracy(accuracy, { id: 'test', photo_data_url: 'data:image/jpeg;base64,fixture' })
@@ -76,7 +77,7 @@ for (const [originalLabel, previousKcal, previousProtein, correctedQuery, kcal, 
     assert.equal(payload.nutrition_source_url, product.source_url)
     assert.equal(payload.serving_size, product.serving_size)
     assert.equal(payload.match_type, 'user_selected_verified_item')
-    assert.deepEqual([payload.calories, payload.protein_g, payload.carbs_g, payload.fat_g, payload.sodium_mg], [kcal, protein, carbs, fat, sodium])
+    assert.deepEqual([payload.calories, payload.protein_g, payload.carbs_g, payload.fat_g, payload.sodium_mg], [kcal, protein, carbs, fat, sodium].map(value => value * chosenCount))
     assert.equal(payload.sugar_g, null)
   })
 }
@@ -98,4 +99,21 @@ test('a previous server match with an explicit MOS label uses the current label 
   assert.equal(payload?.sodium_mg, 712.6)
   assert.equal(payload?.matched_restaurant, '摩斯漢堡')
   assert.equal(payload?.nutrition_status, 'official')
+})
+
+test('a counted official item can be switched between double and half against one label', () => {
+  const raw = previousSnapshot('熱狗堡', 320, 12)
+  const product = verifiedProductForQuery('摩斯熱狗堡兩個')
+  assert.ok(product)
+  const state = photoAccuracyStateFromV2(applyReviewedPhotoProduct(raw, product))
+  const saved = (accuracy: typeof state) => buildPhotoLogCommitFromAccuracy(accuracy, { id: 'test' }).payload!
+  const current = saved(state)
+  assert.deepEqual([current.calories, current.protein_g, current.reference_serving?.servings], [556.8, 25.4, 2])
+  const half = updatePhotoAccuracyState(state, { portion_size: 'half' })
+  assert.deepEqual([saved(half).calories, saved(half).protein_g, saved(half).reference_serving?.servings], [139.2, 6.35, 0.5])
+  const one = saved(updatePhotoAccuracyState(half, { portion_size: 'one' }))
+  assert.equal(one.calories, 278.4)
+  assert.equal(one.display_label, '熱狗堡')
+  assert.equal(one.nutrition_source_url, current.nutrition_source_url)
+  assert.deepEqual(one.reference_serving?.macros, current.reference_serving?.macros)
 })

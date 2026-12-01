@@ -48,14 +48,12 @@ export interface PhotoLogDraft {
 export function applyReviewedProductToDraft(draft: PhotoLogDraft, product: VerifiedMenuProduct): PhotoLogDraft {
   if (draft.loading || draft.matchingNutrition) return draft
   const original = draft.accuracy?.v2 ?? draft.photo_v2 ?? createPhotoAccuracyState(draft.name).v2
+  const accuracy = photoAccuracyStateFromV2(applyReviewedPhotoProduct(original, product))
   return {
     ...draft,
+    ...photoAccuracyDisplayMacros(accuracy),
     name: product.name,
-    calories: product.calories,
-    protein_g: product.protein_g,
-    carbs_g: product.carbs_g,
-    fat_g: product.fat_g,
-    accuracy: photoAccuracyStateFromV2(applyReviewedPhotoProduct(original, product)),
+    accuracy,
     photo_v2: undefined,
     recognitionHint: undefined,
   }
@@ -458,6 +456,8 @@ export function AccuracyConfirmSection({
     // below, just gated on is_ai_estimate instead of a selected candidate.
     const isAiEstimate = accuracy.estimate_provenance === 'ai_estimate'
     const isGenericMenu = accuracy.estimate_provenance === 'generic_menu_estimate'
+    const reference = accuracy.reviewed_serving
+    const servings = reference?.servings ?? (accuracy.answers.portion_size === 'half' ? 0.5 : accuracy.answers.portion_size === 'two' ? 2 : 1)
     return (
       <div className="space-y-3 p-4" style={{ backgroundColor: TODAY.surface, borderRadius: 24 }}>
         <p className="text-[14px]" style={{ color: TODAY.text, fontWeight: 600 }}>
@@ -470,22 +470,24 @@ export function AccuracyConfirmSection({
               : isGenericMenu ? '照片未確認品牌與商品，這是同類餐點的參考值。' : accuracy.ui_message || '請依實際食用份量確認食材估算。'
             : '營養資料來自官方資料庫，確認後點下方「加入今日紀錄」。'}
         </p>
-        {(isAiEstimate || isGenericMenu) && (
+        {(reference || isAiEstimate || isGenericMenu) && (
           <fieldset className="space-y-1">
             <legend className="text-[13px] font-semibold">實際吃了多少？</legend>
             <p className="text-[12px]" style={{ color: TODAY.textSecondary }}>
-              {isAiEstimate ? '1 份是 AI 依餐點名稱估算的份量。' : '1 份是同類餐點資料庫的參考份量。'}
+              {reference
+                ? `每份官方標示（${reference.size}）· ${reference.macros.calories} kcal · 蛋白質 ${reference.macros.protein}g · 碳水 ${reference.macros.carbs}g · 脂肪 ${reference.macros.fat}g`
+                : isAiEstimate ? '1 份是 AI 依餐點名稱估算的份量。' : '1 份是同類餐點資料庫的參考份量。'}
             </p>
             <div className="flex flex-wrap gap-3">
-              {([['half', '0.5 份'], ['one', '1 份'], ['two', '2 份']] as const).map(([value, label]) => (
+              {([['half', 0.5], ['one', 1], ['two', 2]] as const).map(([value, count]) => (
                 <label key={value} className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-[14px]">
                   <input
                     type="radio"
                     name="photo-estimate-serving"
-                    checked={(accuracy.answers.portion_size ?? 'one') === value}
+                    checked={servings === count}
                     onChange={() => onAccuracyChange({ portion_size: value })}
                   />
-                  {label}
+                  {count} 份
                 </label>
               ))}
             </div>

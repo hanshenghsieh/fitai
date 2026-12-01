@@ -20,6 +20,7 @@ function reviewedMenuRecord(product: ReviewedProduct): SearchV2Candidate {
     nutrition_source: product.store + ' 台灣單品營養標示',
     nutrition_source_url: product.source_url,
     serving_size: product.serving_size ?? undefined,
+    reference_serving: product.reference_serving,
     source_tier: 'onr',
     match_score: 100,
     explanation: product.store + ' 單品營養標示。',
@@ -29,6 +30,9 @@ function reviewedMenuRecord(product: ReviewedProduct): SearchV2Candidate {
 /** Apply a single catalog product explicitly selected on the original photo. */
 export function applyReviewedPhotoProduct(state: PhotoV2State, product: ReviewedProduct): PhotoV2State {
   const record = reviewedMenuRecord(product)
+  const previousCount = state.outcome.official_record?.reference_serving?.servings
+  const previousChoice = state.answers.portion_size ??
+    (previousCount === 0.5 ? 'half' : previousCount === 2 ? 'two' : undefined)
   return {
     ...state,
     store: product.store,
@@ -36,7 +40,8 @@ export function applyReviewedPhotoProduct(state: PhotoV2State, product: Reviewed
       query: state.detected_label, level: 'A', action: 'create_official',
       explanation: record.explanation, candidates: [record], official_record: record,
     },
-    answers: product.portionLabel ? { reviewed_product_portion: product.portionLabel } : {},
+    answers: product.portionLabel ? { reviewed_product_portion: product.portionLabel } :
+      previousChoice ? { portion_size: previousChoice } : {},
     clarification: null,
     selected_candidate_id: record.id,
     user_confirmed: true,
@@ -51,7 +56,13 @@ export function photoMenuOutcome(label: string, store: string | undefined, outco
   if (!match || match.nutrition_status !== 'official' || !burgerOrHotDog.test(label.trim())) return outcome
 
   // A user-selected label is independently traceable to a specific product.
-  if (match.nutrition_source_url && store && normalizeBrandName(store) === normalizeBrandName(match.store)) return outcome
+  if (match.nutrition_source_url && store && normalizeBrandName(store) === normalizeBrandName(match.store)) {
+    if (match.reference_serving) return outcome
+    const single = verifiedProductForQuery(match.name, store)
+    if (!single || single.source_url !== match.nutrition_source_url || single.id !== match.id) return outcome
+    const record = { ...match, reference_serving: single.reference_serving }
+    return { ...outcome, official_record: record, candidates: outcome.candidates.map(c => c.id === match.id ? record : c) }
+  }
   const reviewed = verifiedProductForQuery(label, store)
   if (reviewed) {
     const record = reviewedMenuRecord(reviewed)

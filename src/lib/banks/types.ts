@@ -130,6 +130,7 @@ export interface FoodLogEntry {
     candidate_label: string
     source_url?: string
     serving_size?: string
+    per_serving?: import('@/lib/nutrition/search-v2/types').NutritionMacros
   }
   /** Weight-based home-cooked decomposition */
   home_cooked_meta?: import('@/lib/nutrition/home-cooked/types').HomeCookedMeta

@@ -95,15 +95,38 @@ for (const [label, identified, estimated, labeled, protein, sodium] of [
           [labeled, protein, 'estimated', undefined])
         return
       }
-      await act(async () => button('選擇品牌與商品').click())
-      const store = body.querySelector('select')!
-      await act(async () => {
-        store.value = '摩斯漢堡'
-        store.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
-      })
-      await act(async () => button(identified + ' · ').click())
+      const selectServing = async (quantity: number) => {
+        const radio = [...body.querySelectorAll('label')].find(el => el.textContent === quantity + ' 份')?.querySelector('input')
+        assert.ok(radio)
+        await act(async () => radio.click())
+        assert.ok(radio.checked)
+      }
+      const pickItem = async () => {
+        await act(async () => button('選擇品牌與商品').click())
+        const store = body.querySelector('select')!
+        await act(async () => {
+          store.value = '摩斯漢堡'
+          store.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+        })
+        await act(async () => button(identified + ' · ').click())
+      }
+      const halfHotdog = identified === '熱狗堡'
+      if (halfHotdog) await selectServing(0.5)
+      await pickItem()
       assert.match(body.textContent ?? '', new RegExp('摩斯漢堡 · ' + identified))
-      assert.ok(body.textContent?.includes(labeled + 'kcal'))
+      if (halfHotdog) {
+        assert.ok(body.textContent?.includes('139.2kcal'))
+        assert.ok(body.textContent?.includes('6.35g'))
+        for (const count of [2, 1, 0.5]) {
+          await selectServing(count)
+          assert.ok(body.textContent?.includes(labeled * count + 'kcal'))
+          assert.ok(body.textContent?.includes('278.4 kcal · 蛋白質 12.7g'))
+        }
+        await pickItem()
+        assert.ok(body.textContent?.includes('139.2kcal'))
+      } else {
+        assert.ok(body.textContent?.includes(labeled + 'kcal'))
+      }
       assert.equal(saved.length, 0)
       await act(async () => button('加入今日紀錄').click())
       const entry = saved[0]
@@ -111,8 +134,17 @@ for (const [label, identified, estimated, labeled, protein, sodium] of [
       assert.equal(entry.photo_data_url, image)
       assert.equal(entry.user_input_label, label)
       assert.equal(entry.photo_ai_meta?.photo_ai_detected_label, label)
+      const count = halfHotdog ? 0.5 : 1
       assert.deepEqual([entry.name, entry.store, entry.calories, entry.protein_g, entry.sodium_mg],
-        [identified, '摩斯漢堡', labeled, protein, sodium])
+        [identified, '摩斯漢堡', labeled * count, protein * count, sodium * count])
+      assert.equal(entry.reference_serving?.servings, count)
+      assert.equal(entry.reference_serving?.macros.protein, protein)
+      if (halfHotdog) {
+        assert.deepEqual([entry.calories, entry.protein_g, entry.carbs_g, entry.fat_g, entry.sodium_mg],
+          [139.2, 6.35, 15.55, 5.8, 356.3])
+        assert.equal(entry.display_label, '熱狗堡（0.5 份）')
+        assert.equal(entry.serving_size, '單點 1 個')
+      }
       assert.equal(entry.nutrition_status, 'official')
       assert.equal(entry.match_type, 'user_selected_verified_item')
     } finally {
