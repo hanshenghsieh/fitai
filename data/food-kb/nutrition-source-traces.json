@@ -7561,7 +7561,8 @@
       "verified_at": "2026-12-02T00:00:00+08:00",
       "verification_count": 1,
       "confidence": "A",
-      "last_reviewed": "2026-12-02T00:00:00+08:00"
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/mcchicken.html"
     },
     "麥當勞-勁辣雞腿堡": {
       "source_type": "official",
@@ -7569,7 +7570,8 @@
       "verified_at": "2026-12-02T00:00:00+08:00",
       "verification_count": 1,
       "confidence": "A",
-      "last_reviewed": "2026-12-02T00:00:00+08:00"
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/spicy-chicken-filet-burger.html"
     },
     "麥當勞-大麥克": {
       "source_type": "official",
@@ -7577,7 +7579,8 @@
       "verified_at": "2026-12-02T00:00:00+08:00",
       "verification_count": 1,
       "confidence": "A",
-      "last_reviewed": "2026-12-02T00:00:00+08:00"
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/big-mac.html"
     },
     "麥當勞-雙層吉士堡": {
       "source_type": "brand",
@@ -29415,17 +29418,19 @@
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 0,
+      "verification_count": 1,
       "confidence": "A",
-      "last_reviewed": "2026-12-02T00:00:00+08:00"
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/big-mac.html"
     },
     "mcdonalds-雙層牛肉吉士堡": {
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 0,
+      "verification_count": 1,
       "confidence": "A",
-      "last_reviewed": "2026-12-02T00:00:00+08:00"
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/double-cheese-burger.html"
     },
     "mcdonalds-就醬好雞腿堡": {
       "source_type": "estimated",
@@ -29439,25 +29444,28 @@
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 0,
+      "verification_count": 1,
       "confidence": "A",
-      "last_reviewed": "2026-12-02T00:00:00+08:00"
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/mcchicken.html"
     },
     "mcdonalds-麥香魚": {
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 0,
+      "verification_count": 1,
       "confidence": "A",
-      "last_reviewed": "2026-12-02T00:00:00+08:00"
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/filet-o-fish.html"
     },
     "mcdonalds-勁辣雞腿堡": {
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 0,
+      "verification_count": 1,
       "confidence": "A",
-      "last_reviewed": "2026-12-02T00:00:00+08:00"
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/spicy-chicken-filet-burger.html"
     },
     "mcdonalds-麥克雞塊-6塊": {
       "source_type": "estimated",

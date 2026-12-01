@@ -103,4 +103,20 @@ describe('typed food quantity through search, portion confirmation, and logging'
     assert.equal(withOil.calories, base.calories + 45)
     assert.equal(withOil.fat_g, base.fat_g + 5)
   })
+
+  it('records countable branded items only when the product label specifies one whole item', () => {
+    for (const [query, kcal, protein] of [
+      ['兩個麥當勞大麥克', 1006, 52],
+      ['麥當勞大麥克 1個', 503.17, 26],
+      ['半個麥香魚', 171, 7.5],
+      ['摩斯燒肉珍珠堡兩個', 949, 30],
+      ['摩斯漢堡 熱狗堡半個', 139, 6.4],
+    ] as const) {
+      const [hit] = searchFoodMenu(query)
+      assert.deepEqual([hit?.calories, hit?.protein_g], [kcal, protein], query)
+    }
+    assert.equal(verifiedProductForQuery('麥克雞塊（6塊）兩個'), null)
+    assert.equal(verifiedProductForQuery('兩個熱狗堡'), null)
+    assert.equal(verifiedProductForQuery('摩斯漢堡'), null)
+  })
 })

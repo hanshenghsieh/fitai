@@ -1518,10 +1518,11 @@ export const eatOutMenu: ConvenienceItem[] = [
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 2,
+      "verification_count": 1,
       "confidence": "A",
       "last_reviewed": "2026-12-02T00:00:00+08:00",
-      "nutrition_conflict_status": "none"
+      "nutrition_conflict_status": "none",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/big-mac.html"
     }
   },
   {
@@ -1544,10 +1545,11 @@ export const eatOutMenu: ConvenienceItem[] = [
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 2,
+      "verification_count": 1,
       "confidence": "A",
       "last_reviewed": "2026-12-02T00:00:00+08:00",
-      "nutrition_conflict_status": "none"
+      "nutrition_conflict_status": "none",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/double-cheese-burger.html"
     }
   },
   {
@@ -7017,10 +7019,11 @@ export const eatOutMenu: ConvenienceItem[] = [
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 2,
+      "verification_count": 1,
       "confidence": "A",
       "last_reviewed": "2026-12-02T00:00:00+08:00",
-      "nutrition_conflict_status": "none"
+      "nutrition_conflict_status": "none",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/chicken-mcnuggets-6-pieces.html"
     }
   },
   {
@@ -17622,10 +17625,11 @@ export const eatOutMenu: ConvenienceItem[] = [
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 2,
+      "verification_count": 1,
       "confidence": "A",
       "last_reviewed": "2026-12-02T00:00:00+08:00",
-      "nutrition_conflict_status": "none"
+      "nutrition_conflict_status": "none",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/mcchicken.html"
     }
   },
   {
@@ -17648,10 +17652,11 @@ export const eatOutMenu: ConvenienceItem[] = [
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 2,
+      "verification_count": 1,
       "confidence": "A",
       "last_reviewed": "2026-12-02T00:00:00+08:00",
-      "nutrition_conflict_status": "none"
+      "nutrition_conflict_status": "none",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/spicy-chicken-filet-burger.html"
     }
   },
   {
@@ -17674,10 +17679,11 @@ export const eatOutMenu: ConvenienceItem[] = [
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 2,
+      "verification_count": 1,
       "confidence": "A",
       "last_reviewed": "2026-12-02T00:00:00+08:00",
-      "nutrition_conflict_status": "none"
+      "nutrition_conflict_status": "none",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/big-mac.html"
     }
   },
   {
@@ -75045,10 +75051,11 @@ export const eatOutMenu: ConvenienceItem[] = [
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 2,
+      "verification_count": 1,
       "confidence": "A",
       "last_reviewed": "2026-12-02T00:00:00+08:00",
-      "nutrition_conflict_status": "none"
+      "nutrition_conflict_status": "none",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/big-mac.html"
     }
   },
   {
@@ -75072,10 +75079,11 @@ export const eatOutMenu: ConvenienceItem[] = [
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 2,
+      "verification_count": 1,
       "confidence": "A",
       "last_reviewed": "2026-12-02T00:00:00+08:00",
-      "nutrition_conflict_status": "none"
+      "nutrition_conflict_status": "none",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/double-cheese-burger.html"
     }
   },
   {
@@ -75120,10 +75128,11 @@ export const eatOutMenu: ConvenienceItem[] = [
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 2,
+      "verification_count": 1,
       "confidence": "A",
       "last_reviewed": "2026-12-02T00:00:00+08:00",
-      "nutrition_conflict_status": "none"
+      "nutrition_conflict_status": "none",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/mcchicken.html"
     }
   },
   {
@@ -75147,10 +75156,11 @@ export const eatOutMenu: ConvenienceItem[] = [
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 2,
+      "verification_count": 1,
       "confidence": "A",
       "last_reviewed": "2026-12-02T00:00:00+08:00",
-      "nutrition_conflict_status": "none"
+      "nutrition_conflict_status": "none",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/filet-o-fish.html"
     }
   },
   {
@@ -75174,10 +75184,11 @@ export const eatOutMenu: ConvenienceItem[] = [
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 2,
+      "verification_count": 1,
       "confidence": "A",
       "last_reviewed": "2026-12-02T00:00:00+08:00",
-      "nutrition_conflict_status": "none"
+      "nutrition_conflict_status": "none",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/spicy-chicken-filet-burger.html"
     }
   },
   {
@@ -75201,10 +75212,11 @@ export const eatOutMenu: ConvenienceItem[] = [
       "source_type": "official",
       "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
       "verified_at": "2026-12-02T00:00:00+08:00",
-      "verification_count": 2,
+      "verification_count": 1,
       "confidence": "A",
       "last_reviewed": "2026-12-02T00:00:00+08:00",
-      "nutrition_conflict_status": "none"
+      "nutrition_conflict_status": "none",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/chicken-mcnuggets-6-pieces.html"
     }
   },
   {
