@@ -109,6 +109,18 @@ describe('Today recommendation-card macro conservation (logToDisplayItems)', () 
     assert.equal(items[0]!.fat_g, 15)
   })
 
+  it('keeps the saved half serving even for an exact match in the convenience menu', () => {
+    const half = baseLog({ name: '京醬鴨絲飯', store: '7-11', calories: 250, protein_g: 15.5, carbs_g: 28, fat_g: 8.5 })
+    assert.deepEqual(totalsOf(logToDisplayItems(half)), { calories: 250, protein: 15.5, carbs: 28, fat: 8.5 })
+  })
+
+  it('keeps a corrected portion when all names in a saved combination match menu entries', () => {
+    const combo = baseLog({ name: '泰式酸辣雞腿冷麵 + 京醬鴨絲飯', store: '7-11', calories: 619, protein_g: 38.5, carbs_g: 70, fat_g: 20.5 })
+    const items = logToDisplayItems(combo)
+    assert.deepEqual(items.map(item => item.name), ['泰式酸辣雞腿冷麵', '京醬鴨絲飯'])
+    assert.deepEqual(totalsOf(items), { calories: 619, protein: 38.5, carbs: 70, fat: 20.5 })
+  })
+
   it('CASE 4 — a genuinely unresolved/pending-confirmation log never fakes 0 as a confident value (all four macros)', () => {
     const log = baseLog({
       name: '未知食物 + 未知配菜',

@@ -252,8 +252,10 @@ export function logToDisplayItems(log: FoodLogEntry): MealPreviewItem[] {
         {
           ...menuHit,
           id: `${log.id}-0`,
-          calories: menuHit.calories,
-          protein_g: menuHit.protein_g,
+          calories: log.calories,
+          protein_g: log.protein_g,
+          carbs_g: log.carbs_g ?? 0,
+          fat_g: log.fat_g ?? 0,
           nutrition_status: log.nutrition_status,
         },
       ]
@@ -326,24 +328,16 @@ export function logToDisplayItems(log: FoodLogEntry): MealPreviewItem[] {
     return null
   })
 
-  if (resolved.every(Boolean)) {
-    return resolved as MealPreviewItem[]
+  if (resolved.every(item => item !== null)) {
+    const totals = sumItemMacros(resolved)
+    const sameServing = (['calories', 'protein_g', 'carbs_g', 'fat_g'] as const).every(
+      key => Math.abs(totals[key] - (log[key] ?? 0)) < 0.000001
+    )
+    if (sameServing) return resolved
   }
 
-  // Conservation fix: menu lookup couldn't resolve every "+"-separated
-  // segment individually, but the saved log already has a trusted aggregate
-  // (calories/protein_g non-null here, checked above). Splitting that
-  // aggregate evenly across segments via Math.round(x / names.length) and
-  // then re-summing in DiceMealPreview's totals reducer silently drifted
-  // the displayed total away from what was actually saved (e.g. protein
-  // 5.4g -> two segments of Math.round(2.7)=3 -> displayed total 6g), and
-  // carbs_g/fat_g were hardcoded to 0 on every segment regardless of the
-  // log's real values, discarding them entirely from the displayed total.
-  // Putting the full trusted aggregate on exactly one segment (and 0 on the
-  // rest) is the only allocation where the segments' individual macros are
-  // never separately displayed anywhere in DiceMealPreview (only totals are
-  // shown), so this is safe: sum(segments) === log's own saved macros
-  // exactly, no rounding, no drift.
+  // Only the combined nutrition is displayed. When current menu servings do not
+  // match the recorded meal, keep its saved totals on one row to avoid rounding drift.
   return names.map((segment, i) => {
     const parsed = parseDiceLogSegment(segment)
     return {
@@ -1737,8 +1731,7 @@ export default function TodayOS({
           ? slotSelectedItems
           : []
   const showingConfirmedSelection = !dicePreview && slotSelectedItems.length > 0 && !hasSlotLogs
-  const showingLoggedOnly =
-    !dicePreview && slotSelectedItems.length === 0 && slotLoggedItems.length > 0
+  const showingLoggedOnly = !dicePreview && slotLoggedItems.length > 0
   const hasDicePreview = Boolean(dicePreview && dayState.allowDiceAndSuggest)
 
   const previewCoachBullets = useMemo(() => {
@@ -2117,7 +2110,7 @@ export default function TodayOS({
       <BBCard className="space-y-4">
         <div className="flex items-center justify-between gap-3 px-0.5">
           <h2 className="text-[16px]" style={{ color: TODAY.text, fontWeight: 600 }}>
-            餐點推薦
+            {showingLoggedOnly ? '最近一次記餐' : '餐點推薦'}
           </h2>
           {dicePreview && dayState.allowDiceAndSuggest && (
             <span
@@ -2165,6 +2158,7 @@ export default function TodayOS({
             ) : (
               <DiceMealPreview
                 items={displayItems}
+                recorded={showingLoggedOnly}
                 recommendationReasons={dicePreview?.recommendation_reason}
                 benefitPoints={dicePreview?.recommendation_benefit_points}
                 coachBullets={previewCoachBullets}
@@ -2204,16 +2198,6 @@ export default function TodayOS({
                   {rolling ? '換選中…' : '換一個選擇'}
                 </button>
               </div>
-            )}
-            {showingLoggedOnly && (
-              <button
-                type="button"
-                disabled
-                className="w-full h-11 rounded-[18px] text-[14px] opacity-70"
-                style={{ backgroundColor: 'rgba(76, 140, 106, 0.12)', color: 'var(--bb-icon-color-success)', fontWeight: 600 }}
-              >
-                已加入今日紀錄
-              </button>
             )}
           </>
         ) : (
