@@ -6,7 +6,7 @@ import { isCapacitorNative } from '@/lib/capacitor-native'
 import { createClient } from '@/lib/supabase/client'
 import {
   makeRetryableMutationsDueNow,
-  nextRetryAtForUser,
+  nextOfflineReplayAtForUser,
   OFFLINE_MUTATION_EVENT,
   OFFLINE_MUTATION_REPLAY_EVENT,
   resumeAuthBlockedMutations,
@@ -33,7 +33,7 @@ export default function OfflineMutationSync() {
 
     const scheduleNext = (userId: string) => {
       clearTimer()
-      const nextAt = nextRetryAtForUser(userId)
+      const nextAt = nextOfflineReplayAtForUser(userId)
       if (!nextAt) return
       const delay = Math.min(
         MAX_TIMER_MS,
@@ -47,7 +47,8 @@ export default function OfflineMutationSync() {
       if (!userId || disposed) return
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return
       await replayPendingMutations({ userId })
-      if (!disposed && userIdRef.current === userId) scheduleNext(userId)
+      const activeUser = userIdRef.current
+      if (!disposed && activeUser) scheduleNext(activeUser)
     }
     runRef.current = () => void run()
 

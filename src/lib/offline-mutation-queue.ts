@@ -382,10 +382,12 @@ export function makeRetryableMutationsDueNow(userId: string, now = new Date()): 
   if (changed) writeEnvelope(envelope, userId)
 }
 
+const STALE_SYNCING_MS = 60_000
+
 export function recoverStaleSyncingMutations(
   userId: string,
   now = new Date(),
-  staleAfterMs = 60_000
+  staleAfterMs = STALE_SYNCING_MS
 ): void {
   const envelope = readEnvelope()
   let changed = false
@@ -421,12 +423,19 @@ export function dueOfflineMutationsForUser(
   })
 }
 
-export function nextRetryAtForUser(userId: string): string | null {
-  const retryTimes = readOfflineMutationsForUser(userId)
-    .filter(entry => entry.status === 'failed_retryable' && entry.nextRetryAt)
-    .map(entry => entry.nextRetryAt!)
-    .sort()
-  return retryTimes[0] ?? null
+export function nextOfflineReplayAtForUser(userId: string, now = new Date()): string | null {
+  if (inMemoryStorageFailures.has(userId)) return null
+  let earliest = Infinity
+  for (const entry of readOfflineMutationsForUser(userId)) {
+    if (entry.status === 'pending') return now.toISOString()
+    if (entry.status === 'failed_retryable') {
+      earliest = Math.min(earliest, entry.nextRetryAt ? Date.parse(entry.nextRetryAt) : now.getTime())
+    } else if (entry.status === 'syncing') {
+      // A reload can interrupt the previous sender before its response arrived.
+      earliest = Math.min(earliest, Date.parse(entry.updatedAt) + STALE_SYNCING_MS)
+    }
+  }
+  return Number.isFinite(earliest) ? new Date(earliest).toISOString() : null
 }
 
 export function getOfflineMutationStatusForUser(

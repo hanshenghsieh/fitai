@@ -254,7 +254,9 @@ export function replayPendingMutations(input: {
 }): Promise<ReplayResult> {
   if (!input.userId) return Promise.resolve({ attempted: 0, confirmed: 0, retained: 0 })
   if (replayPromise) return replayPromise
-  replayPromise = runReplay(input).finally(() => {
+  // Claiming entries dispatches synchronous events that request another replay.
+  // Reserve the shared promise before writing any queue state.
+  replayPromise = Promise.resolve().then(() => runReplay(input)).finally(() => {
     replayPromise = null
   })
   return replayPromise
