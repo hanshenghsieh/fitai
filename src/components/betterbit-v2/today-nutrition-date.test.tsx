@@ -4,6 +4,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { getNutritionDayKey } from '@/lib/timezone'
 import TodayV2Dashboard from './TodayV2Dashboard'
+import Day1GuideBanner from '@/components/dashboard/today/Day1GuideBanner'
 
 for (const [time, key, heading] of [
   ['2026-12-02T04:59:59+08:00', '2026-12-01', '12月1日 · 星期二'],
@@ -24,3 +25,18 @@ for (const [time, key, heading] of [
     assert.ok(html.includes(heading), 'expected displayed nutrition day ' + heading)
   })
 }
+
+test('first-day guide offers both capture methods until a meal is recorded', () => {
+  const actions = { onDismiss() {}, onTextLog() {}, onPhotoLog() {} }
+  function guide(hasLoggedMeal: boolean, captureBusy = false) {
+    return renderToStaticMarkup(createElement(Day1GuideBanner, { ...actions, hasLoggedMeal, captureBusy }))
+  }
+  const empty = guide(false)
+  assert.match(empty, /用照片記餐/)
+  assert.match(empty, /輸入餐點名稱/)
+  assert.doesNotMatch(empty, /disabled=""/)
+  assert.equal((guide(false, true).match(/disabled=""/g) ?? []).length, 2)
+  const recorded = guide(true)
+  assert.match(recorded, /今天的餐點已記錄/)
+  assert.doesNotMatch(recorded, /輸入餐點名稱|用照片記餐/)
+})

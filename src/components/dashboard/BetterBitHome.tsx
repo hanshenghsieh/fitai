@@ -1093,6 +1093,10 @@ export default function BetterBitHome({
         day1Guide={
           showDay1Guide && onDashboard ? (
             <Day1GuideBanner
+              hasLoggedMeal={displayFoodLogs.some(entry => entry.user_declared !== false)}
+              captureBusy={mealUiState.rolling || mealUiState.confirming}
+              onPhotoLog={() => dispatchOpenPhotoSheet()}
+              onTextLog={() => dispatchOpenTextLogSheet()}
               onDismiss={() => {
                 dismissDay1Guide()
                 setShowDay1Guide(false)
