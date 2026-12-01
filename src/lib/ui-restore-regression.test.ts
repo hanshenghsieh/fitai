@@ -175,13 +175,14 @@ describe('UI-RESTORE-001 accepted behavior', () => {
     assert.doesNotMatch(welcome, /試用|倒數|升級\s*Pro|NT\$\s*(?:190|990)/)
   })
 
-  it('announces the verified iOS free release while allowing App Store propagation delay', () => {
+  it('links to the Taiwan listing and the web app without hard-coding a stale version', () => {
+    const urls = source('src/lib/app-url.ts')
+    assert.match(urls, /https:\/\/apps\.apple\.com\/tw\/app\/id6783346916/)
     for (const file of ['HeroSection.tsx', 'PricingSection.tsx']) {
       const copy = source(`src/components/marketing/sections/${file}`)
-      assert.match(copy, /iOS 免費版 1\.0\.4 已發布/)
-      assert.match(copy, /App Store 頁面更新可能稍有延遲，請更新至最新版本/)
-      assert.match(copy, /process\.env\.NEXT_PUBLIC_BUILD_TARGET !== 'ios-local'/)
-      assert.doesNotMatch(copy, /尚未上架|免費試用|開始.{0,8}試用/)
+      assert.match(copy, /href={APP_STORE_URL}/)
+      assert.match(copy, /href="\/login"/)
+      assert.doesNotMatch(copy, /iOS 免費版 \d+\.\d+|App Store 頁面更新可能稍有延遲|尚未上架|免費試用|開始.{0,8}試用/)
     }
   })
 

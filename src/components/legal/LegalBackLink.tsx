@@ -14,12 +14,12 @@ export default function LegalBackLink() {
           router.back()
           return
         }
-        router.push('/settings')
+        router.push(process.env.NEXT_PUBLIC_BUILD_TARGET === 'ios-local' ? '/settings' : '/')
       }}
       className="inline-flex items-center min-h-[48px] min-w-[48px] -ml-2 px-3 text-[15px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 rounded-xl active:opacity-70"
       style={{ color: colors.text.secondary, fontWeight: 500 }}
     >
-      ← 設定
+      ← 返回
     </button>
   )
 }

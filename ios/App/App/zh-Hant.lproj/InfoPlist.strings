@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "BetterBit";
+"NSCameraUsageDescription" = "拍攝餐點或掃描商品條碼時，BetterBit 會使用相機。";
+"NSPhotoLibraryUsageDescription" = "從相簿選擇餐點照片時，BetterBit 會讀取你選擇的照片。";
+"NSPhotoLibraryAddUsageDescription" = "將照片儲存到相簿時，BetterBit 需要你的允許。";

@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
-
-const APP_STORE_URL = 'https://apps.apple.com/us/app/betterbit-ai-%E5%A4%96%E9%A3%9F%E6%B8%9B%E8%84%82%E5%8A%A9%E6%89%8B/id6783346916'
+import Link from 'next/link'
+import { APP_STORE_URL } from '@/lib/app-url'
 
 const FEATURES = [
   '完整功能使用',
@@ -67,11 +67,6 @@ export default function PricingSection() {
               >
                 App Store 下載
               </a>
-              {process.env.NEXT_PUBLIC_BUILD_TARGET !== 'ios-local' && (
-                <p className="mt-3 text-center text-sm leading-relaxed text-gray-500">
-                  iOS 免費版 1.0.4 已發布，App Store 頁面更新可能稍有延遲，請更新至最新版本。
-                </p>
-              )}
             </div>
           ))}
         </div>
@@ -80,10 +75,10 @@ export default function PricingSection() {
           <p className="mt-3">功能免費開放，不代表先前的訂閱已自動取消。請到原付款平台確認續費狀態。</p>
           <ul className="mt-3 space-y-2">
             <li><strong>Apple 訂閱：</strong>iPhone「設定 → Apple 帳號 → 訂閱項目」。</li>
-            <li><strong>網站訂閱：</strong>登入 BetterBit 後，到「設定 → 會員」管理帳單。</li>
+            <li><strong>網站訂閱：</strong><Link href="/login" className="font-semibold text-[#426e59] underline underline-offset-4">登入 BetterBit</Link> 後，到「設定 → 會員」管理帳單。</li>
           </ul>
           <p className="mt-3">是否停止續費以原付款平台顯示為準。取消訂閱不影響免費功能。</p>
-          <a href="/support" className="mt-3 inline-block font-semibold text-[#426e59] underline underline-offset-4">查看訂閱管理說明</a>
+          <Link href="/support" className="mt-3 inline-block font-semibold text-[#426e59] underline underline-offset-4">查看訂閱管理說明</Link>
         </div>
       </div>
     </section>

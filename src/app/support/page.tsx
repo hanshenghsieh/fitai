@@ -13,7 +13,7 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function SupportPage() {
   return (
-    <LegalPageLayout title="支援" updated="2026 年 11 月 13 日">
+    <LegalPageLayout title="支援" updated="2026 年 12 月 2 日">
       <LegalSection title="聯絡我們">
         <p>
           有問題、有想法，直接寫信。我們會看。
@@ -45,7 +45,7 @@ export default function SupportPage() {
               <br />
               <strong>Apple 訂閱：</strong>到 iPhone「設定 → Apple 帳號 → 訂閱項目」確認或取消。
               <br />
-              <strong>網站訂閱：</strong>登入後前往「設定 → 會員」管理帳單。是否停止續費以原付款平台顯示為準，取消訂閱不影響免費功能。若找不到管理入口，請聯絡上方客服信箱。
+              <strong>網站訂閱：</strong><Link href="/login" className="underline underline-offset-2">登入 BetterBit</Link> 後，前往「設定 → 會員」管理帳單。是否停止續費以原付款平台顯示為準，取消訂閱不影響免費功能。若找不到管理入口，請聯絡上方客服信箱。
             </p>
           </div>
           <div>
