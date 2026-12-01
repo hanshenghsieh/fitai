@@ -1075,6 +1075,7 @@ export default function BetterBitHome({
   return (
     <>
       <TodayV2Dashboard
+        nutritionDate={trackedDayKey}
         caloriesLogged={intakeSummary.caloriesLogged}
         caloriesTarget={intakeSummary.caloriesTarget}
         proteinLogged={intakeSummary.proteinLogged}
