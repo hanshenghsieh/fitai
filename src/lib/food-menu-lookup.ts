@@ -152,7 +152,6 @@ function searchRuntimeMenu(query: string, storeHint?: string, limit = 8): MenuLo
   const qNorm = normalizeFoodName(foodName)
 
   return eatOutMenu
-    .filter(item => passesMenuAccessGate(item, 'search'))
     .map(item => {
       let score = scoreNameMatch(qNorm, item.name, store)
       if (score === 0) return null
@@ -163,7 +162,9 @@ function searchRuntimeMenu(query: string, storeHint?: string, limit = 8): MenuLo
       }
       return { item, score }
     })
-    .filter((x): x is { item: ConvenienceItem; score: number } => x !== null && x.score >= 45)
+    .filter((x): x is { item: ConvenienceItem; score: number } =>
+      x !== null && x.score >= 45 && passesMenuAccessGate(x.item, 'search')
+    )
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map(({ item, score }) =>

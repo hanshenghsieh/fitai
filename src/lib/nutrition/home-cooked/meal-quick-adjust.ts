@@ -26,7 +26,7 @@ export type IngredientRole = 'rice' | 'meat' | 'sauce' | 'veg' | 'other'
 export function inferIngredientRole(line: DetectedIngredientLine): IngredientRole {
   const label = line.raw_label
   if (line.category === 'carb' || /飯|麵|粥|粉|吐司/.test(label)) return 'rice'
-  if (line.category === 'protein' || /雞|牛|豬|羊|魚|蝦|肉|蛋/.test(label)) return 'meat'
+  if (line.category === 'protein' || /雞|牛|豬|羊|魚|蝦|肉|蛋|排骨|小排|肋排|大骨/.test(label)) return 'meat'
   if (line.category === 'sauce' || /醬|咖哩|咖喱|汁|滷/.test(label)) return 'sauce'
   if (line.category === 'veg' || /菜|蘿蔔|洋蔥|菇|豆|瓜|椒/.test(label)) return 'veg'
   return 'other'
