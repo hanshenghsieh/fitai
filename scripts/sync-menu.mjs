@@ -3,6 +3,7 @@
  * 合併便利店 + 連鎖 + 外送 + 擴充菜單 → src/lib/convenience-store-menu.ts
  * 用法：npm run sync-menu
  */
+import { applyReviewedMenu } from './food-kb/apply-reviewed-menu.mjs'
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -91,6 +92,8 @@ if (stagingPromoted.length) {
     }
   }
 }
+
+applyReviewedMenu(merged)
 
 const byCat = { breakfast: 0, lunch: 0, dinner: 0 }
 const bySource = { convenience: 0, chain: 0, delivery: 0 }

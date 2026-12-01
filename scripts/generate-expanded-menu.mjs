@@ -3,6 +3,7 @@
  * 從品牌目錄產生擴充外食菜單（連鎖早餐、便當、自助餐組件、咖啡等）
  * 營養數據為官方公開資料或常見參考值，供配餐邏輯使用
  */
+import { applyReviewedMenu } from './food-kb/apply-reviewed-menu.mjs'
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -698,6 +699,8 @@ for (const item of items) {
   seen.add(id)
   unique.push(item)
 }
+
+applyReviewedMenu(unique)
 
 fs.writeFileSync(outPath, JSON.stringify(unique, null, 2))
 console.log(`✅ 產生 ${unique.length} 項擴充菜單 → ${outPath}`)

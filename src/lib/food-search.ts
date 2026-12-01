@@ -4,7 +4,7 @@ import { passesMenuAccessGate } from '@/lib/nutrition/menu-confidence-runtime'
 import type { FoodSourceType, FoodType } from '@/lib/nutrition/p0-common-foods/types'
 import { searchP0CommonFoods } from '@/lib/nutrition/p0-common-foods/search'
 import { searchDishCatalog } from '@/lib/recommendation/dish-first/search'
-import { normalizeFoodName } from '@/lib/food-kb/normalize'
+import { normalizeBrandName, normalizeFoodName } from '@/lib/food-kb/normalize'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
 import { calculateFoodRecordNutrition } from '@/lib/nutrition/p0-common-foods/calculate'
@@ -38,11 +38,20 @@ export interface FoodSearchHit {
 
 const P0_PRIORITY_TYPES: ReadonlySet<FoodType> = new Set(['ingredient', 'staple', 'sauce', 'drink'])
 
+function matchesBrandAndItem(query: string, name: string, store?: string): boolean {
+  if (!store || !name || query.length <= name.length || !query.endsWith(name)) return false
+  return normalizeBrandName(query.slice(0, -name.length)) === normalizeBrandName(store)
+}
+
 /** Unified ranking — P0 ingredients beat partial dish/menu matches; dish meals beat P0 meals. */
 export function rankFoodSearchHit(hit: FoodSearchHit, query: string): number {
   const q = normalizeFoodName(query.trim())
   const name = normalizeFoodName(hit.name)
   if (!q) return 0
+
+  if ((hit.searchSource === 'official' || hit.searchSource === 'runtime') && matchesBrandAndItem(q, name, hit.store)) {
+    return 10200
+  }
 
   const p0Score = hit.p0MatchScore ?? 0
 
@@ -160,8 +169,9 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
     if (quantity && !hit.p0FoodId) {
       const menuPortion = readFoodQuantity(hit.name)
       const name = menuPortion?.name ?? hit.name
-      const exactFood = [name, `${hit.store ?? ''}${name}`, ...(hit.aliases ?? [])]
-        .some(label => normalizeFoodName(label) === normalizeFoodName(foodName))
+      const normalizedQuery = normalizeFoodName(foodName)
+      const exactFood = matchesBrandAndItem(normalizedQuery, normalizeFoodName(name), hit.store) ||
+        [name, ...(hit.aliases ?? [])].some(label => normalizeFoodName(label) === normalizedQuery)
       if (!exactFood) return
       if (quantity.unit === '份' && (hit.searchSource === 'official' || hit.searchSource === 'runtime')) {
         const servings = quantity.value

@@ -35,6 +35,9 @@ interface LegacyRow {
   name: string
   aliases?: string[]
   source_url: string
+  verified_at?: string
+  verified_by?: string
+  serving_size?: string
   nutrition: {
     calories: number
     protein_g?: number
@@ -125,6 +128,9 @@ function rowToMenuItem(
     sugar?: number | null
     sodium?: number | null
     source_url: string
+    verified_at?: string
+    verified_by?: string
+    serving_size?: string
   }
 ): OfficialMenuItem {
   return {
@@ -137,10 +143,10 @@ function rowToMenuItem(
     fiber: input.fiber ?? null,
     sugar: input.sugar ?? null,
     sodium: input.sodium ?? null,
-    serving_size: null,
+    serving_size: input.serving_size ?? null,
     source_url: input.source_url,
-    verified_at: VERIFIED_AT,
-    verified_by: VERIFIED_BY,
+    verified_at: input.verified_at ?? VERIFIED_AT,
+    verified_by: input.verified_by ?? VERIFIED_BY,
     verification_count: 1,
     confidence: 'A',
   }
@@ -185,6 +191,9 @@ function main() {
           sugar: row.nutrition.sugar_g ?? null,
           sodium: row.nutrition.sodium_mg ?? null,
           source_url: row.source_url,
+          verified_at: row.verified_at,
+          verified_by: row.verified_by,
+          serving_size: row.serving_size,
         })
       )
     }

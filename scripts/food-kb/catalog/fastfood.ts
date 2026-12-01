@@ -24,10 +24,10 @@ export const FASTFOOD_CATALOG: BrandCatalog = {
     meal('烤雞腿排餐（去皮）', 480, 44, 22, 18, 189, 'dinner'),
   ],
   mos: [
-    meal('摩斯漢堡', 380, 18, 36, 18, 75, 'lunch'),
+    meal('摩斯漢堡', 433.9, 17.8, 38, 23.5, 75, 'lunch'),
     meal('摩斯雞腿堡', 480, 26, 40, 22, 95, 'lunch'),
     meal('海洋堡', 420, 20, 42, 18, 85, 'lunch'),
-    meal('燒肉珍珠堡', 380, 16, 35, 18, 65, 'breakfast'),
+    meal('燒肉珍珠堡', 474.4, 15, 63.6, 17.8, 65, 'breakfast'),
     meal('摩斯漢堡早餐套餐', 520, 24, 48, 24, 115, 'breakfast'),
     side('薯條（中）', 300, 4, 40, { tags: ['side'] }),
   ],

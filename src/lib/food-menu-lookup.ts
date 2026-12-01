@@ -20,7 +20,7 @@ export interface MenuLookupHit {
 type KbRow = (typeof kbIndex)['items'][number]
 
 const STORE_PREFIX =
-  /^(7-11|711|seven\s*eleven|全家|family\s*mart|familymart|萊爾富|hi-?life|ok\s*mart|ok超商|美廉富)\s*/i
+  /^(7-11|711|seven\s*eleven|全家|family\s*mart|familymart|萊爾富|hi-?life|ok\s*mart|ok超商|美廉富|摩斯漢堡(?=\s+\S)|摩斯(?=\s+\S))\s*/i
 
 function parseStorePrefix(query: string): { store?: string; foodName: string } {
   const trimmed = query.trim()
