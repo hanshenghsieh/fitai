@@ -25,6 +25,8 @@ export interface CommonFoodItem {
   servingOptions: ServingOption[]
   baseAmount: number
   baseUnit: string
+  /** For drinks with a compositional reference per gram and portions in millilitres. */
+  densityGPerMl?: number
   kcalBase: number
   proteinBase_g: number
   fatBase_g: number

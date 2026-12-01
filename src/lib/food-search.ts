@@ -5,11 +5,9 @@ import type { FoodSourceType, FoodType } from '@/lib/nutrition/p0-common-foods/t
 import { searchP0CommonFoods } from '@/lib/nutrition/p0-common-foods/search'
 import { searchDishCatalog } from '@/lib/recommendation/dish-first/search'
 import { normalizeFoodName } from '@/lib/food-kb/normalize'
-import {
-  calculateWhiteRiceNutrition,
-  resolveWhiteRicePortion,
-  WHITE_RICE_CANONICAL_ID,
-} from '@/lib/nutrition/rice-portion-profile'
+import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
+import { calculateFoodRecordNutrition } from '@/lib/nutrition/p0-common-foods/calculate'
+import { foodRecordDraftForQuery, portionFromQuery } from '@/lib/nutrition/p0-common-foods/portion-from-query'
 
 export interface FoodSearchHit {
   id: string
@@ -111,25 +109,25 @@ export function foodSearchHitForP0(
   score: number,
   query: string
 ): FoodSearchHit {
-  const ricePortion = item.id === WHITE_RICE_CANONICAL_ID ? resolveWhiteRicePortion(query) : null
-  const riceNutrition = ricePortion ? calculateWhiteRiceNutrition(ricePortion.amount) : null
+  const portion = portionFromQuery(item, query)
+  const nutrition = calculateFoodRecordNutrition(item, foodRecordDraftForQuery(item, query, portion))
   return {
     id: `p0-${item.id}`,
     name: item.name,
     store: item.category,
-    calories: riceNutrition?.calories ?? Math.round(item.kcalDefault),
-    protein_g: riceNutrition?.protein_g ?? item.proteinDefault_g,
-    carbs_g: riceNutrition?.carbs_g ?? item.carbsDefault_g,
-    fat_g: riceNutrition?.fat_g ?? item.fatDefault_g,
+    calories: nutrition.calories,
+    protein_g: nutrition.protein_g,
+    carbs_g: nutrition.carbs_g,
+    fat_g: nutrition.fat_g,
     foodType: item.foodType,
     sourceType: item.sourceType,
     p0FoodId: item.id,
     p0MatchScore: score,
     searchSource: 'p0',
     sourceLabel: item.sourceType === 'official' ? '官方資料' : '資料庫估算',
-    initialPortionAmount: ricePortion?.amount,
-    initialPortionUnit: ricePortion ? 'g' : undefined,
-    portionLabel: ricePortion?.label,
+    initialPortionAmount: portion?.amount,
+    initialPortionUnit: portion?.unit,
+    portionLabel: portion?.label,
   }
 }
 
@@ -146,20 +144,32 @@ function hitDedupeKey(hit: FoodSearchHit): string {
 
 /** Client-safe search — merges dish, official menu, P0, then re-ranks by match quality. */
 export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
-  const q = query.trim().toLowerCase()
+  const quantity = readFoodQuantity(query)
+  const foodName = quantity?.name ?? query
+  const q = foodName.trim().toLowerCase()
   if (!q || q.length < 1) return []
 
   const seen = new Set<string>()
   const out: FoodSearchHit[] = []
 
   const addHit = (hit: FoodSearchHit) => {
+    if (quantity && !hit.p0FoodId) {
+      const menuPortion = readFoodQuantity(hit.name)
+      const name = menuPortion?.name ?? hit.name
+      const exactFood = [name, `${hit.store ?? ''}${name}`, ...(hit.aliases ?? [])]
+        .some(label => normalizeFoodName(label) === normalizeFoodName(foodName))
+      const samePortion = menuPortion
+        ? menuPortion.value === quantity.value && menuPortion.unit === quantity.unit
+        : quantity.value === 1 && quantity.unit === '份'
+      if (!exactFood || !samePortion) return
+    }
     const key = hitDedupeKey(hit)
     if (seen.has(key)) return
     seen.add(key)
     out.push(hit)
   }
 
-  const dishHits = searchDishCatalog(query, limit)
+  const dishHits = searchDishCatalog(foodName, limit)
   for (const hit of dishHits) {
     const template = hit.template
     if (!template) continue
@@ -213,14 +223,16 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
     })
   }
 
-  const kbHits = searchFoodMenuExtended(query, limit)
+  const kbHits = searchFoodMenuExtended(foodName, limit)
   for (const hit of kbHits) {
     addHit(officialToHit(hit))
   }
 
-  const p0Hits = searchP0CommonFoods(query, limit * 2)
+  const p0Hits = searchP0CommonFoods(foodName, limit * 2)
   for (const { item, score } of p0Hits) {
-    addHit(foodSearchHitForP0(item, score, query))
+    if (quantity && score < 95) continue
+    const hit = foodSearchHitForP0(item, score, query)
+    if (!quantity || hit.initialPortionAmount != null) addHit(hit)
   }
 
   if (out.length < limit) {

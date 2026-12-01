@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { resolveLogMacros, sumLoggedCarbs, sumItemMacros } from './food-log-macros'
+import { enrichFoodLog, resolveLogMacros, sumLoggedCarbs, sumItemMacros } from './food-log-macros'
 import type { FoodLogEntry } from '@/lib/banks/types'
 
 function log(partial: Partial<FoodLogEntry> & Pick<FoodLogEntry, 'id' | 'name' | 'calories' | 'protein_g'>): FoodLogEntry {
@@ -16,6 +16,16 @@ describe('food-log-macros', () => {
   it('uses stored macros when present', () => {
     const entry = log({ id: '1', name: '測試', calories: 500, protein_g: 30, carbs_g: 60, fat_g: 12 })
     assert.deepEqual(resolveLogMacros(entry), { carbs_g: 60, fat_g: 12 })
+  })
+
+  it('retains measured zero and sub-gram values across save and reload', () => {
+    const chicken = log({ id: 'chicken', name: '雞胸肉', calories: 190, protein_g: 35.7, carbs_g: 0, fat_g: 4.1 })
+    const rice = log({ id: 'rice', name: '白飯', calories: 98, protein_g: 2, carbs_g: 21, fat_g: 0.2 })
+    for (const entry of [chicken, rice]) {
+      assert.equal(enrichFoodLog(entry), entry)
+      assert.deepEqual(enrichFoodLog(JSON.parse(JSON.stringify(entry))), entry)
+    }
+    assert.equal(resolveLogMacros({ ...chicken, fat_g: undefined }).carbs_g, 0)
   })
 
   it('infers high carbs for rice and dumpling meals', () => {

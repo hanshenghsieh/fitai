@@ -201,7 +201,7 @@ export default function FoodTypePortionSheet({
       preset === 'custom'
         ? parseNum(customAmount) ?? draft.amount
         : amountForPreset(item, preset)
-    setDraft(prev => ({ ...prev, portionPreset: preset, amount, unit: item.defaultUnit }))
+    setDraft(prev => ({ ...prev, portionPreset: preset, amount, unit: preset === 'custom' ? prev.unit : item.defaultUnit }))
     if (preset !== 'custom') setCustomAmount('')
   }
 
@@ -298,7 +298,7 @@ export default function FoodTypePortionSheet({
           {draft.portionPreset === 'custom' && fields.portion && (
             <label className="block">
               <span className="text-[13px] mb-1.5 block" style={{ color: BB_V2.text.secondary, fontWeight: 500 }}>
-                自訂 {item.defaultUnit}
+                自訂 {draft.unit}
               </span>
               <div className="flex items-center gap-2 px-4 py-3 rounded-2xl" style={{ backgroundColor: BB_V2.bg.canvas }}>
                 <input
@@ -315,7 +315,7 @@ export default function FoodTypePortionSheet({
                   style={{ color: BB_V2.text.primary }}
                 />
                 <span className="text-[13px] shrink-0" style={{ color: BB_V2.text.secondary }}>
-                  {item.defaultUnit}
+                  {draft.unit}
                 </span>
               </div>
             </label>
@@ -332,9 +332,9 @@ export default function FoodTypePortionSheet({
 
           {fields.oil && (
             <ChipRow
-              label="用油量"
+              label="額外用油"
               options={OIL_LEVEL_OPTIONS.map(o => ({ id: o.id, label: o.label }))}
-              value={draft.oilLevel ?? 'normal'}
+              value={draft.oilLevel ?? 'none'}
               onChange={v => setDraft(prev => ({ ...prev, oilLevel: v }))}
             />
           )}
@@ -350,9 +350,9 @@ export default function FoodTypePortionSheet({
 
           {fields.sauce && (
             <ChipRow
-              label="醬汁"
+              label="額外醬汁"
               options={SAUCE_OPTIONS}
-              value={draft.sauceLevel ?? 'normal'}
+              value={draft.sauceLevel ?? 'none'}
               onChange={v => setDraft(prev => ({ ...prev, sauceLevel: v }))}
             />
           )}

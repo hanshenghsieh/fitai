@@ -17,6 +17,8 @@ export type P0ItemOverride = Partial<
     | 'servingOptions'
     | 'baseAmount'
     | 'baseUnit'
+    | 'densityGPerMl'
+    | 'estimationAssumption'
     | 'kcalBase'
     | 'proteinBase_g'
     | 'fatBase_g'
@@ -40,8 +42,42 @@ export type P0ItemOverride = Partial<
   >
 >
 
+// TFDA R5000101 and H1150201, per 100 g: https://data.gov.tw/dataset/8543
+// FAO/INFOODS Density Database v2, beverages: soy drink 1.08 g/ml, soya + sugar 1.05 g/ml.
+function soyDrinkProfile(sweetened: boolean): P0ItemOverride {
+  return {
+    foodType: 'drink',
+    category: '飲料 / 豆漿',
+    defaultServing: { amount: 250, unit: 'ml' },
+    defaultUnit: 'ml',
+    baseAmount: 100,
+    baseUnit: 'g',
+    densityGPerMl: sweetened ? 1.05 : 1.08,
+    smallAmount: 200,
+    normalAmount: 250,
+    largeAmount: 400,
+    servingOptions: [
+      { label: '小杯', amount: 200, unit: 'ml' },
+      { label: '中杯', amount: 250, unit: 'ml' },
+      { label: '大杯', amount: 400, unit: 'ml' },
+      { label: '自訂', amount: null, unit: 'ml' },
+    ],
+    kcalBase: sweetened ? 60 : 35,
+    proteinBase_g: sweetened ? 3.2 : 3.6,
+    fatBase_g: sweetened ? 1.3 : 1.9,
+    carbsBase_g: sweetened ? 9 : 0.7,
+    sodiumBase_mg: sweetened ? 36 : 2,
+    estimationAssumption: sweetened
+      ? '依食藥署含糖豆漿樣品估算，每 100 毫升約 105 公克。'
+      : '依食藥署無糖豆漿樣品估算，每 100 毫升約 108 公克。',
+  }
+}
+
 /** Canonical fixes on top of P0 seed rows (do not edit the 1MB seed JSON). */
 export const P0_ITEM_OVERRIDES: Record<string, P0ItemOverride> = {
+  bb_p0_0278: soyDrinkProfile(true),
+  bb_p0_0279: soyDrinkProfile(false),
+  bb_p0_0280: soyDrinkProfile(true),
   bb_p0_0001: {
     aliases: ['beef short rib', 'beef short ribs', 'short ribs'],
   },

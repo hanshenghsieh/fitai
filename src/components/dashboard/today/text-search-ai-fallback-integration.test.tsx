@@ -144,7 +144,7 @@ async function renderHarness(initialQuery: string) {
 
 function findPrimaryButton(root: HTMLElement): HTMLButtonElement {
   const buttons = Array.from(root.querySelectorAll('button'))
-  const btn = buttons.find(b => /建立|加入|正在查找/.test(b.textContent ?? ''))
+  const btn = buttons.find(b => /建立|加入|正在查找|確認「/.test(b.textContent ?? ''))
   assert.ok(btn, `expected to find the primary CTA button in the rendered tree; saw buttons: ${buttons.map(b => b.textContent).join(' | ')}`)
   return btn as HTMLButtonElement
 }
@@ -254,6 +254,23 @@ test('Enter key and the bottom CTA tap take the exact same code path for a DB mi
       await new Promise(r => dom.window.setTimeout(r, 0))
     })
     assert.equal(fetchCalls.filter(c => c.url.includes('/api/food-text/ai-estimate')).length, 1, 'Enter must trigger AI fallback exactly like tapping the button does')
+  } finally {
+    cleanup()
+  }
+})
+
+test('the primary button opens the declared egg portion without a second search selection', async () => {
+  const { body, picked, estimateCreated, act, cleanup } = await renderHarness('兩顆水煮蛋')
+  try {
+    const button = findPrimaryButton(body)
+    assert.equal(button.textContent, '確認「水煮蛋」份量')
+    await act(async () => button.click())
+    const [hit] = picked as Array<import('@/lib/food-search').FoodSearchHit>
+    assert.equal(hit?.name, '水煮蛋')
+    assert.equal(hit.initialPortionAmount, 2)
+    assert.equal(hit.calories, 155)
+    assert.equal(estimateCreated.length, 0)
+    assert.equal(fetchCalls.filter(call => call.url.includes('/api/food-text/ai-estimate')).length, 0)
   } finally {
     cleanup()
   }

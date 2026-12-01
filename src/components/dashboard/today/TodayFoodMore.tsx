@@ -9,7 +9,7 @@ import type { FoodSlot } from '@/lib/food-slots'
 import { isNativeIOS } from '@/lib/capacitor-native'
 import AppOverlay from '@/components/ui/AppOverlay'
 
-import type { FoodSearchHit } from '@/lib/food-search'
+import { foodSearchHitForP0, type FoodSearchHit } from '@/lib/food-search'
 import { findP0FoodCandidates } from '@/lib/nutrition/p0-common-foods/resolve-p0-food'
 import { TextSearchAiFallbackController } from '@/lib/nutrition/text-search-ai-fallback-controller'
 import { fetchTextAiEstimate } from '@/lib/nutrition/text-search-ai-fallback-client'
@@ -129,6 +129,9 @@ export default function TodayFoodMore({
   const trimmed = query.trim()
   const hasSearch = trimmed.length > 0
   const noSearchHits = hasSearch && searchResults.length === 0
+  const firstHit = searchResults[0]
+  const exactPortionHit = firstHit?.searchSource === 'p0' && (firstHit.p0MatchScore ?? 0) >= 95
+    ? firstHit : null
   const nearCandidates = useMemo(() => {
     if (!noSearchHits) return []
     return findP0FoodCandidates(trimmed, 5)
@@ -179,21 +182,6 @@ export default function TodayFoodMore({
     }
   }
 
-  const toSearchHit = (item: (typeof nearCandidates)[number]['item']): FoodSearchHit => ({
-    id: `p0-${item.id}`,
-    name: item.name,
-    store: item.category,
-    calories: Math.round(item.kcalDefault),
-    protein_g: item.proteinDefault_g,
-    carbs_g: item.carbsDefault_g,
-    fat_g: item.fatDefault_g,
-    foodType: item.foodType,
-    sourceType: item.sourceType,
-    p0FoodId: item.id,
-    searchSource: 'p0',
-    sourceLabel: '資料庫估算',
-  })
-
   const handleClose = () => {
     setSelectedSearchHit(null)
     setShowAllFrequent(false)
@@ -204,8 +192,8 @@ export default function TodayFoodMore({
   const handlePrimaryAction = () => {
     if (!trimmed) return
     setShowAllFrequent(false)
-    if (selectedSearchHit) {
-      const selected = selectedSearchHit
+    const selected = selectedSearchHit ?? exactPortionHit
+    if (selected) {
       setSelectedSearchHit(null)
       trackClient({ name: 'food_search_result_selected', properties: { source: selected.searchSource } })
       onPickSearch(selected)
@@ -346,7 +334,7 @@ export default function TodayFoodMore({
                 <button
                   key={hit.item.id}
                   type="button"
-                  onClick={() => setSelectedSearchHit(toSearchHit(hit.item))}
+                  onClick={() => setSelectedSearchHit(foodSearchHitForP0(hit.item, hit.score, trimmed))}
                   className="w-full text-left py-2 px-3 rounded-2xl active:opacity-90"
                   style={{
                     backgroundColor:
@@ -462,6 +450,8 @@ export default function TodayFoodMore({
               {trimmed
                 ? selectedSearchHit
                   ? `加入${targetDate === getNutritionDayKey() ? '今日' : '所選日期'}紀錄`
+                  : exactPortionHit
+                    ? `確認「${exactPortionHit.name}」份量`
                   : noSearchHits && nearCandidates.length === 0 && aiPhase.status === 'loading' && aiPhase.query === trimmed
                     ? '正在查找…'
                     : noSearchHits && nearCandidates.length === 0 && aiPhase.status === 'success' && aiPhase.query === trimmed

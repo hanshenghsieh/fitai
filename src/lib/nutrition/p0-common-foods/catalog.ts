@@ -1,14 +1,16 @@
 import seedRows from '../../../../data/nutrition/p0-common-foods-seed.json'
 import { P0_ITEM_OVERRIDES, applyStapleCategoryHeuristic } from './p0-alias-overrides'
-import { dedupeKey, normalizeP0Name, seedRowToCommonFood } from './normalize'
+import { buildServingOptions, dedupeKey, normalizeP0Name, seedRowToCommonFood } from './normalize'
 import type { CommonFoodItem, P0SeedRow } from './types'
-import { WHITE_RICE_DEPRECATED_VARIANT_IDS } from '@/lib/nutrition/rice-portion-profile'
+import { WHITE_RICE_CANONICAL_ID, WHITE_RICE_DEPRECATED_VARIANT_IDS } from '@/lib/nutrition/rice-portion-profile'
+import { getWholeFoodById } from '../home-cooked/whole-food-registry'
 
 function applyItemOverrides(item: CommonFoodItem): CommonFoodItem {
   const ov = P0_ITEM_OVERRIDES[item.id]
   if (!ov) return item
 
   const aliases = [...new Set([...item.aliases, ...(ov.aliases ?? [])])]
+    .filter(alias => item.id !== WHITE_RICE_CANONICAL_ID || alias !== '白米')
   const next: CommonFoodItem = {
     ...item,
     ...ov,
@@ -17,7 +19,8 @@ function applyItemOverrides(item: CommonFoodItem): CommonFoodItem {
 
   if (ov.kcalBase != null && ov.kcalDefault == null) {
     const ratio =
-      (ov.normalAmount ?? item.normalAmount) / (ov.baseAmount ?? item.baseAmount ?? 100)
+      next.normalAmount * (next.defaultUnit === 'ml' && next.baseUnit === 'g' ? next.densityGPerMl ?? 1 : 1)
+      / next.baseAmount
     next.kcalDefault = Math.round(ov.kcalBase * ratio)
     next.proteinDefault_g = Math.round((ov.proteinBase_g ?? item.proteinBase_g) * ratio * 10) / 10
     next.fatDefault_g = Math.round((ov.fatBase_g ?? item.fatBase_g) * ratio * 10) / 10
@@ -48,6 +51,32 @@ function buildCatalog(): {
     const key = dedupeKey(item)
     if (seen.has(key)) continue
     seen.add(key)
+    byId.set(item.id, item)
+  }
+
+  // Use the same dry-weight references as photo and recipe logging.
+  const dryStaples = [
+    { id: 'st010', aliases: ['生米', '生白米', '白米生重'] },
+    { id: 'st011', aliases: ['生糙米', '糙米生重'] },
+    { id: 'st003', aliases: ['乾燕麥片', '燕麥片乾重'] },
+  ]
+  for (const { id, aliases } of dryStaples) {
+    const ref = getWholeFoodById(id)
+    if (!ref) continue
+    const portions = { foodType: 'staple' as const, defaultUnit: 'g', smallAmount: 50, normalAmount: 100, largeAmount: 150 }
+    const item: CommonFoodItem = {
+      ...portions, id: `ingredient_${id}`, name: ref.name_zh, category: '主食 / 乾重',
+      aliases: [...ref.aliases, ...aliases], tags: [], sourceType: 'database_estimate',
+      defaultServing: { amount: 100, unit: 'g' }, servingOptions: buildServingOptions(portions),
+      baseAmount: 100, baseUnit: 'g', kcalBase: ref.calories_per_100, kcalDefault: ref.calories_per_100,
+      proteinBase_g: ref.protein_g_per_100, proteinDefault_g: ref.protein_g_per_100,
+      carbsBase_g: ref.carbs_g_per_100, carbsDefault_g: ref.carbs_g_per_100,
+      fatBase_g: ref.fat_g_per_100, fatDefault_g: ref.fat_g_per_100,
+      sodiumBase_mg: ref.sodium_mg_per_100 ?? 0, sodiumDefault_mg: ref.sodium_mg_per_100 ?? 0,
+      supportsOilOptions: false, supportsCookingMethod: false, supportsSauce: false,
+      supportsRiceAmount: false, supportsSugarLevel: false, supportsToppings: false,
+      estimationAssumption: '請輸入烹煮或泡水前的乾重。',
+    }
     byId.set(item.id, item)
   }
 

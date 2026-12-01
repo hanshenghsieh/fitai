@@ -18,12 +18,13 @@ export function sumLoggedFat(logs: FoodLogEntry[]): number {
 }
 
 export function resolveLogMacros(log: FoodLogEntry): { carbs_g: number; fat_g: number } {
-  const hasCarbs = log.carbs_g != null && log.carbs_g > 0
-  const hasFat = log.fat_g != null && log.fat_g > 0
-  if (hasCarbs && hasFat) {
-    return { carbs_g: Math.round(log.carbs_g!), fat_g: Math.round(log.fat_g!) }
+  const carbs = log.carbs_g != null && Number.isFinite(log.carbs_g) && log.carbs_g >= 0 ? log.carbs_g : undefined
+  const fat = log.fat_g != null && Number.isFinite(log.fat_g) && log.fat_g >= 0 ? log.fat_g : undefined
+  if (carbs != null && fat != null) {
+    return { carbs_g: carbs, fat_g: fat }
   }
-  return inferMacrosFromLog(log)
+  const inferred = inferMacrosFromLog(log)
+  return { carbs_g: carbs ?? inferred.carbs_g, fat_g: fat ?? inferred.fat_g }
 }
 
 /** Backfill missing macros for display and future saves. Unknown records skip inference. */
@@ -53,10 +54,7 @@ function inferMacrosFromLog(log: FoodLogEntry): { carbs_g: number; fat_g: number
   const remaining = Math.max(0, calories - proteinKcal)
 
   if (remaining <= 0) {
-    return {
-      carbs_g: log.carbs_g != null ? Math.round(log.carbs_g) : 0,
-      fat_g: log.fat_g != null ? Math.round(log.fat_g) : 0,
-    }
+    return { carbs_g: 0, fat_g: 0 }
   }
 
   const name = `${log.name} ${log.store ?? ''}`
@@ -80,8 +78,8 @@ function inferMacrosFromLog(log: FoodLogEntry): { carbs_g: number; fat_g: number
   const fatKcal = remaining * fatShare
 
   return {
-    carbs_g: log.carbs_g != null && log.carbs_g > 0 ? Math.round(log.carbs_g) : Math.round(carbKcal / 4),
-    fat_g: log.fat_g != null && log.fat_g > 0 ? Math.round(log.fat_g) : Math.round(fatKcal / 9),
+    carbs_g: Math.round(carbKcal / 4),
+    fat_g: Math.round(fatKcal / 9),
   }
 }
 
