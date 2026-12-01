@@ -1,0 +1,53 @@
+import { searchFoodMenu, type FoodSearchHit } from './food-search'
+import { getP0FoodById } from './nutrition/p0-common-foods/catalog'
+import { foodRecordDraftForQuery } from './nutrition/p0-common-foods/portion-from-query'
+import { calculateFoodRecordNutrition } from './nutrition/p0-common-foods/calculate'
+import { verifiedProductForQuery } from './nutrition/verified-product-lookup'
+import type { PublicFoodPortion, PublicFoodResult } from './public-food-preview'
+
+function resultFor(hit: FoodSearchHit, query: string): PublicFoodResult | null {
+  if (hit.p0FoodId) {
+    const item = getP0FoodById(hit.p0FoodId)
+    if (!item) return null
+    const base = foodRecordDraftForQuery(item, query)
+    const unit = base.unit.split('/')[0]
+    const portions = [0.5, 1, 2].flatMap(multiplier => {
+      const amount = Math.round(base.amount * multiplier * 100) / 100
+      const label = `${amount} ${unit}`
+      const reviewQuery = `${item.name} ${amount}${unit}`
+      const draft = foodRecordDraftForQuery(item, reviewQuery)
+      // Offer only portions that the signed-in food entry understands identically.
+      if (draft.amount !== amount || draft.unit !== base.unit) return []
+      const { calories, protein_g, carbs_g, fat_g } = calculateFoodRecordNutrition(item, draft)
+      return [{ label, query: reviewQuery, calories, protein_g, carbs_g, fat_g }]
+    })
+    if (!portions.length) return null
+    return { id: hit.id, name: item.name, detail: `${item.category} · 資料庫估算`, portions,
+      initialIndex: Math.max(0, portions.findIndex(p => p.label === `${base.amount} ${unit}`)) }
+  }
+
+  const product = verifiedProductForQuery(query) ?? verifiedProductForQuery(hit.name, hit.store)
+  if (!product || product.id !== hit.id) return null
+  const portions: PublicFoodPortion[] = []
+  const current = product.reference_serving.servings
+  const counts = [...new Set([0.5, 1, 2, current])].sort((a, b) => a - b)
+  for (const count of counts) {
+    const reviewQuery = `${product.store} ${product.name} ${count}份`
+    const choice = verifiedProductForQuery(reviewQuery)
+    if (choice?.id !== product.id) continue
+    const { calories, protein_g, carbs_g, fat_g } = choice
+    portions.push({ label: `${count} 份`, query: reviewQuery, calories, protein_g, carbs_g, fat_g })
+  }
+  if (!portions.length) return null
+  return { id: hit.id, name: product.name, detail: `${product.store} · ${product.serving_size || '每份'} · 官方標示`,
+    sourceUrl: product.source_url, portions, initialIndex: Math.max(0, portions.findIndex(p => p.label === `${current} 份`)) }
+}
+
+export function searchPublicFoods(query: string): PublicFoodResult[] {
+  const hits = searchFoodMenu(query, 12)
+  // A generic dish template has no independently identified serving here. Visitors must select a named record.
+  return hits.flatMap(hit => {
+    const result = resultFor(hit, query)
+    return result ? [result] : []
+  }).slice(0, 5)
+}

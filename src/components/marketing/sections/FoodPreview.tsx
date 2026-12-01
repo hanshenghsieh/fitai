@@ -1,0 +1,97 @@
+'use client'
+
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { rememberPublicFood, type PublicFoodResult } from '@/lib/public-food-preview'
+
+const exampleQueries = ['半碗白飯', '水煮蛋 2 顆', '摩斯熱狗堡']
+const actionClass = 'min-h-11 rounded-full border border-[#bdd3c7] px-4 py-2 text-sm font-semibold text-[#315843] hover:bg-[#e8f2ec]'
+
+export default function FoodPreview() {
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<PublicFoodResult[] | null>(null)
+  const [selected, setSelected] = useState<PublicFoodResult | null>(null)
+  const [portionIndex, setPortionIndex] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const activeRequest = useRef<AbortController | null>(null)
+  const portion = selected?.portions[portionIndex]
+  useEffect(() => () => activeRequest.current?.abort(), [])
+
+  function edit(value: string) {
+    activeRequest.current?.abort()
+    setQuery(value)
+    setBusy(false)
+    setFailed(false)
+    setResults(null)
+    setSelected(null)
+  }
+
+  async function search(value: string) {
+    edit(value)
+    if (!value.trim()) return
+    const controller = new AbortController()
+    activeRequest.current = controller
+    setBusy(true)
+    try {
+      const response = await fetch('/api/food-preview', { method: 'POST', credentials: 'omit', signal: controller.signal,
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: value.trim() }) })
+      if (!response.ok) throw new Error('Food search unavailable')
+      const data = await response.json() as { results: PublicFoodResult[] }
+      if (!controller.signal.aborted) setResults(data.results)
+    } catch {
+      if (!controller.signal.aborted) setFailed(true)
+    } finally {
+      if (!controller.signal.aborted) setBusy(false)
+    }
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    void search(query)
+  }
+
+  return (
+    <section id="food-preview" aria-labelledby="food-preview-heading" className="scroll-mt-20 bg-[#f2f7f3] px-5 py-14 sm:py-20">
+      <div className="mx-auto max-w-2xl">
+        <h2 id="food-preview-heading" className="text-3xl font-bold tracking-tight text-gray-950">查一餐的熱量與份量</h2>
+        <p className="mt-2 text-gray-600">免登入。輸入食物、品牌或實際份量。</p>
+        <form className="mt-6 flex gap-2" onSubmit={submit}>
+          <label htmlFor="public-food-query" className="sr-only">食物、品牌或份量</label>
+          <input id="public-food-query" type="search" maxLength={100} value={query} onChange={event => edit(event.target.value)}
+            placeholder="例如：白飯 100g" className="min-w-0 flex-1 rounded-xl border border-[#a5bdaf] bg-white px-4 py-3 text-base text-gray-900" />
+          <button disabled={!query.trim() || busy} className="min-h-11 shrink-0 rounded-xl bg-[#345e49] px-5 font-semibold text-white disabled:opacity-50">查詢</button>
+        </form>
+        <div className="mt-3 flex flex-wrap gap-2" aria-label="常見查詢">
+          {exampleQueries.map(text => <button type="button" key={text} className={actionClass} onClick={() => void search(text)}>{text}</button>)}
+        </div>
+        <div aria-live="polite" role="status" className="mt-4 text-sm text-gray-700">
+          {busy && '正在查詢…'}
+          {failed && '暫時無法查詢，請再試一次。'}
+          {results?.length === 0 && '沒有找到可比對份量的品項。可換個名稱，或加上品牌再查。'}
+          {!!results?.length && `找到 ${results.length} 個品項，請選你吃的那一種。`}
+        </div>
+        {!!results?.length && <div className="mt-2 flex flex-wrap gap-2">
+          {results.map(item => <button type="button" key={item.id} aria-pressed={selected?.id === item.id}
+            className={actionClass + ' aria-pressed:bg-[#345e49] aria-pressed:text-white'}
+            onClick={() => { setSelected(item); setPortionIndex(item.initialIndex) }}>{item.name}</button>)}
+        </div>}
+        {selected && portion && (
+          <div className="mt-5 rounded-2xl border border-[#d3e3d9] bg-white p-5 sm:p-7">
+            <h3 className="text-xl font-bold text-gray-950">{selected.name}</h3>
+            <p className="mt-1 text-sm text-gray-600">{selected.detail}{selected.sourceUrl && <> · <a href={selected.sourceUrl} target="_blank" rel="noreferrer" className="underline">查看來源</a></>}</p>
+            <fieldset className="mt-5"><legend className="text-sm font-semibold text-gray-800">食用份量</legend>
+              <div className="mt-2 flex flex-wrap gap-2">{selected.portions.map((option, i) => <label key={option.query} className={actionClass + ' inline-flex cursor-pointer items-center gap-2'}>
+                <input type="radio" name="public-food-portion" checked={portionIndex === i} onChange={() => setPortionIndex(i)} />{option.label}
+              </label>)}</div>
+            </fieldset>
+            <div aria-live="polite" className="mt-5 border-t border-gray-100 pt-4">
+              <p className="text-3xl font-bold tabular-nums text-[#315843]">{portion.calories} <span className="text-base">kcal</span></p>
+              <p className="mt-2 text-sm leading-6 text-gray-700">蛋白質 {portion.protein_g} g{portion.carbs_g != null && ` · 碳水 ${portion.carbs_g} g`}{portion.fat_g != null && ` · 脂肪 ${portion.fat_g} g`}</p>
+            </div>
+            <a href="/login" onClick={() => rememberPublicFood(portion.query, selected.id)} className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#315843] underline underline-offset-4">登入後確認這一餐</a>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}

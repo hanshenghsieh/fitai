@@ -32,6 +32,7 @@ export default function HeroSection() {
             >
               App Store 下載
             </a>
+            <a href="#food-preview" className="inline-flex min-h-11 items-center font-semibold text-[#315843] underline underline-offset-4">免登入試算一餐</a>
             <Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-[#426e59] underline underline-offset-4">
               使用網頁版
             </Link>

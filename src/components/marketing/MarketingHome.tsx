@@ -1,4 +1,5 @@
 import SiteHeader from './sections/SiteHeader'
+import FoodPreview from './sections/FoodPreview'
 import HeroSection from './sections/HeroSection'
 import ValueSection from './sections/ValueSection'
 import HowItWorks from './sections/HowItWorks'
@@ -15,6 +16,7 @@ export default function MarketingHome() {
       <SiteHeader />
       <main>
         <HeroSection />
+        <FoodPreview />
         <ValueSection />
         <HowItWorks />
         <ComparisonSection />
