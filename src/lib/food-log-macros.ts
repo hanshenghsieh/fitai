@@ -83,10 +83,10 @@ function inferMacrosFromLog(log: FoodLogEntry): { carbs_g: number; fat_g: number
   }
 }
 
-export function sumItemMacros(
-  items: Array<{ calories?: number; protein_g?: number; carbs_g?: number; fat_g?: number }>
-) {
-  return items.reduce(
+type ItemMacros = { calories: number; protein_g: number; carbs_g: number; fat_g: number }
+
+export function sumItemMacros(items: Array<Partial<ItemMacros>>) {
+  return items.reduce<ItemMacros>(
     (acc, item) => ({
       calories: acc.calories + (item.calories ?? 0),
       protein_g: acc.protein_g + (item.protein_g ?? 0),

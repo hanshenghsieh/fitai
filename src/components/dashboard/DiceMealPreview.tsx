@@ -5,7 +5,7 @@ import { formatEatOutStoreLine } from '@/lib/eat-out-builder'
 import type { MealSuggestion } from '@/lib/meal-engine-types'
 import { TODAY } from '@/lib/today-design'
 import type { ConvenienceItem } from '@/lib/convenience-store-menu'
-import type { FoodNutritionStatus } from '@/lib/banks/types'
+import type { FoodLogEntry } from '@/lib/banks/types'
 import { isNutritionPendingConfirmation, NUTRITION_PENDING_LABEL } from '@/lib/nutrition/nutrition-pending-status'
 import {
   confidenceDisclaimer,
@@ -20,7 +20,7 @@ export interface MealPreviewItem extends Omit<ConvenienceItem, 'calories' | 'pro
   protein_g: number | null
   carbs_g: number | null
   fat_g: number | null
-  nutrition_status?: FoodNutritionStatus
+  nutrition_status?: FoodLogEntry['nutrition_status']
 }
 
 interface Props {
