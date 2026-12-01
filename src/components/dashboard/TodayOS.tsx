@@ -62,6 +62,7 @@ import {
   displayFrequent,
   frequentToLogEntry,
   learnFromLog,
+  newFoodLogId,
   type FoodDna,
 } from '@/lib/food-memory'
 import {
@@ -1846,7 +1847,7 @@ export default function TodayOS({
       }
       const provenance = deriveNutritionProvenanceFromHit(item)
       commitLog({
-        id: item.id,
+        id: newFoodLogId(),
         name: item.name,
         display_label: item.name,
         user_input_label: trimmedQuery || item.name,

@@ -8,6 +8,7 @@ import {
   writeTodayOfflineSnapshot,
 } from '@/lib/today-offline-cache'
 import { resolveFoodLogsFromSession, writeFoodLogsSessionCache } from '@/lib/food-log-session-cache'
+import { frequentToLogEntry } from '@/lib/food-memory'
 
 function sampleLog(id: string, date = '2099-06-18'): FoodLogEntry {
   return {
@@ -101,6 +102,17 @@ describe('today offline cache', () => {
       [sampleLog('b'), sampleLog('c')]
     )
     assert.deepEqual(merged.map(l => l.id).sort(), ['a', 'b', 'c'])
+  })
+
+  it('keeps two separate meals containing the same frequent food after reload', () => {
+    const food = { id: 'saved-egg', name: '水煮蛋', calories: 78, protein_g: 6.5, count: 2, last_used: '2099-06-17' }
+    const breakfast = { ...sampleLog('first'), ...frequentToLogEntry(food, 'meal1') }
+    const lunch = { ...sampleLog('second'), ...frequentToLogEntry(food, 'meal2') }
+    assert.notEqual(breakfast.id, lunch.id)
+    const restored = mergeFoodLogsPreferComplete([breakfast, lunch], [breakfast])
+    assert.equal(restored.length, 2)
+    assert.equal(restored.reduce((total, entry) => total + (entry.calories ?? 0), 0), 156)
+    assert.equal(restored.filter(entry => entry.id !== breakfast.id)[0]?.slot, 'meal2')
   })
 
   it('writeFoodLogsSessionCache also persists durable offline snapshot', () => {

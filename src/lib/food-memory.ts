@@ -22,6 +22,12 @@ export interface FoodDna {
 
 const MAX_FREQUENT = 12
 
+/** A menu item can appear in more than one meal; each recorded occurrence has its own ID. */
+export function newFoodLogId(): string {
+  const unique = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  return `food-${unique}`
+}
+
 export function learnFromLog(dna: FoodDna | undefined, entry: FoodLogEntry): FoodDna {
   const list = [...(dna?.frequent ?? [])]
   const key = entry.name.trim().toLowerCase()
@@ -69,7 +75,7 @@ export function learnFromLog(dna: FoodDna | undefined, entry: FoodLogEntry): Foo
 
 export function frequentToLogEntry(food: FrequentFood, slot: FoodSlot): Omit<FoodLogEntry, 'logged_at' | 'user_declared'> {
   return {
-    id: `freq-${food.id}`,
+    id: newFoodLogId(),
     name: food.name,
     store: food.store,
     calories: food.calories,
