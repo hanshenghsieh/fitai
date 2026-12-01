@@ -79,6 +79,18 @@ export function createClient() {
     return nativeClient
   }
 
-  // Web (Vercel / betterbit.app): keep cookie-based SSR client unchanged.
+  // The web callback exchanges the PKCE code explicitly. Letting the SDK
+  // consume it during initialization would spend the same verifier twice.
+  // Other web entry points retain the SDK's email-link and recovery behavior.
+  if (
+    typeof window !== 'undefined' &&
+    window.location.pathname.replace(/\/$/, '') === '/auth/callback' &&
+    new URLSearchParams(window.location.search).has('code')
+  ) {
+    return createBrowserClient(projectUrl, SUPABASE_ANON_KEY, {
+      auth: { detectSessionInUrl: false },
+    })
+  }
+
   return createBrowserClient(projectUrl, SUPABASE_ANON_KEY)
 }
