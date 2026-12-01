@@ -274,3 +274,12 @@ describe('CASE E — P0 photo-portion fix: mixed meal (rice + vegetables + bone-
     assert.notEqual(result.macros.calories, 352)
   })
 })
+
+it('requests a whole-meal estimate when a mixed plate would only offer individual side dishes', () => {
+  const label = '1塊裹粉雞胸肉（或魚排） + 烤蘆筍 + 生菜沙拉（萵苣類）'
+  const state = createPhotoV2State(label)
+  assert.equal(state.outcome.action, 'create_unknown')
+  assert.equal(state.outcome.unknown_record?.food_name, label)
+  assert.equal(state.outcome.official_record, undefined)
+  assert.equal(state.outcome.candidates.length, 0)
+})
