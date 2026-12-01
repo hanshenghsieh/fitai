@@ -1,6 +1,8 @@
 import { normalizeBrandName } from '@/lib/food-kb/normalize'
-import { restaurantQuery } from '@/lib/nutrition/restaurant-query'
+import { parseStorePrefix } from '@/lib/food-menu-lookup'
+import { isCompositeMealLabel } from '@/lib/nutrition/home-cooked/parse-meal-label'
 import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
+import { compoundMealCandidateFromLabel } from './compound-meal-candidate'
 import type { PhotoV2State } from './photo-pipeline'
 import type { SearchV2Candidate, SearchV2Outcome } from './types'
 
@@ -49,12 +51,13 @@ export function applyReviewedPhotoProduct(state: PhotoV2State, product: Reviewed
   }
 }
 
-// The shape of a hot dog or burger alone cannot identify its vendor, recipe or package.
-const burgerOrHotDog = /(?:堡(?:\s*[（(][^）)]*[）)])?$|熱狗(?:麵包)?$|\b(?:hot[ -]?dogs?|burgers?|hamburgers?)\b)/i
-
 export function photoMenuOutcome(label: string, store: string | undefined, outcome: SearchV2Outcome): SearchV2Outcome {
   const match = outcome.official_record
-  if (!match || match.nutrition_status !== 'official' || !burgerOrHotDog.test(label.trim())) return outcome
+  if (!match || match.nutrition_status !== 'official') return outcome
+  // Whole-food records describe an ingredient. A restaurant recipe or package also needs a product identity.
+  const compound = isCompositeMealLabel(label)
+  const singleIngredient = match.id.startsWith('wholefood-')
+  if (singleIngredient && !compound) return outcome
 
   // A user-selected label is independently traceable to a specific product.
   if (match.nutrition_source_url && store && normalizeBrandName(store) === normalizeBrandName(match.store)) {
@@ -74,10 +77,22 @@ export function photoMenuOutcome(label: string, store: string | undefined, outco
       official_record: record,
     }
   }
-  const explicitRestaurant = restaurantQuery(label, store)
-  const namedStore = store || explicitRestaurant?.store
+  const { store: labelStore, foodName } = parseStorePrefix(label)
+  const namedStore = store || labelStore
   if (namedStore && match.store && normalizeBrandName(namedStore) === normalizeBrandName(match.store) &&
-    (explicitRestaurant?.foodName ?? label).trim() === match.name) return outcome
+    foodName === match.name) return outcome
+
+  if (compound) {
+    const ingredients = compoundMealCandidateFromLabel(label)
+    if (ingredients) {
+      return { query: label, level: 'C', action: 'create_official', explanation: ingredients.explanation,
+        candidates: [ingredients], official_record: ingredients }
+    }
+    if (singleIngredient) {
+      return { query: label, level: 'C', action: 'create_unknown', candidates: [],
+        explanation: '辨識到部分食材，請確認整餐內容與份量。' }
+    }
+  }
 
   const estimate: SearchV2Candidate = {
     ...match,
@@ -88,8 +103,9 @@ export function photoMenuOutcome(label: string, store: string | undefined, outco
     nutrition_source: '相似餐點資料庫估算',
     nutrition_source_url: undefined,
     serving_size: undefined,
+    reference_serving: undefined,
     estimate_provenance: 'generic_menu_estimate',
-    explanation: '照片尚未確認品牌與品項，目前顯示相似餐點的一份估算。',
+    explanation: '同類餐點的資料庫參考值，實際食譜與份量可能不同。',
   }
   return {
     query: label, level: 'C', action: 'create_official',

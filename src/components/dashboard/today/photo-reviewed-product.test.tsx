@@ -13,9 +13,10 @@ import {
 for (const [label, identified, estimated, labeled, protein, sodium] of [
   ['熱狗堡', '熱狗堡', 320, 278.4, 12.7, 712.6],
   ['熱狗堡', null, 320, 160, 6, null],
+  ['義式蕃茄肉醬義大利麵', null, 609, 305, 24.5, null],
   ['照燒牛肉漢堡', '燒肉珍珠堡', 520, 474.4, 15, 428],
 ] as const) {
-  test(identified ? 'correcting ' + label + ' records its chosen Taiwanese product with the original image' : 'retaining a generic estimate stores the selected serving as an estimate with the original image', async t => {
+  test(identified ? 'correcting ' + label + ' records its chosen Taiwanese product with the original image' : 'retaining the ' + label + ' estimate stores the selected serving with the original image', async t => {
     const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/' })
     for (const [key, value] of Object.entries({
       window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement,
@@ -33,13 +34,14 @@ for (const [label, identified, estimated, labeled, protein, sodium] of [
     const candidate: SearchV2Candidate = {
       id: 'fixture-estimate',
       name: label,
+      store: label.includes('義大利麵') ? '7-11' : undefined,
       source_tier: 'official',
       nutrition_confidence: ai ? 'C' : 'A',
       nutrition_status: ai ? 'estimated' : 'official',
       nutrition_source: ai ? 'AI 營養估算' : '營養資料庫',
       estimate_provenance: ai ? 'ai_estimate' : undefined,
       match_score: ai ? 72 : 100, explanation: '測試份量',
-      macros: { calories: estimated, protein: ai ? 26 : 12, carbs: ai ? 48 : 32, fat: ai ? 24 : 16, sugar: null, fiber: null, sodium: null },
+      macros: { calories: estimated, protein: ai ? 26 : label.includes('義大利麵') ? 49 : 12, carbs: ai ? 48 : 32, fat: ai ? 24 : 16, sugar: null, fiber: null, sodium: null },
     }
     const original: PhotoV2State = {
       ...createPhotoV2State(label, { photo_id: 'test-photo', image_hash: 'test-photo-hash' }),
@@ -82,6 +84,7 @@ for (const [label, identified, estimated, labeled, protein, sodium] of [
       assert.ok(button(ai ? '這樣記錄可以' : '照目前估算記錄'))
       assert.ok(body.textContent?.includes(estimated + 'kcal'))
       if (!identified) {
+        assert.equal(button('加入今日紀錄').disabled, true)
         const half = [...body.querySelectorAll('label')].find(el => el.textContent === '0.5 份')?.querySelector('input')
         assert.ok(half)
         await act(async () => half.click())

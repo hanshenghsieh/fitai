@@ -22,10 +22,11 @@ function readRepoFile(relativePath: string): string {
   return readFileSync(new URL(`../../${relativePath}`, import.meta.url), 'utf8')
 }
 
-/** 豬腳: 535 kcal / 33g protein / 27g fat / 45g carbs — a confident, Level A official match. */
+/** A known restaurant product, with the store and item already identified in the fixture. */
 const PIG_KNUCKLE_CANDIDATE: SearchV2Candidate = {
   id: 'official-pig-knuckle',
   name: '豬腳',
+  store: '測試餐廳',
   macros: { calories: 535, protein: 33, fat: 27, carbs: 45, fiber: null, sugar: null, sodium: null },
   nutrition_status: 'official',
   nutrition_confidence: 'A',
@@ -67,6 +68,7 @@ function unknownOutcome(query: string): SearchV2Outcome {
 function baseV2State(outcome: SearchV2Outcome, label: string): PhotoV2State {
   return {
     detected_label: label,
+    store: outcome.official_record?.store,
     visual_parse: {
       detected_label: label,
       visual_category: 'unknown',

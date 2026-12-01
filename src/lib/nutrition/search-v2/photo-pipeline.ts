@@ -230,6 +230,11 @@ export function updatePhotoV2State(
 }
 
 export function resolvePhotoV2Outcome(state: PhotoV2State): SearchV2Outcome {
+  const selectedTemplate = state.user_confirmed && state.outcome.candidates.find(candidate =>
+    candidate.id === state.selected_candidate_id && candidate.source_tier === 'food_dna')
+  if (selectedTemplate) {
+    return photoMenuOutcome(state.detected_label, state.store, { ...state.outcome, official_record: selectedTemplate })
+  }
   if (state.outcome.action === 'clarify' && state.clarification) {
     const session: ClarificationSession = {
       ...state.clarification,
@@ -413,6 +418,7 @@ export function finalizePhotoV2ToFoodLogPayload(
   // must never be coerced to 'official'/'A'/'B', which would make an AI
   // estimate indistinguishable from verified database nutrition.
   const isGenericMenuEstimate = official.estimate_provenance === 'generic_menu_estimate'
+  const databaseEstimate = isGenericMenuEstimate || official.estimate_provenance === 'compound_db_estimate'
   const isAiEstimate = official.nutrition_status === 'estimated'
   const confidence: NutritionConfidence = isAiEstimate
     ? 'C'
@@ -453,7 +459,7 @@ export function finalizePhotoV2ToFoodLogPayload(
     user_input_label: state.detected_label,
     matched_item_label: official.name,
     matched_restaurant: official.store,
-    match_type: isGenericMenuEstimate ? 'generic_menu_estimate' : isAiEstimate
+    match_type: databaseEstimate ? official.estimate_provenance : isAiEstimate
       ? 'ai_nutrition_estimate'
       : state.user_confirmed
         ? 'user_selected_verified_item'
@@ -472,7 +478,7 @@ export function finalizePhotoV2ToFoodLogPayload(
     user_declared: true,
     logged_at,
     capture_status: 'resolved',
-    explanation: isGenericMenuEstimate ? official.explanation : explainConfidence(confidence, official.nutrition_source),
+    explanation: databaseEstimate ? official.explanation : explainConfidence(confidence, official.nutrition_source),
     nutrition_source: official.nutrition_source,
     nutrition_source_url: official.nutrition_source_url,
     serving_size: official.serving_size,

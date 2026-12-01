@@ -471,7 +471,7 @@ export function AccuracyConfirmSection({
           {accuracy.is_ai_estimate
             ? isAiEstimate
               ? '資料庫查無資料，以下為 AI 估算僅供參考，請確認或手動修正。'
-              : isGenericMenu ? '照片未確認品牌與商品，這是同類餐點的參考值。' : accuracy.ui_message || '請依實際食用份量確認食材估算。'
+              : isGenericMenu ? '這是同類餐點的估算，實際食譜與份量可能不同。' : accuracy.ui_message || '請依實際食用份量確認食材估算。'
             : '營養資料來自官方資料庫，確認後點下方「加入今日紀錄」。'}
         </p>
         {(reference || isAiEstimate || isGenericMenu) && (
