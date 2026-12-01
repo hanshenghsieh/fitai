@@ -1,7 +1,8 @@
 'use client'
 
-import { takePublicFoodReview } from '@/lib/public-food-preview'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { claimPublicFoodReview, clearPublicFoodReview, type PublicFoodReview } from '@/lib/public-food-preview'
+import { GuardedUserIdContext } from '@/features/auth/AppAuthGuard'
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { format, subDays, parseISO } from 'date-fns'
 import { searchFoodMenu, type FoodSearchHit } from '@/lib/food-search'
@@ -737,17 +738,22 @@ export default function TodayOS({
   const [photoSaving, setPhotoSaving] = useState(false)
   const [manualPhotoOpen, setManualPhotoOpen] = useState(false)
 
-  const [query, setQuery] = useState('')
-  const [publicReviewId, setPublicReviewId] = useState<string>()
+  const [searchQuery, setQuery] = useState('')
+  const [claimedReview, setClaimedReview] = useState<PublicFoodReview | null>(null)
+  const guardedUserId = useContext(GuardedUserIdContext)
+  const reviewOwner = onDashboard && guardedUserId === profile?.id ? guardedUserId : null
+  const publicReview = claimedReview?.ownerId === reviewOwner ? claimedReview : null
+  const query = publicReview?.query ?? searchQuery
+
   useEffect(() => {
-    if (!onDashboard) return
-    const review = takePublicFoodReview()
-    if (review) {
-      setQuery(review.query)
-      setPublicReviewId(review.id)
-      setMoreOpen(true)
-    }
-  }, [onDashboard])
+    if (reviewOwner) setClaimedReview(claimPublicFoodReview(reviewOwner))
+  }, [reviewOwner])
+
+  const finishPublicReview = useCallback(() => {
+    if (!publicReview) return
+    clearPublicFoodReview(publicReview)
+    setClaimedReview(null)
+  }, [publicReview])
   const foodLogsRef = useRef(foodLogs)
   const activeSlotRef = useRef(activeSlot)
   const dayStateRef = useRef(dayState)
@@ -925,6 +931,7 @@ export default function TodayOS({
         ? (userMemory.food_dna ?? foodDna)
         : learnFromLog(userMemory.food_dna ?? foodDna, full)
       const nextMemory = { ...userMemory, food_logs_today: nextLogs, food_dna: nextDna }
+      finishPublicReview()
       setQuery('')
       setMoreOpen(false)
       traceRecordDate('food-log-commit', {
@@ -970,6 +977,7 @@ export default function TodayOS({
       schedulePostureLine,
       onLogFood,
       captureContext.source,
+      finishPublicReview,
       clearCaptureContext,
     ]
   )
@@ -1811,10 +1819,10 @@ export default function TodayOS({
   }, [dayState.overTargetProtection])
 
   const closeMore = useCallback(() => {
-    setPublicReviewId(undefined)
+    finishPublicReview()
     setMoreOpen(false)
     clearCaptureContext()
-  }, [clearCaptureContext])
+  }, [clearCaptureContext, finishPublicReview])
   const closeAllOverlays = useCallback(() => {
     setMoreOpen(false)
     setBarcodeOpen(false)
@@ -2287,13 +2295,17 @@ export default function TodayOS({
       </BBCard>
 
       <TodayFoodMore
-        open={moreOpen}
+        open={moreOpen || Boolean(publicReview && !p0PortionFood && !pendingEstimate)}
         targetDate={captureTargetDate}
         onClose={closeMore}
         activeSlot={activeSlot}
         query={query}
-        preselectedId={publicReviewId}
-        onQueryChange={value => { setPublicReviewId(undefined); setQuery(value) }}
+        preselectedId={publicReview?.id}
+        onQueryChange={value => {
+          finishPublicReview()
+          setMoreOpen(true)
+          setQuery(value)
+        }}
         searchResults={results}
         onPickSearch={handlePickSearch}
         frequentList={frequentList}
@@ -2306,6 +2318,7 @@ export default function TodayOS({
           setMoreOpen(false)
         }}
         onOpenBarcode={() => {
+          finishPublicReview()
           setMoreOpen(false)
           setBarcodeOpen(true)
         }}
@@ -2338,6 +2351,7 @@ export default function TodayOS({
           }
           initialDraft={p0InitialDraft}
           onClose={() => {
+            finishPublicReview()
             setP0PortionFood(null)
             setP0InitialDraft(undefined)
             clearCaptureContext()
@@ -2353,6 +2367,7 @@ export default function TodayOS({
         query={pendingEstimate?.query ?? ''}
         selectedHit={pendingEstimate?.selectedHit}
         onClose={() => {
+          finishPublicReview()
           setPendingEstimate(null)
           clearCaptureContext()
         }}

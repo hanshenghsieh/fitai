@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { JSDOM } from 'jsdom'
 import { act } from 'react'
 import { POST } from '@/app/api/food-preview/route'
-import { takePublicFoodReview } from '@/lib/public-food-preview'
+import { claimPublicFoodReview, clearPublicFoodReview, rememberPublicFood } from '@/lib/public-food-preview'
 
 test('a visitor compares actual portions, opens sign-in explicitly, and sees distinct no-match and outage states', async t => {
   const dom = new JSDOM('<main></main>', { url: 'https://example.invalid/' })
@@ -42,8 +42,15 @@ test('a visitor compares actual portions, opens sign-in explicitly, and sees dis
     const login = body.querySelector('a[href="/login"]')!
     login.addEventListener('click', e => e.preventDefault())
     await act(async () => (login as HTMLAnchorElement).click())
-    assert.deepEqual(takePublicFoodReview(), { query: '白飯 150g', id: 'p0-bb_p0_0281' })
-    assert.equal(takePublicFoodReview(), null)
+    for (let attempt = 0; !dom.window.sessionStorage.length && attempt < 100; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 10))
+    }
+    const selected = claimPublicFoodReview('signed-in-user')
+    assert.equal(selected?.query, '白飯 150g')
+    assert.equal(selected?.id, 'p0-bb_p0_0281')
+    assert.deepEqual(claimPublicFoodReview('signed-in-user'), selected)
+    clearPublicFoodReview(selected!)
+    assert.equal(claimPublicFoodReview('signed-in-user'), null)
     const input = body.querySelector('input[type=search]')!
     await act(async () => {
       Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')!.set!.call(input, '不存在食物XYZ4297')
@@ -60,4 +67,33 @@ test('a visitor compares actual portions, opens sign-in explicitly, and sees dis
     await act(async () => root.unmount())
     dom.window.close()
   }
+})
+
+test('handoff survives a cached dashboard remount, isolates accounts and ignores stale cleanup', t => {
+  const dom = new JSDOM('', { url: 'https://example.invalid/' })
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage')
+  Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, value: dom.window.sessionStorage })
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'sessionStorage', previous)
+    else Reflect.deleteProperty(globalThis, 'sessionStorage')
+    dom.window.close()
+  })
+  rememberPublicFood('摩斯漢堡 熱狗堡 0.5份', 'mos-tw-M000035')
+  assert.equal(claimPublicFoodReview(''), null)
+  const initial = claimPublicFoodReview('account-A')!
+  assert.equal(initial.query, '摩斯漢堡 熱狗堡 0.5份')
+  assert.deepEqual(claimPublicFoodReview('account-A'), initial)
+  assert.equal(claimPublicFoodReview('account-B'), null)
+  assert.equal(claimPublicFoodReview('account-A'), null)
+  rememberPublicFood('白飯 150g', 'rice')
+  const replacement = claimPublicFoodReview('account-B')!
+  clearPublicFoodReview(initial)
+  assert.deepEqual(claimPublicFoodReview('account-B'), replacement)
+  clearPublicFoodReview(replacement)
+  assert.equal(claimPublicFoodReview('account-B'), null)
+  rememberPublicFood('白飯 150g', 'rice', 'already-signed-in-A')
+  assert.equal(claimPublicFoodReview('account-B'), null)
+  rememberPublicFood('白飯 150g', 'rice')
+  clearPublicFoodReview()
+  assert.equal(claimPublicFoodReview('account-C'), null)
 })
