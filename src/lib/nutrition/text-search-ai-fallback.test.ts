@@ -93,3 +93,22 @@ describe('search-v2 LEVEL 1 (resolveNutritionWithAiFallback) resolves 4 of the 5
     })
   }
 })
+
+describe('unmatched restaurant requests preserve the product in the server fallback', () => {
+  for (const [query, wrongName] of [
+    ['肯德基雞腿堡', '咔啦脆雞腿堡'],
+    ['星巴克大杯拿鐵', '中杯拿鐵'],
+    ['漢堡王雙層華堡', '早餐店漢堡'],
+  ]) {
+    it(query + ' rejects a different predicted product', async () => {
+      const result = await resolveNutritionWithAiFallback(query, {}, fakeEstimate({ canonical_name: wrongName }))
+      assert.equal(result.outcome, 'unresolved')
+      assert.equal(result.candidate, null)
+    })
+  }
+  it('can still offer an explicitly identified restaurant item as an estimate', async () => {
+    const result = await resolveNutritionWithAiFallback('星巴克大杯拿鐵', {}, fakeEstimate())
+    assert.equal(result.outcome, 'ai_fallback')
+    assert.equal(result.candidate?.name, '星巴克大杯拿鐵')
+  })
+})

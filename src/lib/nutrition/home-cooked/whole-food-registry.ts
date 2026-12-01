@@ -25,12 +25,26 @@ function normLabel(label: string): string {
     .toLowerCase()
 }
 
+// Prepared products cannot inherit the nutrition of a single ingredient in their name.
+export function packagedFoodForm(label: string): string | undefined {
+  return label.match(/蛋白粉|乳清|高蛋白飲|巧克力|水餃|鍋貼|布丁|便當|冰淇淋|冰棒|餅乾|三明治|果汁|奶昔|奶茶|奶酥|果醬|汁$/)?.[0]
+}
+
+function exactLabel(label: string): string {
+  return label.normalize('NFKC').replace(/\s+/g, '').toLowerCase()
+}
+
 /** Match AI-detected label to IngredientDB row */
 export function resolveWholeFoodLabel(rawLabel: string): {
   food: WholeFoodReference | null
   confidence: 'high' | 'medium' | 'low' | 'unmatched'
 } {
-  const norm = normLabel(rawLabel)
+  const exact = exactLabel(rawLabel)
+  const form = packagedFoodForm(exact)
+  const rawWeight = /生重|生肉|生魚片|^生(?=[鮭雞豬牛魚])|[（(]生(?:重|去皮|帶皮)?[）)]/.test(exact)
+  const cookedWeight = /熟重|^熟(?=[白糙鮭雞豬牛魚])|[（(]熟(?:重|去皮|帶皮)?[）)]/.test(exact)
+  const label = rawLabel.replace(/(?:生重|熟重)/g, '').replace(/^[熟生](?=[白糙鮭雞豬牛魚])/, '')
+  const norm = normLabel(label)
   if (!norm) return { food: null, confidence: 'unmatched' }
 
   for (const food of Object.values(SYNTHETIC_WHOLE_FOODS)) {
@@ -40,7 +54,16 @@ export function resolveWholeFoodLabel(rawLabel: string): {
     }
   }
 
-  for (const food of REGISTRY.values()) {
+  const eligible = [...REGISTRY.values()].filter(food =>
+    (!rawWeight || food.state?.startsWith('生')) && (!cookedWeight || food.state?.startsWith('熟'))
+  )
+  for (const food of eligible) {
+    if ([food.name_zh, ...food.aliases].some(alias => exactLabel(alias) === exact)) {
+      return { food, confidence: 'high' }
+    }
+  }
+
+  for (const food of eligible) {
     if (normLabel(food.name_zh) === norm) {
       return { food, confidence: 'high' }
     }
@@ -51,9 +74,10 @@ export function resolveWholeFoodLabel(rawLabel: string): {
     }
   }
 
+  if (form) return { food: null, confidence: 'unmatched' }
   let best: WholeFoodReference | null = null
   let bestLen = 0
-  for (const food of REGISTRY.values()) {
+  for (const food of eligible) {
     const candidates = [food.name_zh, ...food.aliases]
     for (const c of candidates) {
       const n = normLabel(c)

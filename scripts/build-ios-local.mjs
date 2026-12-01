@@ -8,14 +8,14 @@
  * Windows: if EPERM persists, run on Mac (recommended for TestFlight Build 16).
  */
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, renameSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { BUILD_MANIFEST, assetHashes, canonicalApiOrigin, readProductPolicy, validateIapEnvironment } from './lib/ios-release-policy.mjs'
 
 const root = join(import.meta.dirname, '..')
 const isWindows = process.platform === 'win32'
 const stagingRoot = join(root, '.ios-local-staging')
-const IAP_PRODUCT_ID = 'betterbit_pro_monthly'
-const IAP_ENTITLEMENT_ID = 'premium'
+const productPolicy = readProductPolicy(root)
 
 // The native app must always authenticate against the same Supabase project
 // as production web (betterbit.tw / betterbit.app), regardless of whatever
@@ -157,38 +157,22 @@ function failFastEnv() {
     process.exit(1)
   }
 
-  const iapEnabled = process.env.NEXT_PUBLIC_APPLE_IAP_ENABLED?.trim()
-  const revenueCatKey =
-    process.env.NEXT_PUBLIC_REVENUECAT_IOS_API_KEY?.trim()
-  const productId = process.env.NEXT_PUBLIC_APPLE_IAP_PRODUCT_ID?.trim()
-  const entitlementId =
-    process.env.NEXT_PUBLIC_APPLE_IAP_ENTITLEMENT_ID?.trim()
-  const iapErrors = []
-  if (iapEnabled !== 'true') {
-    iapErrors.push('NEXT_PUBLIC_APPLE_IAP_ENABLED must be true')
-  }
-  if (!revenueCatKey?.startsWith('appl_')) {
-    iapErrors.push('NEXT_PUBLIC_REVENUECAT_IOS_API_KEY must be present and use an appl_ public key')
-  }
-  if (productId !== IAP_PRODUCT_ID) {
-    iapErrors.push(`NEXT_PUBLIC_APPLE_IAP_PRODUCT_ID must equal ${IAP_PRODUCT_ID}`)
-  }
-  if (entitlementId !== IAP_ENTITLEMENT_ID) {
-    iapErrors.push(`NEXT_PUBLIC_APPLE_IAP_ENTITLEMENT_ID must equal ${IAP_ENTITLEMENT_ID}`)
-  }
+  const iapErrors = validateIapEnvironment(process.env, productPolicy.freeAccess)
   if (iapErrors.length > 0) {
     for (const error of iapErrors) {
       console.error(`[build:ios-local] ${error}.`)
     }
     process.exit(1)
   }
-  console.log('[build:ios-local] RevenueCat public config present and identifiers match.')
+  console.log(
+    productPolicy.freeAccess
+      ? '[build:ios-local] Free access enabled; purchase configuration is not required.'
+      : '[build:ios-local] RevenueCat public config present and identifiers match.'
+  )
 
   // Apex betterbit.app 308-redirects to www; WKWebView drops CORS redirects.
   // Bake in the canonical www host so native mutations don't hit the redirect.
-  const canonical = apiBase
-    .replace(/\/$/, '')
-    .replace(/^https:\/\/betterbit\.app/i, 'https://www.betterbit.app')
+  const canonical = canonicalApiOrigin(apiBase)
   if (canonical !== apiBase.replace(/\/$/, '')) {
     console.log(`[build:ios-local] normalized API base → ${canonical}`)
   }
@@ -262,6 +246,16 @@ try {
       console.error('[build:ios-local] Build succeeded but out/index.html missing.')
       process.exitCode = 1
     } else {
+      // Public, non-secret provenance copied into iOS by Capacitor sync. Preflight
+      // checks policy and every exported web asset against both copies.
+      writeFileSync(join(root, 'out', BUILD_MANIFEST), JSON.stringify({
+        schemaVersion: 1,
+        target: 'ios-local',
+        builtAt: new Date().toISOString(),
+        ...productPolicy,
+        apiOrigin: env.NEXT_PUBLIC_API_BASE_URL,
+        assets: assetHashes(join(root, 'out')),
+      }, null, 2) + '\n')
       console.log('[build:ios-local] OK — out/ generated.')
     }
   }

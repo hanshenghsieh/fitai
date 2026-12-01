@@ -3,7 +3,7 @@
   {"id":"mcd-bf-2","name":"咔啦豬肉滿福堡加蛋","store":"麥當勞","source":"chain","category":"breakfast","calories":480,"protein_g":22,"carbs_g":38,"fat_g":26,"price":75,"photo_url":"","description":"官方營養參考"},
   {"id":"mcd-bf-3","name":"麥香魚早餐套餐","store":"麥當勞","source":"chain","category":"breakfast","calories":450,"protein_g":20,"carbs_g":42,"fat_g":22,"price":99,"photo_url":"","description":"官方營養參考"},
   {"id":"mos-bf-1","name":"摩斯堡早餐套餐","store":"摩斯漢堡","source":"chain","category":"breakfast","calories":520,"protein_g":24,"carbs_g":48,"fat_g":24,"price":115,"photo_url":"","description":"官方營養參考"},
-  {"id":"mos-bf-2","name":"燒肉珍珠堡","store":"摩斯漢堡","source":"chain","category":"breakfast","calories":380,"protein_g":16,"carbs_g":35,"fat_g":18,"price":65,"photo_url":"","description":"官方營養參考"},
+  {"id":"mos-bf-2","name":"燒肉珍珠堡","store":"摩斯漢堡","source":"chain","category":"breakfast","calories":474.4,"protein_g":15,"carbs_g":63.6,"fat_g":17.8,"price":65,"photo_url":"","description":"台灣摩斯漢堡 · 燒肉珍珠堡 · 官方單點營養標示","nutrition_trace":{"source_type":"official","source_name":"台灣摩斯漢堡 單份商品營養標示","source_url":"https://www.mos.com.tw/menu/set_detail.aspx?id=M000973","verified_at":"2026-12-01T20:19:00.000Z","verification_count":1,"confidence":"A","last_reviewed":"2026-12-01T20:19:00.000Z","nutrition_conflict_status":"none"}},
   {"id":"sbux-bf-1","name":"茄香蔬食三明治","store":"星巴克","source":"chain","category":"breakfast","calories":320,"protein_g":12,"carbs_g":38,"fat_g":14,"price":95,"photo_url":"","description":"官方營養參考"},
   {"id":"sbux-bf-2","name":"雞肉沙拉三明治","store":"星巴克","source":"chain","category":"breakfast","calories":350,"protein_g":22,"carbs_g":32,"fat_g":14,"price":105,"photo_url":"","description":"官方營養參考"},
   {"id":"sub-bf-1","name":"火雞胸燕麥麵包三明治","store":"Subway","source":"chain","category":"breakfast","calories":280,"protein_g":20,"carbs_g":36,"fat_g":6,"price":85,"photo_url":"","description":"6吋、不加醬"},
@@ -12,8 +12,8 @@
   {"id":"dd-bf-1","name":"招牌炸雞排蛋餅","store":"丹丹漢堡","source":"chain","category":"breakfast","calories":520,"protein_g":24,"carbs_g":40,"fat_g":28,"price":80,"photo_url":"","description":"連鎖官方參考"},
   {"id":"hy-bf-1","name":"燒肉蛋餅套餐","store":"弘爺漢堡","source":"chain","category":"breakfast","calories":460,"protein_g":20,"carbs_g":42,"fat_g":22,"price":75,"photo_url":"","description":"連鎖官方參考"},
 
-  {"id":"mcd-ln-1","name":"大麥克","store":"麥當勞","source":"chain","category":"lunch","calories":550,"protein_g":26,"carbs_g":42,"fat_g":30,"price":115,"photo_url":"","description":"官方營養參考"},
-  {"id":"mcd-ln-2","name":"雙層牛肉吉士堡","store":"麥當勞","source":"chain","category":"lunch","calories":480,"protein_g":28,"carbs_g":35,"fat_g":26,"price":95,"photo_url":"","description":"官方營養參考"},
+  {"id":"mcd-ln-1","name":"大麥克","store":"麥當勞","source":"chain","category":"lunch","calories":503.17,"protein_g":26,"carbs_g":43,"fat_g":25,"price":115,"photo_url":"","description":"官方營養參考"},
+  {"id":"mcd-ln-2","name":"雙層牛肉吉士堡","store":"麥當勞","source":"chain","category":"lunch","calories":440.99,"protein_g":26,"carbs_g":31,"fat_g":24,"price":95,"photo_url":"","description":"官方營養參考"},
   {"id":"mcd-ln-3","name":"就醬好雞腿堡","store":"麥當勞","source":"chain","category":"lunch","calories":520,"protein_g":30,"carbs_g":38,"fat_g":24,"price":99,"photo_url":"","description":"官方營養參考"},
   {"id":"mcd-ln-4","name":"麥香雞套餐（中薯+飲）","store":"麥當勞","source":"chain","category":"lunch","calories":720,"protein_g":28,"carbs_g":78,"fat_g":32,"price":149,"photo_url":"","description":"官方營養參考"},
   {"id":"mcd-ln-5","name":"六塊麥克雞塊+中薯","store":"麥當勞","source":"chain","category":"lunch","calories":580,"protein_g":26,"carbs_g":52,"fat_g":30,"price":129,"photo_url":"","description":"官方營養參考"},
@@ -59,5 +59,5 @@
   {"id":"fp-dn-2","name":"蔬食咖哩飯","store":"覓食健康餐盒","source":"delivery","category":"dinner","calories":480,"protein_g":16,"carbs_g":68,"fat_g":14,"price":130,"photo_url":"","description":"foodpanda 可外送"},
   {"id":"ub-dn-1","name":"糖心蛋雞胸餐","store":"森度餐廚","source":"delivery","category":"dinner","calories":400,"protein_g":38,"carbs_g":32,"fat_g":12,"price":160,"photo_url":"","description":"Uber Eats 可外送"},
   {"id":"ub-dn-2","name":"舒肥雞胸+糙米餐盒","store":"野宴","source":"delivery","category":"dinner","calories":440,"protein_g":38,"carbs_g":36,"fat_g":12,"price":145,"photo_url":"","description":"Uber Eats 可外送"},
-  {"id":"mos-dn-1","name":"摩斯漢堡（單點）","store":"摩斯漢堡","source":"chain","category":"dinner","calories":380,"protein_g":18,"carbs_g":36,"fat_g":18,"price":75,"photo_url":"","description":"控制份量晚餐"}
+  {"id":"mos-dn-1","name":"摩斯漢堡（單點）","store":"摩斯漢堡","source":"chain","category":"dinner","calories":433.9,"protein_g":17.8,"carbs_g":38,"fat_g":23.5,"price":75,"photo_url":"","description":"台灣摩斯漢堡 · 摩斯漢堡 · 官方單點營養標示","nutrition_trace":{"source_type":"official","source_name":"台灣摩斯漢堡 單份商品營養標示","source_url":"https://www.mos.com.tw/menu/set_detail.aspx?id=M000203","verified_at":"2026-12-01T20:19:00.000Z","verification_count":1,"confidence":"A","last_reviewed":"2026-12-01T20:19:00.000Z","nutrition_conflict_status":"none"}}
 ]

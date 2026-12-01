@@ -50,7 +50,7 @@
       "brand_id": "kfc",
       "canonical_name": "肯德基",
       "file": "kfc.json",
-      "menu_count": 6
+      "menu_count": 8
     },
     {
       "brand_id": "louisa",
@@ -74,7 +74,7 @@
       "brand_id": "mos",
       "canonical_name": "摩斯漢堡",
       "file": "mos.json",
-      "menu_count": 5
+      "menu_count": 6
     },
     {
       "brand_id": "mrbrown",

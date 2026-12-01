@@ -1,6 +1,8 @@
 /** Canonical production origin — single source of truth for API/auth/billing redirects */
 export const PRODUCTION_APP_URL = 'https://betterbit.app'
 
+export const APP_STORE_URL = 'https://apps.apple.com/tw/app/id6783346916'
+
 /** Public marketing site domain — used for canonical URLs, sitemap, robots.txt, OG metadata */
 export const MARKETING_SITE_URL = 'https://betterbit.tw'
 

@@ -11,26 +11,47 @@ interface AnalyticsEventRow {
   event_name: string
   user_id: string | null
   taipei_date: string
-  properties: Record<string, unknown> | null
+  properties?: Record<string, unknown> | null
+}
+
+const PAGE_SIZE = 500
+
+async function readPages<Row extends { id: string }>(
+  fetchPage: (afterId: string | null) => PromiseLike<{ data: Row[] | null; error: unknown }>
+): Promise<Row[]> {
+  const rows: Row[] = []
+  let afterId: string | null = null
+  while (true) {
+    const { data, error } = await fetchPage(afterId)
+    if (error || !data) throw new Error('Dashboard data unavailable')
+    if (data.length === 0) return rows
+    const lastId: string = data[data.length - 1].id
+    if (!lastId || (afterId !== null && lastId <= afterId)) throw new Error('Dashboard data unavailable')
+    rows.push(...data)
+    afterId = lastId
+  }
 }
 
 async function fetchEventsInRange(
   supabase: SupabaseClient,
   eventNames: string[],
   fromDayKey: string,
-  toDayKey: string
+  toDayKey: string,
+  includeProperties = false
 ): Promise<AnalyticsEventRow[]> {
-  const { data, error } = await supabase
-    .from('analytics_events')
-    .select('event_name, user_id, taipei_date, properties')
-    .in('event_name', eventNames)
-    .gte('taipei_date', fromDayKey)
-    .lte('taipei_date', toDayKey)
-  if (error) {
-    console.error('[founder-dashboard] fetchEventsInRange failed', { message: error.message })
-    return []
-  }
-  return (data ?? []) as AnalyticsEventRow[]
+  return readPages<AnalyticsEventRow & { id: string }>(afterId => {
+    const table = supabase.from('analytics_events')
+    const selection = includeProperties
+      ? table.select('id, event_name, user_id, taipei_date, properties')
+      : table.select('id, event_name, user_id, taipei_date')
+    const query = selection
+      .in('event_name', eventNames)
+      .gte('taipei_date', fromDayKey)
+      .lte('taipei_date', toDayKey)
+      .order('id', { ascending: true })
+      .limit(PAGE_SIZE)
+    return afterId ? query.gt('id', afterId) : query
+  })
 }
 
 /** Distinct user_id count within a set of event rows — the same user logging 5 meals in one day counts once, not 5 times. Exported (pure, DB-agnostic) so it can be unit-tested directly. */
@@ -79,7 +100,8 @@ async function buildSnapshot(
       'subscription_started',
     ],
     fromDayKey,
-    toDayKey
+    toDayKey,
+    true
   )
 
   const signups = rows.filter(r => r.event_name === 'account_created').length
@@ -234,17 +256,13 @@ const MONTHLY_PRICE_TWD = 190
 const ANNUAL_PRICE_TWD_PER_MONTH = 990 / 12
 
 export async function getSubscriptionOverview(supabase: SupabaseClient): Promise<SubscriptionOverview> {
-  const { data, error } = await supabase
-    .from('subscriptions')
-    .select('billing_period, status')
-    .in('status', ['active', 'trialing'])
-
-  if (error) {
-    console.error('[founder-dashboard] getSubscriptionOverview failed', { message: error.message })
-    return { monthlyCount: 0, annualCount: 0, unknownCount: 0, mrrTwd: 0 }
-  }
-
-  const rows = (data ?? []) as { billing_period: string | null; status: string }[]
+  const rows = await readPages(afterId => {
+    const query = supabase.from('subscriptions').select('id, billing_period')
+      .in('status', ['active', 'trialing'])
+      .order('id', { ascending: true })
+      .limit(PAGE_SIZE)
+    return afterId ? query.gt('id', afterId) : query
+  })
   const monthlyCount = rows.filter(r => r.billing_period === 'monthly').length
   const annualCount = rows.filter(r => r.billing_period === 'annual').length
   const unknownCount = rows.length - monthlyCount - annualCount

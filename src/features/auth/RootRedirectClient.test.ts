@@ -22,6 +22,15 @@ describe('classifyRecoveryPath', () => {
     assert.equal(classifyRecoveryPath('/register'), 'public')
   })
 
+  it('recovers linked policy and help pages for signed-out users in the native shell', async () => {
+    for (const path of ['/terms', '/privacy', '/support', '/health-sources']) {
+      const result = await resolveRootNavigation({
+        path, search: '', isRoot: false, getSession: noSession, getOnboardingCompleted: notCompleted,
+      })
+      assert.deepEqual(result, { type: 'recover', to: path + '.html' })
+    }
+  })
+
   it('classifies protected app routes', () => {
     for (const p of ['/onboarding', '/dashboard', '/weekly-plan', '/weekly', '/progress', '/settings']) {
       assert.equal(classifyRecoveryPath(p), 'protected', `expected ${p} to be protected`)

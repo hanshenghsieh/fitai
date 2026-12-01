@@ -86,7 +86,8 @@ export function Row({ label, value, valueColor }: { label: string; value: React.
   )
 }
 
-function CoreHealthRows({ label, snapshot }: { label: string; snapshot: DashboardSnapshot }) {
+function CoreHealthRows({ label, snapshot }: { label: string; snapshot: DashboardSnapshot | undefined }) {
+  if (!snapshot) return <Row label={label} value={unavailable} />
   const perActiveUser = mealsPerActiveUser(snapshot)
   return (
     <>
@@ -99,7 +100,8 @@ function CoreHealthRows({ label, snapshot }: { label: string; snapshot: Dashboar
   )
 }
 
-function ProductCoreRows({ label, snapshot }: { label: string; snapshot: DashboardSnapshot }) {
+function ProductCoreRows({ label, snapshot }: { label: string; snapshot: DashboardSnapshot | undefined }) {
+  if (!snapshot) return <Row label={label} value={unavailable} />
   const worstFailureType = mostCommonFailureType(snapshot.photo)
   const failureLevel = errorCountAlert(snapshot.photo.failure)
   const resolutionLevel = photoResolutionRateAlert(snapshot.photo)
@@ -131,21 +133,43 @@ function ProductCoreRows({ label, snapshot }: { label: string; snapshot: Dashboa
   )
 }
 
+const unavailable = '暫時無法載入'
+
+async function readSection<T>(request: PromiseLike<T>): Promise<T | undefined> {
+  try {
+    return await request
+  } catch {
+    return undefined
+  }
+}
+
+function RetryNotice() {
+  return <p role="status">部分資料暫時無法載入。 <a href="/founder-dashboard">重新載入儀表板</a></p>
+}
+
 export default async function FounderDashboardPage() {
-  const supabase = createAdminClient()
+  let supabase: ReturnType<typeof createAdminClient>
+  try {
+    supabase = createAdminClient()
+  } catch {
+    return <main><h1>創辦人儀表板</h1><RetryNotice /></main>
+  }
 
   const [today, last7Days, funnel, retention, subscriptionOverview, releaseConfigRow] = await Promise.all([
-    getTodaySnapshot(supabase),
-    getLast7DaysSnapshot(supabase),
-    getFunnelCounts(supabase),
-    getRetentionCurve(supabase),
-    getSubscriptionOverview(supabase),
-    supabase
+    readSection(getTodaySnapshot(supabase)),
+    readSection(getLast7DaysSnapshot(supabase)),
+    readSection(getFunnelCounts(supabase)),
+    readSection(getRetentionCurve(supabase)),
+    readSection(getSubscriptionOverview(supabase)),
+    readSection(supabase
       .from('app_release_config')
       .select('latest_version, minimum_version, title, message, update_url, force_update, enabled')
       .eq('platform', 'ios')
       .maybeSingle()
-      .then(res => res.data),
+      .then(res => {
+        if (res.error) throw new Error('Dashboard data unavailable')
+        return res.data
+      })),
   ])
 
   const releaseConfigInitial: ReleaseConfigFormValue = releaseConfigRow ?? {
@@ -159,14 +183,15 @@ export default async function FounderDashboardPage() {
   }
 
   const warnings = collectDashboardWarnings({
-    funnel: funnel.stages,
-    photoToday: today.photo,
-    photoLast7Days: last7Days.photo,
+    funnel: funnel?.stages,
+    photoToday: today?.photo,
+    photoLast7Days: last7Days?.photo,
     retention,
     subscriptionOverview,
   })
 
-  const notYetEligibleNote = retention.filter(r => r.notYetEligibleCount > 0)
+  const notYetEligibleNote = retention?.filter(r => r.notYetEligibleCount > 0) ?? []
+  const partial = [today, last7Days, funnel, retention, subscriptionOverview, releaseConfigRow].includes(undefined)
   const dataQualityLevel = dataQualityAlert(warnings.length)
 
   return (
@@ -175,6 +200,8 @@ export default async function FounderDashboardPage() {
       <p style={{ fontSize: 13, color: '#888', marginBottom: 24 }}>
         每日區間採用 Asia/Taipei 日曆日計算。僅限管理員存取 — 權限規則與 /growth 相同。
       </p>
+
+      {partial && <RetryNotice />}
 
       {dataQualityLevel === 'danger' && (
         <section
@@ -196,8 +223,8 @@ export default async function FounderDashboardPage() {
       )}
 
       <Card title="核心健康度">
-        <CoreHealthRows label={`今日（DAU） (${today.dayKey})`} snapshot={today} />
-        <CoreHealthRows label={`過去 7 天（WAU） (${last7Days.dayKey})`} snapshot={last7Days} />
+        <CoreHealthRows label={today ? `今日（DAU） (${today.dayKey})` : '今日（DAU）'} snapshot={today} />
+        <CoreHealthRows label={last7Days ? `過去 7 天（WAU） (${last7Days.dayKey})` : '過去 7 天（WAU）'} snapshot={last7Days} />
       </Card>
 
       <Card title="產品核心（拍照 / AI 辨識）">
@@ -206,7 +233,7 @@ export default async function FounderDashboardPage() {
       </Card>
 
       <Card title="轉換漏斗（建立帳號世代，全部以建立帳號人數為分母）">
-        {funnel.stages.map(stage => (
+        {funnel ? funnel.stages.map(stage => (
           <Row
             key={stage.stage}
             label={FUNNEL_STAGE_LABELS_ZH[stage.stage]}
@@ -221,18 +248,18 @@ export default async function FounderDashboardPage() {
                 : undefined
             }
           />
-        ))}
+        )) : <p>{unavailable}</p>}
       </Card>
 
       <Card title="留存率（首次記錄餐點世代）">
-        {retention.map(r => (
+        {retention ? retention.map(r => (
           <Row
             key={r.offsetDays}
             label={`第 ${r.offsetDays} 天`}
             value={formatRetentionResultZh(r)}
             valueColor={KPI_ALERT_COLOR[retentionAlert(r, retentionDangerThreshold(r.offsetDays))]}
           />
-        ))}
+        )) : <p>{unavailable}</p>}
         {notYetEligibleNote.length > 0 && (
           <p style={{ fontSize: 12, color: '#888', marginTop: 8 }}>
             {notYetEligibleNote
@@ -243,31 +270,31 @@ export default async function FounderDashboardPage() {
       </Card>
 
       <Card title="訂閱 / 營收">
-        <Row label="今日開始試用數" value={today.trialsStarted} />
-        <Row label="過去 7 天開始試用數" value={last7Days.trialsStarted} />
-        <Row label="今日開始訂閱數（獨立用戶數）" value={today.subscriptionsStarted} />
-        <Row label="過去 7 天開始訂閱數（獨立用戶數）" value={last7Days.subscriptionsStarted} />
+        <Row label="今日開始試用數" value={today?.trialsStarted ?? unavailable} />
+        <Row label="過去 7 天開始試用數" value={last7Days?.trialsStarted ?? unavailable} />
+        <Row label="今日開始訂閱數（獨立用戶數）" value={today?.subscriptionsStarted ?? unavailable} />
+        <Row label="過去 7 天開始訂閱數（獨立用戶數）" value={last7Days?.subscriptionsStarted ?? unavailable} />
         <Row
           label="試用 → 付費轉換率（建立帳號世代內）"
-          value={funnel.trialToPaidPct != null ? `${funnel.trialToPaidPct}%` : '資料不足'}
-          valueColor={KPI_ALERT_COLOR[trialToPaidAlert(funnel.trialToPaidPct)]}
+          value={funnel?.trialToPaidPct != null ? `${funnel.trialToPaidPct}%` : funnel ? '資料不足' : unavailable}
+          valueColor={funnel && KPI_ALERT_COLOR[trialToPaidAlert(funnel.trialToPaidPct)]}
         />
-        <Row label="月訂閱" value={subscriptionOverview.monthlyCount} />
-        <Row label="年訂閱" value={subscriptionOverview.annualCount} />
-        <Row label="未知（遷移前／舊資料）" value={subscriptionOverview.unknownCount} />
-        <Row label="預估月經常性收入（新台幣）" value={`NT$${subscriptionOverview.mrrTwd.toLocaleString()}`} />
+        <Row label="月訂閱" value={subscriptionOverview?.monthlyCount ?? unavailable} />
+        <Row label="年訂閱" value={subscriptionOverview?.annualCount ?? unavailable} />
+        <Row label="未知（遷移前／舊資料）" value={subscriptionOverview?.unknownCount ?? unavailable} />
+        <Row label="預估月經常性收入（新台幣）" value={subscriptionOverview ? `NT$${subscriptionOverview.mrrTwd.toLocaleString()}` : unavailable} />
       </Card>
 
       <Card title="錯誤總覽（過去 24 小時）">
         <Row
           label="食物拍照失敗次數（今日）"
-          value={today.photo.failure}
-          valueColor={KPI_ALERT_COLOR[errorCountAlert(today.photo.failure)]}
+          value={today?.photo.failure ?? unavailable}
+          valueColor={today && KPI_ALERT_COLOR[errorCountAlert(today.photo.failure)]}
         />
         <Row
           label="食物拍照失敗次數（過去 7 天）"
-          value={last7Days.photo.failure}
-          valueColor={KPI_ALERT_COLOR[errorCountAlert(last7Days.photo.failure)]}
+          value={last7Days?.photo.failure ?? unavailable}
+          valueColor={last7Days && KPI_ALERT_COLOR[errorCountAlert(last7Days.photo.failure)]}
         />
         <p style={{ fontSize: 12, color: '#888', marginTop: 8 }}>
           總錯誤數／訂閱錯誤數／打卡儲存錯誤數是直接從 Sentry 讀取的 — 請設定
@@ -277,7 +304,7 @@ export default async function FounderDashboardPage() {
       </Card>
 
       <Card title="App 更新公告設定（iOS）">
-        <ReleaseConfigEditor initial={releaseConfigInitial} />
+        {releaseConfigRow === undefined ? <p>{unavailable}</p> : <ReleaseConfigEditor initial={releaseConfigInitial} />}
       </Card>
     </div>
   )

@@ -107,3 +107,15 @@ describe('Build 38 BUG 5 — CASE 5: mixed known + unknown items', () => {
     assert.equal(html.includes('待確認'), false)
   })
 })
+
+describe('displaying a meal the user already recorded', () => {
+  it('shows the stored meal without a recommendation reason or duplicate status', () => {
+    const meal = item({ name: '酪梨蛋吐司', store: '已記錄', calories: 420 })
+    const saved = renderToStaticMarkup(React.createElement(DiceMealPreview, { items: [meal], recorded: true }))
+    assert.match(saved, /酪梨蛋吐司/)
+    assert.match(saved, /420 kcal/)
+    assert.doesNotMatch(saved, /已記錄|推薦你吃這個/)
+    const suggested = renderToStaticMarkup(React.createElement(DiceMealPreview, { items: [meal] }))
+    assert.match(suggested, /推薦你吃這個/)
+  })
+})

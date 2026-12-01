@@ -3,15 +3,15 @@
 import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import BetterBitLogo from '@/components/brand/BetterBitLogo'
-
-const APP_STORE_URL = '#'
+import { APP_STORE_URL } from '@/lib/app-url'
 
 const NAV_LINKS = [
   { label: '首頁', href: '#hero' },
   { label: '功能介紹', href: '#features' },
   { label: '怎麼運作', href: '#how-it-works' },
-  { label: '方案價格', href: '#pricing' },
+  { label: '免費功能', href: '#pricing' },
   { label: '常見問題', href: '#faq' },
+  { label: '網頁版登入', href: '/login' },
 ] as const
 
 export default function SiteHeader() {

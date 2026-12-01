@@ -1,8 +1,12 @@
 import type { CommonFoodItem, FoodType, P0SeedRow, ServingOption } from './types'
 
+export function preserveFoodState(name: string): string {
+  return name.replace(/([^（(]+)[（(](生|熟|乾)(?:重)?[)）]/g, '$2$1')
+}
+
 /** P0 lookup normalizer — do NOT apply menu synonym collapsing (e.g. 雞排 ≠ 地瓜球). */
 export function normalizeP0Name(name: string): string {
-  return name
+  return preserveFoodState(name)
     .replace(/[（(].*?[)）]/g, '')
     .replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
     .replace(/[^\u4e00-\u9fffA-Za-z0-9+]/g, '')
@@ -21,7 +25,7 @@ function servingLabelsForType(foodType: FoodType): [string, string, string] {
   return ['小份', '一般', '大份']
 }
 
-export function buildServingOptions(row: P0SeedRow): ServingOption[] {
+export function buildServingOptions(row: Pick<P0SeedRow, 'foodType' | 'defaultUnit' | 'smallAmount' | 'normalAmount' | 'largeAmount'>): ServingOption[] {
   const unit = row.defaultUnit || 'g'
   const [smallLabel, normalLabel, largeLabel] = servingLabelsForType(row.foodType)
   return [

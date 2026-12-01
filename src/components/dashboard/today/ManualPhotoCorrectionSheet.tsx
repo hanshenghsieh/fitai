@@ -173,6 +173,7 @@ export default function ManualPhotoCorrectionSheet({
     () => homeDraft?.ingredients.filter(i => i.food_id != null) ?? [],
     [homeDraft]
   )
+  const missingIngredients = homeDraft?.ingredients.filter(line => !line.food_id).map(line => line.raw_label) ?? []
   const homePreview = useMemo(() => (homeDraft ? calculateHomeCookedMeal(homeDraft) : null), [homeDraft])
   const homeRoles = useMemo(
     () => new Set(homeWeightLines.map(inferIngredientRole)),
@@ -483,7 +484,9 @@ export default function ManualPhotoCorrectionSheet({
               {homeDraft && homeWeightLines.length > 0 ? (
                 <>
                   <p className="text-[14px] leading-relaxed" style={{ color: BB_V2.text.primary, fontWeight: 500 }}>
-                    Betterbit 已先幫你估一版，不確定的話直接儲存即可。
+                    {missingIngredients.length
+                      ? `尚未計入${missingIngredients.join('、')}。請在下方手動填寫整餐營養。`
+                      : '已依食材與份量估算，可調整後儲存。'}
                   </p>
                   <p className="text-[13px] leading-relaxed" style={{ color: BB_V2.text.secondary }}>
                     覺得飯比較多？只要按飯多一點。不用知道幾克，系統會自動換算。
@@ -502,7 +505,7 @@ export default function ManualPhotoCorrectionSheet({
                   {homePreview && !hasManualMacros ? (
                     <div className="rounded-2xl px-4 py-3" style={{ backgroundColor: BB_V2.bg.canvas }}>
                       <p className="text-[14px]" style={{ color: BB_V2.text.primary, fontWeight: 500 }}>
-                        估算約 {homePreview.calories} kcal
+                        {missingIngredients.length ? '已辨識食材小計' : '估算約'} {homePreview.calories} kcal
                       </p>
                       <p className="text-[12px] mt-1" style={{ color: BB_V2.text.secondary }}>
                         蛋白質 {homePreview.protein_g}g · 碳水 {homePreview.carbs_g}g · 脂肪 {homePreview.fat_g}g

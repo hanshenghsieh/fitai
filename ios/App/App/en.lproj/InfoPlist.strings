@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "BetterBit";
+"NSCameraUsageDescription" = "BetterBit uses the camera to photograph meals and scan product barcodes.";
+"NSPhotoLibraryUsageDescription" = "BetterBit uses your photo library so you can choose a meal photo.";
+"NSPhotoLibraryAddUsageDescription" = "BetterBit needs your permission to save photos to your library.";

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
@@ -19,21 +19,24 @@ import ProSubscriptionV2View from '@/components/betterbit-v2/ProSubscriptionV2Vi
 import ProPaymentSuccessV2View from '@/components/betterbit-v2/ProPaymentSuccessV2View'
 import ProActiveStatusV2View from '@/components/betterbit-v2/ProActiveStatusV2View'
 import { apiFetch } from '@/lib/api/client'
+import PremiumFreeScreen from '@/components/premium/PremiumFreeScreen'
+import { BETTERBIT_FREE_ACCESS } from '@/lib/free-access'
 
 interface Props {
   access: AccessStatus
 }
 
 type WebView = 'paywall' | 'success' | 'active'
+const subscribeToPlatform = () => () => {}
 
 export default function PremiumScreen({ access }: Props) {
-  const [hidePayments, setHidePayments] = useState(shouldHideExternalPaymentsClient())
-  const [showAppleIap, setShowAppleIap] = useState(shouldShowAppleIapClient())
+  if (BETTERBIT_FREE_ACCESS) return <PremiumFreeScreen />
+  return <PaidPremiumScreen access={access} />
+}
 
-  useEffect(() => {
-    setHidePayments(shouldHideExternalPaymentsClient())
-    setShowAppleIap(shouldShowAppleIapClient())
-  }, [])
+function PaidPremiumScreen({ access }: Props) {
+  const hidePayments = useSyncExternalStore(subscribeToPlatform, shouldHideExternalPaymentsClient, shouldHideExternalPaymentsClient)
+  const showAppleIap = useSyncExternalStore(subscribeToPlatform, shouldShowAppleIapClient, () => false)
   const surface = resolvePremiumPaymentSurface({
     showAppleIap,
     hideExternalPayments: hidePayments,
@@ -61,12 +64,13 @@ function PremiumStripeV2Screen({ access }: Props) {
   } | null>(null)
   const [loading, setLoading] = useState(true)
   const [subscribing, setSubscribing] = useState(false)
-  const [view, setView] = useState<WebView>('paywall')
+  const [viewOverride, setView] = useState<WebView | null>(null)
   const [purchasedPlan, setPurchasedPlan] = useState<ProPlanId>('yearly')
 
   const priceId = getStripePriceId()
   const stripeReady = !!priceId
   const isSubscribed = subscription?.status === 'active'
+  const view = viewOverride ?? (searchParams.get('subscribed') === '1' ? 'success' : isSubscribed ? 'active' : 'paywall')
   const renewalDate = formatProRenewalDate(subscription?.current_period_end)
 
   useEffect(() => {
@@ -78,19 +82,12 @@ function PremiumStripeV2Screen({ access }: Props) {
 
   useEffect(() => {
     if (searchParams.get('subscribed') === '1') {
-      setView('success')
       void apiFetch('/api/get-subscription')
         .then(r => (r.ok ? r.json() : null))
         .then(data => setSubscription(data?.subscription ?? null))
     }
     if (searchParams.get('canceled') === '1') toast.message('尚未完成付款。')
   }, [searchParams])
-
-  useEffect(() => {
-    if (loading || view === 'success') return
-    if (isSubscribed) setView('active')
-    else setView('paywall')
-  }, [loading, isSubscribed, view])
 
   async function handleSubscribe(plan: ProPlanId) {
     if (!stripeReady) {

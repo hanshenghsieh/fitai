@@ -55,7 +55,7 @@ export const NULL_MACROS: NutritionMacros = {
  * must not share a label implying the same thing. Omitted for every
  * non-estimated (official/onr/food_dna/...) candidate.
  */
-export type EstimateProvenance = 'ai_estimate' | 'compound_db_estimate'
+export type EstimateProvenance = 'ai_estimate' | 'compound_db_estimate' | 'generic_menu_estimate'
 
 export interface SearchV2Candidate {
   id: string
@@ -65,6 +65,8 @@ export interface SearchV2Candidate {
   nutrition_status: NutritionStatus
   nutrition_confidence: NutritionConfidence
   nutrition_source: string
+  nutrition_source_url?: string
+  serving_size?: string
   source_tier: SearchSourceTier
   match_score: number
   explanation: string

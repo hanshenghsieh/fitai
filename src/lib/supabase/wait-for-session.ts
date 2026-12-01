@@ -64,7 +64,9 @@ export async function waitForSession(
   for (let attempt = 0; attempt <= retries; attempt++) {
     const {
       data: { session },
+      error,
     } = await supabase.auth.getSession()
+    if (error) throw error
     if (session?.user) return session
     if (attempt < retries) {
       await new Promise(r => setTimeout(r, delayMs))

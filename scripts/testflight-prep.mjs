@@ -6,10 +6,12 @@
 import { execSync } from 'node:child_process'
 import { readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { canonicalApiOrigin, readProductPolicy, validateBuildNumber } from './lib/ios-release-policy.mjs'
 
 const root = join(import.meta.dirname, '..')
 const pbxproj = join(root, 'ios/App/App.xcodeproj/project.pbxproj')
-const EXPECTED_BUILD = process.env.IOS_BUILD_NUMBER?.trim() || '16'
+const EXPECTED_BUILD = process.env.IOS_BUILD_NUMBER?.trim()
+const productPolicy = readProductPolicy(root)
 
 function run(cmd, opts = {}) {
   console.log(`\n> ${cmd}`)
@@ -27,46 +29,22 @@ function checkFeatureFlag() {
 
 function checkIosBuildNumber() {
   const text = readFileSync(pbxproj, 'utf8')
-  const matches = [...text.matchAll(/CURRENT_PROJECT_VERSION = (\d+);/g)]
-  const versions = [...new Set(matches.map(m => m[1]))]
-  if (versions.length !== 1 || versions[0] !== EXPECTED_BUILD) {
-    console.error(`[FAIL] Expected CURRENT_PROJECT_VERSION = ${EXPECTED_BUILD}, got: ${versions.join(', ') || 'none'}`)
-    process.exit(1)
-  }
+  validateBuildNumber(text, EXPECTED_BUILD)
   console.log(`[OK] iOS CURRENT_PROJECT_VERSION = ${EXPECTED_BUILD}`)
 }
 
 function checkCapacitorServer() {
   const cfgPath = join(root, 'ios/App/App/capacitor.config.json')
   if (!existsSync(cfgPath)) {
-    console.warn('[WARN] capacitor.config.json not found yet — cap:sync will create it')
-    return
+    throw new Error('capacitor.config.json not found after cap sync')
   }
-  const cfg = readFileSync(cfgPath, 'utf8')
-  const isLocalHybrid = process.env.IOS_BUILD_TARGET?.trim() === 'local-hybrid'
-
-  if (isLocalHybrid) {
-    if (!cfg.includes('"webDir": "out"') && !cfg.includes('"webDir":"out"')) {
-      console.error('[FAIL] local-hybrid expects webDir "out" in capacitor.config.json')
-      process.exit(1)
-    }
-    if (/"url"\s*:\s*"https?:\/\//.test(cfg)) {
-      console.error('[FAIL] local-hybrid must NOT set server.url (remote wrapper)')
-      process.exit(1)
-    }
-    console.log('[OK] Capacitor local hybrid — webDir=out, no server.url')
-  } else {
-    if (cfg.includes('"webDir": "out"') || cfg.includes('"webDir":"out"')) {
-      console.warn('[WARN] webDir is out — Build 15 remote wrapper expects capacitor-www + server.url')
-    }
-    if (!cfg.includes('betterbit.app') && !/"url"\s*:/.test(cfg)) {
-      console.warn('[WARN] capacitor.config.json has no server.url — ensure this is intentional')
-    } else if (cfg.includes('betterbit.app')) {
-      console.log('[OK] Capacitor server → betterbit.app (Build 15 remote wrapper)')
-    }
+  const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'))
+  if (cfg.webDir !== 'out' || cfg.server?.url) {
+    throw new Error('local-hybrid requires webDir=out and no server.url')
   }
+  console.log('[OK] Capacitor local hybrid — webDir=out, no server.url')
 
-  if (!cfg.includes('PurchasesPlugin')) {
+  if (!cfg.packageClassList?.includes('PurchasesPlugin')) {
     console.error('[FAIL] capacitor.config.json missing PurchasesPlugin in packageClassList')
     console.error('       Run: npx cap sync ios — then archive again')
     process.exit(1)
@@ -75,35 +53,33 @@ function checkCapacitorServer() {
 }
 
 console.log('=== TestFlight prep ===\n')
-console.log(`IOS_BUILD_TARGET=${process.env.IOS_BUILD_TARGET ?? '(default remote wrapper)'}`)
+console.log(`Product policy: ${productPolicy.freeAccess ? 'free access' : 'paid access'}`)
+if (process.env.IOS_BUILD_TARGET && process.env.IOS_BUILD_TARGET !== 'local-hybrid') {
+  throw new Error('Release prep only supports local-hybrid; the historical remote-wrapper release path is retired')
+}
 
 checkFeatureFlag()
 checkIosBuildNumber()
-checkCapacitorServer()
-
-const isLocalHybrid = process.env.IOS_BUILD_TARGET?.trim() === 'local-hybrid'
 
 const buildEnv = {
   ...process.env,
+  IOS_BUILD_TARGET: 'local-hybrid',
+  NEXT_PUBLIC_API_BASE_URL: canonicalApiOrigin(process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_APP_URL),
   NEXT_PUBLIC_NUTRITION_ACCURACY_V1: process.env.NEXT_PUBLIC_NUTRITION_ACCURACY_V1 ?? 'false',
 }
 
+run('node --test scripts/tests/ios-release-policy.test.mjs')
 run('npm test')
-if (isLocalHybrid) {
-  if (!process.env.NEXT_PUBLIC_API_BASE_URL?.trim()) {
-    console.error('[FAIL] IOS_BUILD_TARGET=local-hybrid requires NEXT_PUBLIC_API_BASE_URL')
-    process.exit(1)
-  }
-  run('npm run build:ios-local', { env: buildEnv })
-} else {
-  run('npm run build', { env: buildEnv })
-}
-run('npm run cap:sync')
+run('npm run build:ios-local', { env: buildEnv })
+run('npm run cap:sync', { env: buildEnv })
+checkCapacitorServer()
+run('npm run preflight:ios-local', { env: buildEnv })
 
 console.log('\n=== Prep complete ===')
 console.log('Next (Mac + Xcode):')
-console.log('  bash scripts/testflight-archive-mac.sh')
+console.log(`  IOS_BUILD_NUMBER=${EXPECTED_BUILD} bash scripts/testflight-archive-mac.sh`)
 console.log('Or: open ios/App/App.xcodeproj → Product → Archive → Upload')
-console.log('\nVercel Production checklist:')
-console.log('  - NEXT_PUBLIC_APP_STORE_SAFE_MODE=true (hide Stripe for TestFlight)')
-console.log('  - NEXT_PUBLIC_NUTRITION_ACCURACY_V1=false or unset')
+console.log('\nThis prepares local assets only; Archive, signing, upload, runtime QA and submitting for review are still required.')
+if (productPolicy.freeAccess) {
+  console.log('Free app access does not prove historical Apple/Stripe renewals have stopped; verify those providers separately.')
+}

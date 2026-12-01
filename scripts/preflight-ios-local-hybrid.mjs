@@ -16,8 +16,10 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { basename, join, relative } from 'node:path'
+import { BUILD_MANIFEST, assetHashes, canonicalApiOrigin, readProductPolicy, validateBuildManifest, validateIapEnvironment, verifyAssetHashes } from './lib/ios-release-policy.mjs'
 
 const root = join(import.meta.dirname, '..')
+const productPolicy = readProductPolicy(root)
 const results = []
 const IAP_MONTHLY_PRODUCT_ID = 'betterbit_pro_monthly'
 const IAP_ANNUAL_PRODUCT_ID = 'Betterbit_pro_annual'
@@ -189,38 +191,23 @@ function checkCapacitorConfig() {
     fail('cap.json', `missing ${rel(jsonPath)} — run cap sync first`)
   }
 
-  const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL?.trim()
-  if (!apiBase) {
-    fail('cap.apiEnv', 'NEXT_PUBLIC_API_BASE_URL is required for local-hybrid builds')
-  } else if (!/^https:\/\/(www\.)?betterbit\.app/i.test(apiBase) && !/^https:\/\//.test(apiBase)) {
-    fail('cap.apiEnv', `NEXT_PUBLIC_API_BASE_URL must be https remote, got: ${apiBase}`)
-  } else {
+  try {
+    const apiBase = canonicalApiOrigin(process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_APP_URL)
     pass('cap.apiEnv', `NEXT_PUBLIC_API_BASE_URL=${apiBase}`)
+  } catch (error) {
+    fail('cap.apiEnv', error.message)
   }
 }
 
 function checkRevenueCatIap() {
   console.log('\n[1B] RevenueCat / Apple IAP')
-  const publicKey =
-    process.env.NEXT_PUBLIC_REVENUECAT_IOS_API_KEY?.trim()
-  const enabled = process.env.NEXT_PUBLIC_APPLE_IAP_ENABLED?.trim()
-  const productId =
-    process.env.NEXT_PUBLIC_APPLE_IAP_PRODUCT_ID?.trim()
-  const entitlementId =
-    process.env.NEXT_PUBLIC_APPLE_IAP_ENTITLEMENT_ID?.trim()
-
-  enabled === 'true'
-    ? pass('iap.enabled', 'Apple IAP enabled')
-    : fail('iap.enabled', 'NEXT_PUBLIC_APPLE_IAP_ENABLED must be true')
-  publicKey?.startsWith('appl_')
-    ? pass('iap.publicKey', 'RevenueCat iOS public key present')
-    : fail('iap.publicKey', 'RevenueCat iOS appl_ public key missing')
-  productId === IAP_MONTHLY_PRODUCT_ID
-    ? pass('iap.product', `public product id = ${IAP_MONTHLY_PRODUCT_ID}`)
-    : fail('iap.product', `public product id must equal ${IAP_MONTHLY_PRODUCT_ID}`)
-  entitlementId === IAP_ENTITLEMENT_ID
-    ? pass('iap.entitlement', `entitlement id = ${IAP_ENTITLEMENT_ID}`)
-    : fail('iap.entitlement', `entitlement id must equal ${IAP_ENTITLEMENT_ID}`)
+  const iapErrors = validateIapEnvironment(process.env, productPolicy.freeAccess)
+  for (const error of iapErrors) fail('iap.environment', error)
+  if (!iapErrors.length) {
+    pass('iap.environment', productPolicy.freeAccess
+      ? 'source policy is free; new-purchase configuration is not required'
+      : 'paid-release public IAP configuration validated')
+  }
 
   const packagePath = join(root, 'package.json')
   const packageJson = existsSync(packagePath)
@@ -249,6 +236,17 @@ function checkRevenueCatIap() {
     fail('iap.spm', 'RevenueCat PurchasesPlugin missing from iOS SPM')
   }
 
+  // Keep the native plugin for historical subscriber support. A free release
+  // must ship the free screen, not depend on a purchasable offering or SDK key.
+  if (productPolicy.freeAccess) {
+    for (const directory of ['out', 'ios/App/App/public']) {
+      bundleContains(join(root, directory, '_next'), 'Betterbit 免費使用')
+        ? pass('free.screen.' + directory, 'free access screen is present in the shipped JS')
+        : fail('free.screen.' + directory, 'free access screen missing; rebuild the free version')
+    }
+    return
+  }
+
   const iosJs = gatherText(
     [join(root, 'ios/App/App/public/_next')],
     ['.js']
@@ -272,6 +270,43 @@ function checkRevenueCatIap() {
   hasRevenueCatPublicKey
     ? pass('iap.bundle.publicKey', 'RevenueCat public key marker found in iOS bundle')
     : fail('iap.bundle.publicKey', 'RevenueCat public key marker missing from iOS bundle')
+}
+
+function checkBuildProvenance() {
+  console.log('\n[1C] Build policy and synchronized asset hashes')
+  const outDir = join(root, 'out')
+  const iosDir = join(root, 'ios/App/App/public')
+  const outManifest = join(outDir, BUILD_MANIFEST)
+  const iosManifest = join(iosDir, BUILD_MANIFEST)
+  if (!existsSync(outManifest) || !existsSync(iosManifest)) {
+    fail('build.manifest', 'build provenance missing; run build:ios-local and cap sync ios')
+    return
+  }
+  try {
+    const manifest = JSON.parse(readText(outManifest))
+    const errors = validateBuildManifest(manifest, {
+      ...productPolicy,
+      apiOrigin: canonicalApiOrigin(process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_APP_URL),
+    })
+    if (errors.length) {
+      for (const error of errors) fail('build.policy', error)
+      return
+    }
+    pass('build.policy', `bundle matches source policy (${productPolicy.freeAccess ? 'free' : 'paid'}) and API origin`)
+    if (fileHash(outManifest) !== fileHash(iosManifest)) {
+      fail('build.manifest.synced', 'out and iOS build manifests differ; run cap sync ios')
+    } else {
+      pass('build.manifest.synced', 'iOS build provenance matches out')
+    }
+    for (const [label, directory, allowAdditional] of [['out', outDir, false], ['ios', iosDir, true]]) {
+      const changed = verifyAssetHashes(manifest.assets, assetHashes(directory), { allowAdditional })
+      changed.length
+        ? fail('build.assets.' + label, `${changed.length} missing/changed assets: ${changed.slice(0, 5).join(', ')}`)
+        : pass('build.assets.' + label, `${Object.keys(manifest.assets).length} exported web assets verified`)
+    }
+  } catch (error) {
+    fail('build.manifest', error.message)
+  }
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -704,6 +739,7 @@ async function main() {
 
   checkCapacitorConfig()
   checkRevenueCatIap()
+  checkBuildProvenance()
   checkBundles()
   checkSwift()
   await checkSplashAndIcon()
@@ -713,7 +749,7 @@ async function main() {
 
   const ok = summarize(nav)
   if (!ok) process.exit(1)
-  console.log('[OK] Preflight passed — safe to zip / archive')
+  console.log('[OK] Static preflight passed. Native build, signing, runtime QA and App Store review remain separate release gates.')
 }
 
 main().catch((err) => {

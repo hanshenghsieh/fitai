@@ -1,11 +1,12 @@
+import { NextResponse } from 'next/server'
 import { format, startOfWeek } from 'date-fns'
 import { createServiceClient } from '@/lib/supabase/server'
 import { triggerPlanRegeneration } from '@/lib/plan-regen'
+import { isAuthorizedCronRequest } from '@/lib/api/cron-auth'
 
 // Called by Vercel Cron every Monday — regen plans for all onboarded users
 export async function GET(request: Request) {
-  const authHeader = request.headers.get('authorization')
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!isAuthorizedCronRequest(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

@@ -1,6 +1,6 @@
 import type { FoodLogEntry } from '@/lib/banks/types'
 import { getP0FoodById } from './catalog'
-import { defaultFoodRecordDraft } from './calculate'
+import { foodRecordDraftForQuery } from './portion-from-query'
 import { resolveP0FoodByLabel } from './resolve-p0-food'
 import type { FoodRecordDraft } from './types'
 
@@ -9,7 +9,7 @@ export function foodRecordDraftFromLog(log: FoodLogEntry): FoodRecordDraft | nul
   if (meta) return { ...meta }
 
   const item = resolveFoodItemForLog(log)
-  if (item) return defaultFoodRecordDraft(item)
+  if (item) return foodRecordDraftForQuery(item, log.user_input_label || log.display_label || log.name)
 
   return null
 }

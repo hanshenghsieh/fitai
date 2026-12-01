@@ -27,7 +27,13 @@ export function calculateIngredientPortion(input: {
   unit: PortionUnit
 }): IngredientPortionResult {
   const { food, amount, unit } = input
-  const grams = amountToGrams(amount, unit, food)
+  const grossGrams = amountToGrams(amount, unit, food)
+  // Build 38 BUG 2 — a reported amount for a bone-in food (排骨 etc.) is the
+  // as-served/gross weight, not pure edible meat. calories_per_100 etc. are
+  // per 100g of edible meat (this DB's normal convention) — scale the gram
+  // amount down by edible_fraction before applying them, so "150g排骨"
+  // isn't priced as if it were 150g of boneless meat.
+  const grams = food.edible_fraction != null ? grossGrams * food.edible_fraction : grossGrams
   const factor = grams / 100
 
   return {
@@ -94,7 +100,7 @@ export function calculateHomeCookedMeal(draft: HomeCookedMealDraft): HomeCookedM
 }
 
 export function isHomeCookedDraftComplete(draft: HomeCookedMealDraft): boolean {
-  const matched = draft.ingredients.filter(i => i.food_id != null)
-  if (matched.length === 0) return false
-  return matched.some(i => i.amount != null && i.amount > 0)
+  return draft.ingredients.length > 0 && draft.ingredients.every(
+    line => line.food_id != null && line.amount != null && Number.isFinite(line.amount) && line.amount > 0
+  )
 }

@@ -33,11 +33,15 @@ interface FakeSubscriptionRow {
 function createFakeSupabase(tables: {
   analytics_events: FakeEventRow[]
   subscriptions: FakeSubscriptionRow[]
-}): SupabaseClient {
+}, serverLimit = 2): SupabaseClient {
   const fake = {
     from(table: 'analytics_events' | 'subscriptions') {
-      const rows: Record<string, unknown>[] = tables[table] as unknown as Record<string, unknown>[]
+      const rows: Record<string, unknown>[] = tables[table].map((row, index) => ({
+        ...row, id: String(index + 1).padStart(8, '0'),
+      }))
       const state: {
+        afterId?: string
+        limit?: number
         inField?: string
         inValues?: string[]
         gteField?: string
@@ -46,6 +50,20 @@ function createFakeSupabase(tables: {
         lteValue?: string
       } = {}
       const builder = {
+        gt(field: string, id: string) {
+          assert.equal(field, 'id')
+          state.afterId = id
+          return builder
+        },
+        order(field: string, options: { ascending: boolean }) {
+          assert.equal(field, 'id')
+          assert.equal(options.ascending, true)
+          return builder
+        },
+        limit(count: number) {
+          state.limit = count
+          return builder
+        },
         select() {
           return builder
         },
@@ -81,7 +99,9 @@ function createFakeSupabase(tables: {
             const field = state.lteField
             result = result.filter(r => (r[field] as string) <= value)
           }
-          resolve({ data: result, error: null })
+          // The server can cap pages below the requested limit.
+          if (state.afterId) result = result.filter(row => String(row.id) > state.afterId!)
+          resolve({ data: result.slice(0, Math.min(serverLimit, state.limit ?? Infinity)), error: null })
         },
       }
       return builder
@@ -188,6 +208,24 @@ const boundarySupabase = createFakeSupabase({
 })
 
 describe('Deterministic invariant probe — real queries.ts I/O layer', () => {
+  it('includes later pages above 1,000 rows and deduplicates active loggers across pages', async () => {
+    const many = createFakeSupabase({
+      analytics_events: Array.from({ length: 1005 }, (_, index) => ({
+        event_name: 'meal_log_succeeded',
+        user_id: 'user-' + (index % 1003),
+        taipei_date: '2026-08-17',
+        properties: null,
+      })),
+      subscriptions: Array.from({ length: 1001 }, () => ({ billing_period: 'monthly', status: 'active' })),
+    }, 200)
+    const snapshot = await getTodaySnapshot(many, NOW)
+    assert.equal(snapshot.mealsLogged, 1005)
+    assert.equal(snapshot.activeFoodLoggers, 1003)
+    const billing = await getSubscriptionOverview(many)
+    assert.equal(billing.monthlyCount, 1001)
+    assert.equal(billing.mrrTwd, 1001 * 190)
+  })
+
   it('invariant 1+2+3(funnel): every stage denominator is the accountCreated cohort, cohort-intersected, and reproduces the exact previously-reported bug numbers as correct percentages', async () => {
     const { stages, trialToPaidPct } = await getFunnelCounts(supabase, NOW)
     const byStage = Object.fromEntries(stages.map(s => [s.stage, s]))

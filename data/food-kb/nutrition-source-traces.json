@@ -3,23 +3,23 @@
   "policy": "nutrition_source_trace",
   "stats": {
     "total": 6400,
-    "explicit_trace": 0,
-    "inferred_trace": 6400,
-    "with_provenance": 1103,
+    "explicit_trace": 8,
+    "inferred_trace": 6392,
+    "with_provenance": 1105,
     "by_source_type": {
-      "official": 140,
+      "official": 153,
       "usda": 0,
       "mohw": 0,
       "food_dna": 0,
-      "brand": 963,
-      "estimated": 5247,
+      "brand": 957,
+      "estimated": 5240,
       "unknown": 50
     },
     "by_confidence": {
-      "A": 229,
+      "A": 241,
       "B": 23,
       "C": 9,
-      "D": 6139
+      "D": 6127
     }
   },
   "traces": {
@@ -441,11 +441,13 @@
     },
     "mos-bf-2": {
       "source_type": "official",
-      "source_name": "摩斯漢堡 官方營養標示",
-      "verified_at": null,
+      "source_name": "台灣摩斯漢堡 單份商品營養標示",
+      "verified_at": "2026-12-01T20:19:00.000Z",
       "verification_count": 1,
       "confidence": "A",
-      "last_reviewed": null
+      "last_reviewed": "2026-12-01T20:19:00.000Z",
+      "source_url": "https://www.mos.com.tw/menu/set_detail.aspx?id=M000973",
+      "nutrition_conflict_status": "none"
     },
     "sbux-bf-1": {
       "source_type": "official",
@@ -872,12 +874,14 @@
       "last_reviewed": null
     },
     "mos-dn-1": {
-      "source_type": "brand",
-      "source_name": "摩斯漢堡 品牌公開資料",
-      "verified_at": null,
+      "source_type": "official",
+      "source_name": "台灣摩斯漢堡 單份商品營養標示",
+      "verified_at": "2026-12-01T20:19:00.000Z",
       "verification_count": 1,
       "confidence": "A",
-      "last_reviewed": null
+      "last_reviewed": "2026-12-01T20:19:00.000Z",
+      "source_url": "https://www.mos.com.tw/menu/set_detail.aspx?id=M000203",
+      "nutrition_conflict_status": "none"
     },
     "三商巧福-肉燥飯套餐": {
       "source_type": "official",
@@ -2849,19 +2853,23 @@
     },
     "摩斯漢堡-熱狗堡": {
       "source_type": "official",
-      "source_name": "摩斯漢堡 官方營養標示",
-      "verified_at": null,
+      "source_name": "台灣摩斯漢堡 單份商品營養標示",
+      "verified_at": "2026-12-01T20:19:00.000Z",
       "verification_count": 1,
       "confidence": "A",
-      "last_reviewed": null
+      "last_reviewed": "2026-12-01T20:19:00.000Z",
+      "source_url": "https://www.mos.com.tw/menu/set_detail.aspx?id=M000035",
+      "nutrition_conflict_status": "none"
     },
     "摩斯漢堡-摩斯吉士漢堡": {
       "source_type": "official",
-      "source_name": "摩斯漢堡 官方營養標示",
-      "verified_at": null,
+      "source_name": "台灣摩斯漢堡 單份商品營養標示",
+      "verified_at": "2026-12-01T20:19:00.000Z",
       "verification_count": 1,
       "confidence": "A",
-      "last_reviewed": null
+      "last_reviewed": "2026-12-01T20:19:00.000Z",
+      "source_url": "https://www.mos.com.tw/menu/set_detail.aspx?id=M000202",
+      "nutrition_conflict_status": "none"
     },
     "摩斯漢堡-辣味雞腿堡": {
       "source_type": "official",
@@ -7504,20 +7512,24 @@
       "last_reviewed": null
     },
     "摩斯漢堡-摩斯漢堡": {
-      "source_type": "brand",
-      "source_name": "摩斯漢堡 品牌公開資料",
-      "verified_at": null,
+      "source_type": "official",
+      "source_name": "台灣摩斯漢堡 單份商品營養標示",
+      "verified_at": "2026-12-01T20:19:00.000Z",
       "verification_count": 1,
-      "confidence": "D",
-      "last_reviewed": null
+      "confidence": "A",
+      "last_reviewed": "2026-12-01T20:19:00.000Z",
+      "source_url": "https://www.mos.com.tw/menu/set_detail.aspx?id=M000203",
+      "nutrition_conflict_status": "none"
     },
     "摩斯漢堡-摩斯吉士": {
-      "source_type": "brand",
-      "source_name": "摩斯漢堡 品牌公開資料",
-      "verified_at": null,
+      "source_type": "official",
+      "source_name": "台灣摩斯漢堡 單份商品營養標示",
+      "verified_at": "2026-12-01T20:19:00.000Z",
       "verification_count": 1,
-      "confidence": "D",
-      "last_reviewed": null
+      "confidence": "A",
+      "last_reviewed": "2026-12-01T20:19:00.000Z",
+      "source_url": "https://www.mos.com.tw/menu/set_detail.aspx?id=M000202",
+      "nutrition_conflict_status": "none"
     },
     "摩斯漢堡-辣味雞腿": {
       "source_type": "brand",
@@ -7544,28 +7556,31 @@
       "last_reviewed": null
     },
     "麥當勞-麥香雞": {
-      "source_type": "brand",
-      "source_name": "麥當勞 品牌公開資料",
-      "verified_at": null,
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
       "verification_count": 1,
-      "confidence": "D",
-      "last_reviewed": null
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/mcchicken.html"
     },
     "麥當勞-勁辣雞腿堡": {
-      "source_type": "brand",
-      "source_name": "麥當勞 品牌公開資料",
-      "verified_at": null,
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
       "verification_count": 1,
-      "confidence": "D",
-      "last_reviewed": null
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/spicy-chicken-filet-burger.html"
     },
     "麥當勞-大麥克": {
-      "source_type": "brand",
-      "source_name": "麥當勞 品牌公開資料",
-      "verified_at": null,
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
       "verification_count": 1,
-      "confidence": "D",
-      "last_reviewed": null
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/big-mac.html"
     },
     "麥當勞-雙層吉士堡": {
       "source_type": "brand",
@@ -29400,20 +29415,22 @@
       "last_reviewed": null
     },
     "mcdonalds-大麥克": {
-      "source_type": "estimated",
-      "source_name": "估計營養（待交叉驗證）",
-      "verified_at": null,
-      "verification_count": 0,
-      "confidence": "D",
-      "last_reviewed": null
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
+      "verification_count": 1,
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/big-mac.html"
     },
     "mcdonalds-雙層牛肉吉士堡": {
-      "source_type": "estimated",
-      "source_name": "估計營養（待交叉驗證）",
-      "verified_at": null,
-      "verification_count": 0,
-      "confidence": "D",
-      "last_reviewed": null
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
+      "verification_count": 1,
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/double-cheese-burger.html"
     },
     "mcdonalds-就醬好雞腿堡": {
       "source_type": "estimated",
@@ -29424,28 +29441,31 @@
       "last_reviewed": null
     },
     "mcdonalds-麥香雞": {
-      "source_type": "estimated",
-      "source_name": "估計營養（待交叉驗證）",
-      "verified_at": null,
-      "verification_count": 0,
-      "confidence": "D",
-      "last_reviewed": null
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
+      "verification_count": 1,
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/mcchicken.html"
     },
     "mcdonalds-麥香魚": {
-      "source_type": "estimated",
-      "source_name": "估計營養（待交叉驗證）",
-      "verified_at": null,
-      "verification_count": 0,
-      "confidence": "D",
-      "last_reviewed": null
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
+      "verification_count": 1,
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/filet-o-fish.html"
     },
     "mcdonalds-勁辣雞腿堡": {
-      "source_type": "estimated",
-      "source_name": "估計營養（待交叉驗證）",
-      "verified_at": null,
-      "verification_count": 0,
-      "confidence": "D",
-      "last_reviewed": null
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
+      "verification_count": 1,
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/spicy-chicken-filet-burger.html"
     },
     "mcdonalds-麥克雞塊-6塊": {
       "source_type": "estimated",
@@ -30240,12 +30260,14 @@
       "last_reviewed": null
     },
     "mos-摩斯漢堡": {
-      "source_type": "estimated",
-      "source_name": "估計營養（待交叉驗證）",
-      "verified_at": null,
-      "verification_count": 0,
-      "confidence": "D",
-      "last_reviewed": null
+      "source_type": "official",
+      "source_name": "台灣摩斯漢堡 單份商品營養標示",
+      "verified_at": "2026-12-01T20:19:00.000Z",
+      "verification_count": 1,
+      "confidence": "A",
+      "last_reviewed": "2026-12-01T20:19:00.000Z",
+      "source_url": "https://www.mos.com.tw/menu/set_detail.aspx?id=M000203",
+      "nutrition_conflict_status": "none"
     },
     "mos-摩斯雞腿堡": {
       "source_type": "estimated",
@@ -30264,12 +30286,14 @@
       "last_reviewed": null
     },
     "mos-燒肉珍珠堡": {
-      "source_type": "estimated",
-      "source_name": "估計營養（待交叉驗證）",
-      "verified_at": null,
-      "verification_count": 0,
-      "confidence": "D",
-      "last_reviewed": null
+      "source_type": "official",
+      "source_name": "台灣摩斯漢堡 單份商品營養標示",
+      "verified_at": "2026-12-01T20:19:00.000Z",
+      "verification_count": 1,
+      "confidence": "A",
+      "last_reviewed": "2026-12-01T20:19:00.000Z",
+      "source_url": "https://www.mos.com.tw/menu/set_detail.aspx?id=M000973",
+      "nutrition_conflict_status": "none"
     },
     "mos-摩斯漢堡早餐套餐": {
       "source_type": "estimated",

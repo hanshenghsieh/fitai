@@ -126,14 +126,14 @@ describe('Build 38 BUG 4 — dish-first client-side naming rule', () => {
 
 describe('Build 38 BUG 4 — first-pass photo quality', () => {
   it('IMG1: first-pass max edge raised from the old 512px default, still well inside existing payload caps', () => {
-    assert.equal(NATIVE_PHOTO_MAX_EDGE, 1024)
+    assert.equal(NATIVE_PHOTO_MAX_EDGE, 1280)
     assert.ok(NATIVE_PHOTO_JPEG_QUALITY >= 0.75)
   })
 
   it('IMG2: a normal phone photo resolution is not crushed to 512px on the first pass', () => {
     // Typical iPhone photo — long edge far bigger than either candidate max edge.
     const dims = scaledDimensions(3024, 4032, NATIVE_PHOTO_MAX_EDGE)
-    assert.equal(Math.max(dims.width, dims.height), 1024)
+    assert.equal(Math.max(dims.width, dims.height), 1280)
     assert.notEqual(Math.max(dims.width, dims.height), 512)
   })
 

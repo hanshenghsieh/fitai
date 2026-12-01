@@ -5,6 +5,7 @@ import {
   resolveDishByLabel,
 } from '@/lib/recommendation/dish-first/catalog'
 import { resolveP0FoodByLabel } from '@/lib/nutrition/p0-common-foods/resolve-p0-food'
+import { readFoodQuantity } from './food-quantity'
 import type {
   CommonFoodItem,
   FoodRecordDraft,
@@ -505,9 +506,10 @@ function genericByType(name: string, foodType: FoodType): CommonFoodItem {
     category: '自訂估算',
     foodType,
     sourceType: 'user_custom',
-    aliases: [name],
+    aliases: [readFoodQuantity(name)?.name || name],
     tags: [],
     servingModel: foodType === 'meal' ? 'whole_meal' : foodType === 'drink' ? 'volume' : 'weight',
+    estimationAssumption: '依同類食物的平均值粗估。若有包裝標示，可以手動輸入營養素。',
     defaultServing: { amount: normal, unit: profile.unit },
     servingOptions: [
       { label: labels[0]!, amount: small, unit: profile.unit },
@@ -552,9 +554,8 @@ export function createEstimatedFoodItem(
     if (canonical && canonical.foodType === foodType) {
       return {
         ...canonical,
-        id: `user-custom-${Date.now()}`,
         name: trimmed,
-        sourceType: 'user_custom',
+        canonicalName: canonical.name,
       }
     }
     return genericByType(trimmed, foodType)
@@ -579,7 +580,7 @@ export function createEstimatedFoodItem(
     foodType: 'meal',
     sourceType: effectiveClassification.selectedMetadata?.sourceType ?? 'user_custom',
     aliases: [
-      trimmed,
+      readFoodQuantity(trimmed)?.name || trimmed,
       ...(effectiveClassification.selectedMetadata?.aliases ?? []),
     ],
     tags: [profile.family],

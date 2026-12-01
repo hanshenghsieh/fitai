@@ -7,6 +7,7 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { isAnalyticsEventName, type AnalyticsEventInput } from '@/lib/analytics/events'
 import { recordFirstMealLoggedOnce, trackServer } from '@/lib/analytics/track-server'
 import { captureError } from '@/lib/observability/capture-error'
+import { BETTERBIT_FREE_ACCESS } from '@/lib/free-access'
 
 export async function OPTIONS(request: NextRequest) {
   return handleCorsOptions(request)
@@ -22,6 +23,12 @@ export async function POST(request: NextRequest) {
 
   if (!isAnalyticsEventName(body?.name)) {
     return jsonWithCors({ error: 'Unknown event name' }, request, { status: 400 })
+  }
+
+  // Older installed apps can still emit this event. Acknowledge it without
+  // creating a new trial record; historical event names/data remain readable.
+  if (BETTERBIT_FREE_ACCESS && body.name === 'trial_started') {
+    return jsonWithCors({ received: true, ignored: true, code: 'PRODUCT_IS_FREE' }, request)
   }
 
   const platform = typeof body?.platform === 'string' ? body.platform : undefined

@@ -29,12 +29,14 @@ describe('apple-iap-client', () => {
     assert.doesNotThrow(() => resetAppleIapConfiguration())
   })
 
-  it('humanizes RevenueCat ASC product fetch errors on server guard', async () => {
+  it('rejects new purchases while free before reading packages or calling native steps', async () => {
     resetAppleIapConfiguration()
+    let steps = 0
     await assert.rejects(
-      () => purchaseAppleIap('user-1', {} as never),
-      /訂閱尚未開放|瀏覽器|付款模組/
+      () => purchaseAppleIap('user-1', {} as never, () => { steps += 1 }),
+      /免費使用.*停止新的訂閱購買/
     )
+    assert.equal(steps, 0)
   })
 
   it('accepts monthly and case-sensitive annual products for premium entitlement', () => {

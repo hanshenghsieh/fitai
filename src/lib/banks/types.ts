@@ -93,6 +93,9 @@ export interface FoodLogEntry {
   protein_g: number | null
   carbs_g?: number
   fat_g?: number
+  fiber_g?: number
+  sugar_g?: number
+  sodium_mg?: number
   confidence?: 'high' | 'medium' | 'low'
   slot?: import('@/lib/food-slots').FoodSlot
   logged_at: string
@@ -125,6 +128,8 @@ export interface FoodLogEntry {
     user_confirmed: boolean
     portion_adjustments: Record<string, unknown>
     candidate_label: string
+    source_url?: string
+    serving_size?: string
   }
   /** Weight-based home-cooked decomposition */
   home_cooked_meta?: import('@/lib/nutrition/home-cooked/types').HomeCookedMeta

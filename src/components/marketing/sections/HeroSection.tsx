@@ -1,10 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { Star } from 'lucide-react'
+import Link from 'next/link'
+import { APP_STORE_URL } from '@/lib/app-url'
 import PhoneMockup from '../ui/PhoneMockup'
-
-const APP_STORE_URL = '#'
 
 type ActivePhone = 'left' | 'right' | null
 
@@ -26,24 +25,18 @@ export default function HeroSection() {
             並告訴你今天接下來怎麼吃。
           </p>
 
-          <div className="mt-10 flex flex-col items-center gap-4 lg:items-start">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 lg:justify-start">
             <a
               href={APP_STORE_URL}
               className="rounded-full bg-[#76b69a] px-10 py-[1.15rem] text-base font-semibold text-white shadow-[0_16px_32px_-8px_rgba(118,182,154,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-[0_20px_40px_-8px_rgba(118,182,154,0.6)]"
             >
               App Store 下載
             </a>
-            <p className="text-sm text-gray-400">14 天免費試用．隨時可取消</p>
+            <Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-[#426e59] underline underline-offset-4">
+              使用網頁版
+            </Link>
           </div>
-
-          <div className="mt-10 flex items-center justify-center gap-2 lg:justify-start">
-            <div className="flex text-[#76b69a]">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} size={18} fill="currentColor" strokeWidth={0} />
-              ))}
-            </div>
-            <span className="text-sm text-gray-500">4.8．來自 1,200+ 用戶評價</span>
-          </div>
+          <p className="mt-4 text-sm text-gray-600">全部功能免費．不需訂閱</p>
         </div>
 
         <div className="relative flex items-center justify-center lg:justify-end">

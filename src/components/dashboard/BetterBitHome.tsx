@@ -1075,6 +1075,7 @@ export default function BetterBitHome({
   return (
     <>
       <TodayV2Dashboard
+        nutritionDate={trackedDayKey}
         caloriesLogged={intakeSummary.caloriesLogged}
         caloriesTarget={intakeSummary.caloriesTarget}
         proteinLogged={intakeSummary.proteinLogged}
@@ -1092,6 +1093,10 @@ export default function BetterBitHome({
         day1Guide={
           showDay1Guide && onDashboard ? (
             <Day1GuideBanner
+              hasLoggedMeal={displayFoodLogs.length > 0}
+              captureBusy={mealUiState.rolling || mealUiState.confirming}
+              onPhotoLog={() => dispatchOpenPhotoSheet()}
+              onTextLog={() => dispatchOpenTextLogSheet()}
               onDismiss={() => {
                 dismissDay1Guide()
                 setShowDay1Guide(false)

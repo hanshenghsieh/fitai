@@ -11,6 +11,8 @@ import type {
   SearchV2Context,
   SearchV2Outcome,
 } from '@/lib/nutrition/search-v2/types'
+import { photoMenuOutcome } from './photo-menu-reference'
+export { applyReviewedPhotoProduct } from './photo-menu-reference'
 import { NULL_MACROS } from '@/lib/nutrition/search-v2/types'
 import { searchNutritionV2Client as searchNutritionV2, finalizeClarification } from '@/lib/nutrition/search-v2/search-client'
 import {
@@ -22,6 +24,7 @@ import { explainConfidence } from '@/lib/nutrition/search-v2/confidence'
 import { buildPhotoVisualParse, type PhotoVisualParse } from '@/lib/nutrition/photo-visual-parse'
 import { collectClientCandidates } from '@/lib/nutrition/search-v2/matcher-core'
 import { compoundMealCandidateFromLabel } from '@/lib/nutrition/search-v2/compound-meal-candidate'
+import type { CategoryConfidence } from '@/lib/nutrition/food-category-guard'
 import type { PhotoAiMeta } from '@/lib/banks/types'
 import { PHOTO_UI_CANDIDATE_LIMIT } from '@/lib/nutrition/photo-display-limits'
 import { checkMacroCalorieConsistency } from '@/lib/nutrition/search-v2/nutrition-sanity-check'
@@ -67,10 +70,12 @@ export interface PhotoV2FoodLogPayload {
   photo_data_url?: string
   /** Never ai_photo_only when writing nutrition — only verified sources */
   nutrition_source?: string
+  nutrition_source_url?: string
+  serving_size?: string
   photo_ai_meta?: PhotoAiMeta
 }
 
-const UNRECOGNIZED_LABELS = /^(未知食物|無法辨識|不清楚|unknown)$/i
+const UNRECOGNIZED_LABELS = /^(?:未知食物|無法辨識(?:食物)?|辨識不出|不清楚|非食物|不是食物|沒有食物|無食物|unknown|not food|no food)[。.!！]?$/i
 
 export function isUnrecognizablePhotoLabel(label: string): boolean {
   const t = label.trim()
@@ -85,25 +90,37 @@ export function createPhotoV2State(
     image_hash?: string
     ctx?: SearchV2Context
     visual_parse?: PhotoVisualParse
+    recognition_confidence?: CategoryConfidence
   }
 ): PhotoV2State {
   const label = detectedLabel.trim() || '未知食物'
-  const visual_parse = opts?.visual_parse ?? buildPhotoVisualParse(label)
+  const visual_parse = opts?.visual_parse ?? buildPhotoVisualParse(label, opts?.recognition_confidence)
   const searchCtx: SearchV2Context = {
     ...opts?.ctx,
     visual_category: visual_parse.visual_category,
     visual_category_confidence: visual_parse.category_confidence,
     photo_mode: true,
   }
-  const allCandidates = collectClientCandidates(label, opts?.ctx)
+  const unrecognized = isUnrecognizablePhotoLabel(label)
+  const allCandidates = unrecognized ? [] : collectClientCandidates(label, searchCtx)
   const photo_ai_original_candidates = allCandidates.slice(0, 5).map(c =>
     c.store ? `${c.store} · ${c.name}` : c.name
   )
 
-  const outcome = isUnrecognizablePhotoLabel(label)
+  let outcome = unrecognized
     ? buildPhotoUnknownOutcome(label, [])
-    : resolveOutcomeWithCompoundGuard(label, searchCtx)
+    : resolveOutcomeWithCompoundGuard(label, searchCtx, allCandidates)
 
+  outcome = photoMenuOutcome(label, opts?.store, outcome)
+  if (opts?.recognition_confidence === 'low' && outcome.level === 'A' && outcome.official_record) {
+    // The catalogue can match a label exactly even when the photo model guessed the wrong label.
+    outcome = {
+      ...outcome,
+      level: 'B',
+      action: 'pick_candidate',
+      explanation: `照片辨識信心較低，請確認是否為「${outcome.official_record.name}」。`,
+    }
+  }
   if (outcome.action === 'create_unknown') {
     enqueueUnknownPhoto({
       detected_label: label,
@@ -140,8 +157,10 @@ export function createPhotoV2State(
  * alias resolves the whole compound string directly) still wins — this only
  * intervenes when the normal flow itself wasn't confident.
  */
-function resolveOutcomeWithCompoundGuard(label: string, ctx: SearchV2Context): SearchV2Outcome {
-  const normalOutcome = searchNutritionV2(label, ctx)
+function resolveOutcomeWithCompoundGuard(
+  label: string, ctx: SearchV2Context, candidates: SearchV2Candidate[]
+): SearchV2Outcome {
+  const normalOutcome = searchNutritionV2(label, ctx, candidates)
   if (normalOutcome.level === 'A') return normalOutcome
 
   const compoundCandidate = compoundMealCandidateFromLabel(label)
@@ -214,21 +233,37 @@ export function resolvePhotoV2Outcome(state: PhotoV2State): SearchV2Outcome {
       answers: { ...state.clarification.answers, ...state.answers },
     }
     if (clarificationComplete(session)) {
-      return finalizeClarification(session)
+      return photoMenuOutcome(state.detected_label, state.store, finalizeClarification(session))
     }
     return { ...state.outcome, clarification: session }
   }
-  return state.outcome
+  return photoMenuOutcome(state.detected_label, state.store, state.outcome)
 }
 
 /** User-selected or auto-resolved verified candidate. */
 export function resolvePhotoOfficialRecord(state: PhotoV2State): SearchV2Candidate | undefined {
   const resolved = resolvePhotoV2Outcome(state)
-  if (state.selected_candidate_id) {
-    const picked = resolved.candidates.find(c => c.id === state.selected_candidate_id)
-    if (picked && picked.source_tier !== 'unknown') return picked
+  const selected = resolved.candidates.find(c => c.id === state.selected_candidate_id && c.source_tier !== 'unknown')
+  const candidate = selected ?? resolved.official_record
+  if (candidate?.estimate_provenance !== 'ai_estimate' && candidate?.estimate_provenance !== 'generic_menu_estimate') return candidate
+  const portion = state.answers.portion_size
+  if (portion !== 'half' && portion !== 'two') return candidate
+  const multiplier = portion === 'half' ? 0.5 : 2
+  const scale = (amount: number | null, precision = 10) =>
+    amount == null ? null : Math.round(amount * multiplier * precision) / precision
+  const base = candidate.macros
+  return {
+    ...candidate,
+    macros: {
+      calories: scale(base.calories, 1),
+      protein: scale(base.protein),
+      carbs: scale(base.carbs),
+      fat: scale(base.fat),
+      fiber: scale(base.fiber),
+      sugar: scale(base.sugar),
+      sodium: scale(base.sodium, 1),
+    },
   }
-  return resolved.official_record
 }
 
 /** Photo cannot be looser than text search — Level A only without confirm */
@@ -351,6 +386,7 @@ export function finalizePhotoV2ToFoodLogPayload(
   // A Level C (AI fallback) candidate already carries its own real status —
   // must never be coerced to 'official'/'A'/'B', which would make an AI
   // estimate indistinguishable from verified database nutrition.
+  const isGenericMenuEstimate = official.estimate_provenance === 'generic_menu_estimate'
   const isAiEstimate = official.nutrition_status === 'estimated'
   const confidence: NutritionConfidence = isAiEstimate
     ? 'C'
@@ -379,19 +415,21 @@ export function finalizePhotoV2ToFoodLogPayload(
     }
   }
 
+  const serving = official.estimate_provenance === 'ai_estimate' || isGenericMenuEstimate ? state.answers.portion_size : undefined
+  const servingLabel = serving === 'half' ? '0.5 份' : serving === 'two' ? '2 份' : state.answers.reviewed_product_portion
   return {
     id: opts.id,
     name: official.name,
-    display_label: official.name,
+    display_label: servingLabel ? `${official.name}（${servingLabel}）` : official.name,
     user_input_label: state.detected_label,
     matched_item_label: official.name,
     matched_restaurant: official.store,
-    match_type: isAiEstimate
+    match_type: isGenericMenuEstimate ? 'generic_menu_estimate' : isAiEstimate
       ? 'ai_nutrition_estimate'
       : state.user_confirmed
         ? 'user_selected_verified_item'
         : 'photo_verified_match',
-    store: official.store ?? state.store,
+    store: isGenericMenuEstimate ? undefined : official.store ?? state.store,
     calories: macros.calories,
     protein_g: macros.protein,
     carbs_g: macros.carbs,
@@ -405,8 +443,10 @@ export function finalizePhotoV2ToFoodLogPayload(
     user_declared: true,
     logged_at,
     capture_status: 'resolved',
-    explanation: explainConfidence(confidence, official.nutrition_source),
+    explanation: isGenericMenuEstimate ? official.explanation : explainConfidence(confidence, official.nutrition_source),
     nutrition_source: official.nutrition_source,
+    nutrition_source_url: official.nutrition_source_url,
+    serving_size: official.serving_size,
     photo_data_url: opts.photo_data_url,
     photo_ai_meta,
   }

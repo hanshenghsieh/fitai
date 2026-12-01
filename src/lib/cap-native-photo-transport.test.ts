@@ -77,9 +77,9 @@ describe('CAP-001 native photo transport', () => {
     assert.match(foodCaptureSource, /PHOTO_FORMAT_UNSUPPORTED/)
   })
 
-  it('Case 5: native limits are 512px, quality 0.7, and under 3.5MB base64', () => {
-    assert.equal(NATIVE_PHOTO_MAX_EDGE, 512)
-    assert.equal(NATIVE_PHOTO_JPEG_QUALITY, 0.7)
+  it('Case 5: native limits preserve 1280px detail within the same 3.5MB base64 cap', () => {
+    assert.equal(NATIVE_PHOTO_MAX_EDGE, 1280)
+    assert.equal(NATIVE_PHOTO_JPEG_QUALITY, 0.82)
     assert.equal(NATIVE_PHOTO_BASE64_MAX_CHARS, Math.floor(3.5 * 1024 * 1024))
     assert.equal(nativePhotoPayloadFitsLimits(100_000, 140_000), true)
   })

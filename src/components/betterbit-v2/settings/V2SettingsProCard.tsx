@@ -2,6 +2,7 @@
 
 import { ChevronRight, Crown } from 'lucide-react'
 import { BB_V2 } from '@/lib/betterbit-v2'
+import { BETTERBIT_FREE_ACCESS } from '@/lib/free-access'
 
 interface Props {
   subscribed: boolean
@@ -32,10 +33,10 @@ export default function V2SettingsProCard({ subscribed, onClick }: Props) {
 
       <div className="flex-1 min-w-0">
         <p className="text-[16px]" style={{ color: BB_V2.text.deepGreen, fontWeight: 700 }}>
-          {subscribed ? 'Betterbit Pro 使用中' : '升級 Betterbit Pro'}
+          {BETTERBIT_FREE_ACCESS ? 'Betterbit 免費使用中' : subscribed ? 'Betterbit Pro 使用中' : '升級 Betterbit Pro'}
         </p>
         <p className="text-[13px] mt-0.5" style={{ color: BB_V2.text.secondary }}>
-          {subscribed ? '你已解鎖完整減脂工具' : '解鎖完整減脂工具'}
+          {BETTERBIT_FREE_ACCESS ? '所有功能已開放' : subscribed ? '你已解鎖完整減脂工具' : '解鎖完整減脂工具'}
         </p>
       </div>
 

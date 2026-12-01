@@ -1,0 +1,12 @@
+.git
+.env*
+node_modules
+.next
+out
+ios
+android
+*.log
+*.xcarchive
+*.ipa
+.ios-local-staging
+coverage

@@ -131,7 +131,7 @@ export default function LandingPage() {
               <Flame size={24} color={BB_V2.accent.green} strokeWidth={2} />
             </span>
             <div>
-              <p style={{ fontSize: 12, color: BB_V2.text.secondary, margin: 0 }}>今日剩餘熱量</p>
+              <p style={{ fontSize: 12, color: BB_V2.text.secondary, margin: 0 }}>今日剩餘熱量範例</p>
               <p style={{ margin: '2px 0 0', display: 'flex', alignItems: 'baseline', gap: 4 }}>
                 <span style={{ fontSize: 30, fontWeight: 700, color: BB_V2.text.deepGreen, lineHeight: 1 }}>650</span>
                 <span style={{ fontSize: 13, color: BB_V2.text.secondary }}>kcal</span>
@@ -144,43 +144,39 @@ export default function LandingPage() {
 
         {/* CTAs */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 2 }}>
-          <Link href="/register" className="block">
-            <button
-              type="button"
-              className="v2-btn-press touch-manipulation"
-              style={{
-                width: '100%',
-                background: BB_V2.accent.green,
-                color: '#fff',
-                border: 'none',
-                borderRadius: 18,
-                boxShadow: BB_V2.shadow.button,
-                padding: '13px 16px',
-                cursor: 'pointer',
-              }}
-            >
-              <span style={{ display: 'block', fontSize: 16, fontWeight: 700 }}>開始使用</span>
-              <span style={{ display: 'block', fontSize: 12, opacity: 0.92, marginTop: 2 }}>14 天免費試用</span>
-            </button>
+          <Link
+            href="/register"
+            className="block text-center v2-btn-press touch-manipulation"
+            style={{
+              width: '100%',
+              background: BB_V2.accent.green,
+              color: '#fff',
+              border: 'none',
+              borderRadius: 18,
+              boxShadow: BB_V2.shadow.button,
+              padding: '13px 16px',
+              cursor: 'pointer',
+            }}
+          >
+            <span style={{ display: 'block', fontSize: 16, fontWeight: 700 }}>開始使用</span>
+            <span style={{ display: 'block', fontSize: 12, opacity: 0.92, marginTop: 2 }}>全部功能免費．不需訂閱</span>
           </Link>
-          <Link href="/login" className="block">
-            <button
-              type="button"
-              className="v2-btn-press touch-manipulation"
-              style={{
-                width: '100%',
-                background: BB_V2.bg.pill,
-                color: BB_V2.text.deepGreen,
-                border: `1px solid ${BB_V2.border}`,
-                borderRadius: 18,
-                padding: '13px 16px',
-                fontSize: 15,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              登入
-            </button>
+          <Link
+            href="/login"
+            className="block text-center v2-btn-press touch-manipulation"
+            style={{
+              width: '100%',
+              background: BB_V2.bg.pill,
+              color: BB_V2.text.deepGreen,
+              border: `1px solid ${BB_V2.border}`,
+              borderRadius: 18,
+              padding: '13px 16px',
+              fontSize: 15,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            登入
           </Link>
         </div>
 

@@ -5,13 +5,13 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { waitForSession } from '@/lib/supabase/wait-for-session'
 import LandingPage from '@/components/marketing/LandingPage'
-import AppAuthLoadingShell from '@/features/auth/AppAuthLoadingShell'
+import AppAuthLoadingShell, { AppAuthRetry } from '@/features/auth/AppAuthLoadingShell'
 
-type ViewState = 'loading' | 'landing' | 'redirecting'
+type ViewState = 'loading' | 'landing' | 'redirecting' | 'retry'
 
 // Routes that never require a session to recover to — safe to trust the
 // address bar path alone.
-const PUBLIC_RECOVERY_PREFIXES = ['/login', '/register']
+const PUBLIC_RECOVERY_PREFIXES = ['/login', '/register', '/privacy', '/terms', '/support', '/health-sources']
 
 // Routes that gate real user data — recovering to these without a verified
 // session would hand an unauthenticated cold start straight into a
@@ -128,11 +128,12 @@ export default function RootRedirectClient() {
             return session?.user ? { userId: session.user.id } : null
           },
           getOnboardingCompleted: async userId => {
-            const { data: profile } = await supabase
+            const { data: profile, error } = await supabase
               .from('user_profiles')
               .select('onboarding_completed')
               .eq('id', userId)
               .maybeSingle()
+            if (error) throw error
             return profile?.onboarding_completed ?? false
           },
         })
@@ -156,7 +157,7 @@ export default function RootRedirectClient() {
         router.replace(decision.to)
       } catch {
         if (!mountedRef.current) return
-        setView('landing')
+        setView('retry')
       }
     }
 
@@ -166,6 +167,8 @@ export default function RootRedirectClient() {
       mountedRef.current = false
     }
   }, [router])
+
+  if (view === 'retry') return <AppAuthRetry />
 
   if (view === 'loading' || view === 'redirecting') {
     return <AppAuthLoadingShell />

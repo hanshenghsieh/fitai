@@ -11,13 +11,13 @@
       "burger",
       "fastfood"
     ],
-    "calories": 563,
+    "calories": 503.17,
     "protein_g": 26,
-    "carbs_g": 42,
-    "fat_g": 30,
+    "carbs_g": 43,
+    "fat_g": 25,
     "price": 115,
     "photo_url": "",
-    "description": "麥當勞 · 大麥克 · 估計營養（待交叉驗證）",
+    "description": "大麥克 · 台灣麥當勞單點商品頁・營養資訊每份（2026-12-02）",
     "kb_category": "fastfood"
   },
   {
@@ -32,13 +32,13 @@
       "burger",
       "fastfood"
     ],
-    "calories": 480,
-    "protein_g": 28,
-    "carbs_g": 35,
-    "fat_g": 26,
+    "calories": 440.99,
+    "protein_g": 26,
+    "carbs_g": 31,
+    "fat_g": 24,
     "price": 95,
     "photo_url": "",
-    "description": "麥當勞 · 雙層牛肉吉士堡 · 估計營養（待交叉驗證）",
+    "description": "雙層牛肉吉士堡 · 台灣麥當勞單點商品頁・營養資訊每份（2026-12-02）",
     "kb_category": "fastfood"
   },
   {
@@ -74,13 +74,13 @@
       "burger",
       "fastfood"
     ],
-    "calories": 380,
-    "protein_g": 18,
-    "carbs_g": 36,
-    "fat_g": 18,
+    "calories": 393.02,
+    "protein_g": 14,
+    "carbs_g": 45,
+    "fat_g": 17,
     "price": 65,
     "photo_url": "",
-    "description": "麥當勞 · 麥香雞 · 估計營養（待交叉驗證）",
+    "description": "麥香雞 · 台灣麥當勞單點商品頁・營養資訊每份（2026-12-02）",
     "kb_category": "fastfood"
   },
   {
@@ -95,13 +95,13 @@
       "burger",
       "fastfood"
     ],
-    "calories": 340,
-    "protein_g": 16,
-    "carbs_g": 38,
+    "calories": 342.56,
+    "protein_g": 15,
+    "carbs_g": 36,
     "fat_g": 16,
     "price": 55,
     "photo_url": "",
-    "description": "麥當勞 · 麥香魚 · 估計營養（待交叉驗證）",
+    "description": "麥香魚 · 台灣麥當勞單點商品頁・營養資訊每份（2026-12-02）",
     "kb_category": "fastfood"
   },
   {
@@ -116,13 +116,13 @@
       "burger",
       "fastfood"
     ],
-    "calories": 480,
-    "protein_g": 26,
-    "carbs_g": 40,
-    "fat_g": 24,
+    "calories": 536.52,
+    "protein_g": 23,
+    "carbs_g": 49,
+    "fat_g": 28,
     "price": 89,
     "photo_url": "",
-    "description": "麥當勞 · 勁辣雞腿堡 · 估計營養（待交叉驗證）",
+    "description": "勁辣雞腿堡 · 台灣麥當勞單點商品頁・營養資訊每份（2026-12-02）",
     "kb_category": "fastfood"
   },
   {
@@ -138,13 +138,13 @@
       "fried",
       "fastfood"
     ],
-    "calories": 280,
+    "calories": 261.43,
     "protein_g": 16,
-    "carbs_g": 28,
-    "fat_g": 6,
+    "carbs_g": 14,
+    "fat_g": 16,
     "price": 65,
     "photo_url": "",
-    "description": "麥當勞 · 麥克雞塊（6塊） · 估計營養（待交叉驗證）",
+    "description": "麥克雞塊（6塊） · 台灣麥當勞單點商品頁・營養資訊每份（2026-12-02）",
     "kb_category": "fastfood"
   },
   {
@@ -2178,10 +2178,10 @@
     "tags": [
       "fastfood"
     ],
-    "calories": 380,
-    "protein_g": 18,
-    "carbs_g": 36,
-    "fat_g": 18,
+    "calories": 433.9,
+    "protein_g": 17.8,
+    "carbs_g": 38,
+    "fat_g": 23.5,
     "price": 75,
     "photo_url": "",
     "description": "摩斯漢堡 · 摩斯漢堡 · 估計營養（待交叉驗證）",
@@ -2238,10 +2238,10 @@
     "tags": [
       "fastfood"
     ],
-    "calories": 380,
-    "protein_g": 16,
-    "carbs_g": 35,
-    "fat_g": 18,
+    "calories": 474.4,
+    "protein_g": 15,
+    "carbs_g": 63.6,
+    "fat_g": 17.8,
     "price": 65,
     "photo_url": "",
     "description": "摩斯漢堡 · 燒肉珍珠堡 · 估計營養（待交叉驗證）",

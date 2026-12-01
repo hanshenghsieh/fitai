@@ -8,7 +8,8 @@ const LINK_COLUMNS = [
     links: [
       { label: '功能介紹', href: '#features' },
       { label: '怎麼運作', href: '#how-it-works' },
-      { label: '方案價格', href: '#pricing' },
+      { label: '免費功能', href: '#pricing' },
+      { label: '網頁版登入', href: '/login' },
     ],
   },
   {

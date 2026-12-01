@@ -10,10 +10,12 @@ export async function OPTIONS(request: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, password, displayName } = await req.json()
-
-    if (!email || !password || !displayName) {
-      return jsonWithCors({ error: 'Missing fields' }, req, { status: 400 })
+    const input = await req.json()
+    const email = typeof input?.email === 'string' ? input.email.trim() : ''
+    const password = input?.password
+    const displayName = typeof input?.displayName === 'string' ? input.displayName.trim() || null : null
+    if (!email || typeof password !== 'string' || password.length < 8) {
+      return jsonWithCors({ error: '請輸入電子郵件與至少 8 個字的密碼。' }, req, { status: 400 })
     }
 
     const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -44,6 +46,9 @@ export async function POST(req: NextRequest) {
     console.log('Signup response status:', signupRes.status)
 
     if (!userData.id) {
+      if (['email_exists', 'user_already_exists'].includes(userData.code ?? userData.error_code)) {
+        return jsonWithCors({ error: '這個電子郵件已註冊，請直接登入。' }, req, { status: 409 })
+      }
       const errMsg = userData.message || userData.error_description || JSON.stringify(userData)
       console.error('User creation error:', errMsg)
       throw new Error(errMsg)
@@ -86,10 +91,6 @@ export async function POST(req: NextRequest) {
         { name: 'account_created', properties: { auth_method: 'email', platform: 'unknown' } },
         { supabase: admin, userId }
       )
-      // Trial starts immediately at profile creation (getAccessStatus derives
-      // isTrial from user_profiles.created_at, no separate start action exists),
-      // so this fires at the same single-fire point as account_created above.
-      await trackServer({ name: 'trial_started', properties: {} }, { supabase: admin, userId })
     } catch (trackErr) {
       captureError(trackErr, { feature: 'analytics', operation: 'track', userId })
     }

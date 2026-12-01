@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getFirebaseMessaging } from '@/lib/firebase-admin'
 import { pickZaiJianLine } from '@/lib/copy/zaijian'
 import { absoluteUrl } from '@/lib/app-url'
+import { isAuthorizedCronRequest } from '@/lib/api/cron-auth'
 
 interface PushNotification {
   title: string
@@ -97,6 +98,10 @@ async function sendNotificationToUser(
 }
 
 export async function POST(req: NextRequest) {
+  if (!isAuthorizedCronRequest(req)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   try {
     const { type, userId, mealName, workoutType, progress, completed } = await req.json()
 

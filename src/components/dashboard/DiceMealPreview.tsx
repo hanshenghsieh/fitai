@@ -5,7 +5,7 @@ import { formatEatOutStoreLine } from '@/lib/eat-out-builder'
 import type { MealSuggestion } from '@/lib/meal-engine-types'
 import { TODAY } from '@/lib/today-design'
 import type { ConvenienceItem } from '@/lib/convenience-store-menu'
-import type { FoodNutritionStatus } from '@/lib/banks/types'
+import type { FoodLogEntry } from '@/lib/banks/types'
 import { isNutritionPendingConfirmation, NUTRITION_PENDING_LABEL } from '@/lib/nutrition/nutrition-pending-status'
 import {
   confidenceDisclaimer,
@@ -20,11 +20,12 @@ export interface MealPreviewItem extends Omit<ConvenienceItem, 'calories' | 'pro
   protein_g: number | null
   carbs_g: number | null
   fat_g: number | null
-  nutrition_status?: FoodNutritionStatus
+  nutrition_status?: FoodLogEntry['nutrition_status']
 }
 
 interface Props {
   items: MealPreviewItem[]
+  recorded?: boolean
   recommendationReasons?: MealSuggestion['recommendation_reason']
   benefitPoints?: string[]
   coachBullets?: string[]
@@ -33,6 +34,7 @@ interface Props {
 
 export default function DiceMealPreview({
   items,
+  recorded = false,
   recommendationReasons,
   benefitPoints,
   coachBullets,
@@ -80,9 +82,11 @@ export default function DiceMealPreview({
 
   return (
     <div className="space-y-4 py-1" style={{ fontFamily: TODAY.font }}>
-      <p className="text-[14px] px-0.5" style={{ color: TODAY.mocha, fontWeight: 600 }}>
-        {storeLine}
-      </p>
+      {(!recorded || storeLine !== '已記錄') && (
+        <p className="text-[14px] px-0.5" style={{ color: TODAY.mocha, fontWeight: 600 }}>
+          {storeLine}
+        </p>
+      )}
 
       <div className="space-y-2">
         <p className="text-[18px] leading-snug" style={{ color: TODAY.text, fontWeight: 600 }}>
@@ -126,33 +130,35 @@ export default function DiceMealPreview({
         </p>
       )}
 
-      <div className="rounded-2xl px-4 py-3 space-y-2" style={{ backgroundColor: TODAY.surface }}>
-        <p className="text-[13px]" style={{ color: TODAY.mocha, fontWeight: 600 }}>
-          推薦你吃這個，因為：
-        </p>
-        <ul className="space-y-1.5">
-          {uniqueBullets.length > 0 ? (
-            uniqueBullets.map(point => (
+      {!recorded && (
+        <div className="rounded-2xl px-4 py-3 space-y-2" style={{ backgroundColor: TODAY.surface }}>
+          <p className="text-[13px]" style={{ color: TODAY.mocha, fontWeight: 600 }}>
+            推薦你吃這個，因為：
+          </p>
+          <ul className="space-y-1.5">
+            {uniqueBullets.length > 0 ? (
+              uniqueBullets.map(point => (
+                <li
+                  key={point}
+                  className="text-[13px] leading-relaxed flex gap-2 items-start"
+                  style={{ color: TODAY.textSecondary, fontWeight: 400 }}
+                >
+                  <Check className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={TODAY.iconStroke} style={{ color: TODAY.mocha }} />
+                  <span>{point}</span>
+                </li>
+              ))
+            ) : (
               <li
-                key={point}
                 className="text-[13px] leading-relaxed flex gap-2 items-start"
                 style={{ color: TODAY.textSecondary, fontWeight: 400 }}
               >
                 <Check className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={TODAY.iconStroke} style={{ color: TODAY.mocha }} />
-                <span>{point}</span>
+                <span>這餐符合你今天的節奏，Betterbit 幫你把外食選擇算清楚。</span>
               </li>
-            ))
-          ) : (
-            <li
-              className="text-[13px] leading-relaxed flex gap-2 items-start"
-              style={{ color: TODAY.textSecondary, fontWeight: 400 }}
-            >
-              <Check className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={TODAY.iconStroke} style={{ color: TODAY.mocha }} />
-              <span>這餐符合你今天的節奏，Betterbit 幫你把外食選擇算清楚。</span>
-            </li>
-          )}
-        </ul>
-      </div>
+            )}
+          </ul>
+        </div>
+      )}
     </div>
   )
 }

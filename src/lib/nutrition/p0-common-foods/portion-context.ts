@@ -3,7 +3,8 @@ import { homeCookedDraftFromLog } from '@/lib/nutrition/home-cooked/draft-from-l
 import { isCompositeMealLabel, parseMealLabelToDraft } from '@/lib/nutrition/home-cooked/parse-meal-label'
 import { withSuggestedDefaults } from '@/lib/nutrition/home-cooked/meal-quick-adjust'
 import type { HomeCookedMealDraft } from '@/lib/nutrition/home-cooked/types'
-import { defaultFoodRecordDraft } from './calculate'
+import { foodRecordDraftForQuery } from './portion-from-query'
+import { readFoodQuantity } from '../food-quantity'
 import { foodRecordDraftFromLog } from './draft-from-log'
 import { cleanLabelForP0Resolve, resolveP0FoodByLabel } from './resolve-p0-food'
 import type { CommonFoodItem, FoodRecordDraft } from './types'
@@ -17,13 +18,13 @@ export function resolvePortionContextFromLabel(label: string): PortionContext {
   const cleaned = cleanLabelForP0Resolve(label)
   if (!cleaned) return { kind: 'unresolved', label }
 
-  if (!isCompositeMealLabel(cleaned)) {
-    const p0 = resolveP0FoodByLabel(cleaned)
+  if (!isCompositeMealLabel(readFoodQuantity(label)?.name ?? cleaned)) {
+    const p0 = resolveP0FoodByLabel(label)
     if (p0) {
       return {
         kind: 'p0',
         item: p0,
-        draft: defaultFoodRecordDraft(p0),
+        draft: foodRecordDraftForQuery(p0, label),
         label: cleaned,
       }
     }
@@ -41,13 +42,13 @@ export function resolvePortionContextFromLabel(label: string): PortionContext {
 export function resolvePortionContextFromLog(log: FoodLogEntry): PortionContext {
   const label = log.display_label ?? log.name
   const draftFromMeta = foodRecordDraftFromLog(log)
-  if (!isCompositeMealLabel(label)) {
+  if (!isCompositeMealLabel(readFoodQuantity(label)?.name ?? label)) {
     const p0 = resolveP0FoodByLabel(label)
     if (p0) {
       return {
         kind: 'p0',
         item: p0,
-        draft: draftFromMeta ?? defaultFoodRecordDraft(p0),
+        draft: draftFromMeta ?? foodRecordDraftForQuery(p0, label),
         label,
       }
     }

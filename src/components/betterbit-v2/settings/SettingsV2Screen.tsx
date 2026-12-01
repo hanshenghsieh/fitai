@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   User,
@@ -33,33 +33,30 @@ import V2SettingsLogoutButton from '@/components/betterbit-v2/settings/V2Setting
 import V2Header from '@/components/betterbit-v2/V2Header'
 import SettingsDeleteAccountSection from '@/components/settings/SettingsDeleteAccountSection'
 import { apiFetch } from '@/lib/api/client'
+import { BETTERBIT_FREE_ACCESS } from '@/lib/free-access'
 
 interface Props {
   access: AccessStatus
   appVersion?: string
 }
-
+const subscribeToPlatform = () => () => {}
 
 export default function SettingsV2Screen({ access, appVersion }: Props) {
   const router = useRouter()
   const [isSubscribed, setIsSubscribed] = useState(access.isSubscribed)
-  const [bypassPaywall, setBypassPaywall] = useState(shouldBypassSubscriptionPaywallClient())
+  const bypassPaywall = useSyncExternalStore(subscribeToPlatform, shouldBypassSubscriptionPaywallClient, shouldBypassSubscriptionPaywallClient)
   const [darkMode, setDarkMode] = useState(false)
   const versionLabel = formatAppVersionLabel(appVersion)
 
   useEffect(() => {
-    setBypassPaywall(shouldBypassSubscriptionPaywallClient())
-  }, [])
-
-  useEffect(() => {
-    if (bypassPaywall || access.isSubscribed) return
+    if (BETTERBIT_FREE_ACCESS || bypassPaywall || access.isSubscribed) return
     void apiFetch('/api/get-subscription')
       .then(r => (r.ok ? r.json() : null))
       .then(data => setIsSubscribed(data?.subscription?.status === 'active'))
       .catch(() => {})
   }, [bypassPaywall, access.isSubscribed])
 
-  const proActive = bypassPaywall || isSubscribed || access.isSubscribed
+  const proActive = BETTERBIT_FREE_ACCESS || bypassPaywall || isSubscribed || access.isSubscribed
 
   return (
     <V2PageEnter>

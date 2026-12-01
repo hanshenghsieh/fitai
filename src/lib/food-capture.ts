@@ -1,3 +1,4 @@
+import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import type { FoodDna, FrequentFood } from '@/lib/food-memory'
 import { isNativeIOS } from '@/lib/capacitor-native'
 import type { PhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
@@ -5,24 +6,15 @@ import { apiFetch } from '@/lib/api/client'
 
 const PHOTO_PARSE_TIMEOUT_MS = 45_000
 /**
- * Build 38 BUG 4 — first-pass identification quality. 512px/quality 0.7 was
- * aggressive enough to destroy the fine texture (ridges, dicing, surface
- * detail) a vision model needs to tell diced potato/cucumber salad apart
- * from potato-chip ridges or citrus slices. 1024px/0.8 is well inside the
- * two size ceilings this pipeline already enforces and tests against —
- * NATIVE_PHOTO_BASE64_MAX_CHARS below (client) and MAX_JSON_BINARY_BYTES in
- * app/api/food-photo/route.ts (server, same 3.5MB base64 char budget) — a
- * 1024px JPEG at quality 0.8 for a typical phone food photo lands well
- * under a megabyte, nowhere near either cap. If a specific photo still
- * produces an oversized payload, the existing retry path below
- * (NATIVE_PHOTO_RETRY_MAX_EDGE / NATIVE_PHOTO_RETRY_QUALITY) still shrinks
- * it — this only raises the *first* attempt's target, the safety-net
- * fallback is unchanged.
+ * Preserve small side dishes and package text without relaxing either
+ * transport size limit. Retry at a lower resolution/quality if the first
+ * payload exceeds the limits; an oversized retry is still rejected.
+ * This improves input fidelity, not a measured recognition-accuracy claim.
  */
-export const NATIVE_PHOTO_MAX_EDGE = 1024
-export const NATIVE_PHOTO_RETRY_MAX_EDGE = 384
-export const NATIVE_PHOTO_JPEG_QUALITY = 0.8
-export const NATIVE_PHOTO_RETRY_QUALITY = 0.55
+export const NATIVE_PHOTO_MAX_EDGE = 1280
+export const NATIVE_PHOTO_RETRY_MAX_EDGE = 960
+export const NATIVE_PHOTO_JPEG_QUALITY = 0.82
+export const NATIVE_PHOTO_RETRY_QUALITY = 0.72
 export const NATIVE_PHOTO_BASE64_MAX_CHARS = Math.floor(3.5 * 1024 * 1024)
 export const NATIVE_PHOTO_BINARY_MAX_BYTES = Math.floor(
   NATIVE_PHOTO_BASE64_MAX_CHARS * 0.75
@@ -264,31 +256,11 @@ export type PhotoApiJson = {
   }
 }
 
-/**
- * P0 photo-portion fix — the AI vision prompt (see claude/client.ts) already
- * asks for a free-text portion description per item (e.g. "約 4 塊", "約 1
- * 顆") and the server already returns it (FoodPhotoParseSchema has `portion`)
- * — but this type never declared the field, so it was silently dropped here
- * and every matched ingredient fell through to a flat, unadjusted 100g
- * reference weight regardless of how much was actually visible (a full bowl
- * of rice and a garnish of greens were priced identically; "4 pieces of
- * chicken thigh" was priced as if it were 100g total). When the portion text
- * starts with a recognizable count/gram token, this prepends it to the food
- * name (e.g. "雞腿肉" + "約 4 塊" -> "4塊雞腿肉") so it survives the
- * "+"-joined label all the way to parseFoodQuantityGrams
- * (search-v2/whole-food-candidates.ts), which already reads a leading
- * count/gram token with the same 顆/個/粒/塊/支/片/份/g/克/公克 vocabulary.
- * No parseable token -> name is returned unchanged, identical to today's
- * behavior — this never invents a quantity that wasn't already there.
- */
-const PORTION_LEADING_QUANTITY = /(\d+(?:\.\d+)?)\s*(g|克|公克|顆|個|粒|塊|支|片|份)/i
-
 export function buildQuantifiedLabel(name: string, portion: string | undefined): string {
-  const trimmedName = name.trim()
-  if (!portion) return trimmedName
-  const match = portion.match(PORTION_LEADING_QUANTITY)
-  if (!match) return trimmedName
-  return `${match[1]}${match[2]}${trimmedName}`
+  const label = name.trim()
+  if (!label || !portion || readFoodQuantity(label)) return label
+  const quantity = readFoodQuantity(portion)
+  return quantity ? `${quantity.value}${quantity.unit}${label}` : label
 }
 
 /**
@@ -301,13 +273,17 @@ export function buildQuantifiedLabel(name: string, portion: string | undefined):
  * on the model's own structured fields, not a guess from meal_summary.
  */
 export function parsePhotoApiResponse(json: PhotoApiJson): PhotoParseResult {
-  const items = json.data?.items ?? []
+  const items = (json.data?.items ?? []).filter(item => item.name.trim())
   const names = items.map(item => buildQuantifiedLabel(item.name, item.portion)).filter(Boolean)
   const dishName = json.data?.dish_name?.trim()
   const isCompositeDish = json.data?.is_composite_dish === true
+  // A portion for the entire dish applies to the dish name. A portion for
+  // one component (e.g. 120g salmon in a bento) cannot size the whole meal.
+  const wholeDishPortion = items.length === 1 && items[0]?.name.trim() === dishName
+    ? items[0].portion : undefined
   const name =
     isCompositeDish && dishName
-      ? dishName
+      ? buildQuantifiedLabel(dishName, wholeDishPortion)
       : names.length > 1
         ? names.join(' + ')
         : names[0] ?? ''
@@ -317,7 +293,7 @@ export function parsePhotoApiResponse(json: PhotoApiJson): PhotoParseResult {
       const order = { low: 0, medium: 1, high: 2 }
       return order[item.confidence] < order[worstConf] ? item.confidence : worstConf
     },
-    'high'
+    items.length ? 'high' : 'low'
   )
 
   return {
@@ -482,7 +458,7 @@ export async function parseFoodPhotoDataUrl(
 /** Server-side nutrition match — never run menu search in iOS WebView. */
 export async function fetchPhotoMatch(
   label: string,
-  opts?: { store?: string; photo_id?: string }
+  opts?: { store?: string; photo_id?: string; recognition_confidence?: PhotoParseResult['confidence'] }
 ): Promise<PhotoV2State> {
   const controller = new AbortController()
   const timer = window.setTimeout(() => controller.abort(), 20_000)
@@ -496,6 +472,7 @@ export async function fetchPhotoMatch(
         label,
         store: opts?.store,
         photo_id: opts?.photo_id,
+        recognition_confidence: opts?.recognition_confidence,
       }),
       signal: controller.signal,
     })

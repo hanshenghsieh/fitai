@@ -11,7 +11,7 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <LegalPageLayout title="隱私權政策" updated="2026 年 8 月 12 日">
+    <LegalPageLayout title="隱私權政策" updated="2026 年 11 月 14 日">
       <LegalSection title="我們是誰">
         <p>
           Betterbit 由「再健一點有限公司」營運，提供個人化飲食與運動計畫的生活參考服務。我們重視你的隱私，只收集提供服務所需的資料，不販售、不公開你的個人資訊。
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           <li>個人檔案：暱稱、性別、年齡、身高、體重、體脂、目標、飲食偏好、器材與生活節奏</li>
           <li>使用紀錄：每日飲食、運動、喝水、打卡與週回饋</li>
           <li>食物照片：若你使用拍照記錄，照片會上傳以供 AI 估算營養（你可選擇不使用）</li>
-          <li>訂閱資料：Apple In-App Purchase／Stripe 付款與訂閱狀態（由 RevenueCat 協助管理 iOS 訂閱；我們不儲存完整信用卡號）</li>
+          <li>既有訂閱資料：Apple In-App Purchase／Stripe 的歷史付款與訂閱狀態（由 RevenueCat 協助管理既有 iOS 訂閱紀錄；我們不儲存完整信用卡號）</li>
           <li>推播 token：若你開啟通知，我們儲存裝置推播識別碼</li>
           <li>
             健康資料（選填）：你手動輸入的身體數據會儲存在帳號中。若你在 iPhone 主動授權 Apple Health，Betterbit
@@ -38,7 +38,7 @@ export default function PrivacyPage() {
         <ul className="list-disc pl-5 space-y-1">
           <li>生成與調整你的個人化計畫</li>
           <li>記錄進度、熱量銀行與週回饋</li>
-          <li>處理訂閱、試用與客服</li>
+          <li>處理既有訂閱紀錄、帳單問題與客服</li>
           <li>改善產品體驗（不含出售個人資料給第三方廣告商）</li>
         </ul>
       </LegalSection>
@@ -46,8 +46,8 @@ export default function PrivacyPage() {
       <LegalSection title="第三方服務">
         <ul className="list-disc pl-5 space-y-1">
           <li><strong>Supabase</strong> — 帳號、資料庫與檔案儲存</li>
-          <li><strong>Stripe</strong> — Web 版訂閱付款</li>
-          <li><strong>Apple / RevenueCat</strong> — iOS App 內訂閱與 entitlement 狀態</li>
+          <li><strong>Stripe</strong> — 既有 Web 訂閱與帳單管理</li>
+          <li><strong>Apple / RevenueCat</strong> — 既有 iOS 訂閱與權益紀錄</li>
           <li><strong>Firebase</strong> — 推播通知（若啟用）</li>
           <li><strong>Anthropic</strong> — 食物照片與 INBODY 報告解析（AI）</li>
           <li><strong>Vercel</strong> — 網站與 API 託管</li>
@@ -62,7 +62,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="產品使用分析">
         <p>
-          為了解功能是否好用、哪些流程容易卡關，Betterbit 會記錄部分使用行為（例如帳號建立、完成引導流程、記錄飲食成功或失敗、訂閱狀態變化等事件）。這些紀錄儲存在
+          為了解功能是否好用、哪些流程容易卡關，Betterbit 會記錄部分使用行為（例如帳號建立、完成引導流程、記錄飲食成功或失敗、既有訂閱狀態變化等事件）。這些紀錄儲存在
           Betterbit 自己的 Supabase 資料庫中，不會傳送給任何第三方廣告或行銷公司。
         </p>
         <p>

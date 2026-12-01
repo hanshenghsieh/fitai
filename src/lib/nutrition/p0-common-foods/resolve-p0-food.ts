@@ -1,5 +1,8 @@
 import { getP0Catalog, getP0FoodByNormalizedLabel } from './catalog'
-import { normalizeP0Name } from './normalize'
+import { readFoodQuantity } from '../food-quantity'
+import { restaurantQuery } from '../restaurant-query'
+import { portionFromQuery } from './portion-from-query'
+import { normalizeP0Name, preserveFoodState } from './normalize'
 import { searchP0CommonFoods } from './search'
 import type { CommonFoodItem, P0SearchHit } from './types'
 
@@ -7,7 +10,7 @@ const RESOLVE_MIN_SCORE = 68
 
 /** Strip brand / meal noise before resolving a logged label to a P0 item. */
 export function cleanLabelForP0Resolve(label: string): string {
-  return label
+  return preserveFoodState(label)
     .trim()
     .replace(/^(7-11|711|全家|萊爾富)\s*/i, '')
     .replace(/\s*·.*$/, '')
@@ -24,12 +27,13 @@ export function resolveP0FoodByLabel(
   const cleaned = cleanLabelForP0Resolve(label)
   if (!cleaned) return null
 
-  const norm = normalizeP0Name(cleaned)
+  const quantity = readFoodQuantity(trimmed)
+  const norm = normalizeP0Name(quantity ? cleanLabelForP0Resolve(quantity.name) : cleaned)
   const exact = getP0FoodByNormalizedLabel(norm)
-  if (exact) return exact
+  if (exact) return quantity && !portionFromQuery(exact, trimmed) ? null : exact
 
   // Store prefix aliases (711竹筍湯) must not fuzzy-resolve after stripping the prefix.
-  if (hadStorePrefix) return null
+  if (hadStorePrefix || quantity || restaurantQuery(trimmed) || /^(?:生|熟|乾).+(?:肉|米|麥片)/.test(cleaned)) return null
 
   const minScore = options?.minScore ?? RESOLVE_MIN_SCORE
   const hits = searchP0CommonFoods(cleaned, 5)
@@ -40,6 +44,9 @@ export function resolveP0FoodByLabel(
 }
 
 export function findP0FoodCandidates(label: string, limit = 5): P0SearchHit[] {
+  // The primary search already considered exact foods for a declared quantity.
+  // Offering an unrelated ingredient here bypasses the manual/AI fallback.
+  if (readFoodQuantity(label) || restaurantQuery(label)) return []
   const cleaned = cleanLabelForP0Resolve(label)
   if (!cleaned) return []
   return searchP0CommonFoods(cleaned, limit)

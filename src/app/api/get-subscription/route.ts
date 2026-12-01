@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server'
 import { requireApiUser } from '@/lib/api/auth'
 import { handleCorsOptions, jsonWithCors } from '@/lib/api/cors'
 import { countQualifiedDaysInMonth } from '@/lib/checkin-utils'
+import { BETTERBIT_FREE_ACCESS } from '@/lib/free-access'
 
 export async function OPTIONS(request: NextRequest) {
   return handleCorsOptions(request)
@@ -20,6 +21,18 @@ export async function GET(request: NextRequest) {
       .order('created_at', { ascending: false })
       .limit(1)
       .single()
+
+    if (BETTERBIT_FREE_ACCESS) {
+      return jsonWithCors({
+        // Billing-provider state is still real; free access is not cancellation.
+        subscription: subscription || null,
+        freeAccess: true,
+        rewardProgramActive: false,
+        // Keep the legacy field types without calculating/awarding paid-plan
+        // rewards. This zero is an inactive-program sentinel, not user progress.
+        freeUpgrade: { completedDays: 0, qualifies: false },
+      }, request)
+    }
 
     const lastMonth = new Date()
     lastMonth.setMonth(lastMonth.getMonth() - 1)

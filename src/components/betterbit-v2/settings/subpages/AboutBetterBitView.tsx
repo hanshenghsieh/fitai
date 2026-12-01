@@ -48,8 +48,8 @@ export default function AboutBetterBitView({ appVersion }: { appVersion: string 
   }, [])
 
   const thirdPartyBody = onIos
-    ? 'Betterbit 使用以下第三方服務：\n\n• Supabase — 帳號與資料同步\n• RevenueCat — 訂閱權益管理\n• Apple In-App Purchase — iOS App 內付款\n• Vercel — 應用部署與 API'
-    : 'Betterbit 使用以下第三方服務：\n\n• Supabase — 帳號與資料同步\n• RevenueCat — 訂閱權益管理\n• Apple In-App Purchase — iOS App 內付款\n• Vercel — 應用部署與 API\n• Stripe — Web 付款使用'
+    ? 'Betterbit 使用以下第三方服務：\n\n• Supabase — 帳號與資料同步\n• RevenueCat — 既有訂閱權益管理\n• Apple In-App Purchase — 既有 Apple 訂閱紀錄\n• Vercel — 應用部署與 API'
+    : 'Betterbit 使用以下第三方服務：\n\n• Supabase — 帳號與資料同步\n• RevenueCat — 既有訂閱權益管理\n• Apple In-App Purchase — 既有 Apple 訂閱紀錄\n• Vercel — 應用部署與 API\n• Stripe — 既有網頁訂閱與帳單管理'
 
   return (
     <>

@@ -4,12 +4,12 @@ import { passesMenuAccessGate } from '@/lib/nutrition/menu-confidence-runtime'
 import type { FoodSourceType, FoodType } from '@/lib/nutrition/p0-common-foods/types'
 import { searchP0CommonFoods } from '@/lib/nutrition/p0-common-foods/search'
 import { searchDishCatalog } from '@/lib/recommendation/dish-first/search'
-import { normalizeFoodName } from '@/lib/food-kb/normalize'
-import {
-  calculateWhiteRiceNutrition,
-  resolveWhiteRicePortion,
-  WHITE_RICE_CANONICAL_ID,
-} from '@/lib/nutrition/rice-portion-profile'
+import { normalizeBrandName, normalizeFoodName } from '@/lib/food-kb/normalize'
+import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
+import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
+import { restaurantQuery, sameRestaurantServing } from '@/lib/nutrition/restaurant-query'
+import { calculateFoodRecordNutrition } from '@/lib/nutrition/p0-common-foods/calculate'
+import { foodRecordDraftForQuery, portionFromQuery } from '@/lib/nutrition/p0-common-foods/portion-from-query'
 
 export interface FoodSearchHit {
   id: string
@@ -39,11 +39,20 @@ export interface FoodSearchHit {
 
 const P0_PRIORITY_TYPES: ReadonlySet<FoodType> = new Set(['ingredient', 'staple', 'sauce', 'drink'])
 
+function matchesBrandAndItem(query: string, name: string, store?: string): boolean {
+  if (!store || !name || query.length <= name.length || !query.endsWith(name)) return false
+  return normalizeBrandName(query.slice(0, -name.length)) === normalizeBrandName(store)
+}
+
 /** Unified ranking — P0 ingredients beat partial dish/menu matches; dish meals beat P0 meals. */
 export function rankFoodSearchHit(hit: FoodSearchHit, query: string): number {
   const q = normalizeFoodName(query.trim())
   const name = normalizeFoodName(hit.name)
   if (!q) return 0
+
+  if ((hit.searchSource === 'official' || hit.searchSource === 'runtime') && matchesBrandAndItem(q, name, hit.store)) {
+    return 10200
+  }
 
   const p0Score = hit.p0MatchScore ?? 0
 
@@ -111,25 +120,25 @@ export function foodSearchHitForP0(
   score: number,
   query: string
 ): FoodSearchHit {
-  const ricePortion = item.id === WHITE_RICE_CANONICAL_ID ? resolveWhiteRicePortion(query) : null
-  const riceNutrition = ricePortion ? calculateWhiteRiceNutrition(ricePortion.amount) : null
+  const portion = portionFromQuery(item, query)
+  const nutrition = calculateFoodRecordNutrition(item, foodRecordDraftForQuery(item, query, portion))
   return {
     id: `p0-${item.id}`,
     name: item.name,
     store: item.category,
-    calories: riceNutrition?.calories ?? Math.round(item.kcalDefault),
-    protein_g: riceNutrition?.protein_g ?? item.proteinDefault_g,
-    carbs_g: riceNutrition?.carbs_g ?? item.carbsDefault_g,
-    fat_g: riceNutrition?.fat_g ?? item.fatDefault_g,
+    calories: nutrition.calories,
+    protein_g: nutrition.protein_g,
+    carbs_g: nutrition.carbs_g,
+    fat_g: nutrition.fat_g,
     foodType: item.foodType,
     sourceType: item.sourceType,
     p0FoodId: item.id,
     p0MatchScore: score,
     searchSource: 'p0',
     sourceLabel: item.sourceType === 'official' ? '官方資料' : '資料庫估算',
-    initialPortionAmount: ricePortion?.amount,
-    initialPortionUnit: ricePortion ? 'g' : undefined,
-    portionLabel: ricePortion?.label,
+    initialPortionAmount: portion?.amount,
+    initialPortionUnit: portion?.unit,
+    portionLabel: portion?.label,
   }
 }
 
@@ -146,20 +155,52 @@ function hitDedupeKey(hit: FoodSearchHit): string {
 
 /** Client-safe search — merges dish, official menu, P0, then re-ranks by match quality. */
 export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
-  const q = query.trim().toLowerCase()
+  if (limit <= 0) return []
+  const verified = verifiedProductForQuery(query)
+  if (verified) return [{ ...officialToHit(verified), portionLabel: verified.portionLabel }]
+  const quantity = readFoodQuantity(query)
+  const foodName = quantity?.name ?? query
+  const restaurant = restaurantQuery(foodName)
+  const q = (restaurant?.foodName ?? foodName).trim().toLowerCase()
   if (!q || q.length < 1) return []
 
   const seen = new Set<string>()
   const out: FoodSearchHit[] = []
 
   const addHit = (hit: FoodSearchHit) => {
+    if (restaurant && (normalizeBrandName(hit.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, hit.name))) return
+    if (quantity && !hit.p0FoodId) {
+      const menuPortion = readFoodQuantity(hit.name)
+      const name = menuPortion?.name ?? hit.name
+      const normalizedQuery = normalizeFoodName(foodName)
+      const exactFood = matchesBrandAndItem(normalizedQuery, normalizeFoodName(name), hit.store) ||
+        [name, ...(hit.aliases ?? [])].some(label => normalizeFoodName(label) === normalizedQuery)
+      if (!exactFood) return
+      if (quantity.unit === '份' && (hit.searchSource === 'official' || hit.searchSource === 'runtime')) {
+        const servings = quantity.value
+        const scaleMacro = (grams: number) => Math.round(grams * servings * 10) / 10
+        hit = {
+          ...hit,
+          portionLabel: quantity.token,
+          calories: Math.round(hit.calories * servings),
+          protein_g: scaleMacro(hit.protein_g),
+          carbs_g: hit.carbs_g == null ? undefined : scaleMacro(hit.carbs_g),
+          fat_g: hit.fat_g == null ? undefined : scaleMacro(hit.fat_g),
+        }
+      } else {
+        const samePortion = menuPortion
+          ? menuPortion.value === quantity.value && menuPortion.unit === quantity.unit
+          : quantity.value === 1 && quantity.unit === '份'
+        if (!samePortion) return
+      }
+    }
     const key = hitDedupeKey(hit)
     if (seen.has(key)) return
     seen.add(key)
     out.push(hit)
   }
 
-  const dishHits = searchDishCatalog(query, limit)
+  const dishHits = searchDishCatalog(foodName, limit)
   for (const hit of dishHits) {
     const template = hit.template
     if (!template) continue
@@ -213,20 +254,22 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
     })
   }
 
-  const kbHits = searchFoodMenuExtended(query, limit)
+  const kbHits = searchFoodMenuExtended(foodName, limit)
   for (const hit of kbHits) {
     addHit(officialToHit(hit))
   }
 
-  const p0Hits = searchP0CommonFoods(query, limit * 2)
+  const p0Hits = searchP0CommonFoods(foodName, limit * 2)
   for (const { item, score } of p0Hits) {
-    addHit(foodSearchHitForP0(item, score, query))
+    if (quantity && score < 95) continue
+    const hit = foodSearchHitForP0(item, score, query)
+    if (!quantity || hit.initialPortionAmount != null) addHit(hit)
   }
 
   if (out.length < limit) {
     const scored = eatOutMenu
-      .filter(item => passesMenuAccessGate(item, 'search'))
       .map(item => {
+        if (restaurant && (normalizeBrandName(item.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, item.name))) return null
         const name = item.name.toLowerCase()
         const store = item.store.toLowerCase()
         const aliases = (item.aliases ?? []).map(a => a.toLowerCase())
@@ -244,7 +287,9 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
         else return null
         return { item, score }
       })
-      .filter((x): x is { item: ConvenienceItem; score: number } => x !== null)
+      .filter((x): x is { item: ConvenienceItem; score: number } =>
+        x !== null && passesMenuAccessGate(x.item, 'search')
+      )
       .sort((a, b) => b.score - a.score)
       .slice(0, limit)
 

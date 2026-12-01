@@ -144,7 +144,7 @@ async function renderHarness(initialQuery: string) {
 
 function findPrimaryButton(root: HTMLElement): HTMLButtonElement {
   const buttons = Array.from(root.querySelectorAll('button'))
-  const btn = buttons.find(b => /建立|加入|正在查找/.test(b.textContent ?? ''))
+  const btn = buttons.find(b => /建立|加入|正在查找|確認「/.test(b.textContent ?? ''))
   assert.ok(btn, `expected to find the primary CTA button in the rendered tree; saw buttons: ${buttons.map(b => b.textContent).join(' | ')}`)
   return btn as HTMLButtonElement
 }
@@ -258,3 +258,112 @@ test('Enter key and the bottom CTA tap take the exact same code path for a DB mi
     cleanup()
   }
 })
+
+test('the primary button opens the declared egg portion without a second search selection', async () => {
+  const { body, picked, estimateCreated, act, cleanup } = await renderHarness('兩顆水煮蛋')
+  try {
+    const button = findPrimaryButton(body)
+    assert.equal(button.textContent, '確認「水煮蛋」份量')
+    await act(async () => button.click())
+    const [hit] = picked as Array<import('@/lib/food-search').FoodSearchHit>
+    assert.equal(hit?.name, '水煮蛋')
+    assert.equal(hit.initialPortionAmount, 2)
+    assert.equal(hit.calories, 155)
+    assert.equal(estimateCreated.length, 0)
+    assert.equal(fetchCalls.filter(call => call.url.includes('/api/food-text/ai-estimate')).length, 0)
+  } finally {
+    cleanup()
+  }
+})
+
+test('creating an estimate and manually choosing 單一食材 preserves two eggs through save', async () => {
+  const React = await import('react')
+  const { createRoot } = await import('react-dom/client')
+  const { act } = React
+  const { default: EstimateMealSheet } = await import('./EstimateMealSheet')
+  const { calculateFoodRecordNutrition } = await import('@/lib/nutrition/p0-common-foods/calculate')
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const root = createRoot(container)
+  let savedKcal: number | undefined
+  function button(label: string) {
+    const found = Array.from(dom.window.document.querySelectorAll('button'))
+      .find(node => node.textContent?.startsWith(label))
+    assert.ok(found, label)
+    return found
+  }
+  try {
+    await act(async () => root.render(React.createElement(EstimateMealSheet, {
+      open: true, targetDate: '2026-08-28', query: '水煮蛋 2 顆', onClose() {},
+      onSave(item, draft) {
+        assert.equal(draft.amount, 2)
+        assert.equal(draft.unit, '顆')
+        assert.equal(draft.sauceLevel, 'none')
+        savedKcal = calculateFoodRecordNutrition(item, draft).calories
+      },
+    })))
+    await act(async () => button('修改類型').click())
+    await act(async () => button('單一食材').click())
+    await act(async () => button('套用類型並查看估算').click())
+    assert.match(dom.window.document.body.textContent ?? '', /估算約 155 kcal/)
+    await act(async () => button('加入所選日期紀錄').click())
+    assert.equal(savedKcal, 155)
+  } finally {
+    act(() => root.unmount())
+    container.remove()
+  }
+})
+
+test('submitting a branded two-portion meal applies both servings', async () => {
+  const { body, picked, estimateCreated, act, cleanup } = await renderHarness('麥當勞大麥克兩份')
+  try {
+    const button = findPrimaryButton(body)
+    assert.equal(button.textContent, '加入「大麥克 兩份」')
+    await act(async () => button.click())
+    const [hit] = picked as Array<import('@/lib/food-search').FoodSearchHit>
+    assert.equal(hit?.calories, 1006)
+    assert.equal(hit.protein_g, 52)
+    assert.equal(hit.store, '麥當勞')
+    assert.equal(estimateCreated.length, 0)
+  } finally {
+    cleanup()
+  }
+})
+
+test('a counted KFC order submits the exact Taiwan single-product label', async () => {
+  const { body, picked, estimateCreated, act, cleanup } = await renderHarness('兩個肯德基咔啦雞腿堡')
+  try {
+    const button = findPrimaryButton(body)
+    assert.equal(button.textContent, '加入「咔啦雞腿堡 兩個」')
+    await act(async () => button.click())
+    const [hit] = picked as Array<import('@/lib/food-search').FoodSearchHit>
+    assert.deepEqual([hit?.name, hit?.calories, hit?.protein_g, hit?.store], ['咔啦雞腿堡', 890, 51.6, '肯德基'])
+    assert.equal(estimateCreated.length, 0)
+  } finally {
+    cleanup()
+  }
+})
+
+for (const query of ['漢堡王雙層華堡', '星巴克大杯拿鐵', '肯德基雞腿堡']) {
+  test(query + ' keeps the brand and requested serving through the no-match button', async () => {
+    const { body, picked, estimateCreated, act, cleanup } = await renderHarness(query)
+    try {
+      assert.ok(body.textContent?.includes('找不到「' + query + '」'))
+      assert.doesNotMatch(body.textContent ?? '', /我找到幾個相近食材|資料庫估算|蛋白質.*官方資料/)
+      await act(async () => {
+        findPrimaryButton(body).click()
+        await new Promise(resolve => dom.window.setTimeout(resolve, 0))
+      })
+      assert.deepEqual(fetchCalls.filter(call => call.url.includes('/api/food-text/ai-estimate')).map(call => call.body), [{ query }])
+      assert.equal(picked.length, 0)
+      await act(async () => {
+        aiEstimateResolve!({ status: 200, body: { success: false, reason: 'unresolved' } })
+        await new Promise(resolve => dom.window.setTimeout(resolve, 0))
+      })
+      assert.deepEqual(estimateCreated, [query])
+      assert.equal(picked.length, 0)
+    } finally {
+      cleanup()
+    }
+  })
+}

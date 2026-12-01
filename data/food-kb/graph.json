@@ -53822,10 +53822,10 @@
       "tags": [],
       "portionable": false,
       "nutrition": {
-        "calories": 380,
-        "protein_g": 16,
-        "fat_g": 18,
-        "carbs_g": 35
+        "calories": 474.4,
+        "protein_g": 15,
+        "fat_g": 17.8,
+        "carbs_g": 63.6
       },
       "confidence": 0.7,
       "source_observation_ids": [
@@ -60910,10 +60910,10 @@
       "tags": [],
       "portionable": false,
       "nutrition": {
-        "calories": 320,
-        "protein_g": 12,
-        "fat_g": 16,
-        "carbs_g": 32
+        "calories": 278.4,
+        "protein_g": 12.7,
+        "fat_g": 11.6,
+        "carbs_g": 31.1
       },
       "confidence": 0.65,
       "source_observation_ids": [
@@ -75781,10 +75781,10 @@
       "tags": [],
       "portionable": false,
       "nutrition": {
-        "calories": 630,
-        "protein_g": 20,
-        "fat_g": 139,
-        "carbs_g": 302
+        "calories": 478.9,
+        "protein_g": 18.7,
+        "fat_g": 29.3,
+        "carbs_g": 35.6
       },
       "confidence": 0.65,
       "source_observation_ids": [

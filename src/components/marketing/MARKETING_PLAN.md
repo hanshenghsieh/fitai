@@ -1,5 +1,9 @@
 # BetterBit 官方一頁式 Landing Page — 分析文件
 
+> **過時歷史計畫｜2026-11-14 註記：禁止沿用本文的試用期、月繳／年繳舊價或 Pro 升級承諾。**
+> 目前 1.0.5 免費版送審素材以 `docs/APP_STORE_METADATA.md` 與 `docs/APP_STORE_SCREENSHOT_GUIDE.md` 為準：全部功能免費、不需訂閱。
+> 下文保留原始規劃作歷史參考，不代表目前路由、上架狀態或可執行指示；未證實的評分／評價數也不可用於公開文案。
+
 > 狀態：**規劃階段，尚未 coding**。本文件只做架構分析，等待確認後才會開始實作。
 >
 > 範圍限制：僅允許新增/修改 `src/components/marketing/`、`src/app/home/`、`public/marketing/`。

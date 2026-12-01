@@ -2,6 +2,7 @@ import { isAppleIapEnabled } from '@/lib/apple-iap-config'
 import type { AccessStatus } from '@/lib/subscription-access'
 import { TRIAL_DAYS } from '@/lib/subscription-access'
 import { isCapacitorNative } from '@/lib/capacitor-native'
+import { BETTERBIT_FREE_ACCESS } from '@/lib/free-access'
 
 /**
  * App Store / TestFlight safe mode — hide Stripe when forced.
@@ -30,6 +31,15 @@ function shouldGrantReviewFullAccess(options?: ReviewAccessOptions): boolean {
 
 /** Full app access during iOS review / pre-IAP — no paywall that leads to Stripe. */
 export function withSafeModeAccess(access: AccessStatus, options?: ReviewAccessOptions): AccessStatus {
+  if (BETTERBIT_FREE_ACCESS) {
+    return {
+      ...access,
+      hasFullAccess: true,
+      isTrial: false,
+      trialExpired: false,
+      trialDaysLeft: 0,
+    }
+  }
   if (!shouldGrantReviewFullAccess(options)) return access
   return {
     ...access,

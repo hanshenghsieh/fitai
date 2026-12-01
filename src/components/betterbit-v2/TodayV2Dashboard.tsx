@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { useMemo, useState } from 'react'
-import { format } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 import { zhTW } from 'date-fns/locale'
 import { Dumbbell, ChevronRight, Lightbulb, Repeat2 } from 'lucide-react'
 import { BB_V2 } from '@/lib/betterbit-v2'
@@ -34,6 +34,7 @@ function calorieTip(remaining: number, overTarget: boolean): string {
 }
 
 export interface TodayV2DashboardProps {
+  nutritionDate: string
   caloriesLogged: number
   caloriesTarget: number
   proteinLogged: number
@@ -67,6 +68,7 @@ export interface TodayV2DashboardProps {
 }
 
 export default function TodayV2Dashboard({
+  nutritionDate,
   caloriesLogged,
   caloriesTarget,
   proteinLogged,
@@ -100,7 +102,7 @@ export default function TodayV2Dashboard({
   const [mealLabelMode, setMealLabelMode] = useState<MealLabelMode>('named')
   const carbsLogged = sumLoggedCarbs(foodLogs)
   const fatLogged = sumLoggedFat(foodLogs)
-  const todayLabel = format(new Date(), 'M月d日 · EEEE', { locale: zhTW })
+  const todayLabel = format(parseISO(nutritionDate), 'M月d日 · EEEE', { locale: zhTW })
   const remaining = Math.max(0, remainingCalories)
   const pendingCount = countPendingNutritionLogs(foodLogs)
   const hasAnyFoodLogs = foodLogs.length > 0
