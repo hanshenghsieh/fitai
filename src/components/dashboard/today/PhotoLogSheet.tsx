@@ -255,8 +255,7 @@ function FoodTag({ label, style }: { label: string; style?: React.CSSProperties 
   )
 }
 
-function PhotoFlowStepHint({ step, loading }: { step: 1 | 2 | 3; loading?: boolean }) {
-  const current = loading ? 1 : step
+function PhotoFlowStepHint({ current }: { current: 1 | 2 | 3 }) {
   const label =
     current === 1
       ? '步驟 1/3 · AI 幫你估算'
@@ -289,7 +288,8 @@ function PhotoReviewFooter({
   onOpenManualCorrection?: () => void
   onClose: () => void
 }) {
-  const step: 1 | 2 | 3 = draft.loading ? 1 : readyForLog || iosLiteMode ? 3 : 2
+  const awaitingNutrition = draft.loading || draft.matchingNutrition
+  const step = awaitingNutrition ? 1 : readyForLog || iosLiteMode ? 3 : 2
   const primaryDisabled = isPhotoConfirmDisabled({
     loading: draft.loading,
     matchingNutrition: draft.matchingNutrition,
@@ -303,9 +303,9 @@ function PhotoReviewFooter({
 
   return (
     <div className="ios-bottom-sheet__footer shrink-0 px-5 pt-2 pb-3 space-y-2">
-      <PhotoFlowStepHint step={step} loading={draft.loading} />
+      <PhotoFlowStepHint current={step} />
       <p className="text-[11px] text-center leading-relaxed" style={{ color: TODAY.textSecondary, fontWeight: 400, opacity: 0.85 }}>
-        {iosLiteMode
+        {awaitingNutrition ? '完成後即可確認食物和份量。' : iosLiteMode
           ? '可先保存照片；營養確認後才會計入今日總量。'
           : readyForLog
             ? '確認沒問題就加入今日紀錄。'
@@ -732,11 +732,8 @@ function ReviewStep({
   // "preview" of the top (possibly wrong) candidate's macros during CASE 2,
   // showing a nutrition card alongside the still-unresolved candidate
   // picker — exactly the duplicate-confirmation-UI bug.
-  const showMacros = iosLiteMode
-    ? false
-    : accuracyMode
-      ? draft.accuracy!.show_macros
-      : true
+  const showMacros = !draft.loading && !draft.matchingNutrition && !iosLiteMode &&
+    (!accuracyMode || draft.accuracy!.show_macros)
 
   const [calText, setCalText] = useState(draft.calories != null ? String(draft.calories) : '')
   const [proText, setProText] = useState(draft.protein_g != null ? String(draft.protein_g) : '')
