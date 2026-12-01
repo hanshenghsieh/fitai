@@ -277,9 +277,13 @@ export function parsePhotoApiResponse(json: PhotoApiJson): PhotoParseResult {
   const names = items.map(item => buildQuantifiedLabel(item.name, item.portion)).filter(Boolean)
   const dishName = json.data?.dish_name?.trim()
   const isCompositeDish = json.data?.is_composite_dish === true
+  // A portion for the entire dish applies to the dish name. A portion for
+  // one component (e.g. 120g salmon in a bento) cannot size the whole meal.
+  const wholeDishPortion = items.length === 1 && items[0]?.name.trim() === dishName
+    ? items[0].portion : undefined
   const name =
     isCompositeDish && dishName
-      ? dishName
+      ? buildQuantifiedLabel(dishName, wholeDishPortion)
       : names.length > 1
         ? names.join(' + ')
         : names[0] ?? ''

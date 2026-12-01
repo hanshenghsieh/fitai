@@ -90,6 +90,14 @@ describe('Declared portions from Taiwanese food descriptions', () => {
     assert.match(candidate?.explanation ?? '', /尚未計入蛋白粉28g/)
   })
 
+  it('retains the portion of an identified whole dish without assigning component weight to the plate', () => {
+    const photo = (dish: string, item: string, portion: string) => parsePhotoApiResponse({ data: {
+      is_composite_dish: true, dish_name: dish, items: [{ name: item, portion, confidence: 'high' }],
+    } })
+    assert.equal(photo('水煮蛋', '水煮蛋', '兩顆').name, '2顆水煮蛋')
+    assert.equal(photo('雞腿便當', '雞腿', '120g').name, '雞腿便當')
+  })
+
   it('requires review for a reference serving of mayonnaise, and respects a measured amount', () => {
     const [estimate] = wholeFoodSearchCandidates('美乃滋')
     assert.equal(estimate?.macros.calories, 88)
