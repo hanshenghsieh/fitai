@@ -129,17 +129,6 @@ export function extractRecentFoodLogsFromCheckins(
   return logs
 }
 
-export const STARTER_FREQUENT: FrequentFood[] = [
-  { id: 's-1', name: '雞胸肉', store: '7-11', calories: 120, protein_g: 23, count: 0, last_used: '' },
-  { id: 's-2', name: '蔥油餅', calories: 280, protein_g: 5, count: 0, last_used: '' },
-  { id: 's-3', name: '珍珠奶茶', calories: 350, protein_g: 2, count: 0, last_used: '' },
-  { id: 's-4', name: '便當', calories: 650, protein_g: 25, count: 0, last_used: '' },
-]
-
 export function displayFrequent(dna: FoodDna | undefined): FrequentFood[] {
-  const learned = dna?.frequent?.filter(f => f.count > 0) ?? []
-  if (learned.length >= 3) return learned.slice(0, 8)
-  const names = new Set(learned.map(f => f.name))
-  const starters = STARTER_FREQUENT.filter(s => !names.has(s.name))
-  return [...learned, ...starters].slice(0, 8)
+  return (dna?.frequent ?? []).filter(food => food.count > 0).slice(0, 8)
 }
