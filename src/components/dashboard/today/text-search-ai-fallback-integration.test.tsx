@@ -275,3 +275,56 @@ test('the primary button opens the declared egg portion without a second search 
     cleanup()
   }
 })
+
+test('creating an estimate and manually choosing 單一食材 preserves two eggs through save', async () => {
+  const React = await import('react')
+  const { createRoot } = await import('react-dom/client')
+  const { act } = React
+  const { default: EstimateMealSheet } = await import('./EstimateMealSheet')
+  const { calculateFoodRecordNutrition } = await import('@/lib/nutrition/p0-common-foods/calculate')
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const root = createRoot(container)
+  let savedKcal: number | undefined
+  function button(label: string) {
+    const found = Array.from(dom.window.document.querySelectorAll('button'))
+      .find(node => node.textContent?.startsWith(label))
+    assert.ok(found, label)
+    return found
+  }
+  try {
+    await act(async () => root.render(React.createElement(EstimateMealSheet, {
+      open: true, targetDate: '2026-08-28', query: '水煮蛋 2 顆', onClose() {},
+      onSave(item, draft) {
+        assert.equal(draft.amount, 2)
+        assert.equal(draft.unit, '顆')
+        assert.equal(draft.sauceLevel, 'none')
+        savedKcal = calculateFoodRecordNutrition(item, draft).calories
+      },
+    })))
+    await act(async () => button('修改類型').click())
+    await act(async () => button('單一食材').click())
+    await act(async () => button('套用類型並查看估算').click())
+    assert.match(dom.window.document.body.textContent ?? '', /估算約 155 kcal/)
+    await act(async () => button('加入所選日期紀錄').click())
+    assert.equal(savedKcal, 155)
+  } finally {
+    act(() => root.unmount())
+    container.remove()
+  }
+})
+
+test('submitting a branded two-portion meal applies both servings', async () => {
+  const { body, picked, estimateCreated, act, cleanup } = await renderHarness('麥當勞大麥克兩份')
+  try {
+    const button = findPrimaryButton(body)
+    assert.equal(button.textContent, '加入「大麥克 兩份」')
+    await act(async () => button.click())
+    const [hit] = picked as Array<import('@/lib/food-search').FoodSearchHit>
+    assert.equal(hit?.calories, 1126)
+    assert.equal(hit.store, '麥當勞')
+    assert.equal(estimateCreated.length, 0)
+  } finally {
+    cleanup()
+  }
+})

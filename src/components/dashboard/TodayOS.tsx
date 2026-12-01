@@ -1846,10 +1846,11 @@ export default function TodayOS({
         return
       }
       const provenance = deriveNutritionProvenanceFromHit(item)
+      const loggedName = item.portionLabel ? `${item.name}（${item.portionLabel}）` : item.name
       commitLog({
         id: newFoodLogId(),
-        name: item.name,
-        display_label: item.name,
+        name: loggedName,
+        display_label: loggedName,
         user_input_label: trimmedQuery || item.name,
         matched_item_label: item.name,
         matched_restaurant: item.store,

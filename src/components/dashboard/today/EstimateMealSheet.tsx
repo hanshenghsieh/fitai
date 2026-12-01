@@ -6,7 +6,7 @@ import { BB_V2 } from '@/lib/betterbit-v2'
 import AppOverlay from '@/components/ui/AppOverlay'
 import FoodTypePortionSheet from '@/components/dashboard/today/FoodTypePortionSheet'
 import { FOOD_TYPE_LABELS } from '@/lib/nutrition/food-type-ui'
-import { defaultFoodRecordDraft } from '@/lib/nutrition/p0-common-foods/calculate'
+import { foodRecordDraftForQuery } from '@/lib/nutrition/p0-common-foods/portion-from-query'
 import type { CommonFoodItem, FoodType } from '@/lib/nutrition/p0-common-foods/types'
 import {
   classifyEstimatedFood,
@@ -81,7 +81,7 @@ export default function EstimateMealSheet({ open, targetDate, query, selectedHit
           setStep('type')
         }}
         saveLabel={`加入${dateLabel}紀錄`}
-        initialDraft={defaultFoodRecordDraft(item)}
+        initialDraft={foodRecordDraftForQuery(item, query)}
         onClose={() => {
           if (manualOverride || !autoClassified) setStep('type')
           else onClose()

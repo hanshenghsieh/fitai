@@ -111,7 +111,7 @@ export function foodTypeSubtitle(item: CommonFoodItem, nutrition: FoodRecordNutr
     return `調味料 · 約 ${nutrition.calories} kcal`
   }
   if (item.foodType === 'drink' && nutrition.calories <= 5) {
-    return '0 kcal · 可快速加入喝水紀錄'
+    return `${nutrition.calories} kcal · 飲品`
   }
   if (item.foodType === 'meal') {
     return '組合餐 · 熱量會依份量、飯量與醬汁估算'

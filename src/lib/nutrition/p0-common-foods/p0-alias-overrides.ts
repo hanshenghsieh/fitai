@@ -75,6 +75,9 @@ function soyDrinkProfile(sweetened: boolean): P0ItemOverride {
 
 /** Canonical fixes on top of P0 seed rows (do not edit the 1MB seed JSON). */
 export const P0_ITEM_OVERRIDES: Record<string, P0ItemOverride> = {
+  bb_p0_0576: {
+    aliases: ['無糖可樂', '無糖可口可樂', '可口可樂Zero', 'Coke Zero', 'Coca-Cola Zero Sugar', '零度可樂'],
+  },
   bb_p0_0278: soyDrinkProfile(true),
   bb_p0_0279: soyDrinkProfile(false),
   bb_p0_0280: soyDrinkProfile(true),

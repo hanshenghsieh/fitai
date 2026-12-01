@@ -131,7 +131,7 @@ export default function TodayFoodMore({
   const noSearchHits = hasSearch && searchResults.length === 0
   const firstHit = searchResults[0]
   const exactPortionHit = firstHit?.searchSource === 'p0' && (firstHit.p0MatchScore ?? 0) >= 95
-    ? firstHit : null
+    ? firstHit : firstHit?.portionLabel ? firstHit : null
   const nearCandidates = useMemo(() => {
     if (!noSearchHits) return []
     return findP0FoodCandidates(trimmed, 5)
@@ -451,7 +451,9 @@ export default function TodayFoodMore({
                 ? selectedSearchHit
                   ? `加入${targetDate === getNutritionDayKey() ? '今日' : '所選日期'}紀錄`
                   : exactPortionHit
-                    ? `確認「${exactPortionHit.name}」份量`
+                    ? exactPortionHit.p0FoodId
+                      ? `確認「${exactPortionHit.name}」份量`
+                      : `加入「${exactPortionHit.name} ${exactPortionHit.portionLabel}」`
                   : noSearchHits && nearCandidates.length === 0 && aiPhase.status === 'loading' && aiPhase.query === trimmed
                     ? '正在查找…'
                     : noSearchHits && nearCandidates.length === 0 && aiPhase.status === 'success' && aiPhase.query === trimmed

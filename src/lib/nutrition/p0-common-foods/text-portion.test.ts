@@ -22,6 +22,7 @@ describe('typed food quantity through search, portion confirmation, and logging'
     ['無糖豆漿200克', '無糖豆漿', 200, 'g', 70],
     ['無糖豆漿200ml', '無糖豆漿', 200, 'ml', 76],
     ['有糖豆漿200g', '有糖豆漿', 200, 'g', 120],
+    ['無糖可樂330ml', '零卡可樂', 330, 'ml', 0],
   ] as const) {
     it(query, () => {
       const [hit] = searchFoodMenu(query, 6)
@@ -53,6 +54,17 @@ describe('typed food quantity through search, portion confirmation, and logging'
       const hits = searchFoodMenu(query, 8)
       assert.ok(!hits.some(hit => /豬肝|熱量100g/.test(hit.name)), query)
     }
+  })
+
+  it('scales a named store product by the number of portions eaten', () => {
+    const [one] = searchFoodMenu('麥當勞大麥克')
+    const [two] = searchFoodMenu('麥當勞大麥克兩份')
+    assert.ok(one && two)
+    assert.equal(two.name, one.name)
+    assert.equal(two.store, '麥當勞')
+    assert.equal(two.portionLabel, '兩份')
+    assert.equal(two.calories, one.calories * 2)
+    assert.equal(two.protein_g, one.protein_g * 2)
   })
 
   it('preserves the selected portion while entering one measured nutrient or extra oil', () => {

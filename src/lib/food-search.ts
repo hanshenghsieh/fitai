@@ -158,10 +158,24 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
       const name = menuPortion?.name ?? hit.name
       const exactFood = [name, `${hit.store ?? ''}${name}`, ...(hit.aliases ?? [])]
         .some(label => normalizeFoodName(label) === normalizeFoodName(foodName))
-      const samePortion = menuPortion
-        ? menuPortion.value === quantity.value && menuPortion.unit === quantity.unit
-        : quantity.value === 1 && quantity.unit === '份'
-      if (!exactFood || !samePortion) return
+      if (!exactFood) return
+      if (quantity.unit === '份' && (hit.searchSource === 'official' || hit.searchSource === 'runtime')) {
+        const servings = quantity.value
+        const scaleMacro = (grams: number) => Math.round(grams * servings * 10) / 10
+        hit = {
+          ...hit,
+          portionLabel: quantity.token,
+          calories: Math.round(hit.calories * servings),
+          protein_g: scaleMacro(hit.protein_g),
+          carbs_g: hit.carbs_g == null ? undefined : scaleMacro(hit.carbs_g),
+          fat_g: hit.fat_g == null ? undefined : scaleMacro(hit.fat_g),
+        }
+      } else {
+        const samePortion = menuPortion
+          ? menuPortion.value === quantity.value && menuPortion.unit === quantity.unit
+          : quantity.value === 1 && quantity.unit === '份'
+        if (!samePortion) return
+      }
     }
     const key = hitDedupeKey(hit)
     if (seen.has(key)) return
@@ -237,7 +251,6 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
 
   if (out.length < limit) {
     const scored = eatOutMenu
-      .filter(item => passesMenuAccessGate(item, 'search'))
       .map(item => {
         const name = item.name.toLowerCase()
         const store = item.store.toLowerCase()
@@ -256,7 +269,9 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
         else return null
         return { item, score }
       })
-      .filter((x): x is { item: ConvenienceItem; score: number } => x !== null)
+      .filter((x): x is { item: ConvenienceItem; score: number } =>
+        x !== null && passesMenuAccessGate(x.item, 'search')
+      )
       .sort((a, b) => b.score - a.score)
       .slice(0, limit)
 
