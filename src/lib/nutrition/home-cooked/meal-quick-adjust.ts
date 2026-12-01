@@ -124,14 +124,22 @@ export function applyMealQuickAdjust(
     if (!line.food_id) return line
 
     const photoEstimateG = computeLineGrams(line, DEFAULT_MEAL_QUICK_ADJUST, draft.meal_label)
-    const adjustedG = computeLineGrams(line, adjust, draft.meal_label)
-    const estimatedG = prevByLabel.get(line.raw_label)?.estimated_weight_g ?? photoEstimateG
+    const previous = prevByLabel.get(line.raw_label)
+    const estimatedG = previous?.estimated_weight_g || photoEstimateG
+    // A saved log may keep a canonical food name without its original portion wording.
+    const estimateScale = estimatedG / photoEstimateG
+    const previousPreset = computeLineGrams(line, draft.quick_adjust ?? DEFAULT_MEAL_QUICK_ADJUST, draft.meal_label) * estimateScale
+    const measuredRatio = source === 'user_adjusted' && previous?.source === 'user_adjusted'
+      ? previous.manual_portion_ratio ?? (line.amount != null && line.amount > 0 ? line.amount / previousPreset : 1)
+      : 1
+    const preset = computeLineGrams(line, adjust, draft.meal_label) * estimateScale
+    const adjustedG = Math.max(0.1, Math.round(preset * measuredRatio * 10) / 10)
 
     const metaSource: IngredientWeightMeta['source'] =
       source === 'user_adjusted' ? 'user_adjusted' : 'photo_estimate'
 
     ingredient_weights.push(
-      buildIngredientWeightMeta(line, estimatedG, adjustedG, metaSource)
+      { ...buildIngredientWeightMeta(line, estimatedG, adjustedG, metaSource), manual_portion_ratio: measuredRatio === 1 ? undefined : measuredRatio }
     )
 
     const food = getWholeFoodById(line.food_id)
@@ -166,10 +174,29 @@ export function applyUserQuickAdjust(
   draft: HomeCookedMealDraft,
   adjust: MealQuickAdjust
 ): HomeCookedMealDraft {
-  return applyMealQuickAdjust(draft, adjust, {
+  const next = applyMealQuickAdjust(draft, adjust, {
     source: 'user_adjusted',
     preserveEstimates: draft.ingredient_weights,
   })
+  if (adjust.sauceAmount === (draft.quick_adjust ?? DEFAULT_MEAL_QUICK_ADJUST).sauceAmount) next.sauce_level = draft.sauce_level
+  return next
+}
+
+export function setIngredientAmount(draft: HomeCookedMealDraft, index: number, amount: number | null): HomeCookedMealDraft {
+  const edited = draft.ingredients[index]
+  const ingredients = draft.ingredients.map((line, i) => i === index ? { ...line, amount } : line)
+  // Weight metadata contains only resolved ingredients, in display order.
+  const weightIndex = draft.ingredients.slice(0, index).filter(line => line.food_id != null).length
+  const normal = computeLineGrams(edited, DEFAULT_MEAL_QUICK_ADJUST, draft.meal_label)
+  const estimate = draft.ingredient_weights?.[weightIndex]?.estimated_weight_g || normal
+  const preset = computeLineGrams(edited, draft.quick_adjust ?? DEFAULT_MEAL_QUICK_ADJUST, draft.meal_label) * estimate / normal
+  const ingredient_weights = draft.ingredient_weights?.map((weight, i) => i === weightIndex ? {
+    ...weight,
+    adjusted_weight_g: amount ?? 0,
+    manual_portion_ratio: amount != null && amount > 0 ? amount / preset : undefined,
+    source: 'user_adjusted' as const,
+  } : weight)
+  return { ...draft, ingredients, ingredient_weights }
 }
 
 export function hasQuickAdjustableMeal(draft: HomeCookedMealDraft): boolean {

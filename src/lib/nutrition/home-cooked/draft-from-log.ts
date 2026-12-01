@@ -17,6 +17,7 @@ export function homeCookedDraftFromLog(log: FoodLogEntry): HomeCookedMealDraft {
         food_id: item.food_id,
         estimated_weight_g: item.estimated_weight_g ?? item.amount,
         adjusted_weight_g: item.adjusted_weight_g ?? item.amount,
+        manual_portion_ratio: item.manual_portion_ratio,
         confidence: item.confidence ?? 'high',
         source: item.source ?? 'photo_estimate',
       })),

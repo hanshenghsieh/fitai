@@ -36,6 +36,7 @@ export function buildHomeCookedMeta(
         fat_g: item.fat_g,
         estimated_weight_g: weight?.estimated_weight_g ?? item.amount,
         adjusted_weight_g: weight?.adjusted_weight_g ?? item.amount,
+        manual_portion_ratio: weight?.manual_portion_ratio,
         confidence: weight?.confidence,
         source: weight?.source ?? 'photo_estimate',
       }

@@ -1,12 +1,46 @@
+import { applyHomeCookedTotalsToLog } from './apply-to-food-log'
+import { homeCookedDraftFromLog } from './draft-from-log'
+import type { FoodLogEntry } from '@/lib/banks/types'
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildPhotoEstimatedMealDraft, applyUserQuickAdjust } from './meal-quick-adjust.ts'
+import { buildPhotoEstimatedMealDraft, applyUserQuickAdjust, setIngredientAmount } from './meal-quick-adjust.ts'
 import { DEFAULT_MEAL_QUICK_ADJUST } from './meal-portion-presets.ts'
 import { enrichMealDraftFromLabel } from './meal-template-enrichment.ts'
 import { parseMealLabelToDraft } from './parse-meal-label.ts'
 import { calculateHomeCookedMeal } from './portion-calculator.ts'
 
 describe('meal quick adjust', () => {
+  it('scales edited gram weights, oil and sauce with the eaten portion, including after reopening', () => {
+    const initial = buildPhotoEstimatedMealDraft('白飯＋雞胸肉＋青花菜')
+    const withRice = setIngredientAmount(initial, 0, 141)
+    const whole = { ...withRice, meal_cooking_method: 'stir_fried' as const, meal_oil_level: 'normal' as const, sauce_level: 'normal' as const }
+    const half = applyUserQuickAdjust(whole, { ...DEFAULT_MEAL_QUICK_ADJUST, eatenLevel: 'half' })
+    assert.deepEqual(half.ingredients.map(i => i.amount), [70.5, 50, 40])
+    const total = calculateHomeCookedMeal(whole)!
+    const part = calculateHomeCookedMeal(half)!
+    assert.equal(total.meal_oil_g, 10)
+    assert.equal(part.meal_oil_g, 5)
+    for (const key of ['calories', 'fat_g', 'carbs_g', 'protein_g', 'sodium_mg'] as const) {
+      assert.ok(Math.abs(part[key]! - total[key]! / 2) <= 1, key)
+    }
+    const saved = applyHomeCookedTotalsToLog({ id: 'example', name: whole.meal_label } as FoodLogEntry, half, part)
+    const restored = applyUserQuickAdjust(homeCookedDraftFromLog(saved), DEFAULT_MEAL_QUICK_ADJUST)
+    assert.deepEqual(restored.ingredients.map(i => i.amount), [141, 100, 80])
+    assert.deepEqual(half.ingredients.map(i => i.amount), applyUserQuickAdjust(half, half.quick_adjust!).ingredients.map(i => i.amount))
+  })
+
+  it('keeps a weight declared in the meal name when a saved ingredient only retains its canonical name', () => {
+    const initial = buildPhotoEstimatedMealDraft('白飯100g＋雞胸肉＋青花菜')
+    const adjusted = setIngredientAmount(initial, 0, 140)
+    const half = applyUserQuickAdjust(adjusted, { ...DEFAULT_MEAL_QUICK_ADJUST, eatenLevel: 'half' })
+    const log = applyHomeCookedTotalsToLog({ id: 'example', name: initial.meal_label } as FoodLogEntry, half, calculateHomeCookedMeal(half)!)
+    assert.equal(half.ingredients[0].amount, 70)
+    const reopened = homeCookedDraftFromLog(log)
+    assert.equal(applyUserQuickAdjust(reopened, DEFAULT_MEAL_QUICK_ADJUST).ingredients[0].amount, 140)
+    const corrected = setIngredientAmount(reopened, 0, 80)
+    assert.equal(applyUserQuickAdjust(corrected, DEFAULT_MEAL_QUICK_ADJUST).ingredients[0].amount, 160)
+  })
+
   it('enriches curry rice into rice, chicken, sauce, veg, onion', () => {
     const draft = enrichMealDraftFromLabel(
       parseMealLabelToDraft('白飯 + 日式咖哩雞肉 + 紅蘿蔔 + 馬鈴薯')

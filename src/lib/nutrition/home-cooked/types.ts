@@ -115,6 +115,8 @@ export interface IngredientWeightMeta {
   food_id: string | null
   estimated_weight_g: number
   adjusted_weight_g: number
+  /** Explicit gram adjustment relative to the preset used when the user edited this ingredient. */
+  manual_portion_ratio?: number
   confidence: 'high' | 'medium' | 'low' | 'unmatched'
   source: 'photo_estimate' | 'user_adjusted'
 }
@@ -140,7 +142,7 @@ export interface HomeCookedMeta {
     Pick<
       IngredientPortionResult,
       'food_id' | 'name_zh' | 'amount' | 'unit' | 'calories' | 'protein_g' | 'carbs_g' | 'fat_g'
-    > & Partial<Pick<IngredientWeightMeta, 'estimated_weight_g' | 'adjusted_weight_g' | 'confidence' | 'source'>>
+    > & Partial<Pick<IngredientWeightMeta, 'estimated_weight_g' | 'adjusted_weight_g' | 'manual_portion_ratio' | 'confidence' | 'source'>>
   >
   quick_adjust?: MealQuickAdjust
   resolved_at: string
