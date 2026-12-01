@@ -1,0 +1,70 @@
+export type FoodQuantityUnit =
+  | 'g' | 'ml' | '碗' | '顆' | '個' | '粒' | '塊' | '支' | '片' | '份' | '杯' | '瓶' | '包'
+
+export interface FoodQuantity {
+  value: number
+  unit: FoodQuantityUnit
+  token: string
+  name: string
+}
+
+const NUMERAL = /\d+\s*[/⁄]\s*\d+|\d+(?:\.\d+)?|半|[零〇一二兩三四五六七八九十百千]+/
+const UNIT = /公斤|千克|公克|毫升|公升|毫克|kg\b|ml(?![a-z])|cc(?![a-z])|g(?![a-z])|克|碗|顆|個|粒|塊|支|片|份|杯|瓶|包/
+const TOKEN = new RegExp(`(${NUMERAL.source})\\s*(${UNIT.source})(半(?!熟|糖|脂))?`, 'gi')
+const DIGITS = '零一二三四五六七八九'
+
+function numberValue(raw: string): number {
+  if (raw === '半') return 0.5
+  if (/^\d/.test(raw)) {
+    const [top, bottom] = raw.split(/[/⁄]/).map(Number)
+    return bottom === undefined ? top! : top! / bottom
+  }
+
+  let total = 0
+  let current = 0
+  for (const ch of raw.replace(/兩/g, '二').replace(/〇/g, '零')) {
+    const digit = DIGITS.indexOf(ch)
+    if (digit >= 0) current = current * 10 + digit
+    else {
+      const scale = ch === '千' ? 1000 : ch === '百' ? 100 : 10
+      total += (current || 1) * scale
+      current = 0
+    }
+  }
+  return total + current
+}
+
+/** Reads a serving declared for one food. A mass/volume takes precedence over a piece count. */
+export function readFoodQuantity(raw: string): FoodQuantity | null {
+  const text = raw.normalize('NFKC').trim()
+  const matches = Array.from(text.matchAll(TOKEN)).filter(m => {
+    const before = text.slice(0, m.index).trimEnd()
+    const after = text.slice(m.index! + m[0].length).trimStart()
+    // A nutrition panel, a range or a nutrient amount does not specify the amount eaten.
+    if (m[0] === '三杯' && /^(?:雞|中卷|小卷|透抽|杏鮑菇|豆腐|茄子)/.test(after)) return false
+    return !/(?:每|每份|每一份|蛋白質|蛋白質含量|碳水|脂肪|糖|鈉|[-–—~～至]\s*)$/.test(before)
+      && !/^(?:蛋白質|脂肪|碳水|鈉|熱量)/.test(after)
+      && !/^\s*[-–—~～至]\s*[\d半零一二兩三四五六七八九十]/.test(after)
+      && m[2] !== '毫克'
+  })
+  const metric = /^(?:公克|克|公斤|千克|g|kg|ml|cc|毫升|公升)$/i
+  const match = matches.find(m => metric.test(m[2]!)) ?? matches[0]
+  if (!match) return null
+
+  const unitText = match[2]!.toLowerCase()
+  let value = numberValue(match[1]!) + (match[3] ? 0.5 : 0)
+  if (!Number.isFinite(value)) return null
+  if (/^(?:公斤|千克|kg|公升)$/.test(unitText)) value *= 1000
+  const unit = /^(?:公克|克|公斤|千克|kg|g)$/.test(unitText)
+    ? 'g'
+    : /^(?:毫升|公升|ml|cc)$/.test(unitText) ? 'ml' : unitText as FoodQuantityUnit
+
+  // Remove the full portion annotation, including count and weight when both are present.
+  let name = text
+  for (const m of [...matches].reverse()) {
+    name = name.slice(0, m.index) + name.slice(m.index! + m[0].length)
+  }
+  name = name.replace(/(?:大約|大概|約)?\s*\(\s*(?:大約|約)?\s*\)/g, '')
+    .replace(/^(?:大約|約)\s*|\s*(?:大約|約)$/g, '').trim()
+  return { value, unit, token: match[0], name }
+}

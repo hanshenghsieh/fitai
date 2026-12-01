@@ -118,12 +118,11 @@ describe('P0 — Photo Category Guard', () => {
 })
 
 describe('P0 — Photo visual parse', () => {
-  it('burger photo parse includes evidence', () => {
+  it('labels the text clue without inventing observations about the photo', () => {
     const parse = buildPhotoVisualParse('起司漢堡')
     assert.equal(parse.visual_category, 'burger')
     assert.equal(parse.category_confidence, 'high')
-    assert.ok(parse.visual_evidence.includes('無壽司米飯'))
-    assert.ok(parse.visual_evidence.includes('無海苔'))
+    assert.deepEqual(parse.visual_evidence, ['文字線索：起司漢堡'])
   })
 
   it('photo pipeline applies category guard on candidates', () => {

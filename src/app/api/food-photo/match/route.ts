@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server'
 import { requireApiUser } from '@/lib/api/auth'
 import { handleCorsOptions, jsonWithCors } from '@/lib/api/cors'
 import { storesInText } from '@/lib/dice-store-names'
-import { createPhotoV2State, type PhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
+import { createPhotoV2State, isUnrecognizablePhotoLabel, type PhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
 import { buildPhotoMatchSnapshot } from '@/lib/nutrition/photo-match-snapshot'
 import { captureError } from '@/lib/observability/capture-error'
 import { classifyPipelineFailure } from '@/lib/observability/photo-outcome'
@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     if (!auth.ok) return auth.response
     userId = auth.user.id
 
-    const { label, store, photo_id } = await request.json()
+    const { label, store, photo_id, recognition_confidence } = await request.json()
     const trimmed = typeof label === 'string' ? label.trim() : ''
     if (!trimmed) return jsonWithCors({ error: 'Missing label' }, request, { status: 400 })
 
@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
     try {
       v2 = createPhotoV2State(trimmed, {
         store: resolvedStore,
+        recognition_confidence: ['low', 'medium', 'high'].includes(recognition_confidence) ? recognition_confidence : undefined,
         photo_id: typeof photo_id === 'string' ? photo_id : `photo-match-${Date.now()}`,
       })
     } catch {
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest) {
     // canonicalization) found nothing at all for this label. Never runs
     // when the trusted DB already resolved a candidate — see
     // resolveNutritionWithAiFallback's short-circuit and this same check.
-    if (v2.outcome.action === 'create_unknown') {
+    if (v2.outcome.action === 'create_unknown' && !isUnrecognizablePhotoLabel(v2.detected_label)) {
       const aiResult = await runAiNutritionFallback({ foodName: trimmed })
       if (aiResult.ok) {
         const aiCandidate = aiEstimateToCandidate(aiResult.estimate, aiResult.demoted)

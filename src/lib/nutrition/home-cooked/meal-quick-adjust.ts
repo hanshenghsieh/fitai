@@ -9,6 +9,8 @@ import {
   type QuickAmountLevel,
   gramsForCategoryPortion,
 } from '@/lib/nutrition/home-cooked/meal-portion-presets'
+import { getWholeFoodById } from '@/lib/nutrition/home-cooked/whole-food-registry'
+import { parseFoodQuantityGrams } from '@/lib/nutrition/search-v2/whole-food-candidates'
 import { enrichMealDraftFromLabel } from '@/lib/nutrition/home-cooked/meal-template-enrichment'
 import { parseMealLabelToDraft } from '@/lib/nutrition/home-cooked/parse-meal-label'
 import type {
@@ -61,7 +63,10 @@ function baseGramsForLine(
   }
 
   const role = inferIngredientRole(line)
-  return gramsForCategoryPortion(categoryForRole(role), mealPortion)
+  const category = line.category === 'other' ? categoryForRole(role) : line.category
+  const preset = gramsForCategoryPortion(category, mealPortion)
+  const reference = line.food_id ? getWholeFoodById(line.food_id)?.reference_serving_g : undefined
+  return reference ? reference * preset / gramsForCategoryPortion(category, 'normal') : preset
 }
 
 function roleQuickMultiplier(role: IngredientRole, adjust: MealQuickAdjust): number {
@@ -77,7 +82,13 @@ function computeLineGrams(
   mealLabel: string
 ): number {
   const role = inferIngredientRole(line)
+  const food = line.food_id ? getWholeFoodById(line.food_id) : null
+  const portion = food ? parseFoodQuantityGrams(line.raw_label, food) : null
   let grams = baseGramsForLine(line, adjust.mealPortion, mealLabel)
+  if (portion && !portion.unresolved && !portion.clamped) {
+    const normal = baseGramsForLine(line, 'normal', mealLabel)
+    grams = portion.grams * (grams / normal)
+  }
   grams *= roleQuickMultiplier(role, adjust)
   grams *= EATEN_LEVEL_MULTIPLIER[adjust.eatenLevel]
   return Math.max(1, Math.round(grams))
@@ -123,11 +134,17 @@ export function applyMealQuickAdjust(
       buildIngredientWeightMeta(line, estimatedG, adjustedG, metaSource)
     )
 
-    return { ...line, amount: adjustedG }
+    const food = getWholeFoodById(line.food_id)
+    const unit: DetectedIngredientLine['unit'] = /100\s*ml/i.test(food?.state ?? '') ? 'ml' : 'g'
+    return { ...line, amount: adjustedG, unit }
   })
 
-  const sauce_level =
-    adjust.sauceAmount === 'less' ? 'light' : adjust.sauceAmount === 'more' ? 'heavy' : 'normal'
+  const hasSauceIngredient = ingredients.some(line => line.category === 'sauce')
+  const labelMentionsSauce = /醬|滷|咖哩|咖喱|勾芡|調味/.test(draft.meal_label)
+  let sauce_level: HomeCookedMealDraft['sauce_level'] = 'none'
+  if (!hasSauceIngredient && (labelMentionsSauce || adjust.sauceAmount === 'more')) {
+    sauce_level = mapSauceAmountToLevel(adjust.sauceAmount)
+  }
 
   return {
     ...draft,

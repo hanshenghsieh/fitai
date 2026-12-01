@@ -29,6 +29,8 @@ export interface WholeFoodReference {
   sodium_mg_per_100?: number
   default_unit: PortionUnit
   grams_per_piece?: number
+  /** Editable reference serving when no amount is visible or stated. */
+  reference_serving_g?: number
   vegan?: boolean
   source?: string
   note?: string

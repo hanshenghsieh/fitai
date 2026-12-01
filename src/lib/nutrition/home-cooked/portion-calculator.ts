@@ -94,7 +94,7 @@ export function calculateHomeCookedMeal(draft: HomeCookedMealDraft): HomeCookedM
 }
 
 export function isHomeCookedDraftComplete(draft: HomeCookedMealDraft): boolean {
-  const matched = draft.ingredients.filter(i => i.food_id != null)
-  if (matched.length === 0) return false
-  return matched.some(i => i.amount != null && i.amount > 0)
+  return draft.ingredients.length > 0 && draft.ingredients.every(
+    line => line.food_id != null && line.amount != null && Number.isFinite(line.amount) && line.amount > 0
+  )
 }

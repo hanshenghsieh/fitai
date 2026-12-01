@@ -9943,6 +9943,7 @@
     "sodium_mg_per_100": 635,
     "default_unit": "g",
     "source": "USDA FDC / Taiwan FDA nutrition DB",
-    "note": "一般市售美乃滋，脂肪含量高"
+    "reference_serving_g": 13,
+    "note": "未指定份量時，參考 Hellmann’s Real Mayonnaise 標示的 1 湯匙（13g），請依實際用量調整"
   }
 ]

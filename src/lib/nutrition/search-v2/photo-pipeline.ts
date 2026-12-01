@@ -22,6 +22,7 @@ import { explainConfidence } from '@/lib/nutrition/search-v2/confidence'
 import { buildPhotoVisualParse, type PhotoVisualParse } from '@/lib/nutrition/photo-visual-parse'
 import { collectClientCandidates } from '@/lib/nutrition/search-v2/matcher-core'
 import { compoundMealCandidateFromLabel } from '@/lib/nutrition/search-v2/compound-meal-candidate'
+import type { CategoryConfidence } from '@/lib/nutrition/food-category-guard'
 import type { PhotoAiMeta } from '@/lib/banks/types'
 import { PHOTO_UI_CANDIDATE_LIMIT } from '@/lib/nutrition/photo-display-limits'
 import { checkMacroCalorieConsistency } from '@/lib/nutrition/search-v2/nutrition-sanity-check'
@@ -70,7 +71,7 @@ export interface PhotoV2FoodLogPayload {
   photo_ai_meta?: PhotoAiMeta
 }
 
-const UNRECOGNIZED_LABELS = /^(未知食物|無法辨識|不清楚|unknown)$/i
+const UNRECOGNIZED_LABELS = /^(?:未知食物|無法辨識(?:食物)?|辨識不出|不清楚|非食物|不是食物|沒有食物|無食物|unknown|not food|no food)[。.!！]?$/i
 
 export function isUnrecognizablePhotoLabel(label: string): boolean {
   const t = label.trim()
@@ -85,25 +86,36 @@ export function createPhotoV2State(
     image_hash?: string
     ctx?: SearchV2Context
     visual_parse?: PhotoVisualParse
+    recognition_confidence?: CategoryConfidence
   }
 ): PhotoV2State {
   const label = detectedLabel.trim() || '未知食物'
-  const visual_parse = opts?.visual_parse ?? buildPhotoVisualParse(label)
+  const visual_parse = opts?.visual_parse ?? buildPhotoVisualParse(label, opts?.recognition_confidence)
   const searchCtx: SearchV2Context = {
     ...opts?.ctx,
     visual_category: visual_parse.visual_category,
     visual_category_confidence: visual_parse.category_confidence,
     photo_mode: true,
   }
-  const allCandidates = collectClientCandidates(label, opts?.ctx)
+  const unrecognized = isUnrecognizablePhotoLabel(label)
+  const allCandidates = unrecognized ? [] : collectClientCandidates(label, searchCtx)
   const photo_ai_original_candidates = allCandidates.slice(0, 5).map(c =>
     c.store ? `${c.store} · ${c.name}` : c.name
   )
 
-  const outcome = isUnrecognizablePhotoLabel(label)
+  let outcome = unrecognized
     ? buildPhotoUnknownOutcome(label, [])
-    : resolveOutcomeWithCompoundGuard(label, searchCtx)
+    : resolveOutcomeWithCompoundGuard(label, searchCtx, allCandidates)
 
+  if (opts?.recognition_confidence === 'low' && outcome.level === 'A' && outcome.official_record) {
+    // The catalogue can match a label exactly even when the photo model guessed the wrong label.
+    outcome = {
+      ...outcome,
+      level: 'B',
+      action: 'pick_candidate',
+      explanation: `照片辨識信心較低，請確認是否為「${outcome.official_record.name}」。`,
+    }
+  }
   if (outcome.action === 'create_unknown') {
     enqueueUnknownPhoto({
       detected_label: label,
@@ -140,8 +152,10 @@ export function createPhotoV2State(
  * alias resolves the whole compound string directly) still wins — this only
  * intervenes when the normal flow itself wasn't confident.
  */
-function resolveOutcomeWithCompoundGuard(label: string, ctx: SearchV2Context): SearchV2Outcome {
-  const normalOutcome = searchNutritionV2(label, ctx)
+function resolveOutcomeWithCompoundGuard(
+  label: string, ctx: SearchV2Context, candidates: SearchV2Candidate[]
+): SearchV2Outcome {
+  const normalOutcome = searchNutritionV2(label, ctx, candidates)
   if (normalOutcome.level === 'A') return normalOutcome
 
   const compoundCandidate = compoundMealCandidateFromLabel(label)

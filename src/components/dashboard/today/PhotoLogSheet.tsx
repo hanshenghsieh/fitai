@@ -448,7 +448,7 @@ export function AccuracyConfirmSection({
           {accuracy.is_ai_estimate
             ? isAiEstimate
               ? '資料庫查無資料，以下為 AI 估算僅供參考，請確認或手動修正。'
-              : '部分食材比對資料庫估算，僅供參考，請確認或手動修正。'
+              : accuracy.ui_message || '請依實際食用份量確認食材估算。'
             : '營養資料來自官方資料庫，確認後點下方「加入今日紀錄」。'}
         </p>
         {accuracy.is_ai_estimate && !confirmed && (
@@ -481,7 +481,9 @@ export function AccuracyConfirmSection({
           這餐看起來像這樣
         </p>
         <p className="text-[13px] leading-relaxed" style={{ color: TODAY.textSecondary, fontWeight: 400 }}>
-          選最接近的品項；不確定可以點下方「手動修正」。
+          {accuracy.visual_parse.category_confidence === 'low'
+            ? '照片辨識信心較低，請確認品項，或點「手動修正」。'
+            : '請選擇最接近的品項，也可以點「手動修正」。'}
         </p>
       </div>
 

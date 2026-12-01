@@ -184,6 +184,7 @@ export default function IngredientPortionSheet({
     () => draft.ingredients.filter(i => i.food_id != null),
     [draft.ingredients]
   )
+  const missingIngredients = draft.ingredients.filter(line => !line.food_id).map(line => line.raw_label)
   const noDbMatch = weightLines.length === 0
   const fields = useMemo(() => getHomeCookedFieldVisibility(draft), [draft])
   const roles = useMemo(() => new Set(weightLines.map(inferIngredientRole)), [weightLines])
@@ -326,7 +327,9 @@ export default function IngredientPortionSheet({
             <>
               <div className="space-y-2">
                 <p className="text-[14px] leading-relaxed" style={{ color: BB_V2.text.primary, fontWeight: 500 }}>
-                  Betterbit 已先幫你估一版，不確定的話直接儲存即可。
+                  {missingIngredients.length
+                      ? `尚未計入${missingIngredients.join('、')}。請在下方手動填寫整餐營養。`
+                      : '已依食材與份量估算，可調整後儲存。'}
                 </p>
                 <p className="text-[13px] leading-relaxed" style={{ color: BB_V2.text.secondary }}>
                   覺得飯比較多？只要按飯多一點。不用知道幾克，系統會自動換算。
@@ -349,7 +352,7 @@ export default function IngredientPortionSheet({
                   style={{ backgroundColor: BB_V2.bg.canvas, border: `1px solid ${BB_V2.divider}` }}
                 >
                   <p className="text-[14px]" style={{ color: BB_V2.text.primary, fontWeight: 500 }}>
-                    估算約 {preview.calories} kcal
+                    {missingIngredients.length ? '已辨識食材小計' : '估算約'} {preview.calories} kcal
                   </p>
                   <p className="text-[12px] mt-1" style={{ color: BB_V2.text.secondary }}>
                     蛋白質 {preview.protein_g}g · 碳水 {preview.carbs_g}g · 脂肪 {preview.fat_g}g

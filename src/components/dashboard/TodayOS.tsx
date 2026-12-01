@@ -9,6 +9,7 @@ import FoodTypePortionSheet from '@/components/dashboard/today/FoodTypePortionSh
 import EstimateMealSheet from '@/components/dashboard/today/EstimateMealSheet'
 import { getP0FoodById } from '@/lib/nutrition/p0-common-foods/catalog'
 import { resolveP0FoodByLabel } from '@/lib/nutrition/p0-common-foods/resolve-p0-food'
+import { foodRecordDraftForQuery } from '@/lib/nutrition/p0-common-foods/portion-from-query'
 import { applyFoodRecordToLog } from '@/lib/nutrition/p0-common-foods/apply-to-log'
 import type { CommonFoodItem, FoodRecordDraft } from '@/lib/nutrition/p0-common-foods/types'
 import {
@@ -1046,11 +1047,12 @@ export default function TodayOS({
         const photo_v2 = await fetchPhotoMatch(parsedName, {
           store,
           photo_id: photoId,
+          recognition_confidence: parsed.confidence,
         })
         accuracy = photoAccuracyStateFromV2(photo_v2)
       } catch (matchErr) {
         console.warn('Photo match API failed, using client fallback', matchErr)
-        accuracy = createPhotoAccuracyState(parsedName, { store, photo_id: photoId })
+        accuracy = createPhotoAccuracyState(parsedName, { store, photo_id: photoId, recognition_confidence: parsed.confidence })
       }
 
       const resolved = accuracy.v2.outcome.official_record
@@ -1824,7 +1826,8 @@ export default function TodayOS({
                   ...initialDraft,
                   amount: item.initialPortionAmount,
                   unit: item.initialPortionUnit ?? food.defaultUnit,
-                  portionPreset: inferPresetFromAmount(food, item.initialPortionAmount),
+                  portionPreset: item.initialPortionUnit && item.initialPortionUnit !== food.defaultUnit
+                    ? 'custom' : inferPresetFromAmount(food, item.initialPortionAmount),
                 }
               : undefined
           )
@@ -1946,9 +1949,9 @@ export default function TodayOS({
       const trimmed = name.trim()
       if (!trimmed) return
 
-      const p0 = resolveP0FoodByLabel(trimmed)
+      const p0 = options?.forceUnknown ? null : resolveP0FoodByLabel(trimmed)
       if (p0) {
-        setP0InitialDraft(undefined)
+        setP0InitialDraft(foodRecordDraftForQuery(p0, trimmed))
         setP0SearchQuery(trimmed)
         setP0PortionFood(p0)
         setQuery('')
@@ -1963,7 +1966,7 @@ export default function TodayOS({
       if (est.match_type === 'p0_common_food_pending_portion') {
         const p0 = resolveP0FoodByLabel(trimmed)
         if (p0) {
-          setP0InitialDraft(undefined)
+          setP0InitialDraft(foodRecordDraftForQuery(p0, trimmed))
           setP0SearchQuery(trimmed)
           setP0PortionFood(p0)
           setQuery('')

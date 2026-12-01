@@ -12,10 +12,9 @@ export interface PhotoVisualParse {
   visual_evidence: string[]
 }
 
-const BURGER_EVIDENCE = ['圓形麵包', '肉排或起司', '漢堡包裝', '無壽司米飯', '無海苔', '無生魚片']
-const SUSHI_EVIDENCE = ['醋飯', '海苔', '生魚片或握壽司', '無漢堡麵包']
-
-export function buildPhotoVisualParse(detectedLabel: string): PhotoVisualParse {
+export function buildPhotoVisualParse(
+  detectedLabel: string, recognitionConfidence?: CategoryConfidence
+): PhotoVisualParse {
   const label = detectedLabel.trim() || '未知食物'
   const primary = inferCategoryFromText(label)
   const possible: FoodCategory[] = [primary]
@@ -28,20 +27,15 @@ export function buildPhotoVisualParse(detectedLabel: string): PhotoVisualParse {
     confidence = /漢堡|壽司|摩斯|麥當勞|爭鮮|壽司郎/i.test(label) ? 'high' : 'medium'
   }
 
-  const visual_evidence =
-    primary === 'burger'
-      ? BURGER_EVIDENCE
-      : primary === 'sushi'
-        ? SUSHI_EVIDENCE
-        : primary !== 'unknown'
-          ? [`文字線索：${label}`]
-          : []
+  if (recognitionConfidence === 'low' || (recognitionConfidence === 'medium' && confidence === 'high')) {
+    confidence = recognitionConfidence
+  }
 
   return {
     detected_label: label,
     visual_category: primary,
     category_confidence: confidence,
     possible_categories: possible,
-    visual_evidence,
+    visual_evidence: primary === 'unknown' ? [] : [`文字線索：${label}`],
   }
 }

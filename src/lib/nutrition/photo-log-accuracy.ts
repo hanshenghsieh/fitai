@@ -124,9 +124,9 @@ export function buildPhotoAccuracyInput(label: string, opts?: { store?: string }
 
 export function createPhotoAccuracyState(
   label: string,
-  opts?: { store?: string; photo_id?: string; image_hash?: string; visual_parse?: PhotoVisualParse }
+  opts?: { store?: string; photo_id?: string; image_hash?: string; visual_parse?: PhotoVisualParse; recognition_confidence?: PhotoVisualParse['category_confidence'] }
 ): PhotoAccuracyState {
-  const visual_parse = opts?.visual_parse ?? buildPhotoVisualParse(label)
+  const visual_parse = opts?.visual_parse ?? buildPhotoVisualParse(label, opts?.recognition_confidence)
   const v2 = createPhotoV2State(label, { ...opts, visual_parse })
   return buildPhotoAccuracyStateFromV2(v2)
 }

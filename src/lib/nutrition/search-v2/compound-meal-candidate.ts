@@ -7,13 +7,13 @@
  * the existing per-ingredient whole-food search (whole-food-candidates.ts,
  * already part of search-v2's own candidate collection) and the existing
  * compound-label split rule (home-cooked/parse-meal-label.ts,
- * COMPOSITE_MEAL_SPLIT_RE), summing per-segment matches into a single
+ * splitMealLabel), summing per-segment matches into a single
  * "estimated" (Level C) candidate with the same confirm-before-save
  * semantics as the AI nutrition fallback (ai-nutrition-fallback.ts).
  */
 import {
   isCompositeMealLabel,
-  COMPOSITE_MEAL_SPLIT_RE,
+  splitMealLabel,
 } from '@/lib/nutrition/home-cooked/parse-meal-label'
 import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-candidates'
 import type { NutritionMacros, SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
@@ -69,10 +69,7 @@ export function requiredCompoundMatchCount(segmentCount: number): number {
  */
 export function compoundMealCandidateFromLabel(label: string): SearchV2Candidate | null {
   if (!isCompositeMealLabel(label)) return null
-  const segments = label
-    .split(COMPOSITE_MEAL_SPLIT_RE)
-    .map(s => s.trim())
-    .filter(Boolean)
+  const segments = splitMealLabel(label)
   if (segments.length < 2) return null
 
   const resolvedSegments = segments.map(seg => ({
@@ -86,8 +83,8 @@ export function compoundMealCandidateFromLabel(label: string): SearchV2Candidate
 
   const macros = sumMacros(matched.map(r => r.candidate.macros))
   const matchedNames = matched.map(r => r.candidate.name).join('、')
-  const unmatchedCount = resolvedSegments.length - matched.length
-  const partial = unmatchedCount > 0
+  const unmatched = resolvedSegments.filter(r => !r.candidate).map(r => r.seg)
+  const partial = unmatched.length > 0
 
   return {
     id: `compound-${matched.map(r => r.candidate.id).join('-')}`,
@@ -102,7 +99,7 @@ export function compoundMealCandidateFromLabel(label: string): SearchV2Candidate
     source_tier: 'official',
     match_score: partial ? 50 : 60,
     explanation: partial
-      ? `複合餐點依食材估算（${unmatchedCount} 項食材未辨識，僅估算已比對部分）：${matchedNames}，實際營養請確認`
+      ? `以下僅包含${matchedNames}。尚未計入${unmatched.join('、')}，可手動補上整餐營養。`
       : `複合餐點依食材估算：${matchedNames}，實際營養請確認`,
     // Build 38 BUG 4 — this is a DB-derived partial sum, not a real AI call.
     // See EstimateProvenance in search-v2/types.ts: only aiEstimateToCandidate

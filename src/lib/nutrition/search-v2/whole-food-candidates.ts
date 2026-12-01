@@ -13,6 +13,10 @@
  * query is converted to grams before scaling from the per-100g reference —
  * never treating "1 顆" as if it were "100g".
  */
+import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
+import { CATEGORY_PORTION_GRAMS } from '@/lib/nutrition/home-cooked/meal-portion-presets'
+import { WHITE_RICE_PORTIONS } from '@/lib/nutrition/rice-portion-profile'
+import { isCompositeMealLabel } from '@/lib/nutrition/home-cooked/parse-meal-label'
 import { resolveWholeFoodLabel } from '@/lib/nutrition/home-cooked/whole-food-registry'
 import type { WholeFoodReference } from '@/lib/nutrition/home-cooked/types'
 import type { NutritionMacros, SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
@@ -22,15 +26,6 @@ const MAX_PLAUSIBLE_GRAMS = 1000
 const MAX_PLAUSIBLE_PIECES = 20
 /** Reference scale shown when no quantity is known and the food has no vetted piece weight. */
 const REFERENCE_GRAMS = 100
-
-// P0 photo-portion fix — 塊/支/片/份 cover how the photo-vision prompt's own
-// example portion text counts meat/bone-in pieces ("約 4 塊", "2 支雞翅"),
-// which previously had no quantity unit at all and silently fell through to
-// the flat REFERENCE_GRAMS default regardless of how many pieces were
-// visible. 顆/個/粒 (whole small items like eggs/fruit) were already here.
-const QUANTITY_STRIP_PATTERN = /^\s*\d+(?:\.\d+)?\s*(g|克|公克|顆|個|粒|塊|支|片|份)\s*/i
-const GRAM_PATTERN = /(\d+(?:\.\d+)?)\s*(g|克|公克)/i
-const COUNT_PATTERN = /(\d+(?:\.\d+)?)\s*(顆|個|粒|塊|支|片|份)/
 
 export interface ParsedFoodQuantity {
   grams: number
@@ -58,32 +53,31 @@ export interface ParsedFoodQuantity {
  */
 export function parseFoodQuantityGrams(
   query: string,
-  food: Pick<WholeFoodReference, 'grams_per_piece'>
+  food: Partial<Pick<WholeFoodReference, 'grams_per_piece' | 'id' | 'reference_serving_g' | 'category' | 'state'>>
 ): ParsedFoodQuantity {
-  const gramMatch = query.match(GRAM_PATTERN)
-  if (gramMatch) {
-    const grams = parseFloat(gramMatch[1]!)
-    if (Number.isFinite(grams) && grams > 0 && grams <= MAX_PLAUSIBLE_GRAMS) {
-      return { grams, explicit: true, clamped: false, unresolved: false }
+  const portion = readFoodQuantity(query)
+  if (portion) {
+    const pieceUnit = /^(?:顆|個|粒|塊|支|片)$/.test(portion.unit)
+    let grams: number | undefined
+    const perMl = /100\s*ml/i.test(food.state ?? '')
+    if (portion.unit === (perMl ? 'ml' : 'g')) grams = portion.value
+    else if (pieceUnit && food.grams_per_piece != null) grams = portion.value * food.grams_per_piece
+    else if (portion.unit === '碗' && food.id === 'st001') {
+      grams = portion.value * WHITE_RICE_PORTIONS.bowl.amount
     }
-    return { grams: REFERENCE_GRAMS, explicit: true, clamped: true, unresolved: false }
-  }
-
-  const countMatch = query.match(COUNT_PATTERN)
-  if (countMatch && food.grams_per_piece != null) {
-    const count = parseFloat(countMatch[1]!)
-    if (Number.isFinite(count) && count > 0 && count <= MAX_PLAUSIBLE_PIECES) {
-      return { grams: count * food.grams_per_piece, explicit: true, clamped: false, unresolved: false }
+    if (grams !== undefined) {
+      const plausible = grams > 0 && grams <= MAX_PLAUSIBLE_GRAMS
+        && (!pieceUnit || portion.value <= MAX_PLAUSIBLE_PIECES)
+      if (plausible) return { grams, explicit: true, clamped: false, unresolved: false }
+      return { grams: food.grams_per_piece ?? REFERENCE_GRAMS, explicit: true, clamped: true, unresolved: true }
     }
-    return { grams: food.grams_per_piece, explicit: true, clamped: true, unresolved: false }
+    return { grams: REFERENCE_GRAMS, explicit: true, clamped: false, unresolved: true }
   }
-
-  // No explicit gram amount, and either no count in the text or this food
-  // has no vetted piece weight to multiply it by.
   if (food.grams_per_piece != null) {
     return { grams: food.grams_per_piece, explicit: false, clamped: false, unresolved: false }
   }
-  return { grams: REFERENCE_GRAMS, explicit: false, clamped: false, unresolved: true }
+  const reference = food.reference_serving_g ?? (food.category === 'fat' ? CATEGORY_PORTION_GRAMS.fat.normal : REFERENCE_GRAMS)
+  return { grams: reference, explicit: false, clamped: false, unresolved: true }
 }
 
 function scaleMacros(food: WholeFoodReference, grossGrams: number): NutritionMacros {
@@ -106,10 +100,10 @@ function scaleMacros(food: WholeFoodReference, grossGrams: number): NutritionMac
 
 export function wholeFoodSearchCandidates(query: string): SearchV2Candidate[] {
   const trimmed = query.trim()
-  if (!trimmed) return []
+  if (!trimmed || isCompositeMealLabel(trimmed)) return []
 
-  // Strip a leading quantity token so "1顆蛋" resolves the same food as "蛋".
-  const nameOnly = trimmed.replace(QUANTITY_STRIP_PATTERN, '').trim() || trimmed
+  const nameOnly = readFoodQuantity(trimmed)?.name ?? trimmed
+  if (!nameOnly) return []
   const { food, confidence } = resolveWholeFoodLabel(nameOnly)
   // 'low' confidence here is loose prefix/suffix overlap (e.g. "茶葉蛋" would
   // otherwise fuzzy-match "茶葉（乾）") — too noisy to surface as an automated
@@ -128,31 +122,14 @@ export function wholeFoodSearchCandidates(query: string): SearchV2Candidate[] {
   const matchScore = needsConfirmation ? Math.min(baseScore, 60) : baseScore
   const nutritionConfidence = needsConfirmation ? 'B' : confidence === 'high' ? 'A' : 'B'
 
-  const portionNote = quantity.unresolved
-    ? `每 100g 參考值，實際份量請確認`
+  const unit = /100\s*ml/i.test(food.state ?? '') ? 'ml' : 'g'
+  const portionNote = quantity.clamped
+    ? `輸入份量超出支援範圍，暫列 ${quantity.grams}${unit} 參考值，請確認份量`
+    : quantity.unresolved
+    ? `每 ${quantity.grams}${unit} 參考值，實際份量請確認`
     : quantity.explicit
-      ? `${Math.round(quantity.grams)}g`
+      ? `${Math.round(quantity.grams)}${unit}`
       : `約 ${Math.round(quantity.grams)}g（未指定份量，以一般一顆估算）`
-
-  // P0 photo-portion fix — Step 11 observability. Production previously only
-  // saw the final summed kcal with no way to reconstruct which ingredient
-  // matched which DB row, what weight was assumed, or what kcal_per_100g was
-  // applied. Dev/server-only structured log (console.debug, not persisted to
-  // the user's nutrition record) — no image data, no PII, just the numbers
-  // that produced this candidate.
-  console.debug('[whole-food-candidates] resolved', {
-    recognized_food: nameOnly,
-    matched_food_name: food.name_zh,
-    match_confidence: confidence,
-    estimated_weight_g: Math.round(quantity.grams),
-    weight_explicit: quantity.explicit,
-    weight_unresolved: quantity.unresolved,
-    edible_fraction: food.edible_fraction ?? null,
-    edible_weight_g: food.edible_fraction != null ? Math.round(quantity.grams * food.edible_fraction) : null,
-    kcal_per_100g: food.calories_per_100,
-    calculated_kcal: macros.calories,
-    nutrition_source: food.source ?? '食材資料庫',
-  })
 
   return [
     {

@@ -70,7 +70,9 @@ export function buildClarifyOrUnknownOutcome(
   }
 }
 
-export function searchNutritionV2Client(query: string, ctx?: SearchV2Context): SearchV2Outcome {
+export function searchNutritionV2Client(
+  query: string, ctx?: SearchV2Context, collected?: SearchV2Candidate[]
+): SearchV2Outcome {
   const trimmed = query.trim()
   if (!trimmed) {
     return {
@@ -82,7 +84,7 @@ export function searchNutritionV2Client(query: string, ctx?: SearchV2Context): S
     }
   }
 
-  const rawCandidates = collectClientCandidates(trimmed, ctx)
+  const rawCandidates = collected ?? collectClientCandidates(trimmed, ctx)
   let candidates = rawCandidates
   if (ctx?.visual_category && ctx.visual_category !== 'unknown') {
     const guarded = applyVisualCategoryGuard(rawCandidates, ctx.visual_category, ctx.visual_category_confidence)
