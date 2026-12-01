@@ -1321,7 +1321,7 @@ export default function TodayOS({
               accuracy_level: meta.accuracy_level,
               source_type: meta.source_type,
               user_confirmed: meta.user_confirmed,
-              portion_adjustments: payload.reference_serving
+              portion_adjustments: payload.measured_portion ? { portion_size: 'measured', ...payload.measured_portion } : payload.reference_serving
                 ? { servings: payload.reference_serving.servings, portion_size: accuracy.answers.portion_size }
                 : accuracy.is_ai_estimate && accuracy.answers.portion_size ? { portion_size: accuracy.answers.portion_size } : {},
               candidate_label: meta.candidate_label,

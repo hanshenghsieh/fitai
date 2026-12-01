@@ -160,6 +160,7 @@ export interface UserConfirmationAnswers {
   drink_sugar?: string
   sauce_level?: string
   portion_size?: string
+  consumed_weight_g?: string
   user_confirmed: boolean
   selected_candidate_id?: string
 }

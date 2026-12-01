@@ -3,6 +3,8 @@ import type { ConfirmationQuestion, UserConfirmationAnswers } from '@/lib/nutrit
 import type { PhotoVisualParse } from '@/lib/nutrition/photo-visual-parse'
 import { buildPhotoVisualParse } from '@/lib/nutrition/photo-visual-parse'
 import {
+  aiReferenceWeight,
+  consumedPhotoGrams,
   createPhotoV2State,
   finalizePhotoV2ToFoodLogPayload,
   photoV2DisplayCandidates,
@@ -47,6 +49,7 @@ export interface PhotoAccuracyState {
   is_ai_estimate: boolean
   /** Build 38 BUG 4 — only set when is_ai_estimate is true; see EstimateProvenance. */
   estimate_provenance?: EstimateProvenance
+  ai_reference_weight_g?: number
   reviewed_serving?: { macros: SearchV2Candidate['macros']; servings: number; size?: string }
   nutrition_status: 'official' | 'estimated' | 'unknown'
 }
@@ -116,6 +119,7 @@ function buildPhotoAccuracyStateFromV2(v2: PhotoV2State): PhotoAccuracyState {
     show_candidate_picker: showCandidatePicker,
     is_ai_estimate: levelC,
     estimate_provenance: levelC ? picked?.estimate_provenance : undefined,
+    ai_reference_weight_g: levelC ? aiReferenceWeight(picked) : undefined,
     reviewed_serving: picked?.reference_serving ? { ...picked.reference_serving, size: picked.serving_size } : undefined,
     nutrition_status: unknown ? 'unknown' : levelC ? 'estimated' : 'official',
   }
@@ -154,10 +158,18 @@ export function updatePhotoAccuracyState(
     }
   }
 
+  const supportsServing = state.reviewed_serving || state.estimate_provenance === 'ai_estimate' || state.estimate_provenance === 'generic_menu_estimate'
+  const answers: Record<string, string> = {}
+  if (supportsServing && patch.portion_size && (patch.portion_size !== 'measured' || state.ai_reference_weight_g)) {
+    answers.portion_size = patch.portion_size
+  }
+  if (state.ai_reference_weight_g && patch.consumed_weight_g !== undefined) {
+    answers.consumed_weight_g = patch.consumed_weight_g
+  }
+  const editedWeight = answers.portion_size === 'measured' || answers.consumed_weight_g !== undefined
   v2 = updatePhotoV2State(v2, {
-    answers: (state.reviewed_serving || state.estimate_provenance === 'ai_estimate' || state.estimate_provenance === 'generic_menu_estimate') && patch.portion_size
-      ? { portion_size: patch.portion_size } : undefined,
-    user_confirmed: patch.user_confirmed,
+    answers,
+    user_confirmed: editedWeight ? false : patch.user_confirmed,
     selected_candidate_id: patch.selected_candidate_id,
   })
 
@@ -176,6 +188,7 @@ export function photoAccuracyDisplayMacros(state: PhotoAccuracyState): {
 } {
   const empty = { calories: null, protein_g: null, carbs_g: null, fat_g: null }
 
+  if (state.answers.portion_size === 'measured' && !consumedPhotoGrams(state.answers.consumed_weight_g)) return empty
   if (state.show_macros) {
     const official = resolvePhotoOfficialRecord(state.v2)
     if (!official) return empty

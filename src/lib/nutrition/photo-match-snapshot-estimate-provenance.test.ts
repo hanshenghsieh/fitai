@@ -13,10 +13,12 @@ import {
   photoV2ReadyForLog,
   updatePhotoV2State,
 } from '@/lib/nutrition/search-v2/photo-pipeline'
+import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
+import { applyReviewedPhotoProduct } from '@/lib/nutrition/search-v2/photo-menu-reference'
 import { buildPhotoMatchSnapshot, slimCandidate } from '@/lib/nutrition/photo-match-snapshot'
 import { aiEstimateToCandidate } from '@/lib/nutrition/ai-nutrition-fallback'
 import { compoundMealCandidateFromLabel } from '@/lib/nutrition/search-v2/compound-meal-candidate'
-import { photoAccuracyStateFromV2, updatePhotoAccuracyState } from '@/lib/nutrition/photo-log-accuracy'
+import { buildPhotoLogCommitFromAccuracy, photoAccuracyDisplayMacros, photoAccuracyStateFromV2, updatePhotoAccuracyState } from '@/lib/nutrition/photo-log-accuracy'
 import { AccuracyConfirmSection } from '@/components/dashboard/today/PhotoLogSheet'
 import type { AiNutritionEstimate } from '@/lib/claude/schemas'
 import type { PhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
@@ -113,6 +115,57 @@ function levelCAiFallbackAccuracy() {
   return photoAccuracyStateFromV2(photo_v2)
 }
 
+describe('user-weighed AI photo servings', () => {
+  it('carries the model weight over the wire and saves the previewed macros at the consumed weight', () => {
+    const original = levelCAiFallbackAccuracy()
+    assert.equal(original.ai_reference_weight_g, 120)
+    const ui = renderToStaticMarkup(React.createElement(AccuracyConfirmSection, { accuracy: original, onAccuracyChange: () => {} }))
+    assert.match(ui, /AI 估計這一份約 120 g/)
+    assert.match(ui, /輸入實秤重量/)
+    for (const value of ['', '0', '-8', 'Infinity', 'x']) {
+      const invalid = updatePhotoAccuracyState(original, { portion_size: 'measured', consumed_weight_g: value })
+      const attempted = updatePhotoAccuracyState(invalid, { user_confirmed: true })
+      assert.equal(attempted.ready_for_food_log, false)
+      assert.equal(photoAccuracyDisplayMacros(attempted).calories, null)
+      assert.equal(buildPhotoLogCommitFromAccuracy(attempted, { id: 'fixture' }).payload, null)
+    }
+    const weighed = updatePhotoAccuracyState(original, { portion_size: 'measured', consumed_weight_g: '75' })
+    assert.equal(weighed.ready_for_food_log, false)
+    assert.deepEqual(photoAccuracyDisplayMacros(weighed), { calories: 175, protein_g: 11.3, carbs_g: 11.3, fat_g: 8.8 })
+    const confirmed = updatePhotoAccuracyState(weighed, { user_confirmed: true })
+    const log = buildPhotoLogCommitFromAccuracy(confirmed, { id: 'fixture', photo_data_url: 'data:image/jpeg;base64,fixture' }).payload!
+    assert.equal(log.calories, 175)
+    assert.equal(log.nutrition_status, 'estimated')
+    assert.equal(log.display_label, '炸蝦（實秤 75 g）')
+    assert.deepEqual(log.measured_portion, { estimated_weight_g: 120, consumed_weight_g: 75 })
+    const changed = updatePhotoAccuracyState(confirmed, { consumed_weight_g: '90' })
+    assert.equal(changed.ready_for_food_log, false)
+    const restored = updatePhotoAccuracyState(changed, { portion_size: 'two' })
+    assert.equal(photoAccuracyDisplayMacros(restored).calories, 560)
+  })
+
+  it('uses the official serving when switching a measured AI estimate to a selected brand', () => {
+    const weighed = updatePhotoAccuracyState(levelCAiFallbackAccuracy(), { portion_size: 'measured', consumed_weight_g: '75' })
+    const product = verifiedProductForQuery('摩斯熱狗堡')
+    assert.ok(product)
+    const branded = photoAccuracyStateFromV2(applyReviewedPhotoProduct(weighed.v2, product))
+    assert.equal(branded.ai_reference_weight_g, undefined)
+    assert.equal(branded.answers.consumed_weight_g, undefined)
+    assert.equal(branded.ready_for_food_log, true)
+    assert.equal(buildPhotoLogCommitFromAccuracy(branded, { id: 'fixture' }).payload?.calories, 278.4)
+  })
+
+  it('retains servings and manual correction when an older response has no model weight', () => {
+    const current = levelCAiFallbackAccuracy().v2
+    const record = { ...current.outcome.official_record!, estimated_weight_g: undefined }
+    const old = photoAccuracyStateFromV2({ ...current, outcome: { ...current.outcome, candidates: [record], official_record: record } })
+    const html = renderToStaticMarkup(React.createElement(AccuracyConfirmSection, { accuracy: old, onAccuracyChange: () => {} }))
+    assert.doesNotMatch(html, /輸入實秤重量/)
+    assert.match(html, /0.5 份/)
+    assert.equal(updatePhotoAccuracyState(old, { portion_size: 'measured', consumed_weight_g: '75' }).answers.portion_size, undefined)
+  })
+})
+
 describe('Build 38 BUG 6 — CASE 4: real AI fallback renders the confirm button after the fix', () => {
   it('is_ai_estimate/estimate_provenance/show_candidate_picker are all correct and the button renders', () => {
     const accuracy = levelCAiFallbackAccuracy()
@@ -178,6 +231,7 @@ describe('Build 38 BUG 6 — whitelist drift invariant', () => {
     const fullCandidate: SearchV2Candidate = {
       id: 'x',
       name: 'y',
+      estimated_weight_g: 120,
       store: 'z',
       macros: { calories: 1, protein: 1, fat: 1, carbs: 1, fiber: 1, sugar: 1, sodium: 1 },
       nutrition_status: 'estimated',

@@ -31,7 +31,8 @@ function reviewedMenuRecord(product: ReviewedProduct): SearchV2Candidate {
 export function applyReviewedPhotoProduct(state: PhotoV2State, product: ReviewedProduct): PhotoV2State {
   const record = reviewedMenuRecord(product)
   const previousCount = state.outcome.official_record?.reference_serving?.servings
-  const previousChoice = state.answers.portion_size ??
+  const preset = state.answers.portion_size
+  const previousChoice = (preset === 'half' || preset === 'one' || preset === 'two' ? preset : undefined) ??
     (previousCount === 0.5 ? 'half' : previousCount === 2 ? 'two' : undefined)
   return {
     ...state,

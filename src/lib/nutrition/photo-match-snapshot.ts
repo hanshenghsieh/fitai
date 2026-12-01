@@ -33,6 +33,7 @@ export function slimCandidate(candidate: SearchV2Candidate): SearchV2Candidate {
     nutrition_source: candidate.nutrition_source,
     nutrition_source_url: candidate.nutrition_source_url,
     serving_size: candidate.serving_size,
+    estimated_weight_g: candidate.estimated_weight_g,
     reference_serving: candidate.reference_serving,
     source_tier: candidate.source_tier,
     match_score: candidate.match_score,

@@ -67,6 +67,8 @@ export interface SearchV2Candidate {
   nutrition_source: string
   nutrition_source_url?: string
   serving_size?: string
+  /** Weight of the entire serving whose nutrition the AI returned. */
+  estimated_weight_g?: number
   reference_serving?: { macros: NutritionMacros; servings: number }
   source_tier: SearchSourceTier
   match_score: number
