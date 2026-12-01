@@ -247,6 +247,7 @@ export interface PhotoParseResult {
   confidence: 'high' | 'medium' | 'low'
   confidence_pct: number
   ai_nutrition_suppressed: true
+  visual_portion_context?: string
 }
 
 export type PhotoApiJson = {
@@ -255,6 +256,7 @@ export type PhotoApiJson = {
     items: Array<{ name: string; portion?: string; confidence: 'high' | 'medium' | 'low' }>
     is_composite_dish?: boolean
     dish_name?: string
+    visual_portion_context?: string
   }
 }
 
@@ -284,7 +286,7 @@ export function parsePhotoApiResponse(json: PhotoApiJson): PhotoParseResult {
   const wholeDishPortion = items.length === 1 && items[0]?.name.trim() === dishName
     ? items[0].portion : undefined
   const name =
-    isCompositeDish && dishName
+    items.length > 0 && isCompositeDish && dishName
       ? buildQuantifiedLabel(dishName, wholeDishPortion)
       : names.length > 1
         ? names.join(' + ')
@@ -303,6 +305,9 @@ export function parsePhotoApiResponse(json: PhotoApiJson): PhotoParseResult {
     confidence: worst,
     confidence_pct: confidenceToPct(worst),
     ai_nutrition_suppressed: true,
+    ...(name && json.data?.visual_portion_context?.trim()
+      ? { visual_portion_context: json.data.visual_portion_context.trim().slice(0, 240) }
+      : {}),
   }
 }
 
@@ -463,7 +468,12 @@ export async function parseFoodPhotoDataUrl(
 /** Server-side nutrition match — never run menu search in iOS WebView. */
 export async function fetchPhotoMatch(
   label: string,
-  opts?: { store?: string; photo_id?: string; recognition_confidence?: PhotoParseResult['confidence'] }
+  opts?: {
+    store?: string
+    photo_id?: string
+    recognition_confidence?: PhotoParseResult['confidence']
+    visual_portion_context?: string
+  }
 ): Promise<PhotoV2State> {
   const controller = new AbortController()
   const timer = window.setTimeout(() => controller.abort(), 20_000)
@@ -478,6 +488,7 @@ export async function fetchPhotoMatch(
         store: opts?.store,
         photo_id: opts?.photo_id,
         recognition_confidence: opts?.recognition_confidence,
+        visual_portion_context: opts?.visual_portion_context,
       }),
       signal: controller.signal,
     })

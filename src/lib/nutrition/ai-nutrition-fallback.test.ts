@@ -199,3 +199,19 @@ describe('Build 37 BUG 2 — analysis-only attempt log (Task: Regression Test 12
     assert.equal(log.ai_estimate?.calories, 220)
   })
 })
+
+it('estimates two simultaneous photos of the same named dish using their distinct portion observations', async () => {
+  const contexts: string[] = []
+  const estimator = async (input: { portionContext?: string }) => {
+    contexts.push(input.portionContext ?? '')
+    const calories = input.portionContext === '少量' ? 150 : 300
+    return { data: validEstimate({ calories }), tokensUsed: 1 }
+  }
+  const [small, large] = await Promise.all(['少量', '較大份'].map(portionContext =>
+    runAiNutritionFallback({ foodName: '家常餐點', portionContext }, estimator)
+  ))
+  assert.deepEqual(contexts, ['少量', '較大份'])
+  assert.ok(small.ok && large.ok)
+  assert.equal(small.estimate.calories, 150)
+  assert.equal(large.estimate.calories, 300)
+})

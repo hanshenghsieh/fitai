@@ -105,7 +105,9 @@ function aiCacheKey(input: AiNutritionEstimateInput): string {
     input.quantity ?? '',
     input.unit ?? '',
     input.preparation ?? '',
-  ].join('|')
+    input.portionContext?.trim() ?? '',
+    input.locale ?? '',
+  ].map(encodeURIComponent).join('|')
 }
 
 /**

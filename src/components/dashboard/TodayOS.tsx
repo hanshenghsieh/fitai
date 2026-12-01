@@ -1044,6 +1044,7 @@ export default function TodayOS({
           store,
           photo_id: photoId,
           recognition_confidence: parsed.confidence,
+          visual_portion_context: parsed.visual_portion_context,
         })
         accuracy = photoAccuracyStateFromV2(photo_v2)
       } catch (matchErr) {

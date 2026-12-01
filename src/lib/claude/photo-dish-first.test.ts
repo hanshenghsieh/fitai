@@ -70,3 +70,11 @@ describe('Build 38 BUG 4 — CASE 2: schema still supports genuinely independent
     assert.equal(parsed.dish_name, undefined)
   })
 })
+
+it('accepts a no-food response and bounds optional observations without discarding a valid dish', () => {
+  assert.deepEqual(FoodPhotoParseSchema.parse({ items: [] }).items, [])
+  const parsed = FoodPhotoParseSchema.parse({
+    items: [{ name: '蔬菜', confidence: 'high' }], visual_portion_context: '菜'.repeat(300),
+  })
+  assert.equal(parsed.visual_portion_context?.length, 240)
+})
