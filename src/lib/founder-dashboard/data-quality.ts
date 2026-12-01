@@ -81,18 +81,18 @@ export function checkSubscriptionInvariants(sub: SubscriptionOverview): Dashboar
 }
 
 export function collectDashboardWarnings(input: {
-  funnel: FunnelStageResult[]
-  photoToday: PhotoOutcomeCounts
-  photoLast7Days: PhotoOutcomeCounts
-  retention: RetentionOffsetResult[]
-  subscriptionOverview: SubscriptionOverview
+  funnel?: FunnelStageResult[]
+  photoToday?: PhotoOutcomeCounts
+  photoLast7Days?: PhotoOutcomeCounts
+  retention?: RetentionOffsetResult[]
+  subscriptionOverview?: SubscriptionOverview
 }): DashboardInvariantWarning[] {
   const warnings = [
-    ...checkFunnelInvariants(input.funnel),
-    ...checkPhotoInvariants(input.photoToday),
-    ...checkPhotoInvariants(input.photoLast7Days),
-    ...checkRetentionInvariants(input.retention),
-    ...checkSubscriptionInvariants(input.subscriptionOverview),
+    ...(input.funnel ? checkFunnelInvariants(input.funnel) : []),
+    ...(input.photoToday ? checkPhotoInvariants(input.photoToday) : []),
+    ...(input.photoLast7Days ? checkPhotoInvariants(input.photoLast7Days) : []),
+    ...(input.retention ? checkRetentionInvariants(input.retention) : []),
+    ...(input.subscriptionOverview ? checkSubscriptionInvariants(input.subscriptionOverview) : []),
   ]
   if (warnings.length > 0) {
     console.error('[founder-dashboard] data quality invariant violated', warnings)
