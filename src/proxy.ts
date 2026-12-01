@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { updateSession } from '@/lib/supabase/middleware'
 
 export async function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname === '/' || request.nextUrl.pathname === '/home') {
+  const { pathname } = request.nextUrl
+  if (['/', '/home', '/robots.txt', '/sitemap.xml', '/auth/callback'].includes(pathname)) {
     return NextResponse.next()
   }
 
