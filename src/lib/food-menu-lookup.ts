@@ -3,6 +3,7 @@ import { normalizeBrandName, normalizeFoodName, isKnownDishCategoryToken } from 
 import { resolveAliasQuery, expandQueryWithAliases } from '@/lib/nutrition/alias-engine'
 import { passesMenuAccessGate } from '@/lib/nutrition/menu-confidence-runtime'
 import kbIndex from '../../data/food-kb/menu-lookup-index.json'
+import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
 
 export interface MenuLookupHit {
   id: string
@@ -258,6 +259,8 @@ function searchFoodKb(query: string, storeHint?: string, limit = 8): MenuLookupH
 export function resolveMenuFromQuery(query: string, storeHint?: string): MenuLookupHit | null {
   const trimmed = query.trim()
   if (!trimmed) return null
+  const verified = verifiedProductForQuery(trimmed, storeHint)
+  if (verified) return verified
 
   const kb = searchFoodKb(trimmed, storeHint, 3)
   const runtime = searchRuntimeMenu(trimmed, storeHint, 3)
@@ -270,7 +273,9 @@ export function resolveMenuFromQuery(query: string, storeHint?: string): MenuLoo
 
 export function searchFoodMenuExtended(query: string, limit = 8): MenuLookupHit[] {
   const trimmed = query.trim()
-  if (!trimmed) return []
+  if (!trimmed || limit <= 0) return []
+  const verified = verifiedProductForQuery(trimmed)
+  if (verified) return [verified]
 
   const queries = expandQueryWithAliases(trimmed)
   const seen = new Set<string>()

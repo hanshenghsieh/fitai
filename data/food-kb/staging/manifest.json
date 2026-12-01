@@ -29,24 +29,37 @@
           "role": "combo",
           "portionable": false,
           "tags": [],
-          "calories": 563,
+          "calories": 503.17,
           "protein_g": 26,
-          "carbs_g": 42,
-          "fat_g": 30,
+          "carbs_g": 43,
+          "fat_g": 25,
           "price": 0,
           "photo_url": "",
           "description": "麥當勞 官方營養標示 · 大麥克 · Sprint1 verified",
           "nutrition_trace": {
             "source_type": "official",
-            "source_name": "麥當勞 官方營養標示",
-            "verified_at": "2026-06-25T00:00:00.000Z",
+            "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+            "verified_at": "2026-12-02T00:00:00+08:00",
             "verification_count": 2,
             "confidence": "A",
-            "last_reviewed": "2026-06-25T00:00:00.000Z",
+            "last_reviewed": "2026-12-02T00:00:00+08:00",
             "nutrition_conflict_status": "none"
           },
           "verification": {
             "sources": [
+              {
+                "priority": "A",
+                "source_type": "official_website",
+                "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/big-mac.html",
+                "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+                "observed_at": "2026-12-02T00:00:00+08:00",
+                "nutrition": {
+                  "calories": 503.17,
+                  "protein_g": 26,
+                  "carbs_g": 43,
+                  "fat_g": 25
+                }
+              },
               {
                 "priority": "A",
                 "source_type": "official_website",
@@ -74,10 +87,10 @@
                 }
               }
             ],
-            "source": "麥當勞 官方營養標示",
-            "source_url": "https://www.mcdonalds.com/tw/zh-tw/sustainability/good-food/nutrition-calculator.html",
-            "verified_at": "2026-06-25T00:00:00.000Z",
-            "verified_by": "menu-backfill-sprint-1",
+            "source": "台灣麥當勞單點商品頁・營養資訊每份",
+            "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/big-mac.html",
+            "verified_at": "2026-12-02T00:00:00+08:00",
+            "verified_by": "台灣麥當勞單點商品頁・營養資訊每份",
             "verification_count": 2,
             "confidence": "A",
             "conflict_status": "none"
@@ -92,24 +105,37 @@
           "role": "combo",
           "portionable": false,
           "tags": [],
-          "calories": 480,
-          "protein_g": 28,
-          "carbs_g": 35,
-          "fat_g": 26,
+          "calories": 440.99,
+          "protein_g": 26,
+          "carbs_g": 31,
+          "fat_g": 24,
           "price": 0,
           "photo_url": "",
           "description": "麥當勞 官方營養標示 · 雙層牛肉吉士堡 · Sprint1 verified",
           "nutrition_trace": {
             "source_type": "official",
-            "source_name": "麥當勞 官方營養標示",
-            "verified_at": "2026-06-25T00:00:00.000Z",
+            "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+            "verified_at": "2026-12-02T00:00:00+08:00",
             "verification_count": 2,
             "confidence": "A",
-            "last_reviewed": "2026-06-25T00:00:00.000Z",
+            "last_reviewed": "2026-12-02T00:00:00+08:00",
             "nutrition_conflict_status": "none"
           },
           "verification": {
             "sources": [
+              {
+                "priority": "A",
+                "source_type": "official_website",
+                "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/double-cheese-burger.html",
+                "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+                "observed_at": "2026-12-02T00:00:00+08:00",
+                "nutrition": {
+                  "calories": 440.99,
+                  "protein_g": 26,
+                  "carbs_g": 31,
+                  "fat_g": 24
+                }
+              },
               {
                 "priority": "A",
                 "source_type": "official_website",
@@ -137,10 +163,10 @@
                 }
               }
             ],
-            "source": "麥當勞 官方營養標示",
-            "source_url": "https://www.mcdonalds.com/tw/zh-tw/sustainability/good-food/nutrition-calculator.html",
-            "verified_at": "2026-06-25T00:00:00.000Z",
-            "verified_by": "menu-backfill-sprint-1",
+            "source": "台灣麥當勞單點商品頁・營養資訊每份",
+            "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/double-cheese-burger.html",
+            "verified_at": "2026-12-02T00:00:00+08:00",
+            "verified_by": "台灣麥當勞單點商品頁・營養資訊每份",
             "verification_count": 2,
             "confidence": "A",
             "conflict_status": "none"
@@ -155,24 +181,37 @@
           "role": "combo",
           "portionable": false,
           "tags": [],
-          "calories": 400,
-          "protein_g": 18,
-          "carbs_g": 36,
-          "fat_g": 18,
+          "calories": 393.02,
+          "protein_g": 14,
+          "carbs_g": 45,
+          "fat_g": 17,
           "price": 0,
           "photo_url": "",
           "description": "麥當勞 官方營養標示 · 麥香雞 · Sprint1 verified",
           "nutrition_trace": {
             "source_type": "official",
-            "source_name": "麥當勞 官方營養標示",
-            "verified_at": "2026-06-25T00:00:00.000Z",
+            "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+            "verified_at": "2026-12-02T00:00:00+08:00",
             "verification_count": 2,
             "confidence": "A",
-            "last_reviewed": "2026-06-25T00:00:00.000Z",
+            "last_reviewed": "2026-12-02T00:00:00+08:00",
             "nutrition_conflict_status": "none"
           },
           "verification": {
             "sources": [
+              {
+                "priority": "A",
+                "source_type": "official_website",
+                "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/mcchicken.html",
+                "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+                "observed_at": "2026-12-02T00:00:00+08:00",
+                "nutrition": {
+                  "calories": 393.02,
+                  "protein_g": 14,
+                  "carbs_g": 45,
+                  "fat_g": 17
+                }
+              },
               {
                 "priority": "A",
                 "source_type": "official_website",
@@ -200,10 +239,10 @@
                 }
               }
             ],
-            "source": "麥當勞 官方營養標示",
-            "source_url": "https://www.mcdonalds.com/tw/zh-tw/sustainability/good-food/nutrition-calculator.html",
-            "verified_at": "2026-06-25T00:00:00.000Z",
-            "verified_by": "menu-backfill-sprint-1",
+            "source": "台灣麥當勞單點商品頁・營養資訊每份",
+            "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/mcchicken.html",
+            "verified_at": "2026-12-02T00:00:00+08:00",
+            "verified_by": "台灣麥當勞單點商品頁・營養資訊每份",
             "verification_count": 2,
             "confidence": "A",
             "conflict_status": "none"
@@ -218,24 +257,37 @@
           "role": "combo",
           "portionable": false,
           "tags": [],
-          "calories": 340,
-          "protein_g": 16,
-          "carbs_g": 38,
+          "calories": 342.56,
+          "protein_g": 15,
+          "carbs_g": 36,
           "fat_g": 16,
           "price": 0,
           "photo_url": "",
           "description": "麥當勞 官方營養標示 · 麥香魚 · Sprint1 verified",
           "nutrition_trace": {
             "source_type": "official",
-            "source_name": "麥當勞 官方營養標示",
-            "verified_at": "2026-06-25T00:00:00.000Z",
+            "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+            "verified_at": "2026-12-02T00:00:00+08:00",
             "verification_count": 2,
             "confidence": "A",
-            "last_reviewed": "2026-06-25T00:00:00.000Z",
+            "last_reviewed": "2026-12-02T00:00:00+08:00",
             "nutrition_conflict_status": "none"
           },
           "verification": {
             "sources": [
+              {
+                "priority": "A",
+                "source_type": "official_website",
+                "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/filet-o-fish.html",
+                "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+                "observed_at": "2026-12-02T00:00:00+08:00",
+                "nutrition": {
+                  "calories": 342.56,
+                  "protein_g": 15,
+                  "carbs_g": 36,
+                  "fat_g": 16
+                }
+              },
               {
                 "priority": "A",
                 "source_type": "official_website",
@@ -263,10 +315,10 @@
                 }
               }
             ],
-            "source": "麥當勞 官方營養標示",
-            "source_url": "https://www.mcdonalds.com/tw/zh-tw/sustainability/good-food/nutrition-calculator.html",
-            "verified_at": "2026-06-25T00:00:00.000Z",
-            "verified_by": "menu-backfill-sprint-1",
+            "source": "台灣麥當勞單點商品頁・營養資訊每份",
+            "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/filet-o-fish.html",
+            "verified_at": "2026-12-02T00:00:00+08:00",
+            "verified_by": "台灣麥當勞單點商品頁・營養資訊每份",
             "verification_count": 2,
             "confidence": "A",
             "conflict_status": "none"
@@ -281,24 +333,37 @@
           "role": "combo",
           "portionable": false,
           "tags": [],
-          "calories": 480,
-          "protein_g": 26,
-          "carbs_g": 40,
-          "fat_g": 24,
+          "calories": 536.52,
+          "protein_g": 23,
+          "carbs_g": 49,
+          "fat_g": 28,
           "price": 0,
           "photo_url": "",
           "description": "麥當勞 官方營養標示 · 勁辣雞腿堡 · Sprint1 verified",
           "nutrition_trace": {
             "source_type": "official",
-            "source_name": "麥當勞 官方營養標示",
-            "verified_at": "2026-06-25T00:00:00.000Z",
+            "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+            "verified_at": "2026-12-02T00:00:00+08:00",
             "verification_count": 2,
             "confidence": "A",
-            "last_reviewed": "2026-06-25T00:00:00.000Z",
+            "last_reviewed": "2026-12-02T00:00:00+08:00",
             "nutrition_conflict_status": "none"
           },
           "verification": {
             "sources": [
+              {
+                "priority": "A",
+                "source_type": "official_website",
+                "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/spicy-chicken-filet-burger.html",
+                "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+                "observed_at": "2026-12-02T00:00:00+08:00",
+                "nutrition": {
+                  "calories": 536.52,
+                  "protein_g": 23,
+                  "carbs_g": 49,
+                  "fat_g": 28
+                }
+              },
               {
                 "priority": "A",
                 "source_type": "official_website",
@@ -326,10 +391,10 @@
                 }
               }
             ],
-            "source": "麥當勞 官方營養標示",
-            "source_url": "https://www.mcdonalds.com/tw/zh-tw/sustainability/good-food/nutrition-calculator.html",
-            "verified_at": "2026-06-25T00:00:00.000Z",
-            "verified_by": "menu-backfill-sprint-1",
+            "source": "台灣麥當勞單點商品頁・營養資訊每份",
+            "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/spicy-chicken-filet-burger.html",
+            "verified_at": "2026-12-02T00:00:00+08:00",
+            "verified_by": "台灣麥當勞單點商品頁・營養資訊每份",
             "verification_count": 2,
             "confidence": "A",
             "conflict_status": "none"
@@ -344,24 +409,37 @@
           "role": "combo",
           "portionable": false,
           "tags": [],
-          "calories": 280,
+          "calories": 261.43,
           "protein_g": 16,
-          "carbs_g": 18,
+          "carbs_g": 14,
           "fat_g": 16,
           "price": 0,
           "photo_url": "",
           "description": "麥當勞 官方營養標示 · 麥克雞塊（6塊） · Sprint1 verified",
           "nutrition_trace": {
             "source_type": "official",
-            "source_name": "麥當勞 官方營養標示",
-            "verified_at": "2026-06-25T00:00:00.000Z",
+            "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+            "verified_at": "2026-12-02T00:00:00+08:00",
             "verification_count": 2,
             "confidence": "A",
-            "last_reviewed": "2026-06-25T00:00:00.000Z",
+            "last_reviewed": "2026-12-02T00:00:00+08:00",
             "nutrition_conflict_status": "none"
           },
           "verification": {
             "sources": [
+              {
+                "priority": "A",
+                "source_type": "official_website",
+                "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/chicken-mcnuggets-6-pieces.html",
+                "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+                "observed_at": "2026-12-02T00:00:00+08:00",
+                "nutrition": {
+                  "calories": 261.43,
+                  "protein_g": 16,
+                  "carbs_g": 14,
+                  "fat_g": 16
+                }
+              },
               {
                 "priority": "A",
                 "source_type": "official_website",
@@ -389,10 +467,10 @@
                 }
               }
             ],
-            "source": "麥當勞 官方營養標示",
-            "source_url": "https://www.mcdonalds.com/tw/zh-tw/sustainability/good-food/nutrition-calculator.html",
-            "verified_at": "2026-06-25T00:00:00.000Z",
-            "verified_by": "menu-backfill-sprint-1",
+            "source": "台灣麥當勞單點商品頁・營養資訊每份",
+            "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/chicken-mcnuggets-6-pieces.html",
+            "verified_at": "2026-12-02T00:00:00+08:00",
+            "verified_by": "台灣麥當勞單點商品頁・營養資訊每份",
             "verification_count": 2,
             "confidence": "A",
             "conflict_status": "none"

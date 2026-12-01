@@ -190,7 +190,9 @@ describe('ONR loader', () => {
   it('26. findOfficialMenuItem finds 大麥克', () => {
     const hit = findOfficialMenuItem('麥當勞', '大麥克')
     assert.ok(hit)
-    assert.equal(hit!.item.calories, 563)
+    assert.equal(hit!.item.calories, 503.17)
+    assert.equal(hit!.item.source_url, 'https://www.mcdonalds.com/tw/zh-tw/product/big-mac.html')
+    assert.equal(hit!.item.sodium, 1092.5)
   })
 
   it('27. findOfficialMenuItem finds alias Big Mac', () => {

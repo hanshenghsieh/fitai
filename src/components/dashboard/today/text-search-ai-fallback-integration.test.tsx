@@ -321,7 +321,8 @@ test('submitting a branded two-portion meal applies both servings', async () => 
     assert.equal(button.textContent, '加入「大麥克 兩份」')
     await act(async () => button.click())
     const [hit] = picked as Array<import('@/lib/food-search').FoodSearchHit>
-    assert.equal(hit?.calories, 1126)
+    assert.equal(hit?.calories, 1006)
+    assert.equal(hit.protein_g, 52)
     assert.equal(hit.store, '麥當勞')
     assert.equal(estimateCreated.length, 0)
   } finally {

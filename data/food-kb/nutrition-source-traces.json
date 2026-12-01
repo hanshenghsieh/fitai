@@ -7544,28 +7544,28 @@
       "last_reviewed": null
     },
     "麥當勞-麥香雞": {
-      "source_type": "brand",
-      "source_name": "麥當勞 品牌公開資料",
-      "verified_at": null,
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
       "verification_count": 1,
-      "confidence": "D",
-      "last_reviewed": null
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00"
     },
     "麥當勞-勁辣雞腿堡": {
-      "source_type": "brand",
-      "source_name": "麥當勞 品牌公開資料",
-      "verified_at": null,
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
       "verification_count": 1,
-      "confidence": "D",
-      "last_reviewed": null
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00"
     },
     "麥當勞-大麥克": {
-      "source_type": "brand",
-      "source_name": "麥當勞 品牌公開資料",
-      "verified_at": null,
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
       "verification_count": 1,
-      "confidence": "D",
-      "last_reviewed": null
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00"
     },
     "麥當勞-雙層吉士堡": {
       "source_type": "brand",
@@ -29400,20 +29400,20 @@
       "last_reviewed": null
     },
     "mcdonalds-大麥克": {
-      "source_type": "estimated",
-      "source_name": "估計營養（待交叉驗證）",
-      "verified_at": null,
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
       "verification_count": 0,
-      "confidence": "D",
-      "last_reviewed": null
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00"
     },
     "mcdonalds-雙層牛肉吉士堡": {
-      "source_type": "estimated",
-      "source_name": "估計營養（待交叉驗證）",
-      "verified_at": null,
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
       "verification_count": 0,
-      "confidence": "D",
-      "last_reviewed": null
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00"
     },
     "mcdonalds-就醬好雞腿堡": {
       "source_type": "estimated",
@@ -29424,28 +29424,28 @@
       "last_reviewed": null
     },
     "mcdonalds-麥香雞": {
-      "source_type": "estimated",
-      "source_name": "估計營養（待交叉驗證）",
-      "verified_at": null,
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
       "verification_count": 0,
-      "confidence": "D",
-      "last_reviewed": null
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00"
     },
     "mcdonalds-麥香魚": {
-      "source_type": "estimated",
-      "source_name": "估計營養（待交叉驗證）",
-      "verified_at": null,
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
       "verification_count": 0,
-      "confidence": "D",
-      "last_reviewed": null
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00"
     },
     "mcdonalds-勁辣雞腿堡": {
-      "source_type": "estimated",
-      "source_name": "估計營養（待交叉驗證）",
-      "verified_at": null,
+      "source_type": "official",
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-02T00:00:00+08:00",
       "verification_count": 0,
-      "confidence": "D",
-      "last_reviewed": null
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T00:00:00+08:00"
     },
     "mcdonalds-麥克雞塊-6塊": {
       "source_type": "estimated",

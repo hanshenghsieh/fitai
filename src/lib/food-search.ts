@@ -6,6 +6,7 @@ import { searchP0CommonFoods } from '@/lib/nutrition/p0-common-foods/search'
 import { searchDishCatalog } from '@/lib/recommendation/dish-first/search'
 import { normalizeFoodName } from '@/lib/food-kb/normalize'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
+import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
 import { calculateFoodRecordNutrition } from '@/lib/nutrition/p0-common-foods/calculate'
 import { foodRecordDraftForQuery, portionFromQuery } from '@/lib/nutrition/p0-common-foods/portion-from-query'
 
@@ -144,6 +145,9 @@ function hitDedupeKey(hit: FoodSearchHit): string {
 
 /** Client-safe search — merges dish, official menu, P0, then re-ranks by match quality. */
 export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
+  if (limit <= 0) return []
+  const verified = verifiedProductForQuery(query)
+  if (verified) return [{ ...officialToHit(verified), portionLabel: verified.portionLabel }]
   const quantity = readFoodQuantity(query)
   const foodName = quantity?.name ?? query
   const q = foodName.trim().toLowerCase()

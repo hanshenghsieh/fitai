@@ -3,45 +3,120 @@
     "brand": "麥當勞",
     "store": "麥當勞",
     "name": "大麥克",
-    "aliases": ["Big Mac"],
-    "source_url": "https://www.mcdonalds.com/tw/zh-tw/sustainability/good-food/nutrition-calculator.html",
-    "nutrition": { "calories": 563, "protein_g": 26, "carbs_g": 42, "fat_g": 30 }
+    "aliases": [
+      "Big Mac"
+    ],
+    "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/big-mac.html",
+    "nutrition": {
+      "calories": 503.17,
+      "protein_g": 26,
+      "carbs_g": 43,
+      "fat_g": 25,
+      "sugar_g": 6.1,
+      "sodium_mg": 1092.5
+    },
+    "verified_at": "2026-12-02T00:00:00+08:00",
+    "verified_by": "台灣麥當勞單點商品頁・營養資訊每份",
+    "serving_size": "1個（單點）"
   },
   {
     "brand": "麥當勞",
     "store": "麥當勞",
     "name": "雙層牛肉吉士堡",
-    "source_url": "https://www.mcdonalds.com/tw/zh-tw/sustainability/good-food/nutrition-calculator.html",
-    "nutrition": { "calories": 480, "protein_g": 28, "carbs_g": 35, "fat_g": 26 }
+    "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/double-cheese-burger.html",
+    "nutrition": {
+      "calories": 440.99,
+      "protein_g": 26,
+      "carbs_g": 31,
+      "fat_g": 24,
+      "sugar_g": 5.6,
+      "sodium_mg": 809
+    },
+    "verified_at": "2026-12-02T00:00:00+08:00",
+    "verified_by": "台灣麥當勞單點商品頁・營養資訊每份",
+    "serving_size": "1個（單點）",
+    "aliases": [
+      "雙層牛肉吉事堡"
+    ]
   },
   {
     "brand": "麥當勞",
     "store": "麥當勞",
     "name": "麥香雞",
-    "source_url": "https://www.mcdonalds.com/tw/zh-tw/sustainability/good-food/nutrition-calculator.html",
-    "nutrition": { "calories": 400, "protein_g": 18, "carbs_g": 36, "fat_g": 18 }
+    "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/mcchicken.html",
+    "nutrition": {
+      "calories": 393.02,
+      "protein_g": 14,
+      "carbs_g": 45,
+      "fat_g": 17,
+      "sugar_g": 6.6,
+      "sodium_mg": 796.8
+    },
+    "verified_at": "2026-12-02T00:00:00+08:00",
+    "verified_by": "台灣麥當勞單點商品頁・營養資訊每份",
+    "serving_size": "1個（單點）",
+    "aliases": [
+      "麥香鷄"
+    ]
   },
   {
     "brand": "麥當勞",
     "store": "麥當勞",
     "name": "麥香魚",
-    "source_url": "https://www.mcdonalds.com/tw/zh-tw/sustainability/good-food/nutrition-calculator.html",
-    "nutrition": { "calories": 340, "protein_g": 16, "carbs_g": 38, "fat_g": 16 }
+    "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/filet-o-fish.html",
+    "nutrition": {
+      "calories": 342.56,
+      "protein_g": 15,
+      "carbs_g": 36,
+      "fat_g": 16,
+      "sugar_g": 4.3,
+      "sodium_mg": 607.8
+    },
+    "verified_at": "2026-12-02T00:00:00+08:00",
+    "verified_by": "台灣麥當勞單點商品頁・營養資訊每份",
+    "serving_size": "1個（單點）"
   },
   {
     "brand": "麥當勞",
     "store": "麥當勞",
     "name": "勁辣雞腿堡",
-    "source_url": "https://www.mcdonalds.com/tw/zh-tw/sustainability/good-food/nutrition-calculator.html",
-    "nutrition": { "calories": 480, "protein_g": 26, "carbs_g": 40, "fat_g": 24 }
+    "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/spicy-chicken-filet-burger.html",
+    "nutrition": {
+      "calories": 536.52,
+      "protein_g": 23,
+      "carbs_g": 49,
+      "fat_g": 28,
+      "sugar_g": 6.4,
+      "sodium_mg": 977.1
+    },
+    "verified_at": "2026-12-02T00:00:00+08:00",
+    "verified_by": "台灣麥當勞單點商品頁・營養資訊每份",
+    "serving_size": "1個（單點）",
+    "aliases": [
+      "勁辣鷄腿堡"
+    ]
   },
   {
     "brand": "麥當勞",
     "store": "麥當勞",
     "name": "麥克雞塊（6塊）",
-    "aliases": ["麥克雞塊", "雞塊（6塊）"],
-    "source_url": "https://www.mcdonalds.com/tw/zh-tw/sustainability/good-food/nutrition-calculator.html",
-    "nutrition": { "calories": 280, "protein_g": 16, "carbs_g": 18, "fat_g": 16 }
+    "aliases": [
+      "麥克雞塊",
+      "雞塊（6塊）",
+      "麥克鷄塊（6塊）"
+    ],
+    "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/chicken-mcnuggets-6-pieces.html",
+    "nutrition": {
+      "calories": 261.43,
+      "protein_g": 16,
+      "carbs_g": 14,
+      "fat_g": 16,
+      "sugar_g": 0,
+      "sodium_mg": 555.4
+    },
+    "verified_at": "2026-12-02T00:00:00+08:00",
+    "verified_by": "台灣麥當勞單點商品頁・營養資訊每份",
+    "serving_size": "6塊（單點）"
   },
   {
     "brand": "麥當勞",

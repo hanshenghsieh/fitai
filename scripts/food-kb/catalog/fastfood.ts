@@ -3,13 +3,13 @@ import { drink, meal, side } from './helpers'
 
 export const FASTFOOD_CATALOG: BrandCatalog = {
   mcdonalds: [
-    meal('大麥克', 563, 26, 42, 30, 115, 'lunch', { tags: ['burger'] }),
-    meal('雙層牛肉吉士堡', 480, 28, 35, 26, 95, 'lunch', { tags: ['burger'] }),
+    meal('大麥克', 503.17, 26, 43, 25, 115, 'lunch', { tags: ['burger'] }),
+    meal('雙層牛肉吉士堡', 440.99, 26, 31, 24, 95, 'lunch', { tags: ['burger'] }),
     meal('就醬好雞腿堡', 520, 30, 38, 24, 99, 'lunch', { tags: ['burger'] }),
-    meal('麥香雞', 380, 18, 36, 18, 65, 'lunch', { tags: ['burger'] }),
-    meal('麥香魚', 340, 16, 38, 16, 55, 'lunch', { tags: ['burger'] }),
-    meal('勁辣雞腿堡', 480, 26, 40, 24, 89, 'lunch', { tags: ['burger'] }),
-    side('麥克雞塊（6塊）', 280, 16, 65, { tags: ['fried'] }),
+    meal('麥香雞', 393.02, 14, 45, 17, 65, 'lunch', { tags: ['burger'] }),
+    meal('麥香魚', 342.56, 15, 36, 16, 55, 'lunch', { tags: ['burger'] }),
+    meal('勁辣雞腿堡', 536.52, 23, 49, 28, 89, 'lunch', { tags: ['burger'] }),
+    side('麥克雞塊（6塊）', 261.43, 16, 14, 16, 65, { tags: ['fried'] }),
     side('薯條（中）', 320, 4, 45, { tags: ['side'] }),
     meal('滿足早餐（蛋餅+薯餅+飲）', 420, 18, 45, 20, 89, 'breakfast'),
     meal('咔啦豬肉滿福堡加蛋', 480, 22, 38, 26, 75, 'breakfast'),

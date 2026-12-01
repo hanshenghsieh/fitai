@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { searchFoodMenu } from '../../food-search'
+import { resolveMenuFromQuery } from '../../food-menu-lookup'
+import { verifiedProductForQuery } from '../verified-product-lookup'
 import { applyFoodRecordToLog } from './apply-to-log'
 import { calculateFoodRecordNutrition } from './calculate'
 import { resolvePortionContextFromLabel } from './portion-context'
@@ -63,8 +65,31 @@ describe('typed food quantity through search, portion confirmation, and logging'
     assert.equal(two.name, one.name)
     assert.equal(two.store, '麥當勞')
     assert.equal(two.portionLabel, '兩份')
-    assert.equal(two.calories, one.calories * 2)
+    assert.equal(one.calories, 503.17)
+    assert.equal(two.calories, Math.round(one.calories * 2))
     assert.equal(two.protein_g, one.protein_g * 2)
+  })
+
+  it('resolves Taiwan single products using the label spelling and the labeled package', () => {
+    for (const [query, name, kcal] of [
+      ['大麥克®', '大麥克', 503.17],
+      ['雙層牛肉吉事堡', '雙層牛肉吉士堡', 440.99],
+      ['麥香鷄®', '麥香雞', 393.02],
+      ['麥香魚', '麥香魚', 342.56],
+      ['勁辣鷄腿堡', '勁辣雞腿堡', 536.52],
+      ['麥克鷄塊®(6塊)', '麥克雞塊（6塊）', 261.43],
+      ['麥克雞塊（6塊）兩份', '麥克雞塊（6塊）', 523],
+    ] as const) {
+      const [hit] = searchFoodMenu('麥當勞' + query)
+      assert.equal(hit?.name, name, query)
+      assert.equal(hit.calories, kcal, query)
+      assert.equal(hit.sourceType, 'official', query)
+      assert.equal(resolveMenuFromQuery(query, '麥當勞')?.calories, kcal, query)
+    }
+    for (const query of ['麥香魚套餐', '雙層麥香魚', '麥克雞塊（4塊）', '麥當勞麥香雞 100克']) {
+      assert.equal(verifiedProductForQuery(query), null, query)
+    }
+    assert.equal(verifiedProductForQuery('大麥克', '拉亞漢堡'), null)
   })
 
   it('preserves the selected portion while entering one measured nutrient or extra oil', () => {

@@ -12,8 +12,8 @@
   {"id":"dd-bf-1","name":"招牌炸雞排蛋餅","store":"丹丹漢堡","source":"chain","category":"breakfast","calories":520,"protein_g":24,"carbs_g":40,"fat_g":28,"price":80,"photo_url":"","description":"連鎖官方參考"},
   {"id":"hy-bf-1","name":"燒肉蛋餅套餐","store":"弘爺漢堡","source":"chain","category":"breakfast","calories":460,"protein_g":20,"carbs_g":42,"fat_g":22,"price":75,"photo_url":"","description":"連鎖官方參考"},
 
-  {"id":"mcd-ln-1","name":"大麥克","store":"麥當勞","source":"chain","category":"lunch","calories":550,"protein_g":26,"carbs_g":42,"fat_g":30,"price":115,"photo_url":"","description":"官方營養參考"},
-  {"id":"mcd-ln-2","name":"雙層牛肉吉士堡","store":"麥當勞","source":"chain","category":"lunch","calories":480,"protein_g":28,"carbs_g":35,"fat_g":26,"price":95,"photo_url":"","description":"官方營養參考"},
+  {"id":"mcd-ln-1","name":"大麥克","store":"麥當勞","source":"chain","category":"lunch","calories":503.17,"protein_g":26,"carbs_g":43,"fat_g":25,"price":115,"photo_url":"","description":"官方營養參考"},
+  {"id":"mcd-ln-2","name":"雙層牛肉吉士堡","store":"麥當勞","source":"chain","category":"lunch","calories":440.99,"protein_g":26,"carbs_g":31,"fat_g":24,"price":95,"photo_url":"","description":"官方營養參考"},
   {"id":"mcd-ln-3","name":"就醬好雞腿堡","store":"麥當勞","source":"chain","category":"lunch","calories":520,"protein_g":30,"carbs_g":38,"fat_g":24,"price":99,"photo_url":"","description":"官方營養參考"},
   {"id":"mcd-ln-4","name":"麥香雞套餐（中薯+飲）","store":"麥當勞","source":"chain","category":"lunch","calories":720,"protein_g":28,"carbs_g":78,"fat_g":32,"price":149,"photo_url":"","description":"官方營養參考"},
   {"id":"mcd-ln-5","name":"六塊麥克雞塊+中薯","store":"麥當勞","source":"chain","category":"lunch","calories":580,"protein_g":26,"carbs_g":52,"fat_g":30,"price":129,"photo_url":"","description":"官方營養參考"},
