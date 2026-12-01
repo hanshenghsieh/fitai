@@ -12,6 +12,7 @@ import type {
   SearchV2Outcome,
 } from '@/lib/nutrition/search-v2/types'
 import { photoMenuOutcome } from './photo-menu-reference'
+import { readFoodQuantity } from '../food-quantity'
 export { applyReviewedPhotoProduct } from './photo-menu-reference'
 import { NULL_MACROS } from '@/lib/nutrition/search-v2/types'
 import { searchNutritionV2Client as searchNutritionV2, finalizeClarification } from '@/lib/nutrition/search-v2/search-client'
@@ -72,6 +73,8 @@ export interface PhotoV2FoodLogPayload {
   nutrition_source?: string
   nutrition_source_url?: string
   serving_size?: string
+  reference_serving?: SearchV2Candidate['reference_serving']
+  measured_portion?: { estimated_weight_g: number; consumed_weight_g: number }
   photo_ai_meta?: PhotoAiMeta
 }
 
@@ -227,6 +230,11 @@ export function updatePhotoV2State(
 }
 
 export function resolvePhotoV2Outcome(state: PhotoV2State): SearchV2Outcome {
+  const selectedTemplate = state.user_confirmed && state.outcome.candidates.find(candidate =>
+    candidate.id === state.selected_candidate_id && candidate.source_tier === 'food_dna')
+  if (selectedTemplate) {
+    return photoMenuOutcome(state.detected_label, state.store, { ...state.outcome, official_record: selectedTemplate })
+  }
   if (state.outcome.action === 'clarify' && state.clarification) {
     const session: ClarificationSession = {
       ...state.clarification,
@@ -240,20 +248,41 @@ export function resolvePhotoV2Outcome(state: PhotoV2State): SearchV2Outcome {
   return photoMenuOutcome(state.detected_label, state.store, state.outcome)
 }
 
+export function aiReferenceWeight(candidate: SearchV2Candidate | undefined): number | undefined {
+  const grams = candidate?.estimated_weight_g
+  return candidate?.estimate_provenance === 'ai_estimate' && typeof grams === 'number' && Number.isFinite(grams) && grams > 0 ? grams : undefined
+}
+
+export function consumedPhotoGrams(input: string | undefined): number | undefined {
+  const grams = Number(input)
+  return Number.isSafeInteger(Math.ceil(grams)) && grams > 0 ? grams : undefined
+}
+
 /** User-selected or auto-resolved verified candidate. */
 export function resolvePhotoOfficialRecord(state: PhotoV2State): SearchV2Candidate | undefined {
   const resolved = resolvePhotoV2Outcome(state)
   const selected = resolved.candidates.find(c => c.id === state.selected_candidate_id && c.source_tier !== 'unknown')
   const candidate = selected ?? resolved.official_record
-  if (candidate?.estimate_provenance !== 'ai_estimate' && candidate?.estimate_provenance !== 'generic_menu_estimate') return candidate
+  if (!candidate) return undefined
+  const reference = candidate.reference_serving
+  if (!reference && candidate.estimate_provenance !== 'ai_estimate' && candidate.estimate_provenance !== 'generic_menu_estimate') return candidate
   const portion = state.answers.portion_size
-  if (portion !== 'half' && portion !== 'two') return candidate
-  const multiplier = portion === 'half' ? 0.5 : 2
-  const scale = (amount: number | null, precision = 10) =>
-    amount == null ? null : Math.round(amount * multiplier * precision) / precision
-  const base = candidate.macros
+  const defaultCount = reference && state.answers.reviewed_product_portion
+    ? readFoodQuantity(state.answers.reviewed_product_portion)?.value : undefined
+  const estimatedGrams = aiReferenceWeight(candidate)
+  const measuredGrams = portion === 'measured' ? consumedPhotoGrams(state.answers.consumed_weight_g) : undefined
+  const multiplier = estimatedGrams && measuredGrams ? measuredGrams / estimatedGrams : portion === 'half' ? 0.5 : portion === 'two' ? 2 : portion === 'one' ? 1 :
+    defaultCount ?? reference?.servings ?? 1
+  if (!reference && multiplier === 1) return candidate
+  const scale = (amount: number | null, precision = 10) => {
+    if (amount == null) return null
+    if (reference) return Number((amount * multiplier).toFixed(6))
+    return Math.round(amount * multiplier * precision) / precision
+  }
+  const base = reference?.macros ?? candidate.macros
   return {
     ...candidate,
+    reference_serving: reference ? { ...reference, servings: multiplier } : undefined,
     macros: {
       calories: scale(base.calories, 1),
       protein: scale(base.protein),
@@ -270,6 +299,8 @@ export function resolvePhotoOfficialRecord(state: PhotoV2State): SearchV2Candida
 export function photoV2ReadyForLog(state: PhotoV2State): boolean {
   const resolved = resolvePhotoV2Outcome(state)
   const picked = resolvePhotoOfficialRecord(state)
+
+  if (state.answers.portion_size === 'measured' && (!aiReferenceWeight(picked) || !consumedPhotoGrams(state.answers.consumed_weight_g))) return false
 
   if (state.user_confirmed && picked && state.selected_candidate_id) {
     return true
@@ -387,6 +418,7 @@ export function finalizePhotoV2ToFoodLogPayload(
   // must never be coerced to 'official'/'A'/'B', which would make an AI
   // estimate indistinguishable from verified database nutrition.
   const isGenericMenuEstimate = official.estimate_provenance === 'generic_menu_estimate'
+  const databaseEstimate = isGenericMenuEstimate || official.estimate_provenance === 'compound_db_estimate'
   const isAiEstimate = official.nutrition_status === 'estimated'
   const confidence: NutritionConfidence = isAiEstimate
     ? 'C'
@@ -415,8 +447,11 @@ export function finalizePhotoV2ToFoodLogPayload(
     }
   }
 
-  const serving = official.estimate_provenance === 'ai_estimate' || isGenericMenuEstimate ? state.answers.portion_size : undefined
-  const servingLabel = serving === 'half' ? '0.5 份' : serving === 'two' ? '2 份' : state.answers.reviewed_product_portion
+  const serving = official.reference_serving || official.estimate_provenance === 'ai_estimate' || isGenericMenuEstimate ? state.answers.portion_size : undefined
+  const estimatedGrams = aiReferenceWeight(official)
+  const consumedGrams = serving === 'measured' ? consumedPhotoGrams(state.answers.consumed_weight_g) : undefined
+  const measuredPortion = estimatedGrams && consumedGrams ? { estimated_weight_g: estimatedGrams, consumed_weight_g: consumedGrams } : undefined
+  const servingLabel = measuredPortion ? `實秤 ${consumedGrams} g` : serving === 'half' ? '0.5 份' : serving === 'two' ? '2 份' : serving === 'one' ? undefined : state.answers.reviewed_product_portion
   return {
     id: opts.id,
     name: official.name,
@@ -424,7 +459,7 @@ export function finalizePhotoV2ToFoodLogPayload(
     user_input_label: state.detected_label,
     matched_item_label: official.name,
     matched_restaurant: official.store,
-    match_type: isGenericMenuEstimate ? 'generic_menu_estimate' : isAiEstimate
+    match_type: databaseEstimate ? official.estimate_provenance : isAiEstimate
       ? 'ai_nutrition_estimate'
       : state.user_confirmed
         ? 'user_selected_verified_item'
@@ -443,10 +478,12 @@ export function finalizePhotoV2ToFoodLogPayload(
     user_declared: true,
     logged_at,
     capture_status: 'resolved',
-    explanation: isGenericMenuEstimate ? official.explanation : explainConfidence(confidence, official.nutrition_source),
+    explanation: databaseEstimate ? official.explanation : explainConfidence(confidence, official.nutrition_source),
     nutrition_source: official.nutrition_source,
     nutrition_source_url: official.nutrition_source_url,
     serving_size: official.serving_size,
+    reference_serving: official.reference_serving,
+    measured_portion: measuredPortion,
     photo_data_url: opts.photo_data_url,
     photo_ai_meta,
   }

@@ -1,5 +1,6 @@
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import type { FoodDna, FrequentFood } from '@/lib/food-memory'
+import { isOffline } from '@/lib/offline-pending-sync'
 import { isNativeIOS } from '@/lib/capacitor-native'
 import type { PhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
 import { apiFetch } from '@/lib/api/client'
@@ -28,6 +29,7 @@ export type FoodPhotoErrorCode =
   | 'PHOTO_FORMAT_UNSUPPORTED'
   | 'PHOTO_PERMISSION_DENIED'
   | 'PHOTO_OFFLINE'
+  | 'PHOTO_CONNECTION_ERROR'
   | 'PHOTO_SERVER_ERROR'
   | 'PHOTO_TIMEOUT'
   | 'PHOTO_CANCELLED'
@@ -245,6 +247,7 @@ export interface PhotoParseResult {
   confidence: 'high' | 'medium' | 'low'
   confidence_pct: number
   ai_nutrition_suppressed: true
+  visual_portion_context?: string
 }
 
 export type PhotoApiJson = {
@@ -253,6 +256,7 @@ export type PhotoApiJson = {
     items: Array<{ name: string; portion?: string; confidence: 'high' | 'medium' | 'low' }>
     is_composite_dish?: boolean
     dish_name?: string
+    visual_portion_context?: string
   }
 }
 
@@ -282,7 +286,7 @@ export function parsePhotoApiResponse(json: PhotoApiJson): PhotoParseResult {
   const wholeDishPortion = items.length === 1 && items[0]?.name.trim() === dishName
     ? items[0].portion : undefined
   const name =
-    isCompositeDish && dishName
+    items.length > 0 && isCompositeDish && dishName
       ? buildQuantifiedLabel(dishName, wholeDishPortion)
       : names.length > 1
         ? names.join(' + ')
@@ -301,6 +305,9 @@ export function parsePhotoApiResponse(json: PhotoApiJson): PhotoParseResult {
     confidence: worst,
     confidence_pct: confidenceToPct(worst),
     ai_nutrition_suppressed: true,
+    ...(name && json.data?.visual_portion_context?.trim()
+      ? { visual_portion_context: json.data.visual_portion_context.trim().slice(0, 240) }
+      : {}),
   }
 }
 
@@ -338,9 +345,12 @@ async function sendFoodPhotoRequest(options: RequestInit): Promise<PhotoParseRes
         '照片上傳時間過久，請檢查網路後重試。'
       )
     }
+    if (isOffline()) {
+      throw new FoodPhotoError('PHOTO_OFFLINE', '目前沒有網路，照片已保留，連線後可重新嘗試。')
+    }
     throw new FoodPhotoError(
-      'PHOTO_OFFLINE',
-      '目前沒有網路，照片已保留，連線後可重新嘗試。'
+      'PHOTO_CONNECTION_ERROR',
+      '暫時無法連上照片辨識服務，照片已保留。你可以重新嘗試辨識，或選擇品牌與商品。'
     )
   } finally {
     window.clearTimeout(timer)
@@ -458,7 +468,12 @@ export async function parseFoodPhotoDataUrl(
 /** Server-side nutrition match — never run menu search in iOS WebView. */
 export async function fetchPhotoMatch(
   label: string,
-  opts?: { store?: string; photo_id?: string; recognition_confidence?: PhotoParseResult['confidence'] }
+  opts?: {
+    store?: string
+    photo_id?: string
+    recognition_confidence?: PhotoParseResult['confidence']
+    visual_portion_context?: string
+  }
 ): Promise<PhotoV2State> {
   const controller = new AbortController()
   const timer = window.setTimeout(() => controller.abort(), 20_000)
@@ -473,6 +488,7 @@ export async function fetchPhotoMatch(
         store: opts?.store,
         photo_id: opts?.photo_id,
         recognition_confidence: opts?.recognition_confidence,
+        visual_portion_context: opts?.visual_portion_context,
       }),
       signal: controller.signal,
     })

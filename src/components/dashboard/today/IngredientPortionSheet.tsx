@@ -12,6 +12,7 @@ import {
 } from '@/lib/nutrition/home-cooked/meal-portion-presets'
 import {
   applyUserQuickAdjust,
+  setIngredientAmount,
   buildPhotoEstimatedMealDraft,
   hasQuickAdjustableMeal,
   inferIngredientRole,
@@ -144,14 +145,11 @@ export default function IngredientPortionSheet({
   const [fat, setFat] = useState('')
   const [carbs, setCarbs] = useState('')
   const initializedForOpenRef = useRef(false)
-  const userEditedMacrosRef = useRef(false)
-  const userEditedGramsRef = useRef(false)
+  const [nutritionSource, setNutritionSource] = useState<'saved' | 'ingredients' | 'manual'>(initialManual ? 'saved' : 'ingredients')
 
   useEffect(() => {
     if (!open) {
       initializedForOpenRef.current = false
-      userEditedMacrosRef.current = false
-      userEditedGramsRef.current = false
       return
     }
     if (initializedForOpenRef.current) return
@@ -164,6 +162,7 @@ export default function IngredientPortionSheet({
     setDraft(nextDraft)
     setQuickAdjust(nextDraft.quick_adjust ?? DEFAULT_MEAL_QUICK_ADJUST)
     setGramsOpen(false)
+    setNutritionSource(initialManual ? 'saved' : 'ingredients')
     setMacrosOpen(false)
     setCalories(initialManual?.calories != null ? String(initialManual.calories) : '')
     setProtein(initialManual?.protein_g != null ? String(initialManual.protein_g) : '')
@@ -175,8 +174,7 @@ export default function IngredientPortionSheet({
       initialManual?.fat_g != null ||
       initialManual?.carbs_g != null
     ) {
-      userEditedMacrosRef.current = true
-      setMacrosOpen(true)
+      setMacrosOpen(!nextDraft.ingredients.some(line => line.food_id != null))
     }
   }, [open, mealLabel, initialDraft, initialManual])
 
@@ -193,38 +191,37 @@ export default function IngredientPortionSheet({
   const canSaveWeight = isHomeCookedDraftComplete(draft)
 
   const hasManualOverride =
-    userEditedMacrosRef.current &&
+    nutritionSource === 'manual' &&
     (parseNum(calories) != null ||
       parseNum(protein) != null ||
       parseNum(fat) != null ||
       parseNum(carbs) != null)
 
-  function handleQuickAdjustChange(next: MealQuickAdjust) {
-    setQuickAdjust(next)
-    if (!userEditedGramsRef.current) {
-      setDraft(prev => applyUserQuickAdjust(prev, next))
-    }
+  useEffect(() => {
+    if (nutritionSource !== 'ingredients') return
+    const total = canSaveWeight ? preview : null
+    setCalories(total ? String(total.calories) : '')
+    setProtein(total ? String(total.protein_g) : '')
+    setFat(total ? String(total.fat_g) : '')
+    setCarbs(total ? String(total.carbs_g) : '')
+  }, [nutritionSource, preview, canSaveWeight])
+
+  function updatePortion(update: (current: HomeCookedMealDraft) => HomeCookedMealDraft) {
+    setNutritionSource('ingredients')
+    setDraft(update)
   }
 
-  function updateLine(index: number, patch: Partial<DetectedIngredientLine>) {
-    userEditedGramsRef.current = true
-    setDraft(prev => {
-      const ingredients = prev.ingredients.map((line, i) => (i === index ? { ...line, ...patch } : line))
-      const next = { ...prev, ingredients }
-      const weights = prev.ingredient_weights?.map(w => {
-        const line = ingredients.find(l => l.raw_label === w.raw_label)
-        if (!line || line.amount == null) return w
-        return {
-          ...w,
-          adjusted_weight_g: line.amount,
-          source: 'user_adjusted' as const,
-        }
-      })
-      return { ...next, ingredient_weights: weights }
-    })
+  function handleQuickAdjustChange(next: MealQuickAdjust) {
+    if (Object.entries(next).every(([key, value]) => quickAdjust[key as keyof MealQuickAdjust] === value)) return
+    setQuickAdjust(next)
+    updatePortion(prev => applyUserQuickAdjust(prev, next))
   }
 
   function handleSave() {
+    if (nutritionSource === 'saved') {
+      onClose()
+      return
+    }
     if (hasManualOverride && onManualSave) {
       onManualSave({
         calories: parseNum(calories),
@@ -265,7 +262,7 @@ export default function IngredientPortionSheet({
           min={0}
           value={value}
           onChange={e => {
-            userEditedMacrosRef.current = true
+            setNutritionSource('manual')
             onChange(e.target.value)
           }}
           className="flex-1 bg-transparent text-base outline-none min-w-0 tabular-nums"
@@ -346,7 +343,10 @@ export default function IngredientPortionSheet({
                 />
               ) : null}
 
-              {preview && !hasManualOverride ? (
+              {nutritionSource === 'saved' && initialManual?.calories != null && (
+                <p className="text-[14px]" style={{ color: BB_V2.text.primary }}>目前紀錄 {initialManual.calories} kcal</p>
+              )}
+              {preview && nutritionSource === 'ingredients' ? (
                 <section
                   className="rounded-2xl px-4 py-3"
                   style={{ backgroundColor: BB_V2.bg.canvas, border: `1px solid ${BB_V2.divider}` }}
@@ -390,7 +390,7 @@ export default function IngredientPortionSheet({
                             value={line.amount ?? ''}
                             onChange={e => {
                               const v = e.target.value
-                              updateLine(index, { amount: v === '' ? null : Number(v) })
+                              updatePortion(prev => setIngredientAmount(prev, index, v === '' ? null : Number(v)))
                             }}
                             className="w-24 h-12 px-3 rounded-xl text-[16px] tabular-nums text-right outline-none"
                             style={{
@@ -419,7 +419,7 @@ export default function IngredientPortionSheet({
                       options={OIL_LEVEL_OPTIONS.map(o => ({ id: o.id, label: o.label }))}
                       value={draft.meal_oil_level}
                       onChange={meal_oil_level =>
-                        setDraft(prev => ({ ...prev, meal_oil_level: meal_oil_level as MealOilLevel }))
+                        updatePortion(prev => ({ ...prev, meal_oil_level: meal_oil_level as MealOilLevel }))
                       }
                     />
                   ) : null}
@@ -430,7 +430,7 @@ export default function IngredientPortionSheet({
                       options={COOKING_OPTIONS}
                       value={draft.meal_cooking_method}
                       onChange={meal_cooking_method =>
-                        setDraft(prev => ({ ...prev, meal_cooking_method }))
+                        updatePortion(prev => ({ ...prev, meal_cooking_method }))
                       }
                     />
                   ) : null}
@@ -440,7 +440,7 @@ export default function IngredientPortionSheet({
                       label="醬汁"
                       options={SAUCE_OPTIONS}
                       value={draft.sauce_level}
-                      onChange={sauce_level => setDraft(prev => ({ ...prev, sauce_level }))}
+                      onChange={sauce_level => updatePortion(prev => ({ ...prev, sauce_level }))}
                     />
                   ) : null}
                 </div>
@@ -478,7 +478,7 @@ export default function IngredientPortionSheet({
           <button
             type="button"
             disabled={
-              noDbMatch
+              nutritionSource === 'saved' ? false : noDbMatch
                 ? !hasManualOverride || !onManualSave
                 : !canSaveWeight && !hasManualOverride
             }

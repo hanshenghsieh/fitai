@@ -32,6 +32,7 @@ import { getHomeCookedFieldVisibility } from '@/lib/nutrition/food-type-ui'
 import MealQuickAdjustPanel from '@/components/dashboard/today/MealQuickAdjustPanel'
 import {
   applyUserQuickAdjust,
+  setIngredientAmount,
   hasQuickAdjustableMeal,
   inferIngredientRole,
 } from '@/lib/nutrition/home-cooked/meal-quick-adjust'
@@ -186,18 +187,7 @@ export default function ManualPhotoCorrectionSheet({
   }
 
   function updateHomeLine(index: number, amount: number | null) {
-    setHomeDraft(prev => {
-      if (!prev) return prev
-      const ingredients = prev.ingredients.map((line, i) =>
-        i === index ? { ...line, amount } : line
-      )
-      const weights = prev.ingredient_weights?.map(w => {
-        const line = ingredients.find(l => l.raw_label === w.raw_label)
-        if (!line || line.amount == null) return w
-        return { ...w, adjusted_weight_g: line.amount, source: 'user_adjusted' as const }
-      })
-      return { ...prev, ingredients, ingredient_weights: weights }
-    })
+    setHomeDraft(prev => prev ? setIngredientAmount(prev, index, amount) : prev)
   }
 
   const searchCandidates = useMemo(() => {

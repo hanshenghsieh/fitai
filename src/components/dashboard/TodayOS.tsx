@@ -1,5 +1,6 @@
 'use client'
 
+import { takePublicFoodReview } from '@/lib/public-food-preview'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { format, subDays, parseISO } from 'date-fns'
@@ -737,6 +738,16 @@ export default function TodayOS({
   const [manualPhotoOpen, setManualPhotoOpen] = useState(false)
 
   const [query, setQuery] = useState('')
+  const [publicReviewId, setPublicReviewId] = useState<string>()
+  useEffect(() => {
+    if (!onDashboard) return
+    const review = takePublicFoodReview()
+    if (review) {
+      setQuery(review.query)
+      setPublicReviewId(review.id)
+      setMoreOpen(true)
+    }
+  }, [onDashboard])
   const foodLogsRef = useRef(foodLogs)
   const activeSlotRef = useRef(activeSlot)
   const dayStateRef = useRef(dayState)
@@ -1044,6 +1055,7 @@ export default function TodayOS({
           store,
           photo_id: photoId,
           recognition_confidence: parsed.confidence,
+          visual_portion_context: parsed.visual_portion_context,
         })
         accuracy = photoAccuracyStateFromV2(photo_v2)
       } catch (matchErr) {
@@ -1320,11 +1332,13 @@ export default function TodayOS({
               accuracy_level: meta.accuracy_level,
               source_type: meta.source_type,
               user_confirmed: meta.user_confirmed,
-              portion_adjustments: accuracy.is_ai_estimate && accuracy.answers.portion_size
-                ? { portion_size: accuracy.answers.portion_size } : {},
+              portion_adjustments: payload.measured_portion ? { portion_size: 'measured', ...payload.measured_portion } : payload.reference_serving
+                ? { servings: payload.reference_serving.servings, portion_size: accuracy.answers.portion_size }
+                : accuracy.is_ai_estimate && accuracy.answers.portion_size ? { portion_size: accuracy.answers.portion_size } : {},
               candidate_label: meta.candidate_label,
               source_url: payload.nutrition_source_url,
               serving_size: payload.serving_size,
+              per_serving: payload.reference_serving?.macros,
             }
           : undefined,
       })
@@ -1797,6 +1811,7 @@ export default function TodayOS({
   }, [dayState.overTargetProtection])
 
   const closeMore = useCallback(() => {
+    setPublicReviewId(undefined)
     setMoreOpen(false)
     clearCaptureContext()
   }, [clearCaptureContext])
@@ -2277,7 +2292,8 @@ export default function TodayOS({
         onClose={closeMore}
         activeSlot={activeSlot}
         query={query}
-        onQueryChange={setQuery}
+        preselectedId={publicReviewId}
+        onQueryChange={value => { setPublicReviewId(undefined); setQuery(value) }}
         searchResults={results}
         onPickSearch={handlePickSearch}
         frequentList={frequentList}

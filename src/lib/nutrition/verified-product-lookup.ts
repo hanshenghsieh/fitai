@@ -61,6 +61,11 @@ export function verifiedProductForQuery(query: string, storeHint?: string) {
         fiber_g: item.fiber == null ? null : scale(item.fiber),
         sugar_g: item.sugar == null ? null : scale(item.sugar),
         sodium_mg: item.sodium == null ? null : scale(item.sodium),
+        reference_serving: {
+          servings: count,
+          macros: { calories: item.calories, protein: item.protein, fat: item.fat, carbs: item.carbs,
+            fiber: item.fiber, sugar: item.sugar, sodium: item.sodium },
+        },
         source_url: item.source_url,
         serving_size: item.serving_size,
         confidence: 1,

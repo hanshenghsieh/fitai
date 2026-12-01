@@ -38,6 +38,7 @@ interface Props {
   activeSlot: FoodSlot
   query: string
   onQueryChange: (q: string) => void
+  preselectedId?: string
   searchResults: FoodSearchHit[]
   onPickSearch: (item: FoodSearchHit) => void
   frequentList: FrequentFood[]
@@ -80,6 +81,7 @@ export default function TodayFoodMore({
   query,
   onQueryChange,
   searchResults,
+  preselectedId,
   onPickSearch,
   frequentList,
   selectedFrequentId,
@@ -91,7 +93,8 @@ export default function TodayFoodMore({
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const [showAllFrequent, setShowAllFrequent] = useState(false)
-  const [selectedSearchHit, setSelectedSearchHit] = useState<FoodSearchHit | null>(null)
+  const [chosenHit, setSelectedSearchHit] = useState<FoodSearchHit | null>(null)
+  const selectedSearchHit = chosenHit ?? (preselectedId ? searchResults.find(hit => hit.id === preselectedId) : null)
 
   // Local trusted search always runs first (searchResults/nearCandidates,
   // computed by the parent/above) — this controller only ever fires on an

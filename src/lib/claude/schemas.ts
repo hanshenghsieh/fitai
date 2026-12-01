@@ -99,8 +99,9 @@ export const FoodPhotoParseSchema = z.object({
     name: z.string(),
     portion: z.string().optional(),
     confidence: z.enum(['high', 'medium', 'low']),
-  })).min(1).max(8),
+  })).max(8),
   meal_summary: z.string().optional(),
+  visual_portion_context: z.string().nullish().transform(value => value?.trim().slice(0, 240) || undefined),
 })
 
 /**

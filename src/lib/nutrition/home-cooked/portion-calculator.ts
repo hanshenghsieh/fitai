@@ -1,3 +1,4 @@
+import { EATEN_LEVEL_MULTIPLIER } from './meal-portion-presets'
 import { getWholeFoodById } from '@/lib/nutrition/home-cooked/whole-food-registry'
 import {
   applyMealOilGrams,
@@ -88,9 +89,10 @@ export function calculateHomeCookedMeal(draft: HomeCookedMealDraft): HomeCookedM
     items,
   }
 
-  const oilG = lookupMealOilGrams(draft.meal_cooking_method, draft.meal_oil_level)
+  const consumed = EATEN_LEVEL_MULTIPLIER[draft.quick_adjust?.eatenLevel ?? 'all']
+  const oilG = lookupMealOilGrams(draft.meal_cooking_method, draft.meal_oil_level) * consumed
   const withOil = applyMealOilGrams(rounded, oilG)
-  const withSauce = applySauceLevel(withOil, draft.sauce_level)
+  const withSauce = applySauceLevel(withOil, draft.sauce_level, consumed)
 
   return {
     ...withSauce,

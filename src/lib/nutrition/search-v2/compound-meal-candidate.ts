@@ -19,15 +19,16 @@ import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-
 import type { NutritionMacros, SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 
 function sumMacros(list: NutritionMacros[]): NutritionMacros {
+  const sum = (first: number | null, next: number | null) => Number(((first ?? 0) + (next ?? 0)).toFixed(6))
   return list.reduce<NutritionMacros>(
     (acc, m) => ({
-      calories: (acc.calories ?? 0) + (m.calories ?? 0),
-      protein: (acc.protein ?? 0) + (m.protein ?? 0),
-      fat: (acc.fat ?? 0) + (m.fat ?? 0),
-      carbs: (acc.carbs ?? 0) + (m.carbs ?? 0),
-      fiber: m.fiber != null ? (acc.fiber ?? 0) + m.fiber : acc.fiber,
+      calories: sum(acc.calories, m.calories),
+      protein: sum(acc.protein, m.protein),
+      fat: sum(acc.fat, m.fat),
+      carbs: sum(acc.carbs, m.carbs),
+      fiber: m.fiber != null ? sum(acc.fiber, m.fiber) : acc.fiber,
       sugar: null,
-      sodium: m.sodium != null ? (acc.sodium ?? 0) + m.sodium : acc.sodium,
+      sodium: m.sodium != null ? sum(acc.sodium, m.sodium) : acc.sodium,
     }),
     { calories: 0, protein: 0, fat: 0, carbs: 0, fiber: null, sugar: null, sodium: null }
   )

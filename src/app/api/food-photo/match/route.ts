@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     if (!auth.ok) return auth.response
     userId = auth.user.id
 
-    const { label, store, photo_id, recognition_confidence } = await request.json()
+    const { label, store, photo_id, recognition_confidence, visual_portion_context } = await request.json()
     const trimmed = typeof label === 'string' ? label.trim() : ''
     if (!trimmed) return jsonWithCors({ error: 'Missing label' }, request, { status: 400 })
 
@@ -47,7 +47,12 @@ export async function POST(request: NextRequest) {
     // when the trusted DB already resolved a candidate — see
     // resolveNutritionWithAiFallback's short-circuit and this same check.
     if (v2.outcome.action === 'create_unknown' && !isUnrecognizablePhotoLabel(v2.detected_label)) {
-      const aiResult = await runAiNutritionFallback({ foodName: trimmed })
+      const portionContext = typeof visual_portion_context === 'string'
+        ? visual_portion_context.trim().slice(0, 240) : ''
+      const aiResult = await runAiNutritionFallback({
+        foodName: trimmed,
+        ...(portionContext ? { portionContext } : {}),
+      })
       if (aiResult.ok) {
         const aiCandidate = aiEstimateToCandidate(aiResult.estimate, aiResult.demoted)
         v2 = {

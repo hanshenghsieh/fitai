@@ -214,3 +214,26 @@ describe('CASE D — malformed/edge-case AI responses must never silently produc
     assert.equal(buildQuantifiedLabel('雞腿肉', '看不清楚份量'), '雞腿肉')
   })
 })
+
+describe('Photo observations for portion estimation', () => {
+  it('keeps visual portion evidence separate from the catalogue search name', () => {
+    const result = parsePhotoApiResponse({ data: {
+      is_composite_dish: true,
+      dish_name: '蔬菜沙拉',
+      items: [{ name: '蔬菜沙拉', confidence: 'medium' }],
+      visual_portion_context: '  菜葉旁有數塊白肉與綠色配料，約占半盤。 ',
+    } })
+    assert.equal(result.name, '蔬菜沙拉')
+    assert.equal(result.visual_portion_context, '菜葉旁有數塊白肉與綠色配料，約占半盤。')
+  })
+
+  it('keeps responses from earlier builds valid and ignores observations without food', () => {
+    const old = parsePhotoApiResponse({ data: { items: [{ name: '飯', confidence: 'medium' }] } })
+    assert.equal(old.visual_portion_context, undefined)
+    const empty = parsePhotoApiResponse({ data: {
+      items: [], is_composite_dish: true, dish_name: '可能的餐點', visual_portion_context: '盤面不明',
+    } })
+    assert.equal(empty.name, '')
+    assert.equal(empty.visual_portion_context, undefined)
+  })
+})

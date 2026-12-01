@@ -12,6 +12,7 @@ import {
   isCapacitorCameraUsable,
   pickFoodPhotoFromGallery,
 } from '@/lib/native-camera'
+import { consumedPhotoGrams } from '@/lib/nutrition/search-v2/photo-pipeline'
 import type { PhotoAccuracyState } from '@/lib/nutrition/photo-log-accuracy'
 import { createPhotoAccuracyState, photoAccuracyStateFromV2, photoAccuracyDisplayMacros } from '@/lib/nutrition/photo-log-accuracy'
 import type { PhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
@@ -48,14 +49,12 @@ export interface PhotoLogDraft {
 export function applyReviewedProductToDraft(draft: PhotoLogDraft, product: VerifiedMenuProduct): PhotoLogDraft {
   if (draft.loading || draft.matchingNutrition) return draft
   const original = draft.accuracy?.v2 ?? draft.photo_v2 ?? createPhotoAccuracyState(draft.name).v2
+  const accuracy = photoAccuracyStateFromV2(applyReviewedPhotoProduct(original, product))
   return {
     ...draft,
+    ...photoAccuracyDisplayMacros(accuracy),
     name: product.name,
-    calories: product.calories,
-    protein_g: product.protein_g,
-    carbs_g: product.carbs_g,
-    fat_g: product.fat_g,
-    accuracy: photoAccuracyStateFromV2(applyReviewedPhotoProduct(original, product)),
+    accuracy,
     photo_v2: undefined,
     recognitionHint: undefined,
   }
@@ -458,6 +457,11 @@ export function AccuracyConfirmSection({
     // below, just gated on is_ai_estimate instead of a selected candidate.
     const isAiEstimate = accuracy.estimate_provenance === 'ai_estimate'
     const isGenericMenu = accuracy.estimate_provenance === 'generic_menu_estimate'
+    const estimatedGrams = accuracy.ai_reference_weight_g
+    const measuring = accuracy.answers.portion_size === 'measured'
+    const validWeight = consumedPhotoGrams(accuracy.answers.consumed_weight_g) != null
+    const reference = accuracy.reviewed_serving
+    const servings = reference?.servings ?? (accuracy.answers.portion_size === 'half' ? 0.5 : accuracy.answers.portion_size === 'two' ? 2 : 1)
     return (
       <div className="space-y-3 p-4" style={{ backgroundColor: TODAY.surface, borderRadius: 24 }}>
         <p className="text-[14px]" style={{ color: TODAY.text, fontWeight: 600 }}>
@@ -467,34 +471,55 @@ export function AccuracyConfirmSection({
           {accuracy.is_ai_estimate
             ? isAiEstimate
               ? '資料庫查無資料，以下為 AI 估算僅供參考，請確認或手動修正。'
-              : isGenericMenu ? '照片未確認品牌與商品，這是同類餐點的參考值。' : accuracy.ui_message || '請依實際食用份量確認食材估算。'
+              : isGenericMenu ? '這是同類餐點的估算，實際食譜與份量可能不同。' : accuracy.ui_message || '請依實際食用份量確認食材估算。'
             : '營養資料來自官方資料庫，確認後點下方「加入今日紀錄」。'}
         </p>
-        {(isAiEstimate || isGenericMenu) && (
+        {(reference || isAiEstimate || isGenericMenu) && (
           <fieldset className="space-y-1">
             <legend className="text-[13px] font-semibold">實際吃了多少？</legend>
             <p className="text-[12px]" style={{ color: TODAY.textSecondary }}>
-              {isAiEstimate ? '1 份是 AI 依餐點名稱估算的份量。' : '1 份是同類餐點資料庫的參考份量。'}
+              {reference
+                ? `每份官方標示（${reference.size}）· ${reference.macros.calories} kcal · 蛋白質 ${reference.macros.protein}g · 碳水 ${reference.macros.carbs}g · 脂肪 ${reference.macros.fat}g`
+                : estimatedGrams ? `AI 估計這一份約 ${estimatedGrams} g。輸入實際吃下的重量，可按比例重算營養。`
+                : isAiEstimate ? '1 份是 AI 依餐點名稱估算的份量。' : '1 份是同類餐點資料庫的參考份量。'}
             </p>
             <div className="flex flex-wrap gap-3">
-              {([['half', '0.5 份'], ['one', '1 份'], ['two', '2 份']] as const).map(([value, label]) => (
+              {([['half', 0.5], ['one', 1], ['two', 2]] as const).map(([value, count]) => (
                 <label key={value} className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-[14px]">
                   <input
                     type="radio"
                     name="photo-estimate-serving"
-                    checked={(accuracy.answers.portion_size ?? 'one') === value}
+                    checked={!measuring && servings === count}
                     onChange={() => onAccuracyChange({ portion_size: value })}
                   />
-                  {label}
+                  {count} 份
                 </label>
               ))}
+              {estimatedGrams && (
+                <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-[14px]">
+                  <input type="radio" name="photo-estimate-serving" checked={measuring}
+                    onChange={() => onAccuracyChange({ portion_size: 'measured' })} />
+                  輸入實秤重量
+                </label>
+              )}
             </div>
+            {estimatedGrams && measuring && (
+              <label className="block text-[13px]">
+                實際吃下的重量（g）
+                <input type="number" inputMode="decimal" min="0" step="any" placeholder="克數"
+                  className="mt-1 block w-full rounded-xl border px-3 py-2 text-base"
+                  value={accuracy.answers.consumed_weight_g ?? ''}
+                  onChange={event => onAccuracyChange({ consumed_weight_g: event.target.value })} />
+                {!validWeight && <span>請輸入大於 0 的克數。</span>}
+              </label>
+            )}
           </fieldset>
         )}
         {accuracy.is_ai_estimate && !confirmed && (
           <button
             type="button"
             onClick={() => onAccuracyChange({ user_confirmed: true })}
+            disabled={measuring && !validWeight}
             className="w-full h-11 text-[14px] active:opacity-90"
             style={{
               borderRadius: 20,

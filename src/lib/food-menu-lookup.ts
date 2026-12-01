@@ -23,7 +23,7 @@ type KbRow = (typeof kbIndex)['items'][number]
 const STORE_PREFIX =
   /^(7-11|711|seven\s*eleven|全家|family\s*mart|familymart|萊爾富|hi-?life|ok\s*mart|ok超商|美廉富|摩斯漢堡(?=\s+\S)|摩斯(?=\s+\S))\s*/i
 
-function parseStorePrefix(query: string): { store?: string; foodName: string } {
+export function parseStorePrefix(query: string): { store?: string; foodName: string } {
   const restaurant = restaurantQuery(query)
   if (restaurant) return restaurant
   const trimmed = query.trim()

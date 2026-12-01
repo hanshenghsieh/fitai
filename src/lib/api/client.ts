@@ -31,6 +31,11 @@ export function resolveApiBaseUrl(options: ApiBaseUrlOptions = {}): string {
   if (!native && browserOrigin) {
     try {
       const origin = new URL(browserOrigin)
+      // A preview serves its own API. Match only addresses issued for this build.
+      const samePreview = process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview' &&
+        origin.protocol === 'https:' && origin.port === '' &&
+        [process.env.NEXT_PUBLIC_VERCEL_URL, process.env.NEXT_PUBLIC_VERCEL_BRANCH_URL].includes(origin.host)
+      if (samePreview) return origin.origin
       if (
         (origin.protocol === 'http:' || origin.protocol === 'https:') &&
         (origin.hostname === 'localhost' || origin.hostname === '127.0.0.1')

@@ -64,16 +64,16 @@ export function applyMealOilGrams(totals: MacroSnapshot, oilG: number): MacroSna
   }
 }
 
-export function applySauceLevel(totals: MacroSnapshot, level: SauceLevel): MacroSnapshot {
+export function applySauceLevel(totals: MacroSnapshot, level: SauceLevel, consumed = 1): MacroSnapshot {
   if (level === 'none') return totals
   const rule = sauceLookup.get(SAUCE_ZH[level])
   if (!rule) return totals
   return {
-    calories: totals.calories + rule.kcal,
-    protein_g: Math.round((totals.protein_g + rule.protein_g) * 10) / 10,
-    carbs_g: Math.round((totals.carbs_g + rule.carb_g) * 10) / 10,
-    fat_g: Math.round((totals.fat_g + rule.fat_g) * 10) / 10,
-    sodium_mg: (totals.sodium_mg ?? 0) + rule.sodium_mg,
+    calories: totals.calories + Math.round(rule.kcal * consumed),
+    protein_g: Math.round((totals.protein_g + rule.protein_g * consumed) * 10) / 10,
+    carbs_g: Math.round((totals.carbs_g + rule.carb_g * consumed) * 10) / 10,
+    fat_g: Math.round((totals.fat_g + rule.fat_g * consumed) * 10) / 10,
+    sodium_mg: (totals.sodium_mg ?? 0) + Math.round(rule.sodium_mg * consumed),
   }
 }
 

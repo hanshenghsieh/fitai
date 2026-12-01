@@ -105,7 +105,9 @@ function aiCacheKey(input: AiNutritionEstimateInput): string {
     input.quantity ?? '',
     input.unit ?? '',
     input.preparation ?? '',
-  ].join('|')
+    input.portionContext?.trim() ?? '',
+    input.locale ?? '',
+  ].map(encodeURIComponent).join('|')
 }
 
 /**
@@ -173,6 +175,7 @@ export function aiEstimateToCandidate(estimate: AiNutritionEstimate, demoted: bo
     id: `ai-estimate-${Date.now()}`,
     name: estimate.canonical_name,
     macros: estimateToMacros(estimate),
+    estimated_weight_g: estimate.estimated_weight_g,
     // LEVEL 3 requirement: an AI estimate is never 'official' — 'estimated'
     // status + 'C' confidence route it through the existing pending/needs
     // confirmation UI, exactly like a Level B candidate, never auto-applied.
