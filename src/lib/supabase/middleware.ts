@@ -1,17 +1,16 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-/**
- * DIAGNOSTIC-ONLY CHECKPOINTS (temporary — do not treat as a fix). Leading
- * theory: this middleware calls supabase.auth.getUser() unconditionally for
- * EVERY request including /api/*, using whatever Cookie header the request
- * carries — a real network call to Supabase's Cloudflare-fronted Auth API,
- * running before the route handler's own try/catch. Deliberately NOT
- * skipping this call for /api/* yet (that would be a fix, not a
- * measurement) — instrumented in place so the next physical-device test
- * proves or disproves it directly.
- */
+/** Page cookie refresh/redirects only; API handlers own their authorization. */
 export async function updateSession(request: NextRequest) {
+  const { pathname } = request.nextUrl
+  // Native API requests authenticate with their bearer token in the route.
+  // A redundant cookie-based Auth request here can fail before that handler.
+  // Match the path boundary so unrelated pages such as /apiary stay protected.
+  if (pathname === '/api' || pathname.startsWith('/api/')) {
+    return NextResponse.next({ request })
+  }
+
   const requestId = request.headers.get('X-Client-Request-Id')
   let supabaseResponse = NextResponse.next({ request })
 
@@ -36,14 +35,12 @@ export async function updateSession(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   console.log('[WEIGHT_TRACE:2_middleware_getUser_completed]', { request_id: requestId, hasUser: !!user })
 
-  const { pathname } = request.nextUrl
   const isAuthRoute = pathname.startsWith('/login') || pathname.startsWith('/register')
   const isLegalRoute = pathname === '/privacy' || pathname === '/terms' || pathname === '/support'
   const isGrowthRoute = pathname.startsWith('/growth')
-  const isApiRoute = pathname.startsWith('/api')
   const isPublicAsset = pathname.startsWith('/_next') || pathname.startsWith('/favicon')
 
-  if (!user && !isAuthRoute && !isLegalRoute && !isGrowthRoute && !isApiRoute && !isPublicAsset && pathname !== '/') {
+  if (!user && !isAuthRoute && !isLegalRoute && !isGrowthRoute && !isPublicAsset && pathname !== '/') {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)

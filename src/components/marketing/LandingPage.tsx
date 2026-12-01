@@ -160,7 +160,7 @@ export default function LandingPage() {
               }}
             >
               <span style={{ display: 'block', fontSize: 16, fontWeight: 700 }}>開始使用</span>
-              <span style={{ display: 'block', fontSize: 12, opacity: 0.92, marginTop: 2 }}>14 天免費試用</span>
+              <span style={{ display: 'block', fontSize: 12, opacity: 0.92, marginTop: 2 }}>全部功能免費．不需訂閱</span>
             </button>
           </Link>
           <Link href="/login" className="block">

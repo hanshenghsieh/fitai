@@ -86,10 +86,6 @@ export async function POST(req: NextRequest) {
         { name: 'account_created', properties: { auth_method: 'email', platform: 'unknown' } },
         { supabase: admin, userId }
       )
-      // Trial starts immediately at profile creation (getAccessStatus derives
-      // isTrial from user_profiles.created_at, no separate start action exists),
-      // so this fires at the same single-fire point as account_created above.
-      await trackServer({ name: 'trial_started', properties: {} }, { supabase: admin, userId })
     } catch (trackErr) {
       captureError(trackErr, { feature: 'analytics', operation: 'track', userId })
     }

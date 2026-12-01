@@ -5,6 +5,7 @@ import {
   type SubscriptionSource,
 } from '@/lib/subscription-types'
 import { isAppleIapSubscriptionId } from '@/lib/apple-iap-store'
+import { BETTERBIT_FREE_ACCESS } from '@/lib/free-access'
 
 export const TRIAL_DAYS = 14
 
@@ -77,6 +78,27 @@ export function isPremiumSubscription(subscription: SubscriptionRecord | null | 
 }
 
 export function getAccessStatus(
+  profileCreatedAt: string,
+  subscription: SubscriptionRecord | null,
+  options?: { userEmail?: string | null }
+): AccessStatus {
+  const access = getSubscriptionAccessStatus(profileCreatedAt, subscription, options)
+  if (!BETTERBIT_FREE_ACCESS) return access
+
+  // Free product access is independent of payment-provider truth. In particular,
+  // do not tell a still-subscribed customer their subscription was cancelled.
+  return {
+    ...access,
+    hasFullAccess: true,
+    isTrial: false,
+    trialDaysLeft: 0,
+    trialExpired: false,
+    plan: access.plan ?? 'free',
+  }
+}
+
+/** Historical paid/trial policy, retained independently for billing and regression tests. */
+export function getSubscriptionAccessStatus(
   profileCreatedAt: string,
   subscription: SubscriptionRecord | null,
   options?: { userEmail?: string | null }

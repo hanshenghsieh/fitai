@@ -1,4 +1,4 @@
-const APP_STORE_URL = '#'
+const APP_STORE_URL = 'https://apps.apple.com/us/app/betterbit-ai-%E5%A4%96%E9%A3%9F%E6%B8%9B%E8%84%82%E5%8A%A9%E6%89%8B/id6783346916'
 
 export default function FinalCTA() {
   return (
@@ -17,7 +17,7 @@ export default function FinalCTA() {
             >
               App Store 下載
             </a>
-            <p className="text-sm text-white/50">14 天免費試用．隨時可取消</p>
+            <p className="text-sm text-white/50">全部功能免費．不需訂閱</p>
           </div>
         </div>
 

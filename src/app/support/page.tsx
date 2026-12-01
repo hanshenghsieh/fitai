@@ -13,7 +13,7 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function SupportPage() {
   return (
-    <LegalPageLayout title="支援" updated="2026 年 6 月 18 日">
+    <LegalPageLayout title="支援" updated="2026 年 11 月 13 日">
       <LegalSection title="聯絡我們">
         <p>
           有問題、有想法，直接寫信。我們會看。
@@ -39,11 +39,13 @@ export default function SupportPage() {
             </p>
           </div>
           <div>
-            <p className="font-medium" style={{ color: colors.text.primary }}>如何取消訂閱？</p>
+            <p className="font-medium" style={{ color: colors.text.primary }}>已經免費，原有訂閱怎麼處理？</p>
             <p>
-              <strong>iPhone App：</strong>「設定 → Apple ID → 訂閱項目」管理或取消；亦可在 App「設定 → 會員」使用還原購買。
+              Betterbit 全部功能免費，不需新增訂閱。但功能免費開放不代表先前訂閱已自動取消，請先確認原付款平台的狀態。
               <br />
-              <strong>網站：</strong>登入後前往「設定 → 會員」管理帳單。取消後仍可使用至當期結束。
+              <strong>Apple 訂閱：</strong>到 iPhone「設定 → Apple 帳號 → 訂閱項目」確認或取消。
+              <br />
+              <strong>網站訂閱：</strong>登入後前往「設定 → 會員」管理帳單。是否停止續費以原付款平台顯示為準，取消訂閱不影響免費功能。若找不到管理入口，請聯絡上方客服信箱。
             </p>
           </div>
           <div>

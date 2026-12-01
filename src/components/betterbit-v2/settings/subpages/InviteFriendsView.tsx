@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Users, Crown, Heart, Bell, Share2 } from 'lucide-react'
+import { Users, CheckCircle2, Heart, Bell, Share2 } from 'lucide-react'
 import V2SupportPageShell from '@/components/betterbit-v2/settings/visual-v2/V2SupportPageShell'
 import V2SettingsVisualCard from '@/components/betterbit-v2/settings/visual-v2/V2SettingsVisualCard'
 import V2InviteGiftIcon from '@/components/betterbit-v2/settings/visual-v2/V2InviteGiftIcon'
@@ -13,12 +13,12 @@ const STEPS = [
   {
     icon: <Users className="h-4 w-4" />,
     title: '好友加入',
-    subtitle: '好友透過你的邀請連結下載並註冊',
+    subtitle: '邀請功能開放後，好友可透過連結下載並註冊',
   },
   {
-    icon: <Crown className="h-4 w-4" />,
-    title: '雙方獲獎勵',
-    subtitle: '你和好友都能獲得 Pro 試用天數',
+    icon: <CheckCircle2 className="h-4 w-4" />,
+    title: '一起免費使用',
+    subtitle: '所有功能免費開放，不需要邀請獎勵來解鎖',
   },
   {
     icon: <Heart className="h-4 w-4" />,
@@ -65,12 +65,12 @@ export default function InviteFriendsView() {
       <section className="v2-sv2-invite-hero v2-sv2-card" style={{ animationDelay: '0ms' }}>
         <V2InviteGiftIcon />
         <h2 className="text-[18px] font-bold" style={{ color: '#123d24' }}>
-          邀請好友，雙方都有獎勵！
+          和好友一起，免費記錄每一天
         </h2>
         <p className="text-[13px] mt-2 leading-relaxed px-2" style={{ color: '#7a807a' }}>
           邀請好友加入 Betterbit，
           <br />
-          雙方都可獲得 Pro 試用天數或專屬優惠。
+          所有功能免費開放，不需訂閱，也沒有試用期限。
         </p>
       </section>
 

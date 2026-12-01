@@ -1,12 +1,15 @@
 # BetterBit App Store 素材規格
 
 **建立日期：** 2026-06-18  
+**目前適用：** 1.0.5 免費版送審素材（2026-11-14 更新；發布狀態須另行核實）
+
 **正式網址：** https://betterbit.app  
 **Bundle ID：** `app.fitai.betterbit`  
 **參考規範：** [Apple Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications) · [App Store Connect Help](https://developer.apple.com/help/app-store-connect/)
 
 > 本文件只整理**上架所需圖片／影片素材**，不修改任何程式。  
 > 建議素材存放路徑：`assets/app-store/`（尚未建立，由設計／行銷補檔）
+> 素材必須符合全部功能免費、不需訂閱的現行規則；不得沿用舊價格、限時體驗或付費升級畫面。以下製作清單不是已上傳或已發布證據。
 
 ---
 
@@ -106,7 +109,7 @@ assets/app-store/screenshots/iphone-6.9/
 | **03-recovery.png** | **Today（Recovery）** | `/dashboard` | 熱量銀行／恢復視窗、無罪惡感文案、今日恢復狀態 |
 | **04-week.png** | **Week** | `/weekly` | 本週計畫：三餐＋運動、外食／自煮、一週概覽 |
 | **05-progress.png** | **Progress** | `/progress` | 體重／體脂趨勢、達成率、週回饋閉環 |
-| **06-brand.png** | **Premium** 或 **Settings** | `/settings/premium` 或 `/settings` | 會員價值／品牌調性：BetterBit 會員、設定頁「關於 BetterBit」 |
+| **06-brand.png** | **免費功能說明** 或 **Settings** | `/settings/premium` 或 `/settings` | 全部功能免費、不需訂閱；或設定頁「關於 BetterBit」 |
 
 ### 頁面對照速查
 
@@ -116,7 +119,7 @@ assets/app-store/screenshots/iphone-6.9/
 | Photo | 02-photo-ai |
 | Week | 04-week |
 | Progress | 05-progress |
-| Premium | 06-brand（首選） |
+| 免費功能說明 | 06-brand（首選） |
 | Settings | 06-brand（備選） |
 
 ## 截圖製作建議（P1 品質）

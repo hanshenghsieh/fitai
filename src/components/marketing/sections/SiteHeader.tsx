@@ -4,13 +4,13 @@ import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import BetterBitLogo from '@/components/brand/BetterBitLogo'
 
-const APP_STORE_URL = '#'
+const APP_STORE_URL = 'https://apps.apple.com/us/app/betterbit-ai-%E5%A4%96%E9%A3%9F%E6%B8%9B%E8%84%82%E5%8A%A9%E6%89%8B/id6783346916'
 
 const NAV_LINKS = [
   { label: '首頁', href: '#hero' },
   { label: '功能介紹', href: '#features' },
   { label: '怎麼運作', href: '#how-it-works' },
-  { label: '方案價格', href: '#pricing' },
+  { label: '免費功能', href: '#pricing' },
   { label: '常見問題', href: '#faq' },
 ] as const
 

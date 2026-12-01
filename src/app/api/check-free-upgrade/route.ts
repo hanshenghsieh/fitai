@@ -1,14 +1,27 @@
 import { NextRequest } from 'next/server'
 import { requireApiUser } from '@/lib/api/auth'
 import { handleCorsOptions, jsonWithCors } from '@/lib/api/cors'
-import { stripe } from '@/lib/stripe'
 import { countQualifiedDaysInMonth } from '@/lib/checkin-utils'
+import { BETTERBIT_FREE_ACCESS } from '@/lib/free-access'
 
 export async function OPTIONS(request: NextRequest) {
   return handleCorsOptions(request)
 }
 
 export async function GET(req: NextRequest) {
+  // Retire the old paid-plan reward before loading billing or querying user data.
+  // Old clients get an explicit free-product result, never a new trial/reward.
+  if (BETTERBIT_FREE_ACCESS) {
+    return jsonWithCors({
+      success: true,
+      code: 'PRODUCT_IS_FREE',
+      freeAccess: true,
+      rewardProgramActive: false,
+      qualifies: false,
+      message: 'BetterBit 全部功能已免費開放，無需試用、訂閱或達標獎勵。既有訂閱請至原付款平台管理。',
+    }, req)
+  }
+
   try {
     const auth = await requireApiUser(req)
     if (!auth.ok) return auth.response
@@ -50,6 +63,7 @@ export async function GET(req: NextRequest) {
 
     if (qualifiesForFreeUpgrade && subscription.stripe_subscription_id) {
       try {
+        const { stripe } = await import('@/lib/stripe')
         const stripeSubscription = await stripe.subscriptions.retrieve(
           subscription.stripe_subscription_id
         ) as { current_period_end: number }

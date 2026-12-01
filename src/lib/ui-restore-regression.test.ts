@@ -168,6 +168,56 @@ describe('UI-RESTORE-001 accepted behavior', () => {
     assert.doesNotMatch(login, /router\.push\(['"]\/dashboard['"]\)/)
   })
 
+  it('describes the signed-out welcome CTA as free without a trial countdown', () => {
+    const welcome = source('src/components/marketing/LandingPage.tsx')
+    assert.match(welcome, /全部功能免費．不需訂閱/)
+    assert.match(welcome, /href="\/register"/)
+    assert.doesNotMatch(welcome, /試用|倒數|升級\s*Pro|NT\$\s*(?:190|990)/)
+  })
+
+  it('announces the verified iOS free release while allowing App Store propagation delay', () => {
+    for (const file of ['HeroSection.tsx', 'PricingSection.tsx']) {
+      const copy = source(`src/components/marketing/sections/${file}`)
+      assert.match(copy, /iOS 免費版 1\.0\.4 已發布/)
+      assert.match(copy, /App Store 頁面更新可能稍有延遲，請更新至最新版本/)
+      assert.match(copy, /process\.env\.NEXT_PUBLIC_BUILD_TARGET !== 'ios-local'/)
+      assert.doesNotMatch(copy, /尚未上架|免費試用|開始.{0,8}試用/)
+    }
+  })
+
+  it('keeps historical billing privacy disclosures without offering a trial', () => {
+    const privacy = source('src/app/privacy/page.tsx')
+    assert.doesNotMatch(privacy, /試用/)
+    assert.match(privacy, /處理既有訂閱紀錄、帳單問題與客服/)
+    assert.match(privacy, /既有 Web 訂閱與帳單管理/)
+    assert.match(privacy, /既有 iOS 訂閱與權益紀錄/)
+    assert.match(privacy, /不儲存完整信用卡號/)
+  })
+
+  it('labels current marketing navigation as free features', () => {
+    for (const file of ['SiteHeader.tsx', 'Footer.tsx']) {
+      const copy = source(`src/components/marketing/sections/${file}`)
+      assert.match(copy, /label: '免費功能', href: '#pricing'/)
+      assert.doesNotMatch(copy, /方案價格/)
+    }
+  })
+
+  it('keeps active App Store templates free and separates historical launch copy', () => {
+    const metadata = source('docs/APP_STORE_METADATA.md')
+    const [current, historical] = metadata.split('# 歷史參考：')
+    assert.match(current, /1\.0\.5 免費版/)
+    assert.match(current, /全部功能免費開放，不需訂閱/)
+    assert.doesNotMatch(current, /\d+\s*天免費試用|NT\$\s*(?:190|500|990)/)
+    assert.match(historical, /v1\.0\.0/)
+    assert.match(historical, /禁止沿用/)
+    for (const file of ['APP_STORE_SCREENSHOT_GUIDE.md', 'APP_STORE_ASSETS.md']) {
+      const template = source(`docs/${file}`)
+      assert.match(template, /1\.0\.5 免費版/)
+      assert.doesNotMatch(template, /\d+\s*天免費試用|NT\$\s*(?:190|500|990)/)
+    }
+    assert.match(source('src/components/marketing/MARKETING_PLAN.md'), /過時歷史計畫.*禁止沿用/)
+  })
+
   it('breaks the four accepted Today runtime import cycles that caused TDZ risk', () => {
     const foodDisplay = source('src/lib/nutrition/food-log-display.ts')
     const mealTrust = source('src/lib/nutrition/meal-trust-display.ts')

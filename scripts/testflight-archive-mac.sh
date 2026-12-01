@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TestFlight Build 3a — Archive on Mac (Xcode 26). Upload via Organizer or altool.
+# Archive the explicitly verified iOS build on Mac. Upload via Organizer.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -7,7 +7,17 @@ cd "$ROOT"
 
 PROJECT="ios/App/App.xcodeproj"
 SCHEME="App"
-ARCHIVE_PATH="$ROOT/build/BetterBit-Build${IOS_BUILD_NUMBER:-24}.xcarchive"
+: "${IOS_BUILD_NUMBER:?Set IOS_BUILD_NUMBER to the build number verified against App Store Connect}"
+if [[ ! "$IOS_BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+  echo "[FAIL] IOS_BUILD_NUMBER must be a positive integer."
+  exit 1
+fi
+export IOS_BUILD_NUMBER
+ARCHIVE_PATH="$ROOT/build/BetterBit-Build${IOS_BUILD_NUMBER}.xcarchive"
+if [[ -e "$ARCHIVE_PATH" ]]; then
+  echo "[FAIL] Archive already exists: $ARCHIVE_PATH. Preserve it and choose a new build number."
+  exit 1
+fi
 
 if ! command -v xcodebuild >/dev/null 2>&1; then
   echo "[FAIL] xcodebuild not found. Run on Mac with Xcode installed."
@@ -24,7 +34,7 @@ PREFLIGHT_SKIP_ZIP=1 \
 node scripts/testflight-prep.mjs
 
 echo ""
-echo "=== Fail-closed iOS / RevenueCat preflight ==="
+echo "=== Fail-closed iOS release preflight ==="
 npm run preflight:ios-local
 
 mkdir -p "$ROOT/build"

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { format, startOfWeek } from 'date-fns'
-import { absoluteUrl } from '@/lib/app-url'
+import { getAppUrl } from '@/lib/app-url'
+import { getCronAuthorizationHeader, isAuthorizedCronRequest } from '@/lib/api/cron-auth'
 
 // 定時通知時間配置 (24小時制)
 const NOTIFICATION_SCHEDULE = {
@@ -39,7 +40,23 @@ async function getActivePlanForToday(supabase: Awaited<ReturnType<typeof createC
 }
 
 async function sendScheduledNotifications() {
+  const authorization = getCronAuthorizationHeader()
+  if (!authorization) throw new Error('Scheduled notification authorization is not configured')
+  const headers = { 'Content-Type': 'application/json', Authorization: authorization }
   const supabase = await createClient()
+  const notificationUrl = new URL('/api/send-notifications', getAppUrl())
+  // Avoid the apex → www redirect: cross-origin redirects strip Authorization.
+  if (notificationUrl.hostname === 'betterbit.app') notificationUrl.hostname = 'www.betterbit.app'
+  const sendNotification = async (payload: Record<string, unknown>) => {
+    const response = await fetch(notificationUrl.toString(), {
+      method: 'POST',
+      headers,
+      // Never follow a redirect with a server credential or silently lose it.
+      redirect: 'error',
+      body: JSON.stringify(payload),
+    })
+    if (!response.ok) throw new Error(`Notification delivery failed (HTTP ${response.status})`)
+  }
 
   // 早上 7 點：發早餐提醒
   if (isTimeToNotify(NOTIFICATION_SCHEDULE.breakfast.hour, NOTIFICATION_SCHEDULE.breakfast.minute)) {
@@ -57,14 +74,10 @@ async function sendScheduledNotifications() {
           || plan?.meals?.[0]?.items?.[0]?.name_zh
           || '查看計畫'
 
-        await fetch(absoluteUrl('/api/send-notifications'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type: 'breakfast',
-            userId: user_id,
-            mealName,
-          }),
+        await sendNotification({
+          type: 'breakfast',
+          userId: user_id,
+          mealName,
         })
       }
     }
@@ -86,14 +99,10 @@ async function sendScheduledNotifications() {
           || plan?.meals?.[1]?.items?.[0]?.name_zh
           || '查看計畫'
 
-        await fetch(absoluteUrl('/api/send-notifications'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type: 'lunch',
-            userId: user_id,
-            mealName,
-          }),
+        await sendNotification({
+          type: 'lunch',
+          userId: user_id,
+          mealName,
         })
       }
     }
@@ -115,14 +124,10 @@ async function sendScheduledNotifications() {
           || plan?.meals?.[2]?.items?.[0]?.name_zh
           || '查看計畫'
 
-        await fetch(absoluteUrl('/api/send-notifications'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type: 'dinner',
-            userId: user_id,
-            mealName,
-          }),
+        await sendNotification({
+          type: 'dinner',
+          userId: user_id,
+          mealName,
         })
       }
     }
@@ -142,14 +147,10 @@ async function sendScheduledNotifications() {
         const plan = await getActivePlanForToday(supabase, user_id)
         const workoutType = plan?.workout?.type_zh || '查看計畫'
 
-        await fetch(absoluteUrl('/api/send-notifications'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type: 'workout',
-            userId: user_id,
-            workoutType,
-          }),
+        await sendNotification({
+          type: 'workout',
+          userId: user_id,
+          workoutType,
         })
       }
     }
@@ -185,14 +186,10 @@ async function sendScheduledNotifications() {
         const qualified = total > 0 && dietDone >= diet.length && workoutDone >= workout.length
 
         if (!qualified) {
-          await fetch(absoluteUrl('/api/send-notifications'), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              type: 'reminder',
-              userId: user_id,
-              progress,
-            }),
+          await sendNotification({
+            type: 'reminder',
+            userId: user_id,
+            progress,
           })
         }
       }
@@ -203,9 +200,7 @@ async function sendScheduledNotifications() {
 }
 
 export async function GET(req: NextRequest) {
-  // 驗證 cron secret
-  const secret = req.headers.get('authorization')?.replace('Bearer ', '')
-  if (secret !== process.env.CRON_SECRET) {
+  if (!isAuthorizedCronRequest(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -223,8 +218,7 @@ export async function GET(req: NextRequest) {
 
 // 用於手動測試
 export async function POST(req: NextRequest) {
-  const secret = req.headers.get('authorization')?.replace('Bearer ', '')
-  if (secret !== process.env.CRON_SECRET) {
+  if (!isAuthorizedCronRequest(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

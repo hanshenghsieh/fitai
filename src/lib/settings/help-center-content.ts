@@ -47,9 +47,14 @@ export const HELP_FAQ_ITEMS: HelpFaqItem[] = [
       '登入同一個帳號後，Betterbit 會同步你的主要紀錄與設定。若資料沒有立即更新，請重新整理或稍後再試。',
   },
   {
+    id: 'free-access',
+    question: 'Betterbit 需要付費嗎？',
+    answer: '不需要。所有功能免費開放，沒有試用期限，也不需訂閱。',
+  },
+  {
     id: 'cancel-pro',
-    question: '如何取消 Pro 訂閱？',
-    answer: 'iPhone 使用者可以到 App Store > Apple ID > 訂閱項目中管理或取消 Betterbit Pro。',
+    question: '以前的訂閱如何管理或取消？',
+    answer: '功能免費開放不代表既有訂閱已自動取消。Apple 訂閱請到 iPhone「設定 → Apple 帳號 → 訂閱項目」管理；網站訂閱請登入 Betterbit 官網，前往「設定 → Betterbit 免費使用中」管理原有帳單。取消訂閱不影響免費功能。',
   },
   {
     id: 'contact-info',

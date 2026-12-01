@@ -21,6 +21,7 @@ import {
   isRevenueCatConfigured,
 } from '@/lib/apple-iap-config'
 import { apiFetch } from '@/lib/api/client'
+import { BETTERBIT_FREE_ACCESS } from '@/lib/free-access'
 
 export interface AppleIapPurchaseResult {
   active: boolean
@@ -496,6 +497,11 @@ export async function purchaseAppleIap(
   selectedPackage: AppleIapPackageOption,
   onStep?: (step: AppleIapPurchaseStep) => void
 ): Promise<AppleIapPurchaseResult> {
+  // Guard the action itself, not only the paywall UI. A stale mounted component
+  // or deep link must not open StoreKit's purchase sheet after free access starts.
+  if (BETTERBIT_FREE_ACCESS) {
+    throw new Error('Betterbit 現在免費使用，已停止新的訂閱購買')
+  }
   try {
     console.info('[IAP_PURCHASE_STARTED]', {
       productId: selectedPackage.productId,

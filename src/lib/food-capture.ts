@@ -5,24 +5,15 @@ import { apiFetch } from '@/lib/api/client'
 
 const PHOTO_PARSE_TIMEOUT_MS = 45_000
 /**
- * Build 38 BUG 4 — first-pass identification quality. 512px/quality 0.7 was
- * aggressive enough to destroy the fine texture (ridges, dicing, surface
- * detail) a vision model needs to tell diced potato/cucumber salad apart
- * from potato-chip ridges or citrus slices. 1024px/0.8 is well inside the
- * two size ceilings this pipeline already enforces and tests against —
- * NATIVE_PHOTO_BASE64_MAX_CHARS below (client) and MAX_JSON_BINARY_BYTES in
- * app/api/food-photo/route.ts (server, same 3.5MB base64 char budget) — a
- * 1024px JPEG at quality 0.8 for a typical phone food photo lands well
- * under a megabyte, nowhere near either cap. If a specific photo still
- * produces an oversized payload, the existing retry path below
- * (NATIVE_PHOTO_RETRY_MAX_EDGE / NATIVE_PHOTO_RETRY_QUALITY) still shrinks
- * it — this only raises the *first* attempt's target, the safety-net
- * fallback is unchanged.
+ * Preserve small side dishes and package text without relaxing either
+ * transport size limit. Retry at a lower resolution/quality if the first
+ * payload exceeds the limits; an oversized retry is still rejected.
+ * This improves input fidelity, not a measured recognition-accuracy claim.
  */
-export const NATIVE_PHOTO_MAX_EDGE = 1024
-export const NATIVE_PHOTO_RETRY_MAX_EDGE = 384
-export const NATIVE_PHOTO_JPEG_QUALITY = 0.8
-export const NATIVE_PHOTO_RETRY_QUALITY = 0.55
+export const NATIVE_PHOTO_MAX_EDGE = 1280
+export const NATIVE_PHOTO_RETRY_MAX_EDGE = 960
+export const NATIVE_PHOTO_JPEG_QUALITY = 0.82
+export const NATIVE_PHOTO_RETRY_QUALITY = 0.72
 export const NATIVE_PHOTO_BASE64_MAX_CHARS = Math.floor(3.5 * 1024 * 1024)
 export const NATIVE_PHOTO_BINARY_MAX_BYTES = Math.floor(
   NATIVE_PHOTO_BASE64_MAX_CHARS * 0.75

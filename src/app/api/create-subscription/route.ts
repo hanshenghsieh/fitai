@@ -1,16 +1,23 @@
 import { NextRequest } from 'next/server'
 import { requireApiUser } from '@/lib/api/auth'
 import { handleCorsOptions, jsonWithCors } from '@/lib/api/cors'
-import { createCustomerIfNotExists, createCheckoutSession } from '@/lib/stripe'
 import { getStripePriceId } from '@/lib/stripe-config'
 import { getAppUrl } from '@/lib/app-url'
 import { shouldBlockExternalPaymentsOnServer } from '@/lib/ios-payment-gate'
+import { BETTERBIT_FREE_ACCESS } from '@/lib/free-access'
 
 export async function OPTIONS(request: NextRequest) {
   return handleCorsOptions(request)
 }
 
 export async function POST(req: NextRequest) {
+  if (BETTERBIT_FREE_ACCESS) {
+    return jsonWithCors(
+      { error: 'Betterbit 目前免費使用，不需要建立訂閱', code: 'PRODUCT_IS_FREE' },
+      req,
+      { status: 410 }
+    )
+  }
   if (shouldBlockExternalPaymentsOnServer(req.headers)) {
     return jsonWithCors(
       { error: 'iOS App 請使用 App Store 訂閱', code: 'USE_APPLE_IAP' },
@@ -32,6 +39,7 @@ export async function POST(req: NextRequest) {
     }
 
     const appUrl = getAppUrl()
+    const { createCustomerIfNotExists, createCheckoutSession } = await import('@/lib/stripe')
 
     const customerId = await createCustomerIfNotExists(
       user.id,

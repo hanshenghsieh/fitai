@@ -1,10 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { Star } from 'lucide-react'
+import { Camera } from 'lucide-react'
 import PhoneMockup from '../ui/PhoneMockup'
 
-const APP_STORE_URL = '#'
+const APP_STORE_URL = 'https://apps.apple.com/us/app/betterbit-ai-%E5%A4%96%E9%A3%9F%E6%B8%9B%E8%84%82%E5%8A%A9%E6%89%8B/id6783346916'
 
 type ActivePhone = 'left' | 'right' | null
 
@@ -33,16 +33,19 @@ export default function HeroSection() {
             >
               App Store 下載
             </a>
-            <p className="text-sm text-gray-400">14 天免費試用．隨時可取消</p>
+            <p className="text-sm text-gray-400">全部功能免費．不需訂閱</p>
+            {process.env.NEXT_PUBLIC_BUILD_TARGET !== 'ios-local' && (
+              <p className="max-w-md text-sm leading-relaxed text-gray-500">
+                iOS 免費版 1.0.4 已發布，App Store 頁面更新可能稍有延遲，請更新至最新版本。
+              </p>
+            )}
           </div>
 
           <div className="mt-10 flex items-center justify-center gap-2 lg:justify-start">
             <div className="flex text-[#76b69a]">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} size={18} fill="currentColor" strokeWidth={0} />
-              ))}
+              <Camera size={18} aria-hidden="true" />
             </div>
-            <span className="text-sm text-gray-500">4.8．來自 1,200+ 用戶評價</span>
+            <span className="text-sm text-gray-500">拍照記錄・營養估算・進度追蹤</span>
           </div>
         </div>
 

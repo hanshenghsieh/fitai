@@ -11,7 +11,7 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function TermsPage() {
   return (
-    <LegalPageLayout title="服務條款" updated="2026 年 6 月 18 日">
+    <LegalPageLayout title="服務條款" updated="2026 年 11 月 13 日">
       <LegalSection title="接受條款">
         <p>
           使用 Betterbit 即表示你同意本條款。本產品由「再健一點有限公司」營運。若不同意，請停止使用並刪除帳號。
@@ -39,15 +39,15 @@ export default function TermsPage() {
         </ul>
       </LegalSection>
 
-      <LegalSection title="訂閱與付款">
+      <LegalSection title="免費使用與既有訂閱">
         <p>
-          部分功能需付費訂閱（Betterbit Pro）。Web 版可透過 Stripe 付款；iOS App 內訂閱使用 Apple In-App Purchase（App Store 訂閱），並由 RevenueCat 管理訂閱狀態。
+          Betterbit 全部功能免費開放，不需付費訂閱。新使用者不需選擇月繳或年繳方案，也沒有試用到期後轉付費的安排。
         </p>
         <p>
-          目前方案：月繳 NT$190／月、年繳 NT$990／年（以 App 內與 App Store 顯示為準）。試用期與實際扣款金額以你裝置上的方案為準。
+          功能免費開放，不代表先前透過 Apple 或 Stripe 建立的訂閱已自動取消。既有訂閱的續費、取消與已付款期間，以原付款平台的紀錄和適用條款為準。
         </p>
         <p>
-          訂閱會自動續期，除非你取消。iOS 訂閱可在 iPhone「設定 → Apple ID → 訂閱項目」管理；Web 訂閱可在帳號設定中管理。
+          Apple 訂閱可在 iPhone「設定 → Apple 帳號 → 訂閱項目」確認或取消；網站訂閱可登入後前往「設定 → 會員」管理帳單。取消訂閱不影響免費功能。我們仍提供既有已付款期間應有的服務，不因免費化縮減存取權限。
         </p>
       </LegalSection>
 
