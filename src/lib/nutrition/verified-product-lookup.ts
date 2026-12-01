@@ -1,4 +1,5 @@
 import taiwanMcDonalds from '../../../data/food-kb/official-reference/mcdonald.json'
+import taiwanKfc from '../../../data/food-kb/official-reference/kfc.json'
 import taiwanMos from '../../../data/food-kb/official-reference/mos.json'
 import { readFoodQuantity } from './food-quantity'
 
@@ -8,24 +9,27 @@ function productKey(label: string) {
 }
 
 const brands = [
-  { reference: taiwanMcDonalds, storeNames: ['麥當勞'], productUrl: 'https://www.mcdonalds.com/tw/zh-tw/product/' },
-  { reference: taiwanMos, storeNames: ['摩斯漢堡', '摩斯'], productUrl: 'https://www.mos.com.tw/menu/set_detail.aspx?id=' },
+  { idPrefix: 'mcd-tw-', reference: taiwanMcDonalds, storeNames: ['麥當勞'], productUrl: 'https://www.mcdonalds.com/tw/zh-tw/product/' },
+  { idPrefix: 'mos-tw-', reference: taiwanMos, storeNames: ['摩斯漢堡', '摩斯'], productUrl: 'https://www.mos.com.tw/menu/set_detail.aspx?id=' },
+  { idPrefix: 'kfc-tw-', reference: taiwanKfc, storeNames: ['肯德基', 'kfc'], productUrl: 'https://blog.kfcclub.com.tw/25NnLInfor' },
 ]
-const products = brands.flatMap(({ reference, storeNames, productUrl }) =>
+const products = brands.flatMap(({ idPrefix, reference, storeNames, productUrl }) =>
   reference.menu.filter(item => item.source_url.startsWith(productUrl)).map(item => {
     const names = [item.name, ...(item.aliases ?? [])].map(productKey)
     const brandNames = names.flatMap(name => storeNames.map(storeName => productKey(storeName) + name))
-    return { item, store: reference.metadata.canonical_name, storeNames, names, brandNames }
+    // KFC publishes several products on one sheet. Its full product name identifies the SKU.
+    const id = idPrefix + (reference === taiwanKfc ? item.name : item.source_url.split(/[/=]/).pop()!.replace(/\.html$/, ''))
+    return { id, item, store: reference.metadata.canonical_name, storeNames, names, brandNames }
   })
 )
 
 /** Prefer a Taiwan single-item nutrition panel only for the exact product and package. */
 export function verifiedProductForQuery(query: string, storeHint?: string) {
   const text = productKey(query)
-  for (const { item, store, storeNames, names, brandNames } of products) {
+  for (const { id, item, store, storeNames, names, brandNames } of products) {
     if (storeHint && !storeNames.includes(productKey(storeHint))) continue
-    // A generic hot dog or rice burger only identifies MOS with explicit brand context.
-    const identified = store === '麥當勞' || !!storeHint || text.includes('摩斯')
+    // Product names shared across chains need an explicit brand or the selected store.
+    const identified = store === '麥當勞' || !!storeHint || storeNames.some(name => text.includes(name))
     if (!identified || (!storeHint && query.trim() === store)) continue
     for (const key of [...brandNames, ...names]) {
       const remainder = text.startsWith(key) ? text.slice(key.length)
@@ -41,7 +45,7 @@ export function verifiedProductForQuery(query: string, storeHint?: string) {
       if (count <= 0) continue
       const scale = (grams: number) => Math.round(grams * count * 10) / 10
       return {
-        id: (store === '麥當勞' ? 'mcd-tw-' : 'mos-tw-') + item.source_url.split(/[/=]/).pop()!.replace(/\.html$/, ''),
+        id,
         name: item.name === store && query.includes('單點') ? item.name + '（單點）' : item.name,
         store,
         calories: count === 1 ? item.calories : Math.round(item.calories * count),

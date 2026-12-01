@@ -329,3 +329,17 @@ test('submitting a branded two-portion meal applies both servings', async () => 
     cleanup()
   }
 })
+
+test('a counted KFC order submits the exact Taiwan single-product label', async () => {
+  const { body, picked, estimateCreated, act, cleanup } = await renderHarness('兩個肯德基咔啦雞腿堡')
+  try {
+    const button = findPrimaryButton(body)
+    assert.equal(button.textContent, '加入「咔啦雞腿堡 兩個」')
+    await act(async () => button.click())
+    const [hit] = picked as Array<import('@/lib/food-search').FoodSearchHit>
+    assert.deepEqual([hit?.name, hit?.calories, hit?.protein_g, hit?.store], ['咔啦雞腿堡', 890, 51.6, '肯德基'])
+    assert.equal(estimateCreated.length, 0)
+  } finally {
+    cleanup()
+  }
+})

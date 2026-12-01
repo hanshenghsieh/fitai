@@ -209,5 +209,39 @@
     "aliases": ["咔啦脆雞（2塊）"],
     "source_url": "https://www.kfcclub.com.tw/menu",
     "nutrition": { "calories": 380, "protein_g": 24, "carbs_g": 18, "fat_g": 22 }
+  },
+  {
+    "brand": "肯德基",
+    "store": "肯德基",
+    "name": "咔啦雞腿堡",
+    "serving_size": "單點 1 個（186 g）",
+    "source_url": "https://blog.kfcclub.com.tw/25NnLInfor",
+    "verified_at": "2026-12-02T04:44:00+08:00",
+    "verified_by": "肯德基台灣產品營養資訊與過敏原資料一覽表（2026-08-10）",
+    "nutrition": {
+      "calories": 445,
+      "protein_g": 25.8,
+      "fat_g": 15.2,
+      "carbs_g": 50.7,
+      "sugar_g": 5.1,
+      "sodium_mg": 1070
+    }
+  },
+  {
+    "brand": "肯德基",
+    "store": "肯德基",
+    "name": "雙層咔啦雞腿堡",
+    "serving_size": "單點 1 個（288 g）",
+    "source_url": "https://blog.kfcclub.com.tw/25NnLInfor",
+    "verified_at": "2026-12-02T04:44:00+08:00",
+    "verified_by": "肯德基台灣產品營養資訊與過敏原資料一覽表（2026-08-10）",
+    "nutrition": {
+      "calories": 649.7,
+      "protein_g": 42.5,
+      "fat_g": 23.9,
+      "carbs_g": 64.4,
+      "sugar_g": 6,
+      "sodium_mg": 1811
+    }
   }
 ]

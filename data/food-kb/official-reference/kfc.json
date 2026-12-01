@@ -49,6 +49,38 @@
       "confidence": "A"
     },
     {
+      "name": "咔啦雞腿堡",
+      "calories": 445,
+      "protein": 25.8,
+      "fat": 15.2,
+      "carbs": 50.7,
+      "fiber": null,
+      "sugar": 5.1,
+      "sodium": 1070,
+      "serving_size": "單點 1 個（186 g）",
+      "source_url": "https://blog.kfcclub.com.tw/25NnLInfor",
+      "verified_at": "2026-12-02T04:44:00+08:00",
+      "verified_by": "肯德基台灣產品營養資訊與過敏原資料一覽表（2026-08-10）",
+      "verification_count": 1,
+      "confidence": "A"
+    },
+    {
+      "name": "雙層咔啦雞腿堡",
+      "calories": 649.7,
+      "protein": 42.5,
+      "fat": 23.9,
+      "carbs": 64.4,
+      "fiber": null,
+      "sugar": 6,
+      "sodium": 1811,
+      "serving_size": "單點 1 個（288 g）",
+      "source_url": "https://blog.kfcclub.com.tw/25NnLInfor",
+      "verified_at": "2026-12-02T04:44:00+08:00",
+      "verified_by": "肯德基台灣產品營養資訊與過敏原資料一覽表（2026-08-10）",
+      "verification_count": 1,
+      "confidence": "A"
+    },
+    {
       "name": "燻雞蛋餅",
       "calories": 380,
       "protein": 18,
