@@ -7,6 +7,7 @@ import { searchDishCatalog } from '@/lib/recommendation/dish-first/search'
 import { normalizeBrandName, normalizeFoodName } from '@/lib/food-kb/normalize'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
+import { restaurantQuery, sameRestaurantServing } from '@/lib/nutrition/restaurant-query'
 import { calculateFoodRecordNutrition } from '@/lib/nutrition/p0-common-foods/calculate'
 import { foodRecordDraftForQuery, portionFromQuery } from '@/lib/nutrition/p0-common-foods/portion-from-query'
 
@@ -159,13 +160,15 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
   if (verified) return [{ ...officialToHit(verified), portionLabel: verified.portionLabel }]
   const quantity = readFoodQuantity(query)
   const foodName = quantity?.name ?? query
-  const q = foodName.trim().toLowerCase()
+  const restaurant = restaurantQuery(foodName)
+  const q = (restaurant?.foodName ?? foodName).trim().toLowerCase()
   if (!q || q.length < 1) return []
 
   const seen = new Set<string>()
   const out: FoodSearchHit[] = []
 
   const addHit = (hit: FoodSearchHit) => {
+    if (restaurant && (normalizeBrandName(hit.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, hit.name))) return
     if (quantity && !hit.p0FoodId) {
       const menuPortion = readFoodQuantity(hit.name)
       const name = menuPortion?.name ?? hit.name
@@ -266,6 +269,7 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
   if (out.length < limit) {
     const scored = eatOutMenu
       .map(item => {
+        if (restaurant && (normalizeBrandName(item.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, item.name))) return null
         const name = item.name.toLowerCase()
         const store = item.store.toLowerCase()
         const aliases = (item.aliases ?? []).map(a => a.toLowerCase())
