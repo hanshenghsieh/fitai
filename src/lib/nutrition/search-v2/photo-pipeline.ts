@@ -11,6 +11,8 @@ import type {
   SearchV2Context,
   SearchV2Outcome,
 } from '@/lib/nutrition/search-v2/types'
+import { photoMenuOutcome } from './photo-menu-reference'
+export { applyReviewedPhotoProduct } from './photo-menu-reference'
 import { NULL_MACROS } from '@/lib/nutrition/search-v2/types'
 import { searchNutritionV2Client as searchNutritionV2, finalizeClarification } from '@/lib/nutrition/search-v2/search-client'
 import {
@@ -68,6 +70,8 @@ export interface PhotoV2FoodLogPayload {
   photo_data_url?: string
   /** Never ai_photo_only when writing nutrition — only verified sources */
   nutrition_source?: string
+  nutrition_source_url?: string
+  serving_size?: string
   photo_ai_meta?: PhotoAiMeta
 }
 
@@ -107,6 +111,7 @@ export function createPhotoV2State(
     ? buildPhotoUnknownOutcome(label, [])
     : resolveOutcomeWithCompoundGuard(label, searchCtx, allCandidates)
 
+  outcome = photoMenuOutcome(label, opts?.store, outcome)
   if (opts?.recognition_confidence === 'low' && outcome.level === 'A' && outcome.official_record) {
     // The catalogue can match a label exactly even when the photo model guessed the wrong label.
     outcome = {
@@ -228,11 +233,11 @@ export function resolvePhotoV2Outcome(state: PhotoV2State): SearchV2Outcome {
       answers: { ...state.clarification.answers, ...state.answers },
     }
     if (clarificationComplete(session)) {
-      return finalizeClarification(session)
+      return photoMenuOutcome(state.detected_label, state.store, finalizeClarification(session))
     }
     return { ...state.outcome, clarification: session }
   }
-  return state.outcome
+  return photoMenuOutcome(state.detected_label, state.store, state.outcome)
 }
 
 /** User-selected or auto-resolved verified candidate. */
@@ -240,7 +245,7 @@ export function resolvePhotoOfficialRecord(state: PhotoV2State): SearchV2Candida
   const resolved = resolvePhotoV2Outcome(state)
   const selected = resolved.candidates.find(c => c.id === state.selected_candidate_id && c.source_tier !== 'unknown')
   const candidate = selected ?? resolved.official_record
-  if (candidate?.estimate_provenance !== 'ai_estimate') return candidate
+  if (candidate?.estimate_provenance !== 'ai_estimate' && candidate?.estimate_provenance !== 'generic_menu_estimate') return candidate
   const portion = state.answers.portion_size
   if (portion !== 'half' && portion !== 'two') return candidate
   const multiplier = portion === 'half' ? 0.5 : 2
@@ -381,6 +386,7 @@ export function finalizePhotoV2ToFoodLogPayload(
   // A Level C (AI fallback) candidate already carries its own real status —
   // must never be coerced to 'official'/'A'/'B', which would make an AI
   // estimate indistinguishable from verified database nutrition.
+  const isGenericMenuEstimate = official.estimate_provenance === 'generic_menu_estimate'
   const isAiEstimate = official.nutrition_status === 'estimated'
   const confidence: NutritionConfidence = isAiEstimate
     ? 'C'
@@ -409,8 +415,8 @@ export function finalizePhotoV2ToFoodLogPayload(
     }
   }
 
-  const serving = official.estimate_provenance === 'ai_estimate' ? state.answers.portion_size : undefined
-  const servingLabel = serving === 'half' ? '0.5 份' : serving === 'two' ? '2 份' : null
+  const serving = official.estimate_provenance === 'ai_estimate' || isGenericMenuEstimate ? state.answers.portion_size : undefined
+  const servingLabel = serving === 'half' ? '0.5 份' : serving === 'two' ? '2 份' : state.answers.reviewed_product_portion
   return {
     id: opts.id,
     name: official.name,
@@ -418,12 +424,12 @@ export function finalizePhotoV2ToFoodLogPayload(
     user_input_label: state.detected_label,
     matched_item_label: official.name,
     matched_restaurant: official.store,
-    match_type: isAiEstimate
+    match_type: isGenericMenuEstimate ? 'generic_menu_estimate' : isAiEstimate
       ? 'ai_nutrition_estimate'
       : state.user_confirmed
         ? 'user_selected_verified_item'
         : 'photo_verified_match',
-    store: official.store ?? state.store,
+    store: isGenericMenuEstimate ? undefined : official.store ?? state.store,
     calories: macros.calories,
     protein_g: macros.protein,
     carbs_g: macros.carbs,
@@ -437,8 +443,10 @@ export function finalizePhotoV2ToFoodLogPayload(
     user_declared: true,
     logged_at,
     capture_status: 'resolved',
-    explanation: explainConfidence(confidence, official.nutrition_source),
+    explanation: isGenericMenuEstimate ? official.explanation : explainConfidence(confidence, official.nutrition_source),
     nutrition_source: official.nutrition_source,
+    nutrition_source_url: official.nutrition_source_url,
+    serving_size: official.serving_size,
     photo_data_url: opts.photo_data_url,
     photo_ai_meta,
   }

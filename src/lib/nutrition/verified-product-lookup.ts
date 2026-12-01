@@ -23,6 +23,12 @@ const products = brands.flatMap(({ idPrefix, reference, storeNames, productUrl }
   })
 )
 
+/** Each row is a reviewed, exact single-product label, grouped by its Taiwanese chain. */
+export const verifiedMenuChoices = products.map(({ id, item, store }) => ({
+  id, store, name: item.name, serving: item.serving_size,
+}))
+export type VerifiedMenuProduct = NonNullable<ReturnType<typeof verifiedProductForQuery>>
+
 /** Prefer a Taiwan single-item nutrition panel only for the exact product and package. */
 export function verifiedProductForQuery(query: string, storeHint?: string) {
   const text = productKey(query)
@@ -52,6 +58,11 @@ export function verifiedProductForQuery(query: string, storeHint?: string) {
         protein_g: scale(item.protein),
         carbs_g: scale(item.carbs),
         fat_g: scale(item.fat),
+        fiber_g: item.fiber == null ? null : scale(item.fiber),
+        sugar_g: item.sugar == null ? null : scale(item.sugar),
+        sodium_mg: item.sodium == null ? null : scale(item.sodium),
+        source_url: item.source_url,
+        serving_size: item.serving_size,
         confidence: 1,
         source: 'food_kb' as const,
         portionLabel: portion?.token,

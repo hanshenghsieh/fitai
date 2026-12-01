@@ -44,6 +44,7 @@ import {
   photoAccuracyReadyForLog,
   updatePhotoAccuracyState,
 } from '@/lib/nutrition/photo-log-accuracy'
+import type { VerifiedMenuProduct } from '@/lib/nutrition/verified-product-lookup'
 import { resolvePhotoOfficialRecord, updatePhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
 import type { UserConfirmationAnswers } from '@/lib/nutrition/types'
 import { buildUserBanks } from '@/lib/banks/build-banks'
@@ -132,7 +133,7 @@ import type { BrandItem } from '@/lib/recommendation/dish-first/types'
 import { buildRecommendationCoachBullets } from '@/lib/recommendation/recommendation-coach-copy'
 import TodayFoodMore from '@/components/dashboard/today/TodayFoodMore'
 import BarcodeLogSheet from '@/components/dashboard/today/BarcodeLogSheet'
-import PhotoLogSheet, { type PhotoLogDraft } from '@/components/dashboard/today/PhotoLogSheet'
+import PhotoLogSheet, { applyReviewedProductToDraft, type PhotoLogDraft } from '@/components/dashboard/today/PhotoLogSheet'
 import ManualPhotoCorrectionSheet from '@/components/dashboard/today/ManualPhotoCorrectionSheet'
 import {
   buildFoodLogFromManualPhotoCorrection,
@@ -1192,6 +1193,10 @@ export default function TodayOS({
     })
   }, [])
 
+  const handleReviewedPhotoProduct = useCallback((product: VerifiedMenuProduct) => {
+    setPhotoDraft(previous => previous ? applyReviewedProductToDraft(previous, product) : previous)
+  }, [])
+
   const handlePhotoV2Select = useCallback((candidateId: string) => {
     setPhotoDraft(prev => {
       if (!prev?.photo_v2) return prev
@@ -1300,6 +1305,9 @@ export default function TodayOS({
         protein_g: payload.protein_g,
         carbs_g: payload.carbs_g ?? undefined,
         fat_g: payload.fat_g ?? undefined,
+        fiber_g: payload.fiber_g ?? undefined,
+        sugar_g: payload.sugar_g ?? undefined,
+        sodium_mg: payload.sodium_mg ?? undefined,
         source: 'photo',
         photo_data_url: url,
         photo_ai_meta: payload.photo_ai_meta,
@@ -1312,9 +1320,11 @@ export default function TodayOS({
               accuracy_level: meta.accuracy_level,
               source_type: meta.source_type,
               user_confirmed: meta.user_confirmed,
-              portion_adjustments: accuracy.estimate_provenance === 'ai_estimate' && accuracy.answers.portion_size
+              portion_adjustments: accuracy.is_ai_estimate && accuracy.answers.portion_size
                 ? { portion_size: accuracy.answers.portion_size } : {},
               candidate_label: meta.candidate_label,
+              source_url: payload.nutrition_source_url,
+              serving_size: payload.serving_size,
             }
           : undefined,
       })
@@ -2343,6 +2353,7 @@ export default function TodayOS({
         onPickFile={handlePhotoPick}
         onDraftChange={handleDraftChange}
         onAccuracyChange={handleAccuracyChange}
+        onReviewedProduct={handleReviewedPhotoProduct}
         onSave={savePhotoDraft}
         onBackToCapture={() => setPhotoDraft(null)}
         onOpenManualCorrection={() => setManualPhotoOpen(true)}

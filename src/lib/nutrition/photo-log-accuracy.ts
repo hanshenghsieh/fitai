@@ -13,6 +13,7 @@ import {
   updatePhotoV2State,
   type PhotoV2State,
 } from '@/lib/nutrition/search-v2/photo-pipeline'
+import { photoMenuOutcome } from './search-v2/photo-menu-reference'
 import { PHOTO_UI_CANDIDATE_LIMIT } from '@/lib/nutrition/photo-display-limits'
 
 export type { PhotoV2State }
@@ -133,7 +134,8 @@ export function createPhotoAccuracyState(
 
 /** Hydrate UI state from server-built PhotoV2State (avoids heavy client-side search on iOS). */
 export function photoAccuracyStateFromV2(v2: PhotoV2State): PhotoAccuracyState {
-  return buildPhotoAccuracyStateFromV2(v2)
+  const outcome = photoMenuOutcome(v2.detected_label, v2.store, v2.outcome)
+  return buildPhotoAccuracyStateFromV2(outcome === v2.outcome ? v2 : { ...v2, outcome })
 }
 
 export function updatePhotoAccuracyState(
@@ -151,7 +153,7 @@ export function updatePhotoAccuracyState(
   }
 
   v2 = updatePhotoV2State(v2, {
-    answers: state.estimate_provenance === 'ai_estimate' && patch.portion_size
+    answers: (state.estimate_provenance === 'ai_estimate' || state.estimate_provenance === 'generic_menu_estimate') && patch.portion_size
       ? { portion_size: patch.portion_size } : undefined,
     user_confirmed: patch.user_confirmed,
     selected_candidate_id: patch.selected_candidate_id,
@@ -212,7 +214,7 @@ export function buildNutritionAccuracyLogMeta(state: PhotoAccuracyState): Nutrit
   const official = resolvePhotoOfficialRecord(state.v2)
   return {
     accuracy_level:
-      resolved.level === 'A' ? 'A' : resolved.level === 'B' ? 'B' : resolved.level === 'C' ? 'Unknown' : 'Unknown',
+      resolved.level === 'A' ? 'A' : resolved.level === 'B' ? 'B' : state.nutrition_status === 'estimated' ? 'C' : 'Unknown',
     source_type: official?.nutrition_source ?? 'ai_photo_label_only',
     user_confirmed: state.v2.user_confirmed,
     candidate_label: official?.name ?? state.label,

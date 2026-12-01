@@ -13,12 +13,13 @@ import {
   pickFoodPhotoFromGallery,
 } from '@/lib/native-camera'
 import type { PhotoAccuracyState } from '@/lib/nutrition/photo-log-accuracy'
-import { photoAccuracyDisplayMacros } from '@/lib/nutrition/photo-log-accuracy'
+import { createPhotoAccuracyState, photoAccuracyStateFromV2, photoAccuracyDisplayMacros } from '@/lib/nutrition/photo-log-accuracy'
 import type { PhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
-import { photoV2UiMessage } from '@/lib/nutrition/search-v2/photo-pipeline'
+import { applyReviewedPhotoProduct, photoV2UiMessage } from '@/lib/nutrition/search-v2/photo-pipeline'
 import type { ConfirmationQuestion, UserConfirmationAnswers } from '@/lib/nutrition/types'
 import { isNativeIOS } from '@/lib/capacitor-native'
 import type { FoodPhotoSource } from '@/lib/food-capture'
+import { verifiedMenuChoices, verifiedProductForQuery, type VerifiedMenuProduct } from '@/lib/nutrition/verified-product-lookup'
 import { isPhotoConfirmDisabled } from '@/lib/nutrition/photo-confirm-readiness'
 
 const ICON_STROKE = TODAY.iconStroke
@@ -44,6 +45,22 @@ export interface PhotoLogDraft {
   photo_v2?: PhotoV2State
 }
 
+export function applyReviewedProductToDraft(draft: PhotoLogDraft, product: VerifiedMenuProduct): PhotoLogDraft {
+  if (draft.loading || draft.matchingNutrition) return draft
+  const original = draft.accuracy?.v2 ?? draft.photo_v2 ?? createPhotoAccuracyState(draft.name).v2
+  return {
+    ...draft,
+    name: product.name,
+    calories: product.calories,
+    protein_g: product.protein_g,
+    carbs_g: product.carbs_g,
+    fat_g: product.fat_g,
+    accuracy: photoAccuracyStateFromV2(applyReviewedPhotoProduct(original, product)),
+    photo_v2: undefined,
+    recognitionHint: undefined,
+  }
+}
+
 interface Props {
   open: boolean
   targetDate: string
@@ -61,6 +78,7 @@ interface Props {
   onPhotoV2Select?: (candidateId: string) => void
   onSavePhotoOnly?: () => void
   onRetryUpload?: () => void
+  onReviewedProduct?: (product: VerifiedMenuProduct) => void
 }
 
 function CaptureStep({
@@ -439,6 +457,7 @@ export function AccuracyConfirmSection({
     // Reuses the exact same confirm button/action as the picker branch
     // below, just gated on is_ai_estimate instead of a selected candidate.
     const isAiEstimate = accuracy.estimate_provenance === 'ai_estimate'
+    const isGenericMenu = accuracy.estimate_provenance === 'generic_menu_estimate'
     return (
       <div className="space-y-3 p-4" style={{ backgroundColor: TODAY.surface, borderRadius: 24 }}>
         <p className="text-[14px]" style={{ color: TODAY.text, fontWeight: 600 }}>
@@ -448,14 +467,14 @@ export function AccuracyConfirmSection({
           {accuracy.is_ai_estimate
             ? isAiEstimate
               ? '資料庫查無資料，以下為 AI 估算僅供參考，請確認或手動修正。'
-              : accuracy.ui_message || '請依實際食用份量確認食材估算。'
+              : isGenericMenu ? '照片未確認品牌與商品，這是同類餐點的參考值。' : accuracy.ui_message || '請依實際食用份量確認食材估算。'
             : '營養資料來自官方資料庫，確認後點下方「加入今日紀錄」。'}
         </p>
-        {isAiEstimate && (
+        {(isAiEstimate || isGenericMenu) && (
           <fieldset className="space-y-1">
             <legend className="text-[13px] font-semibold">實際吃了多少？</legend>
             <p className="text-[12px]" style={{ color: TODAY.textSecondary }}>
-              1 份是 AI 依餐點名稱估算的份量。
+              {isAiEstimate ? '1 份是 AI 依餐點名稱估算的份量。' : '1 份是同類餐點資料庫的參考份量。'}
             </p>
             <div className="flex flex-wrap gap-3">
               {([['half', '0.5 份'], ['one', '1 份'], ['two', '2 份']] as const).map(([value, label]) => (
@@ -485,7 +504,7 @@ export function AccuracyConfirmSection({
               border: `1px solid ${BB_V2.divider}`,
             }}
           >
-            這樣記錄可以
+            {isGenericMenu ? '照目前估算記錄' : '這樣記錄可以'}
           </button>
         )}
       </div>
@@ -600,6 +619,48 @@ export function AccuracyConfirmSection({
   )
 }
 
+function ReviewedProductPicker({ onChoose }: { onChoose: (product: VerifiedMenuProduct) => void }) {
+  const [open, setOpen] = useState(false)
+  const [store, setStore] = useState('')
+  const storeNames = [...new Set(verifiedMenuChoices.map(item => item.store))]
+  return (
+    <div className="space-y-2">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
+        className="min-h-11 text-[15px] font-semibold" style={{ color: TODAY.mocha }}>
+        選擇品牌與商品
+      </button>
+      {open && (
+        <div className="space-y-2">
+          <label className="block text-[14px]">
+            <span className="block mb-1">品牌</span>
+            <select value={store} onChange={event => setStore(event.target.value)}
+              className="w-full min-h-11 px-3 rounded-xl border text-[16px]">
+              <option value="">選擇品牌</option>
+              {storeNames.map(name => <option key={name}>{name}</option>)}
+            </select>
+          </label>
+          {store && <fieldset className="space-y-1">
+            <legend className="text-[14px]">依實際吃的商品選擇</legend>
+            {verifiedMenuChoices.filter(item => item.store === store).map(item => (
+              <button key={item.id} type="button" className="block w-full min-h-11 text-left px-3 rounded-xl"
+                style={{ backgroundColor: TODAY.surface, color: TODAY.text }}
+                onClick={() => {
+                  const product = verifiedProductForQuery(item.name, store)
+                  if (product) {
+                    onChoose(product)
+                    setOpen(false)
+                  }
+                }}>
+                {item.name} · {item.serving}
+              </button>
+            ))}
+          </fieldset>}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function ReviewStep({
   draft,
   accuracyEnabled,
@@ -613,6 +674,7 @@ function ReviewStep({
   onPhotoV2Select,
   onSavePhotoOnly,
   onRetryUpload,
+  onReviewedProduct,
 }: {
   draft: PhotoLogDraft
   accuracyEnabled?: boolean
@@ -626,6 +688,7 @@ function ReviewStep({
   onPhotoV2Select?: Props['onPhotoV2Select']
   onSavePhotoOnly?: () => void
   onRetryUpload?: () => void
+  onReviewedProduct?: (product: VerifiedMenuProduct) => void
 }) {
   const iosLiteMode = isNativeIOS() && accuracyEnabled === true && !draft.accuracy
   const accuracyMode = accuracyEnabled && !!draft.accuracy
@@ -730,6 +793,10 @@ function ReviewStep({
           ) : null}
         </div>
 
+        {!draft.loading && !draft.matchingNutrition && onReviewedProduct && (
+          <ReviewedProductPicker onChoose={onReviewedProduct} />
+        )}
+
         {draft.recognitionHint ? (
           <div
             className="p-4 space-y-2"
@@ -790,7 +857,7 @@ function ReviewStep({
         {showMacros && (
           <BBCard padding={20}>
             <p className="text-[18px] mb-1" style={{ color: BB_V2.text.primary, fontWeight: 700 }}>
-              {draft.name || '這餐'}
+              {draft.accuracy?.store ? draft.accuracy.store + ' · ' : ''}{draft.name || '這餐'}
             </p>
             <p className="text-[32px] tabular-nums mb-4" style={{ color: BB_V2.accent.orange, fontWeight: 700 }}>
               {macroDisplay.calories ?? '—'}
@@ -938,6 +1005,7 @@ export default function PhotoLogSheet({
   onPhotoV2Select,
   onSavePhotoOnly,
   onRetryUpload,
+  onReviewedProduct,
 }: Props) {
   return (
     <AppOverlay open={open} onClose={onClose} variant="sheet">
@@ -967,6 +1035,7 @@ export default function PhotoLogSheet({
             onOpenManualCorrection={onOpenManualCorrection}
             onPhotoV2Select={onPhotoV2Select}
             onSavePhotoOnly={onSavePhotoOnly}
+            onReviewedProduct={onReviewedProduct}
             onRetryUpload={onRetryUpload}
           />
         ) : (
