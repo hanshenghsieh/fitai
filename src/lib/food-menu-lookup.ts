@@ -55,10 +55,27 @@ export function substringCoverageScore(shorterLen: number, longerLen: number): n
 }
 
 export function scoreNameMatch(queryNorm: string, itemName: string, store?: string): number {
-  const nameNorm = normalizeFoodName(itemName)
-  if (!queryNorm || !nameNorm) return 0
+  return scoreNormalizedName(queryNorm, normalizeFoodName(itemName), officialAliasForQuery(queryNorm, store))
+}
+
+function officialAliasForQuery(queryNorm: string, store?: string): string | undefined {
   const aliasHit = resolveAliasQuery(queryNorm, { store })
-  if (aliasHit && normalizeFoodName(aliasHit.official_name) === nameNorm) return 98
+  return aliasHit ? normalizeFoodName(aliasHit.official_name) : undefined
+}
+
+// Only static catalogue names are cached. User queries are never stored here.
+const normalizedMenuNames = new Map<string, string>()
+function normalizedMenuName(name: string): string {
+  const cached = normalizedMenuNames.get(name)
+  if (cached != null) return cached
+  const normalized = normalizeFoodName(name)
+  normalizedMenuNames.set(name, normalized)
+  return normalized
+}
+
+function scoreNormalizedName(queryNorm: string, nameNorm: string, officialAlias?: string): number {
+  if (!queryNorm || !nameNorm) return 0
+  if (officialAlias === nameNorm) return 98
   if (nameNorm === queryNorm) return 100
   if (nameNorm.includes(queryNorm) || queryNorm.includes(nameNorm)) {
     const shorter = Math.min(nameNorm.length, queryNorm.length)
@@ -150,10 +167,11 @@ function searchRuntimeMenu(query: string, storeHint?: string, limit = 8): MenuLo
   const { store: parsedStore, foodName } = parseStorePrefix(query)
   const store = storeHint ? normalizeBrandName(storeHint) : parsedStore
   const qNorm = normalizeFoodName(foodName)
+  const officialAlias = officialAliasForQuery(qNorm, store)
 
   return eatOutMenu
     .map(item => {
-      let score = scoreNameMatch(qNorm, item.name, store)
+      let score = scoreNormalizedName(qNorm, normalizedMenuName(item.name), officialAlias)
       if (score === 0) return null
       if (store) {
         const itemStore = normalizeBrandName(item.store)
@@ -190,10 +208,11 @@ function searchFoodKb(query: string, storeHint?: string, limit = 8): MenuLookupH
   const { store: parsedStore, foodName } = parseStorePrefix(query)
   const store = storeHint ? normalizeBrandName(storeHint) : parsedStore
   const qNorm = normalizeFoodName(foodName)
+  const officialAlias = officialAliasForQuery(qNorm, store)
 
   return (kbIndex.items as KbRow[])
     .map(row => {
-      const nameScore = scoreNameMatch(qNorm, row.name, store)
+      const nameScore = scoreNormalizedName(qNorm, normalizedMenuName(row.name), officialAlias)
       if (nameScore === 0) return null
       let score = nameScore
       if (store) {
