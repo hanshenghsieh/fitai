@@ -79,6 +79,12 @@ function ingredientNutrition(text: string): { macros: Macros; reference: string 
 const missingOil = '請補上烹調用油的種類和用量，例如「＋橄欖油 5g」。無油料理可填「＋無油」。'
 
 function reviewIngredient(label: string, oilSpecified: boolean) {
+  // Weighed cooked bacon can be assembled into a dish without cooking it again.
+  const portion = readFoodQuantity(label)
+  if (portion?.unit === 'g' && getP0FoodByNormalizedLabel(portion.name)?.id === 'ingredient_usda-bacon-pan-fried') {
+    const item = ingredientNutrition(label)
+    if (item) return { item: { ...item, reference: item.reference + '（另列用油僅計實際加入並吃下的量。煎出後瀝棄的油不計）' } }
+  }
   const cookedEggWeight = cookedEggWeightClarification(label)
   if (cookedEggWeight) return { clarification: cookedEggWeight }
   if (/(?:炒|煎|荷包蛋)/u.test(label) && !oilSpecified) return { clarification: missingOil }

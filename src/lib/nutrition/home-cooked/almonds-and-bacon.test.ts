@@ -6,6 +6,7 @@ import { ingredientPreparationChoices } from '../ingredient-preparation-choices'
 import { previewPhotoIngredients } from '../photo-ingredient-correction'
 import { createPhotoV2State } from '../search-v2/photo-pipeline'
 import { auditedKitchenPhotoOutcome } from '../search-v2/photo-kitchen-reference'
+import { measuredRecipeForQuery } from './measured-recipe'
 import { getWholeFoodById } from './whole-food-registry'
 
 const samples = [
@@ -70,5 +71,28 @@ test('brands, other methods, seasoned items, mixed nuts and composed dishes cann
     const corrected = previewPhotoIngredients(query)
     const targets = [photo, 'candidate' in corrected ? corrected.candidate : undefined]
     assert.ok(targets.every(hit => !samples.some(sample => hit?.nutrition_source_url?.includes('/' + sample.fdc + '/'))), name)
+  }
+})
+
+
+test('weighed cooked bacon can be added to a shared recipe without counting discarded fat', () => {
+  for (const [label, calories] of [
+    ['煎培根 24g＋生杏仁 27g，我吃一半', 134],
+    ['煎培根 24g＋熟白飯 187g＋橄欖油 4g，分 2 份', 195],
+    ['煎培根 24g＋熟白飯 187g＋無油，分 2 份', 178],
+  ] as const) {
+    const recipe = measuredRecipeForQuery(label)?.recipe
+    assert.ok(recipe, label)
+    assert.equal(recipe.macros.calories, calories, label)
+    assert.match(recipe.detail, /煎出後瀝棄的油不計/u)
+    assert.match(recipe.detail, /USDA 10862/)
+    const publicResult = searchPublicFoods(label)[0]
+    assert.equal(publicResult?.portions[publicResult.initialIndex].calories, calories)
+    const corrected = previewPhotoIngredients(label)
+    assert.ok('candidate' in corrected, label)
+    assert.equal(corrected.candidate.macros.calories, calories)
+  }
+  for (const label of ['蜜汁煎培根 24g＋白飯 187g', '煎培根炒飯 24g＋熟白飯 187g', '煎培根 2片＋白飯 187g']) {
+    assert.equal(measuredRecipeForQuery(label)?.recipe, undefined, label)
   }
 })
