@@ -64,5 +64,18 @@ test('the observed production label reaches review through both API routes witho
   assert.equal(control.status, 200)
   const { photo_v2: clear } = await control.json()
   assert.notEqual(clear.outcome.action, 'create_unknown')
+  // Labels observed from three independent weighed photos, with no claimed image portion.
+  for (const [label, id, kcal] of [
+    ['鳳梨（去皮切塊）', 'wholefood-fr007', 50],
+    ['熟白花椰菜', 'wholefood-vg002', 23],
+    ['四季豆（燙熟切段）', 'wholefood-so034', 35],
+  ] as const) {
+    const response = await match(post('/match', { label }))
+    assert.equal(response.status, 200)
+    const { photo_v2: result } = await response.json()
+    assert.equal(result.outcome.action, 'pick_candidate', label)
+    assert.equal(result.outcome.official_record.id, id, label)
+    assert.equal(result.outcome.official_record.macros.calories, kcal, label)
+  }
   assert.equal(estimate.mock.callCount(), 0)
 })

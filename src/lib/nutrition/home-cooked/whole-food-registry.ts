@@ -61,6 +61,14 @@ export function resolveWholeFoodLabel(rawLabel: string): {
   if (/^(?:原味)?豆[漿奶]$/.test(drink)) return { food: null, confidence: 'unmatched' }
   if (/^(?:無糖豆[漿奶]|豆[漿奶]無糖)$/.test(drink)) return { food: getWholeFoodById('so006'), confidence: 'high' }
   if (/^(?:(?:有糖|含糖)豆[漿奶]|豆[漿奶](?:有糖|含糖))$/.test(drink)) return { food: getWholeFoodById('so040'), confidence: 'high' }
+  // Keep stated preparation even when stripping parentheses or matching a substring
+  // would otherwise turn a dressed, sweetened or breaded dish into a single raw food.
+  const seasoned = /糖漬|蜜漬|糖醋|糖浸|糖煮|糖霜|糖衣|加糖|加油|淋(?:橄欖|沙拉|芝麻)油|拌(?:橄欖|沙拉|芝麻)油|油漬|油浸|油炒|油炸|乾煸|干煸|淋油|拌油|淋醬|拌醬|醬拌|裹粉|奶油炒|[（(][^()]*?(?:含糖|有糖|醬|沙拉油|橄欖油|奶油)/u
+  if (seasoned.test(exact.replace(/不加油|無油|不加糖|無糖/g, ''))) {
+    const known = [...REGISTRY.values(), ...Object.values(SYNTHETIC_WHOLE_FOODS)].find(food =>
+      [food.name_zh, ...food.aliases].some(alias => exactLabel(alias) === exact))
+    return { food: known ?? null, confidence: known ? 'high' : 'unmatched' }
+  }
   const form = packagedFoodForm(exact)
   if (/(帶殼|含殼|連殼)/.test(exact) && /蛤[蜊蠣]|文蛤|蜆/.test(exact)) {
     return { food: null, confidence: 'unmatched' }

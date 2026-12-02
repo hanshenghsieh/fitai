@@ -1,4 +1,5 @@
 import { photoIdentityNeedsReview } from '../photo-identity'
+import { photoProduceReferences } from './photo-produce-reference'
 /**
  * Photo Nutrition Pipeline — same rules as Nutrition Search V2.
  * AI photo label is candidate source only; never final nutrition.
@@ -165,8 +166,18 @@ export function createPhotoV2State(
 function resolveOutcomeWithCompoundGuard(
   label: string, ctx: SearchV2Context, candidates: SearchV2Candidate[]
 ): SearchV2Outcome {
-  const normalOutcome = searchNutritionV2(label, ctx, candidates)
+  const { eligible, selected } = isCompositeMealLabel(label)
+    ? { eligible: candidates, selected: undefined }
+    : photoProduceReferences(label, candidates)
+  const normalOutcome = searchNutritionV2(label, ctx, eligible)
   if (normalOutcome.level === 'A') return normalOutcome
+  // Food identity can be known even when the eaten quantity still needs review.
+  if (selected) {
+    return {
+      level: 'B', action: 'pick_candidate', query: label, candidates: [selected], official_record: selected,
+      explanation: selected.explanation + '另加的食用油與醬料可在手動修正補上。',
+    }
+  }
 
   const compoundCandidate = compoundMealCandidateFromLabel(label)
   if (!compoundCandidate) {
