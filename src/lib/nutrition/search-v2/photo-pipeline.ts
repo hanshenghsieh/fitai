@@ -312,9 +312,10 @@ export function photoRequiresPortionChoice(label: string, candidate: SearchV2Can
 }
 
 // The weight of a bowl does not establish what went into its broth or thickener.
-export function photoSoupRecipe(label: string, candidate: SearchV2Candidate | undefined) {
+export function photoRecipeToReview(label: string, candidate: SearchV2Candidate | undefined) {
   if (!candidate || candidate.reference_serving || !candidate.estimate_provenance) return undefined
   if (candidate.estimate_provenance === 'compound_db_estimate' && candidate.portion_basis === 'declared') return undefined
+  if (candidate.id === 'wholefood-egg-scrambled-usda') return candidate
   const name = label + ' ' + candidate.name
   return /湯(?!匙)|羹|燴|火鍋|鍋物|鍋燒|豆漿麵/u.test(name) ? candidate : undefined
 }
@@ -378,8 +379,8 @@ export function photoV2ReadyForLog(state: PhotoV2State): boolean {
   if (resolved.action === 'create_unknown') return true
   const picked = resolvePhotoOfficialRecord(state)
 
-  const soup = photoSoupRecipe(state.detected_label, picked)
-  if (soup && state.answers.confirmed_recipe_id !== soup.id) return false
+  const recipe = photoRecipeToReview(state.detected_label, picked)
+  if (recipe && state.answers.confirmed_recipe_id !== recipe.id) return false
   if (photoRequiresPortionChoice(state.detected_label, picked) && (!state.user_confirmed || !photoPortionChosen(state.answers, picked))) return false
   if (['measured', 'estimated'].includes(state.answers.portion_size ?? '') && !photoPortionChosen(state.answers, picked)) return false
 

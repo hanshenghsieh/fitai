@@ -436,14 +436,15 @@ export function AccuracyConfirmSection({
 
   const answerFor = (qid: ConfirmationQuestion['id']) => accuracy.answers[qid]
 
-  const soup = accuracy.soup_recipe
-  if (soup && accuracy.answers.confirmed_recipe_id !== soup.id) {
+  const recipe = accuracy.recipe_review
+  if (recipe && accuracy.answers.confirmed_recipe_id !== recipe.id) {
+    const eggs = recipe.id === 'wholefood-egg-scrambled-usda'
     return (
       <section className="space-y-2 rounded-2xl p-4" style={{ backgroundColor: TODAY.surface }}>
-        <h3 className="font-semibold">這一碗是「{soup.name}」嗎？</h3>
-        <p className="text-sm">請核對主料和湯底。豆腐、勾芡、奶或用油都會影響熱量。配方不同時，可在上方填實際食材。</p>
+        <h3 className="font-semibold">{eggs ? '要用炒蛋成品的參考值嗎？' : '這一碗是「' + recipe.name + '」嗎？'}</h3>
+        <p className="text-sm">{eggs ? '若知道用量，可在上方填雞蛋、油和奶。不清楚食譜時，可用 USDA 的一般炒蛋資料，依成品重量估算。' : '請核對主料和湯底。豆腐、勾芡、奶或用油都會影響熱量。配方不同時，可在上方填實際食材。'}</p>
         <button type="button" className="min-h-11 rounded-xl border px-4 text-sm font-semibold"
-          onClick={() => onAccuracyChange({ confirmed_recipe_id: soup.id })}>這道菜相符，依此估算</button>
+          onClick={() => onAccuracyChange({ confirmed_recipe_id: recipe.id })}>{eggs ? '用一般炒蛋參考值' : '這道菜相符，依此估算'}</button>
       </section>
     )
   }

@@ -71,11 +71,11 @@ export function kitchenPortionClarification(query: string): string | null {
   if (/^(?:原味)?豆[漿奶]$/.test(label)) {
     return '請註明是無糖或含糖豆漿，例如「無糖豆漿 250ml」。若有品牌包裝，可依營養標示填寫。'
   }
+  if (/^(?:炒蛋|炒雞蛋)$/.test(label)) {
+    return '請填生雞蛋的用量與用油量，例如「生雞蛋 2顆＋油 5g」。只知道成品重量，也可選「炒蛋成品參考」。'
+  }
   if (!quantity) return null
   if (quantity.unit === '匙') return '一匙的容量不一定相同。請註明茶匙、大匙或實秤克數。'
-  if (/^(?:炒蛋|炒雞蛋)$/.test(quantity.name)) {
-    return '炒蛋的熱量取決於用油。請填生雞蛋的顆數或重量與用油量，例如「生雞蛋 100g＋橄欖油 5g」。'
-  }
   if (/^(?:烤雞肉|香烤雞肉)$/.test(quantity.name)) {
     return '請填實際吃下的雞肉部位與是否帶皮，例如「烤雞胸肉（熟）150g」。'
   }
