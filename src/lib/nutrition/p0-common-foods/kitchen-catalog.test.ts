@@ -262,3 +262,20 @@ it('does not replace a pan-cooked egg white with a whole egg', () => {
   }
   assert.equal(searchFoodMenu('生蛋白100g＋油3g')[0]?.calories, 77)
 })
+
+it('asks for the dry weight in rice cups and retains an explicitly measured mass and cooked bowl size', () => {
+  for (const query of ['乾白米2米杯＋水360ml，分4份', '乾白米2杯', '生白米2量米杯', '糙米一電鍋米杯', '乾白米360ml']) {
+    assert.deepEqual(searchFoodMenu(query), [], query)
+    const photo = previewPhotoIngredients(query)
+    assert.match('hint' in photo ? photo.hint : '', /下鍋前乾米的實秤克數/, query)
+  }
+  for (const [query, kcal] of [
+    ['乾白米2米杯（實秤310g）＋水360ml，分4份', 283],
+    ['乾白米2杯（實秤310g）', 1132], ['乾白米310g＋水360ml，分4份', 283], ['熟白飯2碗', 390],
+  ] as const) {
+    const hit = searchFoodMenu(query)[0]!
+    assert.equal(hit.calories, kcal, query)
+    const result = previewPhotoIngredients(query)
+    assert.equal('candidate' in result && result.candidate.macros.calories, kcal, query)
+  }
+})
