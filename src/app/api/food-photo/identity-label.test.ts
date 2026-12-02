@@ -23,7 +23,7 @@ test('only an explicit identity note in the food name is standardized', () => {
   assert.equal(parsed.confidence, 'high')
   assert.equal(parsed.visual_portion_context, known.visual_portion_context)
 
-  const composite = normalizeFoodPhotoResponse({ is_composite_dish: true, dish_name: '切絲餐點',
+  const composite = normalizeFoodPhotoResponse({ is_composite_dish: true, dish_name: '切絲餐點', visual_portion_context: undefined,
     items: [{ name: '切絲配料(身份未確認)', confidence: 'low' }, { name: '配菜（配料待確認）', confidence: 'medium' }] })
   assert.equal(parsePhotoApiResponse({ data: composite }).name, '切絲餐點（種類待確認）')
 })
