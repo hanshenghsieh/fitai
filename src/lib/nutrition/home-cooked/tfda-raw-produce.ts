@@ -11,6 +11,10 @@ const retainedReferences = new Map<string, string[]>()
 // https://fae.moa.gov.tw/theme_data.php?id=4657&sub_theme=knowledge&theme=topics
 const sampleLabels: Record<string, string[]> = {
   E1300101: ['茭白筍', '筊白筍'],
+  // MOA product names 171 and 179 distinguish Shimeji and White King Oyster.
+  // https://taft.moa.gov.tw/dl-246-154aeca3d01649a187ac213fefdf098c.html#page=6
+  G0600101: ['長型雪白菇', '長型白精靈菇', '雪白菇(長)'],
+  G1900201: ['雪白菇', '鴻喜菇白變種', '白鴻喜菇'],
   D0700101: ['白肉火龍果', '白肉紅龍果', '紅龍果(白肉)'],
   D0700201: ['紅肉火龍果', '紅肉紅龍果', '紅龍果(紅肉)'],
 }
@@ -34,6 +38,7 @@ export const tfdaRawProduce: WholeFoodReference[] = dataset.rows.flatMap(sample 
   if (sample.group === '水果類' && /去皮|取果肉/.test(preparation)) {
     aliases.push(name + '果肉', '去皮' + name)
   }
+  const variety = id === 'G1900201' ? '（鴻喜菇白變種）' : ''
   const part = preparation ? '，樣品' + preparation.replaceAll(',', '、') : ''
   return [{
     id: previous?.id ?? 'tfda-raw-' + id.toLowerCase(), food_id: id, name_zh: name + '（生）',
@@ -42,7 +47,7 @@ export const tfdaRawProduce: WholeFoodReference[] = dataset.rows.flatMap(sample 
     carbs_g_per_100: per100g.carbs, fat_g_per_100: per100g.fat,
     fiber_g_per_100: per100g.fiber, sodium_mg_per_100: per100g.sodium,
     exact_name_only: true, default_unit: 'g', source: '台灣食藥署食品營養成分資料集', source_url: dataset.source,
-    note: `食藥署 ${id} · ${sample.name}每 100 克生重可食部${part}。烹調後請使用相應的熟重資料。`,
+    note: `食藥署 ${id} · ${sample.name}${variety}每 100 克生重可食部${part}。烹調後請使用相應的熟重資料。`,
   }]
 })
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { searchFoodMenu } from '../../food-search'
+import { searchPublicFoods } from '../../public-food-search'
 import { previewPhotoIngredients } from '../photo-ingredient-correction'
 import { getP0FoodByNormalizedLabel } from '../p0-common-foods/catalog'
 import { kitchenPortionClarification } from '../p0-common-foods/portion-from-query'
@@ -131,4 +132,35 @@ test('water-soaked cooked lotus and packaged citric-acid slices require the corr
     assert.ok('candidate' in photo)
     assert.equal(photo.candidate.macros.calories, kcal)
   }
+})
+
+
+test('ambiguous market mushroom names offer the two documented raw samples, with a distinct selectable entry for each', () => {
+  for (const label of ['生白精靈菇73g', '白玉菇73g', '美白菇73g']) {
+    const publicChoices = searchPublicFoods(label)
+    assert.deepEqual(publicChoices.map(item => item.portions[item.initialIndex]?.calories), [26, 23], label)
+    for (const item of publicChoices) {
+      const chosen = item.portions[item.initialIndex]!
+      assert.equal(searchFoodMenu(chosen.query, 1)[0]?.id, item.id, chosen.query)
+      assert.equal(searchPublicFoods(chosen.query).length, 1, chosen.query)
+    }
+    const photo = createPhotoV2State(label).outcome
+    assert.equal(photo.official_record, undefined, label)
+    assert.deepEqual(photo.candidates.map(item => [item.id, item.macros.calories]), [
+      ['wholefood-tfda-raw-g0600101', 26], ['wholefood-vg094', 23],
+    ])
+    assert.ok('hint' in previewPhotoIngredients(label))
+  }
+  for (const label of ['生長型雪白菇100g', '生鴻喜菇白變種100g']) {
+    const [item] = searchPublicFoods(label)
+    const direct = previewPhotoIngredients(label)
+    assert.ok(item && 'candidate' in direct)
+    assert.equal(direct.candidate.macros.calories, item.portions[item.initialIndex]?.calories)
+  }
+  for (const label of ['白靈菇73g', '油炒白精靈菇73g', '熟白玉菇73g', '白精靈菇1袋']) {
+    assert.deepEqual(searchPublicFoods(label), [], label)
+    assert.ok('hint' in previewPhotoIngredients(label), label)
+  }
+  const cookedLotus = searchPublicFoods('熟蓮藕125g')
+  assert.deepEqual(cookedLotus.map(item => item.portions[item.initialIndex]?.calories), [63, 91])
 })

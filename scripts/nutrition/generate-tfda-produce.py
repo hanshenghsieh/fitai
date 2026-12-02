@@ -49,8 +49,9 @@ def raw_sample(row):
             "澱粉類", "樣品基本資料", "蓮藕", "樣品狀態:生; 前處理描述:去皮,混合均勻打碎")
     if group not in GROUPS or not re.fullmatch(GROUPS[group] + r"[0-9]{7}", code):
         return False
-    qualified_dragon_fruit = (code, name) in {("D0700101", "紅龍果(白肉)"), ("D0700201", "紅龍果(紅肉)")}
-    if row["資料類別"] != "樣品基本資料" or not (re.fullmatch(r"[\u3400-\u9fff]{2,14}", name) or qualified_dragon_fruit):
+    qualified_sample = (code, name) in {("D0700101", "紅龍果(白肉)"), ("D0700201", "紅龍果(紅肉)"),
+                                        ("G0600101", "雪白菇(長)")}
+    if row["資料類別"] != "樣品基本資料" or not (re.fullmatch(r"[\u3400-\u9fff]{2,14}", name) or qualified_sample):
         return False
     if name in SEPARATELY_CURATED or PROCESSED.search(name + row["內容物描述"]):
         return False
@@ -62,7 +63,7 @@ def raw_sample(row):
     if group == "水果類":
         cultivar = re.fullmatch(r"(?:本地|西洋|東洋|南洋|雜交|開英|紅肉|黃肉|白肉|綠肉|粉紅色)種", state)
         return (state in FRUIT_STATES or bool(cultivar)) and prep in FRUIT_PREP
-    return state in {"生", "生,長茄", "生,圓茄"} and prep in VEG_PREP
+    return state in {"生", "生,長茄", "生,圓茄", "生,鴻喜菇的白變種"} and prep in VEG_PREP
 
 
 # Two separate cooked references are compared with the peeled raw lotus sample.

@@ -1,5 +1,7 @@
+import { tfdaSampleChoices } from './nutrition/tfda-sample-choice'
+import { isEstimatedFoodQuantity, readFoodQuantity } from './nutrition/food-quantity'
 import { searchFoodMenu, type FoodSearchHit } from './food-search'
-import { getP0FoodById } from './nutrition/p0-common-foods/catalog'
+import { getP0FoodById, getP0FoodByNormalizedLabel } from './nutrition/p0-common-foods/catalog'
 import { foodRecordDraftForQuery } from './nutrition/p0-common-foods/portion-from-query'
 import { calculateFoodRecordNutrition } from './nutrition/p0-common-foods/calculate'
 import { verifiedProductForQuery } from './nutrition/verified-product-lookup'
@@ -14,12 +16,16 @@ function resultFor(hit: FoodSearchHit, query: string): PublicFoodResult | null {
   if (hit.p0FoodId) {
     const item = getP0FoodById(hit.p0FoodId)
     if (!item) return null
+    // Some legacy catalogue names label a family of products. Preserve the
+    // selected source sample when the visitor opens this entry in their log.
+    const displayName = tfdaSampleChoices(item.name)?.choices.find(name =>
+      getP0FoodByNormalizedLabel(name)?.id === item.id) ?? item.name
     const base = foodRecordDraftForQuery(item, query)
     const unit = base.unit.split('/')[0]
     const portions = [0.5, 1, 2].flatMap(multiplier => {
       const amount = Math.round(base.amount * multiplier * 100) / 100
       const label = `${amount} ${unit}`
-      const reviewQuery = `${item.name} ${amount}${unit}`
+      const reviewQuery = `${displayName} ${amount}${unit}`
       const draft = foodRecordDraftForQuery(item, reviewQuery)
       // Offer only portions that the signed-in food entry understands identically.
       if (draft.amount !== amount || draft.unit !== base.unit) return []
@@ -27,7 +33,7 @@ function resultFor(hit: FoodSearchHit, query: string): PublicFoodResult | null {
       return [{ label, query: reviewQuery, calories, protein_g, carbs_g, fat_g, sodium_mg: item.hasSodiumReference ? sodium_mg : undefined }]
     })
     if (!portions.length) return null
-    return { id: hit.id, name: item.name, detail: `${item.category} · ${hit.sourceLabel ?? '資料庫估算'}`, sourceUrl: item.referenceUrl, portions,
+    return { id: hit.id, name: displayName, detail: `${item.category} · ${hit.sourceLabel ?? '資料庫估算'}`, sourceUrl: item.referenceUrl, portions,
       initialIndex: Math.max(0, portions.findIndex(p => p.label === `${base.amount} ${unit}`)) }
   }
 
@@ -49,6 +55,17 @@ function resultFor(hit: FoodSearchHit, query: string): PublicFoodResult | null {
 }
 
 export function searchPublicFoods(query: string): PublicFoodResult[] {
+  const samples = tfdaSampleChoices(query)
+  if (samples) {
+    const quantity = readFoodQuantity(query)
+    if (isEstimatedFoodQuantity(query) || (quantity && quantity.unit !== 'g')) return []
+    return samples.choices.flatMap(name => {
+      const option = name + (quantity ? ' ' + quantity.token : '')
+      const hit = searchFoodMenu(option, 1)[0]
+      const result = hit && resultFor(hit, option)
+      return result ? [result] : []
+    })
+  }
   const hits = searchFoodMenu(query, 12)
   // A generic dish template has no independently identified serving here. Visitors must select a named record.
   return hits.flatMap(hit => {

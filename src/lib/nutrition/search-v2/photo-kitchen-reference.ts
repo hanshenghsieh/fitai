@@ -1,3 +1,4 @@
+import { tfdaSampleChoices } from '../tfda-sample-choice'
 import { isEstimatedFoodQuantity, readFoodQuantity } from '../food-quantity'
 import { kitchenFoods } from '../home-cooked/kitchen-reference-map'
 import { getWholeFoodById } from '../home-cooked/whole-food-registry'
@@ -25,15 +26,15 @@ const steamedEggChoices = ['me-tfda-steamed-rice-cooker', 'me-tfda-steamed-retai
 export function auditedKitchenPhotoOutcome(label: string): SearchV2Outcome | undefined {
   const quantity = readFoodQuantity(label)
   const name = normalizeP0Name(quantity?.name ?? label)
-  const genericLotus = name === '熟蓮藕' || name === '水煮蓮藕'
-  const reference = genericLotus
-    ? photoReferences.find(item => item.food.id === 'tfda-b0900201')
+  const samples = tfdaSampleChoices(label)
+  const reference = samples
+    ? photoReferences.find(item => item.food.id === samples.ids[0])
     : photoReferences.find(item => item.labels.has(name))
   if (!reference) return
   const { food } = reference
   const genericSteamedEgg = food.id === steamedEggId && name !== normalizeP0Name(food.name_zh)
   const portionToken = isEstimatedFoodQuantity(label) ? '' : quantity?.token ?? ''
-  const ids = genericLotus ? ['tfda-b0900201', 'tfda-b0900202'] : genericSteamedEgg ? steamedEggChoices : [food.id]
+  const ids = samples?.ids ?? (genericSteamedEgg ? steamedEggChoices : [food.id])
   const candidates = ids.flatMap(id => {
     const record = getWholeFoodById(id)
     if (!record) return []
@@ -46,10 +47,10 @@ export function auditedKitchenPhotoOutcome(label: string): SearchV2Outcome | und
       explanation: '請確認照片中的食物是否為白飯，並核對吃下的熟飯重量。' }
   }
   const missingRawState = reference.raw && !name.includes('生')
-  if (genericLotus || genericSteamedEgg || missingRawState) {
+  if (samples || genericSteamedEgg || missingRawState) {
     return { query: label, level: 'B', action: 'pick_candidate', candidates,
-      explanation: genericLotus ? '請按烹調方式或包裝配料選蓮藕樣品，並確認吃下的熟重。' : genericSteamedEgg ? '請選「電鍋蒸蛋（蛋水等重）」、「市售蒸蛋」或「蒸蛋（樣品平均）」，再確認吃下的重量。'
-        : '請確認是否為下列生重可食部。可在名稱前加「生」，若已煮熟請補上料理方式與食用重量。' }
+      explanation: samples?.hint ?? (genericSteamedEgg ? '請選「電鍋蒸蛋（蛋水等重）」、「市售蒸蛋」或「蒸蛋（樣品平均）」，再確認吃下的重量。'
+        : '請確認是否為下列生重可食部。可在名稱前加「生」，若已煮熟請補上料理方式與食用重量。') }
   }
 
   const selected = candidates[0]!
