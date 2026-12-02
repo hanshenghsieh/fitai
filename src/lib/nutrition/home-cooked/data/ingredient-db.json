@@ -50,16 +50,20 @@
     "state": "乾/可食部",
     "aliases": [
       "燕麥片（乾）",
-      "燕麥片"
+      "燕麥片",
+      "乾燕麥片",
+      "燕麥片乾重"
     ],
-    "calories_per_100": 389,
-    "protein_g_per_100": 16.9,
-    "carbs_g_per_100": 66.3,
-    "fat_g_per_100": 6.9,
-    "sodium_mg_per_100": 2,
+    "calories_per_100": 379,
+    "protein_g_per_100": 13.15,
+    "carbs_g_per_100": 67.7,
+    "fat_g_per_100": 6.52,
+    "sodium_mg_per_100": 6,
     "default_unit": "g",
-    "source": "USDA FDC",
-    "note": "使用乾重；泡水後請用乾重或另建熟重"
+    "source": "USDA SR Legacy NDB 08120",
+    "note": "原味未強化的普通或快熟燕麥片，以加水前乾重計。",
+    "source_url": "https://fdc.nal.usda.gov/food-details/173904/nutrients",
+    "fiber_g_per_100": 10.1
   },
   {
     "id": "st004",
@@ -995,21 +999,28 @@
   {
     "id": "da004",
     "food_id": "DA004",
-    "name_zh": "優格（無糖原味）",
+    "name_zh": "全脂原味無糖優格",
     "category": "protein",
     "excel_category": "乳品",
     "state": "可食部",
     "aliases": [
       "優格（無糖原味）",
-      "優格"
+      "優格",
+      "全脂原味無糖優格",
+      "原味全脂無糖優格",
+      "無糖全脂優格",
+      "全脂無糖優格"
     ],
     "calories_per_100": 61,
-    "protein_g_per_100": 3.5,
-    "carbs_g_per_100": 4.7,
-    "fat_g_per_100": 3.3,
+    "protein_g_per_100": 3.47,
+    "carbs_g_per_100": 4.66,
+    "fat_g_per_100": 3.25,
     "sodium_mg_per_100": 46,
     "default_unit": "g",
-    "source": "USDA FDC"
+    "source": "USDA SR Legacy NDB 01116",
+    "source_url": "https://fdc.nal.usda.gov/food-details/171284/nutrients",
+    "note": "全脂牛乳製作的原味無加糖優格。希臘優格與調味產品依各自標示。",
+    "fiber_g_per_100": 0
   },
   {
     "id": "vg001",
@@ -2076,6 +2087,31 @@
     "note": "重量通常很小"
   },
   {
+    "id": "tfda-matcha-powder-o0901601",
+    "food_id": "O0901601",
+    "name_zh": "抹茶粉",
+    "category": "other",
+    "state": "抹茶粉末／可食重量",
+    "aliases": [
+      "抹茶粉",
+      "純抹茶粉",
+      "無糖抹茶粉",
+      "吃下的抹茶粉"
+    ],
+    "calories_per_100": 361,
+    "protein_g_per_100": 23.4,
+    "carbs_g_per_100": 63,
+    "fat_g_per_100": 6.4,
+    "sugar_g_per_100": 4.6,
+    "fiber_g_per_100": 34.7,
+    "sodium_mg_per_100": 4,
+    "default_unit": "g",
+    "exact_name_only": true,
+    "source": "TFDA O0901601 抹茶粉",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "依食藥署抹茶粉樣品及實際攝取粉末克數換算。含糖沖泡粉請依包裝營養標示。"
+  },
+  {
     "id": "usda-white-granulated-sugar",
     "food_id": "FDC169655",
     "name_zh": "白砂糖",
@@ -2496,16 +2532,20 @@
     "state": "熟/可食部",
     "aliases": [
       "燕麥粥（熟）",
-      "燕麥粥"
+      "燕麥粥",
+      "清水煮燕麥粥",
+      "熟燕麥粥"
     ],
     "calories_per_100": 71,
-    "protein_g_per_100": 2.5,
+    "protein_g_per_100": 2.54,
     "carbs_g_per_100": 12,
-    "fat_g_per_100": 1.5,
-    "sodium_mg_per_100": 3,
+    "fat_g_per_100": 1.52,
+    "sodium_mg_per_100": 4,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate",
-    "note": "以水煮燕麥估算"
+    "source": "USDA SR Legacy NDB 08121",
+    "note": "原味燕麥片用清水煮熟、未加鹽，以含水成品重量計。",
+    "source_url": "https://fdc.nal.usda.gov/food-details/173905/nutrients",
+    "fiber_g_per_100": 1.7
   },
   {
     "id": "st036",
@@ -11293,5 +11333,28 @@
     "source_url": "https://fdc.nal.usda.gov/food-details/172182/nutrients",
     "note": "USDA 2% 乳脂的低脂茅屋起司。",
     "exact_name_only": true
+  },
+  {
+    "id": "usda-yogurt-plain-lowfat",
+    "food_id": "USDA-01117",
+    "name_zh": "低脂原味無糖優格",
+    "category": "protein",
+    "excel_category": "乳品",
+    "state": "可食部",
+    "aliases": [
+      "原味低脂無糖優格",
+      "無糖低脂優格",
+      "低脂無糖優格"
+    ],
+    "calories_per_100": 63,
+    "protein_g_per_100": 5.25,
+    "carbs_g_per_100": 7.04,
+    "fat_g_per_100": 1.55,
+    "sodium_mg_per_100": 70,
+    "default_unit": "g",
+    "source": "USDA SR Legacy NDB 01117",
+    "source_url": "https://fdc.nal.usda.gov/food-details/170886/nutrients",
+    "note": "低脂牛乳製作的原味無加糖優格。希臘優格與調味產品依各自標示。",
+    "fiber_g_per_100": 0
   }
 ]

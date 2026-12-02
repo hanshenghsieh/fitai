@@ -1,4 +1,4 @@
-import { plainTeaDescription } from '../plain-tea'
+import { dryTeaLeafUse, plainTeaDescription } from '../plain-tea'
 import { cookedEggWeightClarification } from '../home-cooked/cooking-adjustments'
 import { isCornWithCob } from '../home-cooked/kitchen-reference-map'
 import { meatWeightClarification } from '../home-cooked/meat-weight'
@@ -67,6 +67,16 @@ export function kitchenPortionClarification(query: string): string | null {
   if (isNutritionLabelOnly(query)) return '這是營養標示。請補上食物或產品名稱，以及實際吃了幾份或幾克。'
   const quantity = readFoodQuantity(query)
   const label = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/g, '')
+  const leafUse = dryTeaLeafUse(label)
+  if (leafUse === 'unknown' || leafUse === 'discarded') {
+    const prompt = leafUse === 'unknown' ? '請確認茶葉是否吃下。' : '茶葉已濾掉，請改填喝下的茶湯與容量。'
+    return prompt + '若只喝茶湯，可將茶葉及沖泡水改成「無糖紅茶 300ml」等實際茶湯，另外保留加糖克數。'
+      + (leafUse === 'unknown' ? '如果茶葉也吃下，請填「實際吃下的乾茶葉 ' + (quantity?.token ?? '5g') + '」。' : '')
+  }
+  if (leafUse === 'eaten' && (!quantity || quantity.unit !== 'g')) return '請填實際吃下的乾茶葉克數。'
+  if (/^(?:綜合)?(?:堅果碎|碎堅果|堅果)$/u.test(label)) {
+    return '請填堅果的種類與實際克數，例如生杏仁或核桃。混合包裝可依整包的營養標示記錄。'
+  }
   const tea = plainTeaDescription(label)
   if (tea && !tea.unsweetened) {
     const example = '無糖' + tea.name + (quantity?.token ?? ' 300ml')

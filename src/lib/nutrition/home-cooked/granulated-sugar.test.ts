@@ -65,3 +65,30 @@ test('a named tea base has its own sweetness before any separately weighed sugar
   assert.equal(black.portions[black.initialIndex].protein_g, 0.3)
   assert.equal(searchPublicFoods('摩斯燒肉珍珠堡')[0]?.portions[1]?.calories, 474.4)
 })
+
+test('only consumed tea leaves and matcha powder are counted as dry food', () => {
+  const unclear = '茶葉5g、清水300ml、白砂糖15g'
+  assert.deepEqual(searchPublicFoods(unclear), [])
+  assert.match(measuredRecipeForQuery(unclear)?.clarification ?? '', /茶葉是否吃下.*無糖紅茶.*實際吃下的乾茶葉/)
+  const discarded = previewPhotoIngredients('茶葉5g（泡後濾掉）、清水300ml、白砂糖15g')
+  assert.ok('hint' in discarded && /茶葉已濾掉.*喝下的茶湯/.test(discarded.hint))
+  for (const [input, calories] of [
+    ['無糖紅茶300ml＋白砂糖15g', 58],
+    ['實際吃下的乾茶葉5g＋清水300ml＋白砂糖15g', 73],
+    ['抹茶粉5g＋清水300ml＋白砂糖15g', 76],
+    ['實際吃下的乾茶葉5g', 15],
+    ['抹茶粉5g', 18],
+    ['茶葉蛋1顆', 75],
+  ] as const) {
+    const result = searchPublicFoods(input)[0]!
+    assert.equal(result.portions[result.initialIndex].calories, calories, input)
+    assert.equal(searchFoodMenu(input)[0]?.calories, calories, input)
+    const photo = previewPhotoIngredients(input)
+    assert.ok('candidate' in photo && photo.candidate.macros.calories === calories, input)
+  }
+  const matcha = getWholeFoodById('tfda-matcha-powder-o0901601')!
+  assert.deepEqual([matcha.calories_per_100, matcha.protein_g_per_100, matcha.carbs_g_per_100, matcha.fat_g_per_100], [361,23.4,63,6.4])
+  for (const q of ['含糖抹茶粉5g', '抹茶奶茶粉5g', '綠茶茶包1包', '抹茶拿鐵300ml']) {
+    assert.ok(!searchPublicFoods(q).some(item => item.name === '抹茶粉'), q)
+  }
+})

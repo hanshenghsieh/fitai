@@ -131,6 +131,35 @@ test('photo correction shows the reference before accepting a pizza and requires
   assert.match(document.querySelector('[aria-live=polite]')!.textContent ?? '', /188 大卡.*實際做法、用油、奶與配料/)
   assert.match(document.querySelector('a')?.href ?? '', /172187/)
 
+  let correctedWeight = ''
+  await act(async () => root.render(<Correction key="corn-with-cob" detectedLabel="熟玉米切段（帶芯）" needsIdentity measuredGrams={80}
+    onChoose={query => { correctedWeight = query }} />))
+  const selects = document.querySelectorAll('select')
+  assert.doesNotMatch(document.body.textContent ?? '', /70 大卡|估約 80|沿用剛填/)
+  await act(async () => {
+    selects[0]!.value = '水煮甜玉米粒'
+    selects[0]!.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    selects[1]!.value = 'subtract'
+    selects[1]!.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+  })
+  const weigh = async (index: number, value: string) => {
+    const el = document.querySelectorAll('input')[index]!
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')!.set!.call(el, value)
+      el.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+    })
+  }
+  await weigh(0, '49')
+  assert.doesNotMatch(document.body.textContent ?? '', /大卡/)
+  await weigh(1, '59')
+  assert.match(document.body.textContent ?? '', /剩下的重量必須/)
+  await weigh(1, '19')
+  assert.match(document.body.textContent ?? '', /30g.*29 大卡/)
+  const saveCorn = [...document.querySelectorAll('button')].find(b => b.textContent === '用這份食材記錄照片')!
+  await act(async () => saveCorn.click())
+  assert.equal(correctedWeight, '水煮甜玉米粒 30g')
+
+
 })
 
 test('correcting a possible mixed meal never offers plain rice as the whole dish or reuses its total weight', () => {

@@ -1,4 +1,4 @@
-import { plainTeaDescription } from '../plain-tea'
+import { dryTeaLeafUse, plainTeaDescription } from '../plain-tea'
 import type { CommonFoodItem, FoodType, P0SeedRow, ServingOption } from './types'
 
 export function preserveFoodState(name: string): string {
@@ -13,6 +13,7 @@ export function preserveFoodState(name: string): string {
 
 /** P0 lookup normalizer — do NOT apply menu synonym collapsing (e.g. 雞排 ≠ 地瓜球). */
 export function normalizeP0Name(name: string): string {
+  if (dryTeaLeafUse(name) === 'eaten') return '乾茶葉'
   const tea = plainTeaDescription(name)
   if (tea?.unsweetened) return '無糖' + tea.name
   return preserveFoodState(name)

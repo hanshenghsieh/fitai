@@ -5,7 +5,8 @@ import { photoMealPartsFromLabel } from '@/lib/nutrition/photo-meal-components'
 import { isEstimatedFoodQuantity, readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { COOKED_SCRAMBLED_EGG, foodSampleChoices } from '@/lib/nutrition/food-sample-choice'
 import { tofuPortionChoices } from '@/lib/nutrition/tofu-portion-choices'
-import { isCornWithCob } from '@/lib/nutrition/home-cooked/kitchen-reference-map'
+import CornPhotoPortion from './CornPhotoPortion'
+import { isCornWithCob, isPlainCornWithCob } from '@/lib/nutrition/home-cooked/kitchen-reference-map'
 import { previewPhotoIngredients } from '@/lib/nutrition/photo-ingredient-correction'
 import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 
@@ -44,6 +45,11 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
   const inputGrams = isEstimatedFoodQuantity(choiceQuery) ? null : readFoodQuantity(choiceQuery)
   const choices = sampleChoices?.choices ?? (tofuChoices.length ? tofuChoices : needsIdentity && !correctingMixedDish ? ingredientChoices(detectedLabel) : [])
   const [result, setResult] = useState<ReturnType<typeof previewPhotoIngredients> | null>(null)
+  const [otherThanCorn, setOtherThanCorn] = useState(false)
+  if (!otherThanCorn && isPlainCornWithCob(detectedLabel) && !correctingMixedDish) {
+    return <CornPhotoPortion saving={saving} saveLabel={saveLabel} onChoose={onChoose}
+      onOther={() => { setOtherThanCorn(true); setExpanded(true); setInput('') }} />
+  }
 
   return (
     <section className="rounded-2xl bg-white p-4 text-sm">

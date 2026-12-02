@@ -10,6 +10,10 @@ export function isCornWithCob(label: string): boolean {
   return /玉米/.test(label) && !/玉米筍/.test(label) && /(?:帶|含|連)(?:玉米)?[芯心梗軸]|玉米(?:棒|穗|整根)|(?:整根|整支)玉米/.test(label)
 }
 
+export function isPlainCornWithCob(label: string): boolean {
+  return isCornWithCob(label) && !/[+＋、，,]|配|炒飯|便當|沙拉|火鍋|鍋物|濃湯|排骨湯|奶油|起司|刷醬/u.test(label)
+}
+
 export interface KitchenFood {
   ref: string
   /** Retain existing P0 identifiers so saved meals can still be opened for editing. */
@@ -31,6 +35,12 @@ const produceSeedIds: Record<string, number> = { E1500101: 440, E3900101: 404, E
 
 /** Selected references are per 100 g of the edible ingredient in the stated condition. */
 const curatedKitchenFoods: KitchenFood[] = [
+  { ref: 'tfda-matcha-powder-o0901601', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'prepared' },
+  { ref: 'ot010', exactSearchOnly: true, aliases: ['實際吃下的乾茶葉'] },
+  { ref: 'st003', exactSearchOnly: true, aliases: ['乾燕麥片', '燕麥片乾重'] },
+  { ref: 'st035', exactSearchOnly: true, aliases: ['清水煮燕麥粥', '熟燕麥粥'] },
+  { ref: 'da004', exactSearchOnly: true, aliases: ['全脂原味無糖優格', '原味全脂無糖優格', '全脂無糖優格', '無糖全脂優格'] },
+  { ref: 'usda-yogurt-plain-lowfat', exactSearchOnly: true, includeReferenceAliases: true },
   { ref: 'usda-white-granulated-sugar', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'prepared' },
   { ref: 'usda-black-olives-canned', exactSearchOnly: true, photoPreparation: 'prepared', includeReferenceAliases: true },
   { ref: 'da010', exactSearchOnly: true, photoPreparation: 'prepared', includeReferenceAliases: true },

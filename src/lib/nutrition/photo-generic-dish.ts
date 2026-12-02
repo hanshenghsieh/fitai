@@ -26,6 +26,8 @@ export function photoVegetableContext(label: string): { name?: string } | undefi
 }
 
 export function photoDishNeedsIngredients(label: string, outcome: SearchV2Outcome): 'vegetable' | 'menu_portion' | undefined {
+  // A saved corn-on-the-cob review has its own edible-weight input and explanation.
+  if (outcome.photo_review_reason === 'corn_cob') return
   if (outcome.photo_review_reason) return outcome.photo_review_reason
   if (photoVegetableContext(label)) return 'vegetable'
   if (outcome.action === 'clarify') return
