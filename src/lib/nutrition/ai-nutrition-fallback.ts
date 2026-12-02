@@ -26,6 +26,7 @@
  */
 import { estimateFoodNutrition, type AiNutritionEstimateInput } from '@/lib/claude/client'
 import { normalizeBrandName, normalizeFoodName } from '@/lib/food-kb/normalize'
+import { isNutritionLabelOnly } from './food-quantity'
 import { restaurantQuery, sameRestaurantServing } from './restaurant-query'
 import type { AiNutritionEstimate } from '@/lib/claude/schemas'
 import { collectClientCandidates, classifyClientMatchLevel } from '@/lib/nutrition/search-v2/matcher-core'
@@ -206,6 +207,7 @@ export async function resolveNutritionWithAiFallback(
   aiInput: Omit<AiNutritionEstimateInput, 'foodName'>,
   estimator?: Parameters<typeof runAiNutritionFallback>[1]
 ): Promise<ResolveNutritionResult> {
+  if (isNutritionLabelOnly(query)) return { outcome: 'unresolved', candidate: null }
   const candidates = collectClientCandidates(query)
   const restaurant = restaurantQuery(query)
   function matchesRequestedProduct(name: string, store?: string) {
