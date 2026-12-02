@@ -5,6 +5,14 @@ import { normalizeP0Name } from './p0-common-foods/normalize'
 export function foodSampleChoices(query: string) {
   const quantity = readFoodQuantity(query)
   const name = normalizeP0Name(quantity?.name ?? query)
+  if (/^(?:原味)?(?:杏仁|扁桃仁|扁桃仁杏仁|杏仁扁桃仁)$/u.test(name)) return {
+    choices: ['生杏仁', '無鹽乾烤杏仁'], ids: ['ns001', 'usda-almond-dry-roasted'],
+    hint: '請確認是生杏仁或無鹽乾烤杏仁。加鹽或調味款可依包裝標示。',
+  }
+  if (/^(?:豬)?培根(?:片)?$/u.test(name)) return {
+    choices: ['生豬培根', '平底鍋煎豬培根'], ids: ['usda-bacon-uncooked', 'usda-bacon-pan-fried'],
+    hint: '請選秤重時的狀態：烹調前，或平底鍋煎熟後。其他製法可依包裝標示。',
+  }
   if (['茅屋起司', '茅屋乳酪', '鄉村起司', '鄉村乳酪', 'cottagecheese'].includes(name)) return {
     choices: ['原味全脂茅屋起司', '2%低脂茅屋起司'], ids: ['da010', 'usda-cottage-2pct'],
     hint: '請看包裝，選原味全脂或 2% 低脂茅屋起司，並填吃下的克數。其他乳脂比例或口味可依自己的包裝記錄。',

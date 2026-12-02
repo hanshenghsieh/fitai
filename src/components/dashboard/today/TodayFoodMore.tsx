@@ -11,7 +11,7 @@ import AppOverlay from '@/components/ui/AppOverlay'
 
 import { foodSearchHitForP0, type FoodSearchHit } from '@/lib/food-search'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
-import { tofuPortionChoices } from '@/lib/nutrition/tofu-portion-choices'
+import { ingredientPreparationChoices } from '@/lib/nutrition/ingredient-preparation-choices'
 import { restaurantItemReview } from '@/lib/nutrition/restaurant-item-review'
 import { kitchenPortionClarification } from '@/lib/nutrition/p0-common-foods/portion-from-query'
 import { measuredRecipeForQuery } from '@/lib/nutrition/home-cooked/measured-recipe'
@@ -376,7 +376,7 @@ export default function TodayFoodMore({
             onClick={() => { setSelectedSearchHit(null); onQueryChange(choice.query) }}>{choice.name}</button>)}
           {restaurantReview && onCreateFreeText && <button type="button" className="mb-3 min-h-11 rounded-lg border px-3"
             onClick={() => onCreateFreeText(trimmed, { forceUnknown: true })}>先記品名，營養待補</button>}
-          {portionClarification && tofuPortionChoices(trimmed).map(choice => (
+          {portionClarification && ingredientPreparationChoices(trimmed).map(choice => (
             <button type="button" key={choice} className="mr-2 mb-3 min-h-11 rounded-lg border px-3"
               onClick={() => { setSelectedSearchHit(null); onQueryChange(choice) }}>{choice}</button>
           ))}

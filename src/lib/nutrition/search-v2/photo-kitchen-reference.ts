@@ -46,7 +46,7 @@ export function auditedKitchenPhotoOutcome(label: string): SearchV2Outcome | und
     return { query: label, level: 'B', action: 'pick_candidate', candidates,
       explanation: '請確認照片中的食物是否為白飯，並核對吃下的熟飯重量。' }
   }
-  const missingRawState = reference.raw && !name.includes('生')
+  const missingRawState = reference.raw && !/生|未烹調|未煎|未烘烤/.test(name)
   if (samples || genericSteamedEgg || missingRawState) {
     return { query: label, level: 'B', action: 'pick_candidate', candidates,
       explanation: samples?.hint ?? (genericSteamedEgg ? '請選「電鍋蒸蛋（蛋水等重）」、「市售蒸蛋」或「蒸蛋（樣品平均）」，再確認吃下的重量。'

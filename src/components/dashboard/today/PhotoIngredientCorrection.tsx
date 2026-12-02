@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { photoMealPartsFromLabel } from '@/lib/nutrition/photo-meal-components'
-import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
+import { isEstimatedFoodQuantity, readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { foodSampleChoices } from '@/lib/nutrition/food-sample-choice'
 import { tofuPortionChoices } from '@/lib/nutrition/tofu-portion-choices'
 import { isCornWithCob } from '@/lib/nutrition/home-cooked/kitchen-reference-map'
@@ -38,9 +38,10 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
     photoMealPartsFromLabel(detectedLabel).length > 1
   const reuseWeight = !correctingMixedDish && !enteredCobWeight && !isCornWithCob(detectedLabel) && !isCornWithCob(initialInput)
   const field = useRef<HTMLInputElement>(null)
-  const tofuChoices = tofuPortionChoices(input || (correctingMixedDish ? '' : detectedLabel))
-  const sampleChoices = foodSampleChoices(input || (correctingMixedDish ? '' : detectedLabel))
-  const inputGrams = readFoodQuantity(input)
+  const choiceQuery = input || (correctingMixedDish ? '' : detectedLabel)
+  const tofuChoices = tofuPortionChoices(choiceQuery)
+  const sampleChoices = foodSampleChoices(choiceQuery)
+  const inputGrams = isEstimatedFoodQuantity(choiceQuery) ? null : readFoodQuantity(choiceQuery)
   const choices = sampleChoices?.choices ?? (tofuChoices.length ? tofuChoices : needsIdentity && !correctingMixedDish ? ingredientChoices(detectedLabel) : [])
   const [result, setResult] = useState<ReturnType<typeof previewPhotoIngredients> | null>(null)
 
