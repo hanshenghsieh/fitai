@@ -1,3 +1,4 @@
+import { isCornWithCob, isPlainCornWithCob } from '../home-cooked/kitchen-reference-map'
 import { photoDishNeedsIngredients } from '../photo-generic-dish'
 import { wholeFoodSearchCandidates } from './whole-food-candidates'
 import { normalizeBrandName } from '@/lib/food-kb/normalize'
@@ -135,6 +136,12 @@ export function photoMenuOutcome(label: string, store: string | undefined, outco
   if (record?.nutrition_status === 'official' && record.store &&
       ((record.reference_serving && record.nutrition_source_url) ||
         (namedStore && normalizeBrandName(record.store) === normalizeBrandName(namedStore)))) return result
+  if (isCornWithCob(label)) {
+    if (!isPlainCornWithCob(label)) return { query: label, level: 'C', action: 'create_unknown', candidates: [],
+      photo_review_reason: 'menu_portion', explanation: '請分開填玉米粒的可食重量與其他配料或醬料。' }
+    return { query: label, level: 'C', action: 'create_unknown', candidates: [], photo_review_reason: 'corn_cob',
+      explanation: '整段玉米含芯。請填吃下的玉米粒淨重，或用吃前整段重量扣除剩下的芯和玉米粒。' }
+  }
   // A store name does not establish the source or preparation of a retail product.
   if (namedStore && record && !record.store && (record.id === 'wholefood-st001' ||
       /\/food-details\/(?:169757|170567|170158|168277|168322)\//.test(record.nutrition_source_url ?? ''))) {

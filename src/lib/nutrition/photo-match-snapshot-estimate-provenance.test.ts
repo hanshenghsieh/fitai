@@ -10,6 +10,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import {
   createPhotoV2State,
+  resolvePhotoV2Outcome,
   photoV2ReadyForLog,
   updatePhotoV2State,
 } from '@/lib/nutrition/search-v2/photo-pipeline'
@@ -516,4 +517,25 @@ describe('an edible ingredient is reweighed from its unrounded source sample', (
     assert.equal(reweighWholeFood({ ...almond, id: 'combo-two-ingredients' }, 27), undefined)
     assert.equal(wholeFoodSearchCandidates('豬小排')[0]?.macros_per_100g, undefined)
   })
+})
+
+
+it('keeps a whole cob out of AI portion shortcuts across recognition and restored snapshots', () => {
+  const label = '熟玉米切段（帶芯）'
+  const state = createPhotoV2State(label)
+  assert.equal(state.outcome.photo_review_reason, 'corn_cob')
+  const saved = realWorldAiFallbackSnapshot(label, {
+    canonical_name: label, estimated_weight_g: 80, calories: 70, protein_g: 2, fat_g: 1, carbs_g: 15,
+    confidence: 0.8, reason: '整段含玉米芯', source_type: 'ai_estimate',
+  })
+  for (const input of [state, saved]) {
+    let reviewed = photoAccuracyStateFromV2(input)
+    reviewed = updatePhotoAccuracyState(reviewed, { portion_size: 'one', user_confirmed: true })
+    assert.equal(photoAccuracyDisplayMacros(reviewed).calories, null)
+    assert.equal(resolvePhotoV2Outcome(reviewed.v2).action, 'create_unknown')
+    assert.ok(!resolvePhotoV2Outcome(reviewed.v2).official_record)
+  }
+  const kernels = createPhotoV2State('水煮甜玉米粒30g')
+  assert.notEqual(kernels.outcome.photo_review_reason, 'corn_cob')
+  assert.equal(kernels.outcome.official_record?.macros.calories, 29)
 })

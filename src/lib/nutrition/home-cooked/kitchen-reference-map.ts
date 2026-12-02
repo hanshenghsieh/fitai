@@ -10,6 +10,10 @@ export function isCornWithCob(label: string): boolean {
   return /玉米/.test(label) && !/玉米筍/.test(label) && /(?:帶|含|連)(?:玉米)?[芯心梗軸]|玉米(?:棒|穗|整根)|(?:整根|整支)玉米/.test(label)
 }
 
+export function isPlainCornWithCob(label: string): boolean {
+  return isCornWithCob(label) && !/[+＋、，,]|配|炒飯|便當|沙拉|火鍋|鍋物|濃湯|排骨湯|奶油|起司|刷醬/u.test(label)
+}
+
 export interface KitchenFood {
   ref: string
   /** Retain existing P0 identifiers so saved meals can still be opened for editing. */
