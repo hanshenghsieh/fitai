@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { X, ChevronDown, ChevronUp } from 'lucide-react'
 import { BB_V2 } from '@/lib/betterbit-v2'
+import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
+import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-candidates'
 import { measuredRecipeForQuery } from '@/lib/nutrition/home-cooked/measured-recipe'
 import { NULL_MACROS, type SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 import { searchNutritionV2Client } from '@/lib/nutrition/search-v2/search-client'
@@ -206,13 +208,18 @@ export default function ManualPhotoCorrectionSheet({
         source_tier: 'official', match_score: 95, explanation: detail, estimate_provenance: 'compound_db_estimate' }]
     }
     const brand = restaurant.trim()
+    const amount = labelEdited && !brand ? readFoodQuantity(name) : null
+    if (amount?.unit === 'g' || amount?.unit === 'ml') {
+      const weighedFoods = wholeFoodSearchCandidates(name).filter(candidate => candidate.nutrition_confidence === 'A')
+      if (weighedFoods.length) return weighedFoods
+    }
     const query = brand && !name.includes(brand) ? `${brand} ${name}` : name
     const outcome = searchNutritionV2Client(query, {
       visual_category: category,
       photo_mode: true,
     })
     return outcome.candidates.filter(c => c.source_tier !== 'unknown').slice(0, PHOTO_MANUAL_SEARCH_LIMIT)
-  }, [label, restaurant, category, measured])
+  }, [label, labelEdited, restaurant, category, measured])
 
   const selectedCandidate = searchCandidates.find(candidate => candidate.id === selectedId)
   const hasTemplate = searchCandidates.some(candidate => candidate.source_tier === 'food_dna')

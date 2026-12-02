@@ -3,7 +3,12 @@
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import { rememberPublicFood, type PublicFoodResult } from '@/lib/public-food-preview'
 
-const exampleQueries = ['半碗白飯', '水煮蛋 2 顆', '摩斯熱狗堡']
+const examples = [
+  { label: '半碗白飯' },
+  { label: '水煮蛋 2 顆' },
+  { label: '摩斯熱狗堡' },
+  { label: '自煮番茄炒蛋', ingredients: '番茄150g＋生雞蛋2顆＋橄欖油5g' },
+]
 const actionClass = 'min-h-11 rounded-full border border-[#bdd3c7] px-4 py-2 text-sm font-semibold text-[#315843] hover:bg-[#e8f2ec]'
 
 export default function FoodPreview() {
@@ -41,7 +46,7 @@ export default function FoodPreview() {
     setSelected(null)
   }
 
-  async function search(value: string) {
+  async function search(value: string, displaySingleResult = false) {
     edit(value)
     if (!value.trim()) return
     const controller = new AbortController()
@@ -53,6 +58,11 @@ export default function FoodPreview() {
       if (!response.ok) throw new Error('Food search unavailable')
       const data = await response.json() as { results: PublicFoodResult[]; clarification?: string }
       if (!controller.signal.aborted) {
+        if (displaySingleResult && data.results.length === 1) {
+          const [result] = data.results
+          setSelected(result)
+          setPortionIndex(result.initialIndex)
+        }
         setResults(data.results)
         setClarification(data.clarification)
       }
@@ -72,7 +82,7 @@ export default function FoodPreview() {
     <section id="food-preview" aria-labelledby="food-preview-heading" className="scroll-mt-20 bg-[#f2f7f3] px-5 py-14 sm:py-20">
       <div className="mx-auto max-w-2xl">
         <h2 id="food-preview-heading" className="text-3xl font-bold tracking-tight text-gray-950">查一餐的熱量與份量</h2>
-        <p className="mt-2 text-gray-600">免登入。輸入食物、品牌或實際份量。</p>
+        <p className="mt-2 text-gray-600">免登入。外食可查品名或品牌，自煮可輸入食材和用量。分食時可加上「我吃一半」。</p>
         <form className="mt-6 flex gap-2" onSubmit={submit}>
           <label htmlFor="public-food-query" className="sr-only">食物、品牌或份量</label>
           <input id="public-food-query" type="search" maxLength={100} value={query} onChange={event => edit(event.target.value)}
@@ -80,13 +90,18 @@ export default function FoodPreview() {
           <button disabled={!query.trim() || busy} className="min-h-11 shrink-0 rounded-xl bg-[#345e49] px-5 font-semibold text-white disabled:opacity-50">查詢</button>
         </form>
         <div className="mt-3 flex flex-wrap gap-2" aria-label="常見查詢">
-          {exampleQueries.map(text => <button type="button" key={text} className={actionClass} onClick={() => void search(text)}>{text}</button>)}
+          {examples.map(({ label, ingredients }) => (
+            <button type="button" key={label} className={actionClass}
+              onClick={() => void search(ingredients ?? label, Boolean(ingredients))}>
+              {label}
+            </button>
+          ))}
         </div>
         <div aria-live="polite" role="status" className="mt-4 text-sm text-gray-700">
           {busy && '正在查詢…'}
           {failed && '暫時無法查詢，請再試一次。'}
           {results?.length === 0 && (clarification ?? '沒有找到可比對份量的品項。可換個名稱，或加上品牌再查。')}
-          {!!results?.length && `找到 ${results.length} 個品項，請選你吃的那一種。`}
+          {!selected && !!results?.length && `找到 ${results.length} 個品項，請選你吃的那一種。`}
         </div>
         {!!results?.length && <div className="mt-2 flex flex-wrap gap-2">
           {results.map(item => <button type="button" key={item.id} aria-pressed={selected?.id === item.id}

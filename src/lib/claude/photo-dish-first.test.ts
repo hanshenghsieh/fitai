@@ -53,6 +53,7 @@ describe('photographed ingredients and uncertain food identities', () => {
     for (const [name, observation] of [
       ['乳白色飲品（種類待確認）', '杯中飲品基底不明，旁邊整顆水果是否食用待確認。'],
       ['根莖切塊（種類待確認）', '數塊去皮根莖，品種待確認。'],
+      ['拌醬切絲食材（種類待確認）', '淺色切絲的主材料待確認。'],
     ]) {
       const data = FoodPhotoParseSchema.parse({
         items: [{ name, confidence: 'low' }],

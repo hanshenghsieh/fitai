@@ -36,6 +36,14 @@ test('a corrected food, weight or brand cannot save an earlier search selection'
   try {
     await act(async () => root.render(<Sheet open initialLabel="米飯糰" visualParse={buildPhotoVisualParse('米飯糰')}
       originalCandidates={['飯糰']} onClose={() => {}} onCommit={result => commits.push(result)} />))
+    await change('餐點名稱', '地瓜110克')
+    assert.match(button('99 kcal').textContent, /地瓜（蒸）/)
+    assert.doesNotMatch(body.textContent ?? '', /地瓜葉|冰心地瓜|380 kcal/)
+    await change('餐點名稱', '豆腐122克')
+    assert.match(button('117 kcal').textContent, /板豆腐/)
+    assert.doesNotMatch(body.textContent ?? '', /拌麵|493 kcal/)
+    await change('餐點名稱', '地瓜')
+    assert.ok(button('冰心地瓜'), 'without measured weight the wider search is available')
     await change('餐點名稱', '糙米飯 112g')
     await act(async () => button('138 kcal').click())
     assert.equal(button('加入今日紀錄').disabled, false)
