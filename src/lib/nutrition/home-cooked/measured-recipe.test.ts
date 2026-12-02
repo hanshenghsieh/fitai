@@ -59,6 +59,18 @@ for (const query of ['白飯150g＋雞胸肉', '白飯150g＋神秘密醬10g', '
   })
 }
 
+test('household prefaces preserve stated raw weights and show the default state when omitted', () => {
+  for (const prefix of ['自己煮的','自己做的','我煮的','我自己煮的','自煮：']) {
+    const cooked = searchFoodMenu(`${prefix}雞胸肉150克和青花菜100克`)[0]!
+    assert.equal(cooked.calories, 282)
+    assert.match(cooked.sourceLabel!, /雞胸肉（熟去皮） 150克/)
+    assert.match(cooked.sourceLabel!, /青花菜（生） 100克/)
+    const raw = searchFoodMenu(`${prefix}生雞胸肉150克和青花菜100克`)[0]!
+    assert.equal(raw.calories, 214)
+    assert.match(raw.sourceLabel!, /雞胸肉（生去皮） 150克/)
+  }
+})
+
 test('an ordinary single food with spaces keeps its existing portion picker', () => {
   for (const query of ['150g 白飯','熟白飯 150 克','雞胸肉 100g 熟重','摩斯熱狗堡 0.5份']) assert.equal(measuredRecipeForQuery(query), null)
 })

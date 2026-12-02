@@ -1,7 +1,7 @@
 import { readFoodQuantity } from '../food-quantity'
 import { calculateFoodRecordNutrition } from '../p0-common-foods/calculate'
 import { foodRecordDraftForQuery, kitchenPortionClarification, portionFromQuery } from '../p0-common-foods/portion-from-query'
-import { searchP0CommonFoods } from '../p0-common-foods/search'
+import { getP0FoodByNormalizedLabel } from '../p0-common-foods/catalog'
 import { parseFoodQuantityGrams } from '../search-v2/whole-food-candidates'
 import { ingredientBeforeAddingOil, isMeasuredCookingOil, NO_ADDED_OIL } from './cooking-adjustments'
 import { calculateIngredientPortion } from './portion-calculator'
@@ -32,26 +32,33 @@ function readShare(text: string) {
   return { body: text, fraction: 1, label: '全部所列食材', valid: true }
 }
 
-function ingredientNutrition(text: string): Macros | null {
+function ingredientNutrition(text: string): { macros: Macros; reference: string } | null {
   const quantity = readFoodQuantity(text)
   if (!quantity || !(quantity.value > 0) || !quantity.name || /[-−]\s*\d/u.test(text)) return null
-  const [match] = searchP0CommonFoods(quantity.name, 1)
-  if (match && match.score >= 95) {
-    const portion = portionFromQuery(match.item, text)
-    if (portion) return calculateFoodRecordNutrition(match.item, foodRecordDraftForQuery(match.item, text, portion))
+  const item = getP0FoodByNormalizedLabel(quantity.name)
+  if (item) {
+    const portion = portionFromQuery(item, text)
+    if (portion) {
+      const reference = item.category.startsWith('食材 / ') ? item.category.slice('食材 / '.length) : item.name
+      return { macros: calculateFoodRecordNutrition(item, foodRecordDraftForQuery(item, text, portion)),
+        reference: `${reference} ${quantity.token}` }
+    }
   }
   const { food, confidence } = resolveWholeFoodLabel(quantity.name)
   if (!food || confidence !== 'high') return null
   const mass = parseFoodQuantityGrams(text, food)
   if (mass.explicit && !mass.unresolved && !mass.clamped) {
-    return calculateIngredientPortion({ food, amount: mass.grams, unit: /100\s*ml/i.test(food.state ?? '') ? 'ml' : 'g' })
+    return { macros: calculateIngredientPortion({ food, amount: mass.grams, unit: /100\s*ml/i.test(food.state ?? '') ? 'ml' : 'g' }),
+      reference: `${food.name_zh} ${quantity.token}` }
   }
   return null
 }
 
 // Sum only an explicitly measured ingredient list. Unknown lines cannot become zero-calorie ingredients.
 export function measuredRecipeForQuery(query: string): RecipeResult | null {
+  // These phrases describe who cooked, not which weight was measured.
   const text = query.normalize('NFKC').trim()
+    .replace(/^(?:(?:我(?:自己)?|自己|自家)(?:煮|做)的|自煮(?:的)?)\s*:?\s*/u, '')
   if (!/[+、，,；;\n和加配分共吃\s]/u.test(text)) return null
   const share = readShare(text)
   const body = share.body.replace(/^[\s,、+;]+|[\s,、+;]+$/gu, '')
@@ -83,11 +90,11 @@ export function measuredRecipeForQuery(query: string): RecipeResult | null {
     if (clarification) return { clarification }
     const item = ingredientNutrition(input)
     if (!item) return { clarification: `請確認「${label}」的食材名稱和用量，例如「白飯 150g＋雞蛋 2 顆＋橄欖油 5g」。` }
-    references.push(input)
-    totals.calories += item.calories
-    totals.protein_g += item.protein_g
-    totals.carbs_g += item.carbs_g
-    totals.fat_g += item.fat_g
+    references.push(item.reference)
+    totals.calories += item.macros.calories
+    totals.protein_g += item.macros.protein_g
+    totals.carbs_g += item.macros.carbs_g
+    totals.fat_g += item.macros.fat_g
   }
   const macro = (total: number) => Math.round(total * share.fraction * 10) / 10
   return { recipe: {

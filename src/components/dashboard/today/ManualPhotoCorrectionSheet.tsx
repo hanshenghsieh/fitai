@@ -453,9 +453,12 @@ export default function ManualPhotoCorrectionSheet({
                       {c.store ? `${c.store} · ${c.name}` : c.name}
                     </p>
                     <p className="text-[13px] mt-0.5" style={{ color: BB_V2.text.secondary }}>
-                      {c.estimate_provenance === 'compound_db_estimate' ? '依所列食材換算 · ' : c.source_tier === 'food_dna' ? '餐型參考 · ' : ''}
+                      {c.source_tier === 'food_dna' ? '餐型參考 · ' : ''}
                       {c.macros.calories ?? '—'} kcal · 蛋白質 {c.macros.protein ?? '—'}g
                     </p>
+                    {c.estimate_provenance === 'compound_db_estimate' && (
+                      <p className="text-[12px] mt-1" style={{ color: BB_V2.text.secondary }}>{c.explanation}</p>
+                    )}
                   </button>
                 )
               })}
