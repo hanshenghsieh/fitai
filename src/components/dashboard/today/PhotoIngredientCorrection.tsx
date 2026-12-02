@@ -5,7 +5,7 @@ import { photoMealPartsFromLabel } from '@/lib/nutrition/photo-meal-components'
 import { isEstimatedFoodQuantity, readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { COOKED_SCRAMBLED_EGG, foodSampleChoices } from '@/lib/nutrition/food-sample-choice'
 import { tofuPortionChoices } from '@/lib/nutrition/tofu-portion-choices'
-import CornPhotoPortion from './CornPhotoPortion'
+import CornPhotoPortion, { CorrectedCornPortion } from './CornPhotoPortion'
 import { isCornWithCob, isPlainCornWithCob } from '@/lib/nutrition/home-cooked/kitchen-reference-map'
 import { previewPhotoIngredients } from '@/lib/nutrition/photo-ingredient-correction'
 import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
@@ -82,8 +82,14 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
             <span className="block pb-1">吃下的食材與份量</span>
             <input ref={field} value={input} maxLength={360} placeholder="例：板豆腐 120g＋橄欖油 3g"
               className="min-h-11 w-full rounded-lg border bg-white px-3 text-base"
-              onChange={event => { setInput(event.target.value); setResult(null) }} />
+              onChange={event => {
+                const value = event.target.value
+                setInput(value)
+                if (isCornWithCob(value)) setEnteredCobWeight(true)
+                setResult(null)
+              }} />
           </label>
+          <CorrectedCornPortion key={input} query={input} saving={saving} saveLabel={saveLabel} onChoose={onChoose} />
           {reuseWeight && measuredGrams != null && <p>單一食材可沿用剛填的實秤重量 {measuredGrams} g。</p>}
           <button type="submit" disabled={saving || !input.trim()} className="min-h-11 rounded-lg border px-4 disabled:opacity-50">
             依食材試算

@@ -115,6 +115,15 @@ test('photo correction shows the reference before accepting a pizza and requires
     return document.querySelector('[aria-live=polite]')?.textContent ?? ''
   }
   assert.match(await calculate('帶心玉米 49g'), /玉米粒重量/)
+  const manualCorn = [...document.querySelectorAll('button')].find(button => button.textContent === '填玉米粒淨重或扣除剩芯')!
+  assert.ok(manualCorn)
+  await act(async () => manualCorn.click())
+  const gross = document.querySelector('input[type=number]') as HTMLInputElement
+  assert.equal(gross.value, '49')
+  assert.doesNotMatch(document.querySelector('fieldset')!.textContent ?? '', /大卡/)
+  const other = [...document.querySelectorAll('button')].find(button => button.textContent === '換成其他食物或填寫實際調味')!
+  await act(async () => other.click())
+
   assert.match(await calculate('水煮玉米粒'), /加上吃下的份量/)
   assert.match(await calculate('水煮玉米粒 30g'), /29 大卡/)
   const pizza = await calculate('起司披薩 35g')

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { X, ChevronDown, ChevronUp } from 'lucide-react'
 import { BB_V2 } from '@/lib/betterbit-v2'
+import { CorrectedCornPortion } from './CornPhotoPortion'
 import { isCornWithCob } from '@/lib/nutrition/home-cooked/kitchen-reference-map'
 import { kitchenPortionClarification } from '@/lib/nutrition/p0-common-foods/portion-from-query'
 import { ingredientPreparationChoices } from '@/lib/nutrition/ingredient-preparation-choices'
@@ -440,6 +441,9 @@ export default function ManualPhotoCorrectionSheet({
 
           {mode === 'search' && (
             <div className="space-y-3">
+              {labelEdited && !restaurant.trim() && <CorrectedCornPortion key={label} query={label} saveLabel="用玉米粒淨重確認這餐"
+                onChoose={(query, candidate) => onCommit({ mode: 'verified', label: query, category: category || inferCategoryFromText(query),
+                  candidate, photoAi })} />}
               {!restaurant.trim() && ingredientPreparationChoices(label).map(choice => <button key={choice} type="button"
                 className="mr-2 min-h-11 rounded-lg border px-3" onClick={() => {
                   setLabelEdited(true); setLabel(choice); setSelectedId(null)
