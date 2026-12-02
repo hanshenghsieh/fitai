@@ -8,6 +8,9 @@ export interface KitchenFood {
   ref: string
   /** Retain existing P0 identifiers so saved meals can still be opened for editing. */
   p0?: number
+  prepared?: boolean
+  /** Historical per-serving IDs remain available to reopen old records. */
+  replacesSearchId?: number
   aliases?: string[]
   exactSearchOnly?: boolean
   friedVegetable?: boolean
@@ -42,6 +45,26 @@ export const kitchenFoods: KitchenFood[] = [
   { ref: 'me-short-ribs-tw-raw', aliases: ['生去骨牛小排', '生無骨牛小排', '生去骨牛小排燒烤片', '生無骨牛小排燒烤片'] },
   { ref: 'me078', aliases: ['生豬五花', '生五花肉', '生豬五花肉', '生去皮五花肉', '生去皮豬五花肉'] },
   { ref: 'me-pork-belly-skin', aliases: ['生帶皮豬五花肉', '生帶皮五花肉'] },
+  { ref: 'tfda-r0400101', prepared: true, replacesSearchId: 300, aliases: ['豬肉粽'] },
+  { ref: 'tfda-q1000801', prepared: true, replacesSearchId: 387, aliases: ['菠蘿麵包'] },
+  { ref: 'tfda-q1000401', prepared: true, replacesSearchId: 389 },
+  { ref: 'tfda-r2301101', prepared: true, replacesSearchId: 526, aliases: ['豬肉小籠包'] },
+  { ref: 'tfda-q1000501', prepared: true, replacesSearchId: 388 },
+  { ref: 'tfda-r3000301', prepared: true, replacesSearchId: 217, aliases: ['蚵仔煎', '無醬蚵仔煎'] },
+  { ref: 'tfda-r0600101', prepared: true, replacesSearchId: 69 },
+  { ref: 'tfda-r0500401', prepared: true, replacesSearchId: 297 },
+  { ref: 'tfda-q0700101', prepared: true, replacesSearchId: 385 },
+  { ref: 'tfda-r2700101', prepared: true, replacesSearchId: 379 },
+  { ref: 'tfda-q0800201', prepared: true, replacesSearchId: 642 },
+  { ref: 'tfda-q0700501', prepared: true, replacesSearchId: 638 },
+  { ref: 'tfda-r4701301', prepared: true, replacesSearchId: 254 },
+  { ref: 'tfda-r4700201', prepared: true, replacesSearchId: 261, aliases: ['豆乾絲'] },
+  { ref: 'tfda-r4700801', prepared: true, replacesSearchId: 256 },
+  { ref: 'tfda-r2800101', prepared: true, aliases: ['韭菜盒'] },
+  { ref: 'tfda-r6600701', prepared: true },
+  { ref: 'tfda-r6600301', prepared: true },
+  { ref: 'tfda-r5900101', prepared: true, aliases: ['肉羹塊', '肉羹塊不含湯'] },
+  { ref: 'tfda-r2100401', prepared: true, aliases: ['去湯擔仔麵', '擔仔乾麵含肉燥'] },
   { ref: 'egg-scrambled-usda', exactSearchOnly: true, aliases: ['參考炒蛋'] },
   { ref: 'me012', aliases: ['全蛋液', '生全蛋液', '生蛋', '生蛋液', '生全蛋', '生雞蛋', '生雞蛋液'] },
   { ref: 'me013', p0: 240, aliases: ['生蛋白', '生雞蛋白'] },

@@ -43,7 +43,7 @@ export function previewPhotoIngredients(input: string, measuredGrams?: number): 
     }
   }
   const hit = searchFoodMenu(query, 8).find(result => result.searchSource === 'recipe' ||
-    (result.p0FoodId && (result.p0MatchScore ?? 0) >= 95 && result.initialPortionAmount != null))
+    (!result.categoryServingEstimate && result.p0FoodId && (result.p0MatchScore ?? 0) >= 95 && result.initialPortionAmount != null))
   if (!hit) return { hint: '找不到能按這個份量換算的食材。可補上生熟、烹調方式或更明確的名稱。' }
 
   const name = hit.portionLabel ? hit.name + '（' + hit.portionLabel + '）' : hit.name

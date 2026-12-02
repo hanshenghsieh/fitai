@@ -10229,5 +10229,375 @@
     "default_unit": "g",
     "source": "USDA SR Legacy 01132, Egg, whole, cooked, scrambled. https://fdc.nal.usda.gov/food-details/172187/nutrients",
     "note": "炒蛋成品的參考營養，實際用油、奶與加料會改變成品熱量。"
+  },
+  {
+    "id": "tfda-r0400101",
+    "food_id": "R0400101",
+    "name_zh": "肉粽",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "肉粽",
+      "豬肉粽"
+    ],
+    "calories_per_100": 235.0,
+    "protein_g_per_100": 8.2,
+    "carbs_g_per_100": 30.7,
+    "fat_g_per_100": 8.8,
+    "sodium_mg_per_100": 343.0,
+    "default_unit": "g",
+    "source": "TFDA R0400101 肉粽，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎(豬肉,香菇,鴨蛋黃,花生等)"
+  },
+  {
+    "id": "tfda-q1000801",
+    "food_id": "Q1000801",
+    "name_zh": "菠蘿麵包",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "菠蘿麵包"
+    ],
+    "calories_per_100": 378.0,
+    "protein_g_per_100": 9.2,
+    "carbs_g_per_100": 51.5,
+    "fat_g_per_100": 15.0,
+    "sodium_mg_per_100": 204.0,
+    "default_unit": "g",
+    "source": "TFDA Q1000801 菠蘿麵包，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎"
+  },
+  {
+    "id": "tfda-q1000401",
+    "food_id": "Q1000401",
+    "name_zh": "奶酥麵包",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "奶酥麵包"
+    ],
+    "calories_per_100": 377.0,
+    "protein_g_per_100": 9.1,
+    "carbs_g_per_100": 49.8,
+    "fat_g_per_100": 15.7,
+    "sodium_mg_per_100": 215.0,
+    "default_unit": "g",
+    "source": "TFDA Q1000401 奶酥麵包，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎"
+  },
+  {
+    "id": "tfda-r2301101",
+    "food_id": "R2301101",
+    "name_zh": "小籠包",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "小籠包",
+      "豬肉小籠包"
+    ],
+    "calories_per_100": 242.0,
+    "protein_g_per_100": 9.6,
+    "carbs_g_per_100": 15.9,
+    "fat_g_per_100": 15.5,
+    "sodium_mg_per_100": 248.0,
+    "default_unit": "g",
+    "source": "TFDA R2301101 小籠包，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎(豬肉,麵粉等)"
+  },
+  {
+    "id": "tfda-q1000501",
+    "food_id": "Q1000501",
+    "name_zh": "肉鬆麵包",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "肉鬆麵包"
+    ],
+    "calories_per_100": 429.0,
+    "protein_g_per_100": 8.1,
+    "carbs_g_per_100": 47.6,
+    "fat_g_per_100": 22.9,
+    "sodium_mg_per_100": 417.0,
+    "default_unit": "g",
+    "source": "TFDA Q1000501 肉鬆麵包，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎"
+  },
+  {
+    "id": "tfda-r3000301",
+    "food_id": "R3000301",
+    "name_zh": "蚵仔煎（不含醬料）",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "蚵仔煎（不含醬料）",
+      "蚵仔煎",
+      "無醬蚵仔煎"
+    ],
+    "calories_per_100": 192.0,
+    "protein_g_per_100": 4.9,
+    "carbs_g_per_100": 19.7,
+    "fat_g_per_100": 10.4,
+    "sodium_mg_per_100": 479.0,
+    "default_unit": "g",
+    "source": "TFDA R3000301 蚵仔煎，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:不含醬料; 前處理描述:混合均勻打碎"
+  },
+  {
+    "id": "tfda-r0600101",
+    "food_id": "R0600101",
+    "name_zh": "豬血糕",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "豬血糕"
+    ],
+    "calories_per_100": 194.0,
+    "protein_g_per_100": 8.6,
+    "carbs_g_per_100": 37.8,
+    "fat_g_per_100": 0.9,
+    "sodium_mg_per_100": 414.0,
+    "default_unit": "g",
+    "source": "TFDA R0600101 豬血糕，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎(豬血,糯米,鹽等)"
+  },
+  {
+    "id": "tfda-r0500401",
+    "food_id": "R0500401",
+    "name_zh": "筒仔米糕",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "筒仔米糕"
+    ],
+    "calories_per_100": 246.0,
+    "protein_g_per_100": 6.6,
+    "carbs_g_per_100": 35.5,
+    "fat_g_per_100": 8.6,
+    "sodium_mg_per_100": 299.0,
+    "default_unit": "g",
+    "source": "TFDA R0500401 筒仔米糕，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎"
+  },
+  {
+    "id": "tfda-q0700101",
+    "food_id": "Q0700101",
+    "name_zh": "可頌",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "可頌"
+    ],
+    "calories_per_100": 452.0,
+    "protein_g_per_100": 7.3,
+    "carbs_g_per_100": 47.1,
+    "fat_g_per_100": 26.1,
+    "sodium_mg_per_100": 360.0,
+    "default_unit": "g",
+    "source": "TFDA Q0700101 可頌，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎"
+  },
+  {
+    "id": "tfda-r2700101",
+    "food_id": "R2700101",
+    "name_zh": "蔥油餅",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "蔥油餅"
+    ],
+    "calories_per_100": 305.0,
+    "protein_g_per_100": 8.3,
+    "carbs_g_per_100": 46.9,
+    "fat_g_per_100": 9.3,
+    "sodium_mg_per_100": 257.0,
+    "default_unit": "g",
+    "source": "TFDA R2700101 蔥油餅，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎"
+  },
+  {
+    "id": "tfda-q0800201",
+    "food_id": "Q0800201",
+    "name_zh": "銅鑼燒",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "銅鑼燒"
+    ],
+    "calories_per_100": 332.0,
+    "protein_g_per_100": 3.4,
+    "carbs_g_per_100": 57.2,
+    "fat_g_per_100": 9.9,
+    "sodium_mg_per_100": 123.0,
+    "default_unit": "g",
+    "source": "TFDA Q0800201 銅鑼燒，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎(麵粉,雞蛋,糖,蜂蜜,糖,油脂,紅豆餡,香料,膨脹劑,鹽等)"
+  },
+  {
+    "id": "tfda-q0700501",
+    "food_id": "Q0700501",
+    "name_zh": "鬆餅",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "鬆餅"
+    ],
+    "calories_per_100": 257.0,
+    "protein_g_per_100": 3.2,
+    "carbs_g_per_100": 55.1,
+    "fat_g_per_100": 2.6,
+    "sodium_mg_per_100": 228.0,
+    "default_unit": "g",
+    "source": "TFDA Q0700501 鬆餅，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎"
+  },
+  {
+    "id": "tfda-r4701301",
+    "food_id": "R4701301",
+    "name_zh": "雞蛋豆腐",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "雞蛋豆腐"
+    ],
+    "calories_per_100": 79.0,
+    "protein_g_per_100": 6.9,
+    "carbs_g_per_100": 2.7,
+    "fat_g_per_100": 4.6,
+    "sodium_mg_per_100": 307.0,
+    "default_unit": "g",
+    "source": "TFDA R4701301 雞蛋豆腐，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎(黃豆,雞蛋,鹽,調味料等)"
+  },
+  {
+    "id": "tfda-r4700201",
+    "food_id": "R4700201",
+    "name_zh": "豆干絲",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "豆干絲",
+      "豆乾絲"
+    ],
+    "calories_per_100": 170.0,
+    "protein_g_per_100": 18.3,
+    "carbs_g_per_100": 4.8,
+    "fat_g_per_100": 8.6,
+    "sodium_mg_per_100": 549.0,
+    "default_unit": "g",
+    "source": "TFDA R4700201 豆干絲，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎(黃豆,鹽,調味料等)"
+  },
+  {
+    "id": "tfda-r4700801",
+    "food_id": "R4700801",
+    "name_zh": "百頁豆腐",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "百頁豆腐"
+    ],
+    "calories_per_100": 196.0,
+    "protein_g_per_100": 13.4,
+    "carbs_g_per_100": 6.3,
+    "fat_g_per_100": 13.1,
+    "sodium_mg_per_100": 425.0,
+    "default_unit": "g",
+    "source": "TFDA R4700801 百頁豆腐，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎(黃豆,鹽等)"
+  },
+  {
+    "id": "tfda-r2800101",
+    "food_id": "R2800101",
+    "name_zh": "韭菜盒子",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "韭菜盒子",
+      "韭菜盒"
+    ],
+    "calories_per_100": 217.0,
+    "protein_g_per_100": 7.5,
+    "carbs_g_per_100": 19.5,
+    "fat_g_per_100": 12.1,
+    "sodium_mg_per_100": 287.0,
+    "default_unit": "g",
+    "source": "TFDA R2800101 韭菜盒子，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎"
+  },
+  {
+    "id": "tfda-r6600701",
+    "food_id": "R6600701",
+    "name_zh": "冷凍燕餃",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "冷凍燕餃"
+    ],
+    "calories_per_100": 321.0,
+    "protein_g_per_100": 12.8,
+    "carbs_g_per_100": 14.5,
+    "fat_g_per_100": 23.6,
+    "sodium_mg_per_100": 604.0,
+    "default_unit": "g",
+    "source": "TFDA R6600701 冷凍燕餃，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:冷凍包裝(豬後腿肉,澱粉等); 前處理描述:混合均勻打碎"
+  },
+  {
+    "id": "tfda-r6600301",
+    "food_id": "R6600301",
+    "name_zh": "冷凍蛋餃",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "冷凍蛋餃"
+    ],
+    "calories_per_100": 183.0,
+    "protein_g_per_100": 12.1,
+    "carbs_g_per_100": 2.1,
+    "fat_g_per_100": 14.1,
+    "sodium_mg_per_100": 472.0,
+    "default_unit": "g",
+    "source": "TFDA R6600301 冷凍蛋餃，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:冷凍包裝(雞蛋,豬肉等); 前處理描述:混合均勻打碎"
+  },
+  {
+    "id": "tfda-r5900101",
+    "food_id": "R5900101",
+    "name_zh": "肉羹塊（不含湯）",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "肉羹塊（不含湯）",
+      "肉羹塊",
+      "肉羹塊不含湯"
+    ],
+    "calories_per_100": 247.0,
+    "protein_g_per_100": 9.7,
+    "carbs_g_per_100": 18.9,
+    "fat_g_per_100": 14.7,
+    "sodium_mg_per_100": 512.0,
+    "default_unit": "g",
+    "source": "TFDA R5900101 肉羹，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎(豬肉,背脂,澱粉,糖,鹽,味精,蔥酥,香辛調味料等)"
+  },
+  {
+    "id": "tfda-r2100401",
+    "food_id": "R2100401",
+    "name_zh": "擔仔麵（去湯含肉燥）",
+    "category": "other",
+    "state": "成品/可食部",
+    "aliases": [
+      "擔仔麵（去湯含肉燥）",
+      "去湯擔仔麵",
+      "擔仔乾麵含肉燥"
+    ],
+    "calories_per_100": 124.0,
+    "protein_g_per_100": 4.4,
+    "carbs_g_per_100": 11.9,
+    "fat_g_per_100": 6.5,
+    "sodium_mg_per_100": 312.0,
+    "default_unit": "g",
+    "source": "TFDA R2100401 擔仔麵，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:含肉燥,去湯; 前處理描述:混合均勻打碎"
   }
 ]

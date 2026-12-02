@@ -70,3 +70,24 @@ it('retains grams while the person chooses a tofu type', () => {
   assert.equal(searchFoodMenu('板豆腐 122克')[0]?.calories, 117)
   assert.equal(searchFoodMenu('嫩豆腐 122克')[0]?.calories, 65)
 })
+
+it('uses food-specific TFDA nutrients rather than category serving estimates for weighed prepared foods', () => {
+  for (const [query, kcal, sample] of [
+    ['菠蘿麵包80克', 302, 'Q1000801'], ['肉鬆麵包100g', 429, 'Q1000501'],
+    ['冷凍燕餃100g', 321, 'R6600701'], ['雞蛋豆腐122g', 96, 'R4701301'],
+    ['小籠包120g', 290, 'R2301101'], ['蚵仔煎100g', 192, 'R3000301'],
+    ['去湯擔仔麵200g', 248, 'R2100401'], ['肉羹塊75g', 185, 'R5900101'],
+  ] as const) {
+    const hit = searchFoodMenu(query)[0]!
+    const pub = searchPublicFoods(query)[0]!
+    assert.equal(hit.calories, kcal, query)
+    assert.match(hit.sourceLabel!, new RegExp(sample))
+    assert.equal(pub.portions[pub.initialIndex].calories, kcal)
+    assert.equal(pub.sourceUrl, 'https://data.gov.tw/dataset/8543')
+    assert.match(pub.detail, new RegExp(sample))
+  }
+  assert.equal(searchFoodMenu('三杯雞1份')[0]?.categoryServingEstimate, true)
+  assert.match(searchPublicFoods('三杯雞1份')[0]?.detail ?? '', /同類餐點每份粗估/)
+  assert.deepEqual(searchFoodMenu('三杯雞1份＋油3g'), [])
+  assert.deepEqual(searchFoodMenu('擔仔麵湯200g'), [])
+})

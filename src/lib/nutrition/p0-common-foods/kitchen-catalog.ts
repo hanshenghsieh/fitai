@@ -17,6 +17,8 @@ export function applyKitchenCatalog(byId: Map<string, CommonFoodItem>): void {
     const displayState = food.friedVegetable ? '熟菜可食重量，用油另計' : ref.name_zh
     byId.set(id, {
       ...serving, id, name, exactSearchOnly: food.exactSearchOnly, category: `食材 / ${displayState}`, aliases: kitchenAliases(food, name, ref), tags: [],
+      referenceDescription: food.prepared ? `食藥署成品樣本 ${ref.food_id} · 每100克` : undefined,
+      referenceUrl: food.prepared ? 'https://data.gov.tw/dataset/8543' : undefined,
       sourceType: 'database_estimate', defaultServing: { amount: serving.normalAmount, unit: 'g' }, servingOptions: buildServingOptions(serving),
       baseAmount: 100, baseUnit: 'g', gramsPerPiece: ref.grams_per_piece, ...(isOil ? { densityGPerMl: LIQUID_OIL_GRAMS_PER_ML } : {}),
       kcalBase: ref.calories_per_100, kcalDefault: ref.calories_per_100 * defaultRatio,
@@ -26,7 +28,7 @@ export function applyKitchenCatalog(byId: Map<string, CommonFoodItem>): void {
       sodiumBase_mg: ref.sodium_mg_per_100 ?? 0, sodiumDefault_mg: (ref.sodium_mg_per_100 ?? 0) * defaultRatio,
       supportsOilOptions: food.friedVegetable === true || (!isOil && existing?.supportsOilOptions === true), supportsCookingMethod: false, supportsSauce: false,
       supportsRiceAmount: false, supportsSugarLevel: false, supportsToppings: false,
-      estimationAssumption: isOil ? '液態油平量匙約 4.5 克／茶匙、13.5 克／大匙；實際秤重更準。'
+      estimationAssumption: food.prepared ? `依食藥署「${ref.name_zh}」成品可食重量換算。醬料或額外添加物請依實際用量另外計入。` : isOil ? '液態油平量匙約 4.5 克／茶匙、13.5 克／大匙；實際秤重更準。'
         : `依${displayState}每 100 克可食部估算。請分開計入用油與調味料。`,
     })
   }

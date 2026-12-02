@@ -27,7 +27,7 @@ function resultFor(hit: FoodSearchHit, query: string): PublicFoodResult | null {
       return [{ label, query: reviewQuery, calories, protein_g, carbs_g, fat_g }]
     })
     if (!portions.length) return null
-    return { id: hit.id, name: item.name, detail: `${item.category} · 資料庫估算`, portions,
+    return { id: hit.id, name: item.name, detail: `${item.category} · ${hit.sourceLabel ?? '資料庫估算'}`, sourceUrl: item.referenceUrl, portions,
       initialIndex: Math.max(0, portions.findIndex(p => p.label === `${base.amount} ${unit}`)) }
   }
 

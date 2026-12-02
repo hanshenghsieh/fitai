@@ -54,6 +54,9 @@ export interface CommonFoodItem {
   /** Runtime-only metadata used by custom estimates; no database migration required. */
   servingModel?: 'weight' | 'volume' | 'whole_meal'
   dishFamily?: string
+  referenceUrl?: string
+  referenceDescription?: string
+  categoryServingEstimate?: boolean
   estimationAssumption?: string
   estimatedWeight_g?: number
   barcodeMetadata?: {
@@ -111,6 +114,8 @@ export interface P0SearchHit {
 
 /** Raw row shape from BetterBit P0 seed JSON */
 export interface P0SeedRow {
+  estimateMethod?: string
+  reviewStatus?: string
   food_id: string
   name: string
   primary_category: string

@@ -56,6 +56,7 @@ function ingredientNutrition(text: string): { macros: Macros; reference: string 
   const quantity = readFoodQuantity(text)
   if (!quantity || !(quantity.value > 0) || !quantity.name || /[-−]\s*\d/u.test(text)) return null
   const item = getP0FoodByNormalizedLabel(quantity.name)
+  if (item?.categoryServingEstimate) return null
   if (item) {
     const portion = portionFromQuery(item, text)
     if (portion) {
