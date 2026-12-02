@@ -1,3 +1,5 @@
+import { plainTeaDescription } from './plain-tea'
+
 export type FoodQuantityUnit =
   | 'g' | 'ml' | '碗' | '顆' | '個' | '粒' | '塊' | '支' | '片' | '份' | '杯' | '米杯' | '瓶' | '包' | '盤' | '盒' | '茶匙' | '大匙' | '匙'
 
@@ -45,7 +47,7 @@ export function readFoodQuantity(raw: string): FoodQuantity | null {
     // A named granular ingredient has a weighed amount. Bare 糖15g can be a nutrition-panel value.
     const weighedSugar = /^(?:精製白砂糖|白細砂糖|細砂糖|白砂糖|砂糖)$/.test(before)
     return !/(?:每|每份|每一份|蛋白質|蛋白質含量|碳水|脂肪|鈉|[-–—~～至]\s*)$/.test(before)
-      && (!before.endsWith('糖') || weighedSugar)
+      && (!before.endsWith('糖') || weighedSugar || plainTeaDescription(before) != null)
       && !/^(?:蛋白質|脂肪|碳水|鈉|熱量)/.test(after)
       && !/^\s*[-–—~～至]\s*[\d半零一二兩三四五六七八九十]/.test(after)
       && m[2] !== '毫克'

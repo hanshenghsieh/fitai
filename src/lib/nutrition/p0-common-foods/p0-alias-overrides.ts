@@ -11,6 +11,7 @@ import {
 export type P0ItemOverride = Partial<
   Pick<
     CommonFoodItem,
+    | 'exactSearchOnly'
     | 'name'
     | 'category'
     | 'foodType'
@@ -80,6 +81,17 @@ function soyDrinkProfile(sweetened: boolean): P0ItemOverride {
   }
 }
 
+// TFDA measures the filtered brewed liquid. The calorie and protein references are for tea without additions.
+function unsweetenedTea(sample: string, proteinBase_g: number): P0ItemOverride {
+  return {
+    exactSearchOnly: true,
+    referenceUrl: 'https://data.gov.tw/dataset/8543',
+    referenceDescription: '無糖茶湯 · 熱量參照食藥署 ' + sample + ' 的沖泡茶湯，每100克0大卡，茶湯毫升以約等重換算。',
+    kcalBase: 0,
+    proteinBase_g,
+  }
+}
+
 /** Canonical fixes on top of P0 seed rows (do not edit the 1MB seed JSON). */
 const whiteRice = getWholeFoodById('st001')!
 const bowlOfWhiteRice = calculateWhiteRiceNutrition(WHITE_RICE_PORTIONS.bowl.amount)
@@ -90,6 +102,12 @@ export const P0_ITEM_OVERRIDES: Record<string, P0ItemOverride> = {
     referenceUrl: 'https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/',
     referenceDescription: '無添加飲用水，能量為零',
   },
+  bb_p0_0563: unsweetenedTea('O0701301', 0.1),
+  bb_p0_0564: unsweetenedTea('O0700501', 0.1),
+  bb_p0_0565: unsweetenedTea('O0700801', 0),
+  bb_p0_0566: { exactSearchOnly: true },
+  bb_p0_0567: { exactSearchOnly: true },
+  bb_p0_0568: { exactSearchOnly: true },
   bb_p0_0576: {
     aliases: ['無糖可樂', '無糖可口可樂', '可口可樂Zero', 'Coke Zero', 'Coca-Cola Zero Sugar', '零度可樂'],
   },
