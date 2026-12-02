@@ -15,14 +15,14 @@ export default function HeroSection() {
       <div className="grid items-center gap-16 lg:grid-cols-[6fr_5fr] lg:gap-12">
         <div className="text-center lg:text-left">
           <h1 className="text-5xl font-bold leading-[1.05] tracking-tight text-gray-950 sm:text-6xl lg:text-7xl">
-            外食減脂，
+            今天這一餐，
             <br />
-            <span className="text-[#76b69a]">不用自己算。</span>
+            <span className="text-[#76b69a]">吃了多少？</span>
           </h1>
           <p className="mx-auto mt-7 max-w-md text-lg leading-relaxed text-gray-500 lg:mx-0">
-            拍下每一餐，BetterBit 幫你估算熱量與營養，
+            外食可以拍照估算。自己煮可以輸入食材和用油，
             <br className="hidden lg:block" />
-            並告訴你今天接下來怎麼吃。
+            再按你吃的份量換算熱量與營養。
           </p>
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 lg:justify-start">

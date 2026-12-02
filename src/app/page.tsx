@@ -4,8 +4,8 @@ import MarketingHome from '@/components/marketing/MarketingHome'
 import RootRedirectClient from '@/features/auth/RootRedirectClient'
 
 export const metadata: Metadata = createPageMetadata({
-  title: '外食減脂，不用自己算 | BetterBit',
-  description: '拍下每一餐，BetterBit 幫你估算熱量與營養，並告訴你今天接下來怎麼吃。',
+  title: '外食與自煮的熱量、營養記錄',
+  description: '拍照記下外食，也能輸入自煮食材、用油和自己吃的份量，估算這一餐的熱量與營養。',
   path: '/',
 })
 
