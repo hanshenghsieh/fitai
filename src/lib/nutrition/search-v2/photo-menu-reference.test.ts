@@ -25,29 +25,21 @@ function previousSnapshot(label: string, calories: number, protein: number | nul
   }
 }
 
-test('an unbranded hot dog from the legacy server requires explicit confirmation and keeps the database estimate', () => {
+function assertNeedsActualFood(state: ReturnType<typeof photoAccuracyStateFromV2>) {
+  const confirmed = updatePhotoAccuracyState(state, { user_confirmed: true, portion_size: 'one' })
+  const { payload } = buildPhotoLogCommitFromAccuracy(confirmed, { id: 'test' })
+  assert.deepEqual([payload?.capture_status, payload?.calories, payload?.protein_g], ['photo_only', null, null])
+  assert.equal(payload?.matched_restaurant, undefined)
+  assert.equal(payload?.nutrition_source_url, undefined)
+}
+
+test('an unbranded hot dog cannot inherit a full restaurant serving from a live or stored match', () => {
   const raw = previousSnapshot('熱狗堡', 320, null)
   for (const snapshot of [raw, JSON.parse(JSON.stringify(buildPhotoMatchSnapshot(raw))) as PhotoV2State]) {
-    const accuracy = photoAccuracyStateFromV2(snapshot)
-    assert.equal(accuracy.estimate_provenance, 'generic_menu_estimate')
-    assert.equal(accuracy.nutrition_status, 'estimated')
-    assert.equal(accuracy.ready_for_food_log, false)
-    assert.equal(buildPhotoLogCommitFromAccuracy(accuracy, { id: 'test' }).payload, null)
-    assert.equal(updatePhotoAccuracyState(accuracy, { user_confirmed: true }).ready_for_food_log, false)
-    const confirmed = updatePhotoAccuracyState(accuracy, { user_confirmed: true, portion_size: 'one' })
-    const { payload, meta } = buildPhotoLogCommitFromAccuracy(confirmed, { id: 'test' })
-    assert.ok(payload)
-    assert.equal(payload.calories, 320)
-    assert.equal(payload.matched_restaurant, undefined)
-    assert.equal(payload.nutrition_source_url, undefined)
-    assert.equal(payload.nutrition_source, '相似餐點資料庫估算')
-    assert.equal(payload.match_type, 'generic_menu_estimate')
-    assert.equal(payload.nutrition_status, 'estimated')
-    assert.equal(payload.nutrition_confidence, 'C')
-    assert.doesNotMatch(payload.explanation, /官方|AI 營養估算/)
-    assert.equal(meta?.accuracy_level, 'C')
+    assertNeedsActualFood(photoAccuracyStateFromV2(snapshot))
   }
 })
+
 
 for (const [originalLabel, previousKcal, previousProtein, correctedQuery, kcal, protein, carbs, fat, sodium] of [
   ['熱狗堡', 320, null, '摩斯熱狗堡', 278.4, 12.7, 31.1, 11.6, 712.6],
@@ -90,7 +82,7 @@ test('recognition alone can still use a known brand and normal ingredient refere
     assert.equal(state.outcome.level, 'A')
     assert.equal(state.outcome.official_record?.nutrition_status, 'official')
   }
-  assert.equal(createPhotoV2State('熱狗堡').outcome.official_record?.estimate_provenance, 'generic_menu_estimate')
+  assertNeedsActualFood(photoAccuracyStateFromV2(createPhotoV2State('熱狗堡')))
 })
 
 test('a previous server match with an explicit MOS label uses the current label data', () => {
@@ -128,16 +120,7 @@ test('a photographed dish with an exact retailer recipe name still needs product
   oldMenu.outcome = { ...oldMenu.outcome, candidates: [previousRecord], official_record: previousRecord }
   for (const state of [createPhotoV2State(label), oldMenu, buildPhotoMatchSnapshot(oldMenu)]) {
     const accuracy = photoAccuracyStateFromV2(state)
-    assert.equal(accuracy.ready_for_food_log, false)
-    assert.equal(buildPhotoLogCommitFromAccuracy(accuracy, { id: 'test' }).payload, null)
-    assert.equal(updatePhotoAccuracyState(accuracy, { user_confirmed: true }).ready_for_food_log, false)
-    const confirmed = updatePhotoAccuracyState(accuracy, { user_confirmed: true, portion_size: 'one' })
-    const { payload } = buildPhotoLogCommitFromAccuracy(confirmed, { id: 'test' })
-    assert.deepEqual([payload?.calories, payload?.protein_g, payload?.nutrition_status, payload?.match_type],
-      [609, 49, 'estimated', 'generic_menu_estimate'])
-    assert.equal(payload?.matched_restaurant, undefined)
-    assert.equal(payload?.nutrition_source_url, undefined)
-    assert.equal(payload?.reference_serving, undefined)
+    assertNeedsActualFood(accuracy)
   }
   for (const state of [createPhotoV2State('7-11 ' + label), createPhotoV2State(label, { store: '7-11' })]) {
     const payload = buildPhotoLogCommitFromAccuracy(photoAccuracyStateFromV2(state), { id: 'test' }).payload
@@ -148,8 +131,7 @@ test('a photographed dish with an exact retailer recipe name still needs product
 test('photo catalog recipes require identification across stores and food types; ingredient sums use each item once', () => {
   for (const label of ['晶英韓式炸豬排起司雙拼飯', '嫩雞蔬食卷', '糖心蛋雞胸餐']) {
     const accuracy = photoAccuracyStateFromV2(createPhotoV2State(label))
-    assert.equal(accuracy.estimate_provenance, 'generic_menu_estimate', label)
-    assert.equal(accuracy.ready_for_food_log, false, label)
+    assertNeedsActualFood(accuracy)
   }
   const label = '小黃瓜 + 火腿'
   const state = photoAccuracyStateFromV2(createPhotoV2State(label))
@@ -172,15 +154,11 @@ test('photo catalog recipes require identification across stores and food types;
 })
 
 
-test('choosing a meal template confirms a recipe estimate without promoting it to an official product', () => {
+test('an unmeasured meal template cannot supply the whole restaurant serving', () => {
   const label = '雞腿餐盤'
   const raw = previousSnapshot(label, 450, 27)
   const candidate = { ...raw.outcome.official_record!, store: undefined, source_tier: 'food_dna' as const }
   const selected = photoAccuracyStateFromV2({ ...raw, selected_candidate_id: candidate.id, user_confirmed: true,
     outcome: { query: label, action: 'pick_candidate', level: 'B', candidates: [candidate], explanation: '' } })
-  assert.equal(selected.ready_for_food_log, false)
-  const serving = updatePhotoAccuracyState(selected, { user_confirmed: true, portion_size: 'one' })
-  const payload = buildPhotoLogCommitFromAccuracy(serving, { id: 'fixture' }).payload
-  assert.equal(selected.estimate_provenance, 'generic_menu_estimate')
-  assert.deepEqual([payload?.calories, payload?.nutrition_status, payload?.match_type], [450, 'estimated', 'generic_menu_estimate'])
+  assertNeedsActualFood(selected)
 })

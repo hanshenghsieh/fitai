@@ -1,3 +1,4 @@
+import { photoDishNeedsIngredients } from '../photo-generic-dish'
 import { wholeFoodSearchCandidates } from './whole-food-candidates'
 import { normalizeBrandName } from '@/lib/food-kb/normalize'
 import { parseStorePrefix } from '@/lib/food-menu-lookup'
@@ -55,7 +56,7 @@ export function applyReviewedPhotoProduct(state: PhotoV2State, product: Reviewed
   }
 }
 
-export function photoMenuOutcome(label: string, store: string | undefined, outcome: SearchV2Outcome): SearchV2Outcome {
+function lookupPhotoMenuOutcome(label: string, store: string | undefined, outcome: SearchV2Outcome): SearchV2Outcome {
   // A cooked, weighed reference is available for plain scrambled egg even when the visual model guessed a recipe.
   if (!store && /^(?:(?:美式|原味|嫩|家常|香嫩)\s*)?炒(?:雞)?蛋(?:[（(](?:熟|炒熟)[）)])?$/u.test(label.trim())) {
     const base = wholeFoodSearchCandidates('炒蛋成品參考 100g')[0]
@@ -124,4 +125,18 @@ export function photoMenuOutcome(label: string, store: string | undefined, outco
     query: label, level: 'C', action: 'create_official',
     explanation: estimate.explanation, candidates: [estimate], official_record: estimate,
   }
+}
+
+
+export function photoMenuOutcome(label: string, store: string | undefined, outcome: SearchV2Outcome): SearchV2Outcome {
+  const result = lookupPhotoMenuOutcome(label, store, outcome)
+  const record = result.official_record
+  const namedStore = store || parseStorePrefix(label).store
+  if (record?.reference_serving || (record?.nutrition_status === 'official' && record.store && namedStore &&
+      normalizeBrandName(record.store) === normalizeBrandName(namedStore))) return result
+  const reason = photoDishNeedsIngredients(label, result)
+  if (!reason) return result
+  return { query: label, action: 'create_unknown', level: 'C', candidates: [], photo_review_reason: reason,
+    explanation: reason === 'vegetable' ? '請確認菜種、重量是生重或熟重，以及你這份的用油量。'
+      : '相似餐點的份量無法代表這一餐。請選實際的品牌與商品，或填吃下的食材和份量。' }
 }

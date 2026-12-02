@@ -1272,7 +1272,7 @@ export default function TodayOS({
       ) : undefined
       const entry = buildDeferredPhotoLog(
         label, original, Boolean(photoDraft.accuracy?.requires_portion_choice),
-        { id: logId, photo_data_url: url, slot: activeSlot }, preview, selection
+        { id: logId, photo_data_url: url, slot: activeSlot }, preview, selection, photoDraft.vegetablePortion
       )
       commitLog({
         id: entry.id,
@@ -1291,6 +1291,7 @@ export default function TodayOS({
         photo_data_url: entry.photo_data_url,
         photo_thumbnail_data_url: entry.photo_thumbnail_data_url,
         photo_component_selection: entry.photo_component_selection,
+        photo_vegetable_portion: entry.photo_vegetable_portion,
         photo_ai_meta: entry.photo_ai_meta,
         photo_correction_meta: entry.photo_correction_meta,
         capture_status: entry.capture_status,
@@ -1864,7 +1865,7 @@ export default function TodayOS({
     resetPhotoCapture()
   }, [resetPhotoCapture])
   const handleDraftChange = useCallback(
-    (patch: Partial<Pick<PhotoLogDraft, 'name' | 'calories' | 'protein_g' | 'componentSelection'>>) => {
+    (patch: Partial<Pick<PhotoLogDraft, 'name' | 'calories' | 'protein_g' | 'componentSelection' | 'vegetablePortion'>>) => {
       beginPhotoEdit()
       setPhotoDraft(prev => (prev ? { ...prev, loading: false, matchingNutrition: false, ...patch } : prev))
     },

@@ -1,3 +1,4 @@
+import type { PhotoVegetablePortion } from './photo-vegetable-portion'
 import type { PhotoComponentSelection } from './photo-meal-components'
 import type { FoodLogEntry } from '@/lib/banks/types'
 import { buildPhotoAiMeta, buildFoodLogFromManualPhotoCorrection } from './photo-manual-correction'
@@ -8,14 +9,15 @@ import type { SearchV2Candidate } from './search-v2/types'
 
 export function buildDeferredPhotoLog(
   label: string, original: PhotoV2State | undefined, pendingPortion: boolean,
-  options: Parameters<typeof buildFoodLogFromManualPhotoCorrection>[1], thumbnail: string, selection?: PhotoComponentSelection
+  options: Parameters<typeof buildFoodLogFromManualPhotoCorrection>[1], thumbnail: string, selection?: PhotoComponentSelection, vegetable?: PhotoVegetablePortion
 ): FoodLogEntry {
   const visual = original?.visual_parse ?? buildPhotoVisualParse(label)
   const log = buildFoodLogFromManualPhotoCorrection({
     mode: 'unknown_photo', pendingPortion, label, category: visual.visual_category,
     photoAi: buildPhotoAiMeta(visual, original?.photo_ai_original_candidates ?? []),
   }, options)
-  return { ...log, photo_thumbnail_data_url: thumbnail, ...(selection && { photo_component_selection: selection }) }
+  return { ...log, ...((original?.outcome.photo_review_reason || vegetable) && { match_type: 'pending_photo_ingredients' }), photo_thumbnail_data_url: thumbnail, ...(selection && { photo_component_selection: selection }),
+    ...(vegetable && { photo_vegetable_portion: vegetable }) }
 }
 
 export function isPendingPhoto(log: FoodLogEntry): boolean {
@@ -31,7 +33,7 @@ export function completePendingPhoto(log: FoodLogEntry, query: string, candidate
     photoAi: buildPhotoAiMeta(visual, log.photo_ai_meta?.photo_ai_original_candidates ?? []),
   }, { id: log.id, logged_at: log.logged_at, slot: log.slot, photo_data_url: log.photo_data_url })
   return {
-    ...log, ...updated, photo_ai_meta: log.photo_ai_meta ?? updated.photo_ai_meta,
+    ...log, ...updated, photo_vegetable_portion: undefined, photo_ai_meta: log.photo_ai_meta ?? updated.photo_ai_meta,
     fiber_g: candidate.macros.fiber ?? undefined, sugar_g: candidate.macros.sugar ?? undefined,
     sodium_mg: candidate.macros.sodium ?? undefined,
     nutrition_accuracy_meta: {
