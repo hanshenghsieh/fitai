@@ -58,7 +58,7 @@ test('ambiguous names preserve entered grams and offer distinct USDA preparation
 })
 
 test('brands, other methods, seasoned items, mixed nuts and composed dishes cannot receive the plain sample', () => {
-  for (const name of ['生杏仁', '無鹽乾烤杏仁', '煎培根', '生培根']) {
+  for (const name of ['生杏仁', '無鹽乾烤杏仁', '煎培根', '生培根', '白飯']) {
     assert.equal(createPhotoV2State(name + ' 24g', { store: '全家' }).outcome.official_record, undefined, name)
   }
   for (const name of ['鹽焗杏仁', '蜂蜜杏仁', '藍鑽生杏仁', '好市多煎培根', '南杏', '北杏',
