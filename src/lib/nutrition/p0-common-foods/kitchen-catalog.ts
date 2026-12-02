@@ -16,7 +16,7 @@ export function applyKitchenCatalog(byId: Map<string, CommonFoodItem>): void {
     const defaultRatio = serving.normalAmount / 100
     const displayState = food.friedVegetable ? '熟菜可食重量，用油另計' : ref.name_zh
     byId.set(id, {
-      ...serving, id, name, category: `食材 / ${displayState}`, aliases: kitchenAliases(food, name, ref), tags: [],
+      ...serving, id, name, exactSearchOnly: food.exactSearchOnly, category: `食材 / ${displayState}`, aliases: kitchenAliases(food, name, ref), tags: [],
       sourceType: 'database_estimate', defaultServing: { amount: serving.normalAmount, unit: 'g' }, servingOptions: buildServingOptions(serving),
       baseAmount: 100, baseUnit: 'g', gramsPerPiece: ref.grams_per_piece, ...(isOil ? { densityGPerMl: LIQUID_OIL_GRAMS_PER_ML } : {}),
       kcalBase: ref.calories_per_100, kcalDefault: ref.calories_per_100 * defaultRatio,

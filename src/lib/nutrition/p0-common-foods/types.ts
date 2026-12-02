@@ -11,6 +11,8 @@ export interface ServingOption {
 }
 
 export interface CommonFoodItem {
+  /** A preparation-specific reference should only match its full name or an explicit alias. */
+  exactSearchOnly?: boolean
   id: string
   name: string
   /** Selected canonical search label when the displayed name preserves user wording. */

@@ -9,12 +9,13 @@ export interface KitchenFood {
   /** Retain existing P0 identifiers so saved meals can still be opened for editing. */
   p0?: number
   aliases?: string[]
+  exactSearchOnly?: boolean
   friedVegetable?: boolean
 }
 
 /** Selected references are per 100 g of the edible ingredient in the stated condition. */
 export const kitchenFoods: KitchenFood[] = [
-  { ref: 'st-tfda-electric-rice', aliases: ['台灣白飯（白米加水1.1倍）', '白米加1.1倍水煮飯', '台灣電鍋白飯1.1倍水'] },
+  { ref: 'st-tfda-electric-rice', exactSearchOnly: true, aliases: ['台灣白飯（白米加水1.1倍）', '白米加1.1倍水煮飯', '台灣電鍋白飯1.1倍水'] },
   { ref: 'st002', p0: 284, aliases: ['熟糙米', '煮熟糙米飯'] },
   { ref: 'st013', aliases: ['煮熟義大利麵', '水煮義大利麵', '熟義大利麵條'] },
   { ref: 'st050', aliases: ['乾義大利麵條', '義大利乾麵', '義大利麵乾重'] },

@@ -42,7 +42,8 @@ describe('BUGFIX-RICE-PORTION-DATA-003', () => {
     for (const id of WHITE_RICE_DEPRECATED_VARIANT_IDS) {
       assert.equal(ids.has(id), false, id)
     }
-    assert.equal(getP0Catalog().filter(item => item.name.includes('白飯')).length, 1)
+    const generalRice = getP0Catalog().filter(item => item.name.includes('白飯') && !item.exactSearchOnly)
+    assert.deepEqual(generalRice.map(item => item.id), [WHITE_RICE_CANONICAL_ID])
   })
 
   it('redirects bowl aliases to the same canonical rice item', () => {

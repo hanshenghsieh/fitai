@@ -20,6 +20,7 @@ function scoreItem(query: string, item: CommonFoodItem): number {
     if (normalizeEnglishAlias(alias) === qEnglish) return 95
   }
 
+  if (item.exactSearchOnly) return 0
   if (nameNorm.includes(q) || q.includes(nameNorm)) return 72
 
   for (const alias of item.aliases) {
