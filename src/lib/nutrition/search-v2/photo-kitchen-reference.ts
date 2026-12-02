@@ -23,7 +23,7 @@ const steamedEggId = 'me-tfda-steamed'
 const steamedEggChoices = ['me-tfda-steamed-rice-cooker', 'me-tfda-steamed-retail', steamedEggId]
 
 /** An exact, state-qualified sample can establish the food without inventing a portion. */
-export function auditedKitchenPhotoOutcome(label: string): SearchV2Outcome | undefined {
+export function auditedKitchenPhotoOutcome(label: string, input: 'recognition' | 'user_correction' = 'recognition'): SearchV2Outcome | undefined {
   const quantity = readFoodQuantity(label)
   const name = normalizeP0Name(quantity?.name ?? label)
   const samples = foodSampleChoices(label)
@@ -42,7 +42,7 @@ export function auditedKitchenPhotoOutcome(label: string): SearchV2Outcome | und
   })
   if (!candidates.length) return
 
-  if (food.id === plainCookedRice?.id) {
+  if (input === 'recognition' && food.id === plainCookedRice?.id) {
     return { query: label, level: 'B', action: 'pick_candidate', candidates,
       explanation: '請確認是否為白飯，並核對吃下的熟重。以無鹽長粒熟白飯為參考，加水量和米種會改變熱量密度。' }
   }

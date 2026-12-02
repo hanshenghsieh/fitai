@@ -189,4 +189,11 @@ test('weighed rice uses the same traceable unsalted cooked reference for the pub
       [rice.macros.calories, rice.macros.protein, rice.macros.carbs, rice.macros.fat], q)
   }
   assert.equal(auditedKitchenPhotoOutcome('白飯約54g')?.candidates[0]?.portion_basis, 'reference')
+  const typed = previewPhotoIngredients('熟白飯54g')
+  assert.ok('candidate' in typed)
+  assert.equal(typed.candidate.macros.calories, 70)
+  assert.equal(typed.candidate.nutrition_source_url, source)
+  assert.ok('hint' in previewPhotoIngredients('熟白飯約54g'))
+  assert.ok('hint' in previewPhotoIngredients('白飯或茅屋起司54g'))
+  assert.equal(auditedKitchenPhotoOutcome('熟白飯54g')?.official_record, undefined)
 })
