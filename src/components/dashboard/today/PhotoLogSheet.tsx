@@ -329,7 +329,7 @@ function PhotoReviewFooter({
       {onOpenManualCorrection ? (
         <button
           type="button"
-          disabled={draft.loading || saving}
+          disabled={awaitingNutrition || saving}
           onClick={onOpenManualCorrection}
           className="w-full h-12 text-[15px] disabled:opacity-40 active:opacity-90"
           style={{
