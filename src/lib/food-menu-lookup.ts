@@ -4,7 +4,7 @@ import { resolveAliasQuery, expandQueryWithAliases } from '@/lib/nutrition/alias
 import { passesMenuAccessGate } from '@/lib/nutrition/menu-confidence-runtime'
 import kbIndex from '../../data/food-kb/menu-lookup-index.json'
 import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
-import { restaurantQuery, sameRestaurantServing } from '@/lib/nutrition/restaurant-query'
+import { canonicalRestaurantName, restaurantQuery, sameRestaurantServing } from '@/lib/nutrition/restaurant-query'
 
 export interface MenuLookupHit {
   id: string
@@ -170,6 +170,14 @@ function rowToHit(
   }
 }
 
+/** A restaurant/place listing is not in itself a nutrition source for a serving. */
+export function restaurantServingHasReference(item: ConvenienceItem): boolean {
+  const trace = (item as ConvenienceItem & { nutrition_trace?: { source_type?: string; nutrition_conflict_status?: string } }).nutrition_trace
+  if (trace) return trace.source_type === 'official' && trace.nutrition_conflict_status !== 'unresolved'
+  // Legacy restaurant menus recorded their source on named, single-serving orders.
+  return item.description === '官方營養參考' && (item.role === 'combo' || /杯|份|顆|個|碗|盒/u.test(item.name))
+}
+
 function searchRuntimeMenu(query: string, storeHint?: string, limit = 8): MenuLookupHit[] {
   const restaurant = restaurantQuery(query, storeHint)
   const { store: parsedStore, foodName } = parseStorePrefix(query)
@@ -179,7 +187,7 @@ function searchRuntimeMenu(query: string, storeHint?: string, limit = 8): MenuLo
 
   return eatOutMenu
     .map(item => {
-      if (restaurant && (normalizeBrandName(item.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, item.name))) return null
+      if (restaurant && (!restaurantServingHasReference(item) || canonicalRestaurantName(item.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, item.name))) return null
       let score = scoreNormalizedName(qNorm, normalizedMenuName(item.name), officialAlias)
       if (score === 0) return null
       if (store) {
@@ -222,7 +230,7 @@ function searchFoodKb(query: string, storeHint?: string, limit = 8): MenuLookupH
 
   return (kbIndex.items as KbRow[])
     .map(row => {
-      if (restaurant && (normalizeBrandName(row.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, row.name))) return null
+      if (restaurant && (canonicalRestaurantName(row.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, row.name))) return null
       const nameScore = scoreNormalizedName(qNorm, normalizedMenuName(row.name), officialAlias)
       if (nameScore === 0) return null
       let score = nameScore

@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { restaurantItemReview } from '@/lib/nutrition/restaurant-item-review'
 import { searchFoodMenu } from '@/lib/food-search'
 import { resolveFreeTextMealClient } from '@/lib/nutrition/search-v2/client-resolve'
 
 export type Top100Expectation =
   | { mode: 'search'; minHits?: number; topCaloriesMin?: number; topNameIncludes?: string }
+  | { mode: 'restaurant_review' }
   | { mode: 'unknown'; textAction: 'create_unknown' }
   | { mode: 'clarify'; textAction: 'clarify' }
 
@@ -62,6 +64,13 @@ export function evaluateTop100Term(term: Top100Term): Top100TermResult {
     }
     if (text.action === 'create_unknown' && text.payload.calories === 0) {
       failures.push('text: resolved as unknown with zero macros')
+    }
+  }
+
+  if (term.expect.mode === 'restaurant_review') {
+    const review = restaurantItemReview(term.query)
+    if (searchHits.length || text.payload.calories != null || !review?.message.includes('杯型')) {
+      failures.push('缺少官方份量的連鎖飲料應先詢問杯型、甜度與標示')
     }
   }
 

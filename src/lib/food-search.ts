@@ -1,6 +1,6 @@
 import { measuredRecipeForQuery } from '@/lib/nutrition/home-cooked/measured-recipe'
 import { eatOutMenu, type ConvenienceItem } from '@/lib/convenience-store-menu'
-import { searchFoodMenuExtended } from '@/lib/food-menu-lookup'
+import { restaurantServingHasReference, searchFoodMenuExtended } from '@/lib/food-menu-lookup'
 import { passesMenuAccessGate } from '@/lib/nutrition/menu-confidence-runtime'
 import type { FoodSourceType, FoodType } from '@/lib/nutrition/p0-common-foods/types'
 import { searchP0CommonFoods } from '@/lib/nutrition/p0-common-foods/search'
@@ -8,7 +8,7 @@ import { searchDishCatalog } from '@/lib/recommendation/dish-first/search'
 import { normalizeBrandName, normalizeFoodName } from '@/lib/food-kb/normalize'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
-import { restaurantQuery, sameRestaurantServing } from '@/lib/nutrition/restaurant-query'
+import { canonicalRestaurantName, restaurantQuery, sameRestaurantServing } from '@/lib/nutrition/restaurant-query'
 import { calculateFoodRecordNutrition } from '@/lib/nutrition/p0-common-foods/calculate'
 import { foodRecordDraftForQuery, kitchenPortionClarification, portionFromQuery } from '@/lib/nutrition/p0-common-foods/portion-from-query'
 
@@ -183,7 +183,7 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
   const out: FoodSearchHit[] = []
 
   const addHit = (hit: FoodSearchHit) => {
-    if (restaurant && (normalizeBrandName(hit.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, hit.name))) return
+    if (restaurant && (hit.searchSource === 'dish' || canonicalRestaurantName(hit.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, hit.name))) return
     if (quantity && !hit.p0FoodId) {
       const menuPortion = readFoodQuantity(hit.name)
       const name = menuPortion?.name ?? hit.name
@@ -285,7 +285,7 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
   if (out.length < limit) {
     const scored = eatOutMenu
       .map(item => {
-        if (restaurant && (normalizeBrandName(item.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, item.name))) return null
+        if (restaurant && (!restaurantServingHasReference(item) || canonicalRestaurantName(item.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, item.name))) return null
         const name = item.name.toLowerCase()
         const store = item.store.toLowerCase()
         const aliases = (item.aliases ?? []).map(a => a.toLowerCase())

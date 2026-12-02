@@ -16,6 +16,7 @@ export default function FoodPreview() {
   const [results, setResults] = useState<PublicFoodResult[] | null>(null)
   const [selected, setSelected] = useState<PublicFoodResult | null>(null)
   const [portionIndex, setPortionIndex] = useState(0)
+  const [choices, setChoices] = useState<{ name: string; query: string }[]>([])
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [clarification, setClarification] = useState<string | undefined>()
@@ -42,6 +43,7 @@ export default function FoodPreview() {
     setBusy(false)
     setFailed(false)
     setClarification(undefined)
+    setChoices([])
     setResults(null)
     setSelected(null)
   }
@@ -56,7 +58,7 @@ export default function FoodPreview() {
       const response = await fetch('/api/food-preview', { method: 'POST', credentials: 'omit', signal: controller.signal,
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: value.trim() }) })
       if (!response.ok) throw new Error('Food search unavailable')
-      const data = await response.json() as { results: PublicFoodResult[]; clarification?: string }
+      const data = await response.json() as { results: PublicFoodResult[]; clarification?: string; choices?: { name: string; query: string }[] }
       if (!controller.signal.aborted) {
         if (displaySingleResult && data.results.length === 1) {
           const [result] = data.results
@@ -65,6 +67,7 @@ export default function FoodPreview() {
         }
         setResults(data.results)
         setClarification(data.clarification)
+        setChoices(data.choices ?? [])
       }
     } catch {
       if (!controller.signal.aborted) setFailed(true)
@@ -103,6 +106,10 @@ export default function FoodPreview() {
           {results?.length === 0 && (clarification ?? '沒有找到可比對份量的品項。可換個名稱，或加上品牌再查。')}
           {!selected && !!results?.length && `找到 ${results.length} 個品項，請選你吃的那一種。`}
         </div>
+        {!!choices.length && <div className="mt-2 flex flex-wrap gap-2">
+          {choices.map(choice => <button type="button" key={choice.query} className={actionClass}
+            onClick={() => void search(choice.query, true)}>{choice.name}</button>)}
+        </div>}
         {!!results?.length && <div className="mt-2 flex flex-wrap gap-2">
           {results.map(item => <button type="button" key={item.id} aria-pressed={selected?.id === item.id}
             className={actionClass + ' aria-pressed:bg-[#345e49] aria-pressed:text-white'}

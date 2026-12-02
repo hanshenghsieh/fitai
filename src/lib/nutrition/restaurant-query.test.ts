@@ -34,3 +34,32 @@ test('an exact menu or combo remains searchable in the requested store', () => {
     assert.equal(top.name, name, query)
   }
 })
+
+test('named restaurants never inherit another kitchen, a generic ingredient, or an unreferenced restaurant listing', async () => {
+  const { searchPublicFoods } = await import('../public-food-search')
+  const { collectClientCandidates } = await import('./search-v2/matcher-core')
+  const { POST } = await import('@/app/api/food-preview/route')
+  const preview = async (query: string) => (await POST(new Request('https://example.invalid/api/food-preview',
+    { method: 'POST', body: JSON.stringify({ query }) }))).json()
+  for (const q of ['悟饕 黃金排骨飯包', '悟饕 黃金排骨 單點', '悟饕池上飯包 黃金豬排換配菜',
+    '鼎泰豐 炒青菜（葉菜類）', '鼎泰豐青菜', '瓦城 月亮蝦餅', '三商巧福 清燉不辣牛肉麵']) {
+    assert.deepEqual(searchPublicFoods(q), [], q)
+    assert.deepEqual(searchFoodMenu(q), [], q)
+    assert.equal(resolveMenuFromQuery(q), null, q)
+    assert.deepEqual(collectClientCandidates(q), [], q)
+    assert.match((await preview(q)).clarification, /品項|單點/, q)
+  }
+
+  const ambiguous = await preview('悟饕 黃金排骨飯包')
+  for (const [name, kcal] of [['黃金豬排飯包', 749], ['悟饕經典排骨飯包', 720]] as const) {
+    const choice = ambiguous.choices.find((item: { name: string }) => item.name === name)
+    assert.ok(choice, name)
+    const picked = (await preview(choice.query)).results[0]
+    assert.equal(picked.portions[picked.initialIndex].calories, kcal)
+  }
+  assert.equal((await preview('悟饕黃金排骨單點')).choices, undefined)
+  for (const [q, kcal] of [['摩斯燒肉珍珠堡', 474.4], ['麥當勞單點大麥克半份', 252], ['半碗白飯', 98]] as const) {
+    const picked = searchPublicFoods(q)[0]!
+    assert.equal(picked.portions[picked.initialIndex].calories, kcal, q)
+  }
+})

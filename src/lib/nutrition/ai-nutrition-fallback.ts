@@ -25,9 +25,9 @@
  * of what was asked/answered/accepted.
  */
 import { estimateFoodNutrition, type AiNutritionEstimateInput } from '@/lib/claude/client'
-import { normalizeBrandName, normalizeFoodName } from '@/lib/food-kb/normalize'
+import { normalizeFoodName } from '@/lib/food-kb/normalize'
 import { isNutritionLabelOnly } from './food-quantity'
-import { restaurantQuery, sameRestaurantServing } from './restaurant-query'
+import { canonicalRestaurantName, restaurantQuery, sameRestaurantServing } from './restaurant-query'
 import type { AiNutritionEstimate } from '@/lib/claude/schemas'
 import { collectClientCandidates, classifyClientMatchLevel } from '@/lib/nutrition/search-v2/matcher-core'
 import type { NutritionMacros, SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
@@ -214,7 +214,7 @@ export async function resolveNutritionWithAiFallback(
     if (!restaurant) return true
     const namedBrand = restaurantQuery(name)
     const food = namedBrand?.foodName ?? name
-    return (!store || normalizeBrandName(store) === restaurant.store) &&
+    return (!store || canonicalRestaurantName(store) === restaurant.store) &&
       (!namedBrand || namedBrand.store === restaurant.store) &&
       normalizeFoodName(restaurant.foodName) === normalizeFoodName(food) &&
       sameRestaurantServing(restaurant.foodName, food)
@@ -226,12 +226,10 @@ export async function resolveNutritionWithAiFallback(
     return { outcome: 'trusted_db', candidate: classified.best }
   }
 
+  if (restaurant) return { outcome: 'unresolved', candidate: null }
   const aiResult = await runAiNutritionFallback({ foodName: query, ...aiInput }, estimator)
   if (!aiResult.ok) {
     return { outcome: 'ai_unavailable', candidate: null, aiFailure: aiResult.reason }
-  }
-  if (!matchesRequestedProduct(aiResult.estimate.canonical_name)) {
-    return { outcome: 'unresolved', candidate: null }
   }
   return {
     outcome: 'ai_fallback',

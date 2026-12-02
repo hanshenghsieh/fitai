@@ -93,6 +93,7 @@ async function renderHarness(initialQuery: string) {
 
   const picked: unknown[] = []
   const estimateCreated: string[] = []
+  const textOnly: {name: string; forceUnknown?: boolean}[] = []
   let currentQuery = initialQuery
 
   function Harness({ query }: { query: string }) {
@@ -116,6 +117,7 @@ async function renderHarness(initialQuery: string) {
       onSelectFrequent: () => {},
       onCommitFrequent: () => {},
       onCreateEstimate: (name: string) => estimateCreated.push(name),
+      onCreateFreeText: (name: string, options?: {forceUnknown?: boolean}) => textOnly.push({name, ...options}),
     })
   }
 
@@ -128,6 +130,7 @@ async function renderHarness(initialQuery: string) {
     body: dom.window.document.body,
     picked,
     estimateCreated,
+    textOnly,
     act,
     setQuery: (q: string) => {
       currentQuery = q
@@ -346,22 +349,16 @@ test('a counted KFC order submits the exact Taiwan single-product label', async 
 
 for (const query of ['漢堡王雙層華堡', '星巴克大杯拿鐵', '肯德基雞腿堡']) {
   test(query + ' keeps the brand and requested serving through the no-match button', async () => {
-    const { body, picked, estimateCreated, act, cleanup } = await renderHarness(query)
+    const { body, picked, textOnly, estimateCreated, act, cleanup } = await renderHarness(query)
     try {
-      assert.ok(body.textContent?.includes('找不到「' + query + '」'))
-      assert.doesNotMatch(body.textContent ?? '', /我找到幾個相近食材|資料庫估算|蛋白質.*官方資料/)
-      await act(async () => {
-        findPrimaryButton(body).click()
-        await new Promise(resolve => dom.window.setTimeout(resolve, 0))
-      })
-      assert.deepEqual(fetchCalls.filter(call => call.url.includes('/api/food-text/ai-estimate')).map(call => call.body), [{ query }])
-      assert.equal(picked.length, 0)
-      await act(async () => {
-        aiEstimateResolve!({ status: 200, body: { success: false, reason: 'unresolved' } })
-        await new Promise(resolve => dom.window.setTimeout(resolve, 0))
-      })
-      assert.deepEqual(estimateCreated, [query])
-      assert.equal(picked.length, 0)
+      assert.match(body.textContent ?? '', /營養標示|點餐名稱/)
+      const keep = [...body.querySelectorAll('button')].find(b => b.textContent === '先記品名，營養待補')
+      assert.ok(keep && !keep.disabled)
+      await act(async () => keep.click())
+      assert.deepEqual(textOnly, [{name: query, forceUnknown: true}])
+      assert.deepEqual(estimateCreated, [])
+      assert.deepEqual(picked, [])
+      assert.equal(fetchCalls.some(call => call.url.includes('/api/food-text/ai-estimate')), false)
     } finally {
       cleanup()
     }

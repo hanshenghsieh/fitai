@@ -106,9 +106,9 @@ describe('unmatched restaurant requests preserve the product in the server fallb
       assert.equal(result.candidate, null)
     })
   }
-  it('can still offer an explicitly identified restaurant item as an estimate', async () => {
-    const result = await resolveNutritionWithAiFallback('星巴克大杯拿鐵', {}, fakeEstimate())
-    assert.equal(result.outcome, 'ai_fallback')
-    assert.equal(result.candidate?.name, '星巴克大杯拿鐵')
+  it('keeps a restaurant meal unresolved if its nutrition cannot be matched to the actual order', async () => {
+    const result = await resolveNutritionWithAiFallback('星巴克大杯拿鐵', {}, neverCallEstimator)
+    assert.equal(result.outcome, 'unresolved')
+    assert.equal(result.candidate, null)
   })
 })
