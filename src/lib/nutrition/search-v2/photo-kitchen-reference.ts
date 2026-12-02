@@ -11,6 +11,13 @@ const photoReferences = kitchenFoods.flatMap(item => {
   const aliases = [food.name_zh, ...food.aliases, ...(item.aliases ?? [])]
   return [{ food, raw: item.photoPreparation === 'raw', labels: new Set(aliases.map(normalizeP0Name)) }]
 })
+// A weighed photo of cottage cheese was also labelled 白飯. Keep this exact
+// food lookup independent of visual identity, even when the model supplies grams.
+const plainCookedRice = getWholeFoodById('st001')
+if (plainCookedRice) {
+  photoReferences.push({ food: plainCookedRice, raw: false,
+    labels: new Set(['白飯', '熟白飯', '白米飯', '熟白米飯', '白米饭', '白饭'].map(normalizeP0Name)) })
+}
 const steamedEggId = 'me-tfda-steamed'
 const steamedEggChoices = ['me-tfda-steamed-rice-cooker', 'me-tfda-steamed-retail', steamedEggId]
 
@@ -34,6 +41,10 @@ export function auditedKitchenPhotoOutcome(label: string): SearchV2Outcome | und
   })
   if (!candidates.length) return
 
+  if (food.id === plainCookedRice?.id) {
+    return { query: label, level: 'B', action: 'pick_candidate', candidates,
+      explanation: '請確認照片中的食物是否為白飯，並核對吃下的熟飯重量。' }
+  }
   const missingRawState = reference.raw && !name.includes('生')
   if (genericLotus || genericSteamedEgg || missingRawState) {
     return { query: label, level: 'B', action: 'pick_candidate', candidates,
