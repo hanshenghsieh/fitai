@@ -1,3 +1,4 @@
+import { previewPhotoIngredients } from '../photo-ingredient-correction'
 import { tofuPortionChoices } from '../tofu-portion-choices'
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
@@ -140,4 +141,36 @@ describe('TFDA edible eggs and seafood from the public ingredient catalogue', ()
     ]) assert.ok(!wholeFoodSearchCandidates(query!).some(hit => hit.id === 'wholefood-' + rejected), query)
     assert.equal(searchFoodMenu('皮蛋50g＋油3g')[0]?.calories, 109)
   })
+})
+
+it('keeps whole-pot shares and gross weights out of individual edible-weight records', () => {
+  for (const [query, hint] of [
+    ['好市多帶皮烤雞炊飯，整鍋我吃了1/4，雞汁和雞肉重量不清楚', /整鍋.*雞汁/],
+    ['蘑菇雞肉炊飯我吃了四分之一', /整鍋/],
+    ['帶骨雞腿100g', /去骨.*是否吃皮/], ['雞腿肉含骨100克', /去骨/],
+    ['帶殼蛤蜊100g', /去殼/], ['牛小排（帶骨）100g', /去骨/],
+    ['去骨牛小排燒烤片（熟重）150g', /去骨生重/], ['牛小排燒烤片150g', /生重或熟重/],
+  ] as const) {
+    assert.deepEqual(searchFoodMenu(query), [], query)
+    assert.deepEqual(searchPublicFoods(query), [], query)
+    assert.deepEqual(wholeFoodSearchCandidates(query), [], query)
+    assert.match(kitchenPortionClarification(query) ?? '', hint, query)
+    const photo = previewPhotoIngredients(query)
+    assert.match('hint' in photo ? photo.hint : '', hint, query)
+  }
+  const partial = previewPhotoIngredients('白米200g＋好市多帶皮烤雞＋雞汁，整鍋吃1/4')
+  assert.match('hint' in partial ? partial.hint : '', /烤雞去骨.*可食重量/)
+  for (const [query, kcal] of [
+    ['去皮烤雞胸肉（熟重）150g', 248], ['去皮烤雞胸肉150克熟重', 248],
+    ['去骨去皮雞腿肉（生）100g', 165], ['去骨去皮雞腿肉（熟）100g', 209],
+    ['去殼蛤蜊肉（生）100g', 37], ['去骨牛小排燒烤片（生重）150g', 435],
+    ['烤雞炊飯：乾白米300g＋熟雞胸肉150g＋水450ml，我吃了1/4', 336],
+  ] as const) {
+    const hit = searchFoodMenu(query)[0]
+    assert.equal(hit?.calories, kcal, query)
+    const preview = searchPublicFoods(query)[0]
+    assert.equal(preview?.portions[preview.initialIndex]?.calories, kcal, query)
+    const photo = previewPhotoIngredients(query)
+    assert.equal('candidate' in photo && photo.candidate.macros.calories, kcal, query)
+  }
 })
