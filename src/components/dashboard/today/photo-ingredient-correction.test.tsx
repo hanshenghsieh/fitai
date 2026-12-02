@@ -24,6 +24,24 @@ test('a photo correction can use the person’s own weight only for one unquanti
   ] as const) assert.ok('hint' in previewPhotoIngredients(input, grams), input)
 })
 
+test('a weighed single produce correction keeps its raw or cooked reference and actual grams', () => {
+  for (const [label, measuredGrams, id, kcal] of [
+    ['四季豆 34g', undefined, 'vg073', 11], ['生四季豆 34g', undefined, 'vg073', 11],
+    ['熟四季豆 34g', undefined, 'so034', 12], ['敏豆（燙熟切段）34g', undefined, 'so034', 12],
+    ['鳳梨（去皮切塊）47g', undefined, 'fr007', 24], ['哈密瓜', 52, 'fr041', 18],
+  ] as const) {
+    const result = previewPhotoIngredients(label, measuredGrams)
+    assert.ok('candidate' in result, label)
+    assert.equal(result.candidate.id, 'wholefood-' + id, label)
+    assert.equal(result.candidate.macros.calories, kcal, label)
+    assert.equal(result.candidate.nutrition_status, 'estimated')
+  }
+  for (const label of ['四季豆約34g', '四季豆34g（目測）', '鳳梨（蜂蜜）47g', '哈密瓜（優格）52g',
+    '四季豆＋不明醬料', '四季豆1501g', '四季豆34g＋未知醬8g', '香蕉（帶皮秤重）150g']) {
+    assert.ok('hint' in previewPhotoIngredients(label, 34), label)
+  }
+})
+
 test('recalculate an unresolved photo and explicitly save the selected food with its original photo and AI history', async t => {
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/' })
   const restore: Array<() => void> = []

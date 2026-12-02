@@ -1,6 +1,8 @@
 import { readFoodQuantity } from './food-quantity'
 import { measuredRecipeForQuery } from './home-cooked/measured-recipe'
 import { kitchenPortionClarification } from './p0-common-foods/portion-from-query'
+import { photoProduceReferences } from './search-v2/photo-produce-reference'
+import { isCompositeMealLabel } from './home-cooked/parse-meal-label'
 import { searchFoodMenu } from '../food-search'
 import { NULL_MACROS, type SearchV2Candidate } from './search-v2/types'
 
@@ -10,6 +12,9 @@ type CorrectionPreview = { query: string; candidate: SearchV2Candidate } | { hin
 export function previewPhotoIngredients(input: string, measuredGrams?: number): CorrectionPreview {
   let query = input.trim()
   if (!query) return { hint: '請填食材名稱和吃下的份量。' }
+  if (/目測|大約|大概|約莫|估重|估計|估算|粗估|左右|約\s*(?=[\d半一二三四五六七八九十])/u.test(query)) {
+    return { hint: '這是預估份量。要依實秤重量換算，請填實際吃下的重量。' }
+  }
 
   if (!readFoodQuantity(query) && measuredGrams && Number.isFinite(measuredGrams) && measuredGrams > 0 &&
       !/[+＋、，,；;\n和配加]/u.test(query)) {
@@ -22,6 +27,19 @@ export function previewPhotoIngredients(input: string, measuredGrams?: number): 
   const quantity = readFoodQuantity(query)
   if (!quantity) return { hint: '請在食材後面加上吃下的份量，例如「水煮蛋 2 顆」或「半碗白飯」。' }
   if (!(quantity.value > 0) || /[-−]\s*\d/u.test(query)) return { hint: '請填大於零的食用份量。' }
+  if (!recipe && quantity.unit === 'g' && !isCompositeMealLabel(query)) {
+    const food = photoProduceReferences(query, []).selected
+    if (food) {
+      if (food.nutrition_confidence !== 'A' || food.estimated_weight_g !== quantity.value) {
+        return { hint: '請確認實際吃下的可食重量。' }
+      }
+      const serving = quantity.value + ' g'
+      return { query, candidate: {
+        ...food, name: food.name + '（' + serving + '）', serving_size: serving,
+        nutrition_status: 'estimated', nutrition_confidence: 'B',
+      } }
+    }
+  }
   const hit = searchFoodMenu(query, 8).find(result => result.searchSource === 'recipe' ||
     (result.p0FoodId && (result.p0MatchScore ?? 0) >= 95 && result.initialPortionAmount != null))
   if (!hit) return { hint: '找不到能按這個份量換算的食材。可補上生熟、烹調方式或更明確的名稱。' }
