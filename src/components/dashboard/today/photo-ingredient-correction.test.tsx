@@ -64,7 +64,7 @@ test('recalculate an unresolved photo and explicitly save the selected food with
     onClose={() => {}} onDraftChange={() => {}} onPickFile={() => {}} onSave={() => {}} onAccuracyChange={() => {}}
     onFoodCorrection={(query, candidate) => logs.push(buildFoodLogFromManualPhotoCorrection({
       mode: 'verified', label: query, candidate, category: 'unknown', photoAi: buildPhotoAiMeta(buildPhotoVisualParse(uncertain), []),
-    }, {id:'photo-qa', slot:'dinner', photo_data_url:image}))} />))
+    }, {id:'photo-qa', slot:'meal2', photo_data_url:image}))} />))
   const button = (label: string) => {
     const target = [...dom.window.document.querySelectorAll('button')].find(b => b.textContent?.trim() === label)
     assert.ok(target, label); return target
