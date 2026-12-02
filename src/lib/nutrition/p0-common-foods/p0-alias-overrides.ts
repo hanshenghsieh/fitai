@@ -83,6 +83,11 @@ const whiteRice = getWholeFoodById('st001')!
 const bowlOfWhiteRice = calculateWhiteRiceNutrition(WHITE_RICE_PORTIONS.bowl.amount)
 
 export const P0_ITEM_OVERRIDES: Record<string, P0ItemOverride> = {
+  bb_p0_0560: {
+    aliases: ['清水', '純水', '溫開水', '冷開水', '熱開水', '煮沸飲用水'],
+    referenceUrl: 'https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/',
+    referenceDescription: '無添加飲用水，能量為零',
+  },
   bb_p0_0576: {
     aliases: ['無糖可樂', '無糖可口可樂', '可口可樂Zero', 'Coke Zero', 'Coca-Cola Zero Sugar', '零度可樂'],
   },
