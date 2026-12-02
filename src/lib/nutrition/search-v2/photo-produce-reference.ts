@@ -27,7 +27,8 @@ function matchScore(name: string, { food, labels }: typeof produce[number]): num
   if (food.state?.startsWith('生') && hydratedOrCooked) return 0
   if (food.state?.startsWith('乾') && (hydratedOrCooked || !/乾|干/.test(name))) return 0
   if (Boolean(food.state?.startsWith('冷凍')) !== name.includes('冷凍')) return 0
-  if (food.name_zh.includes('去皮') && !name.includes('去皮')) return 0
+  const edibleParts = ['去皮', '去籽'].filter(part => food.name_zh.includes(part))
+  if (edibleParts.some(part => !name.includes(part))) return 0
   if (food.name_zh.includes('帶皮') && !name.includes('帶皮')) return 0
   if (name.includes('帶皮') && !food.name_zh.includes('帶皮')) return 0
   let best = 0
@@ -36,7 +37,7 @@ function matchScore(name: string, { food, labels }: typeof produce[number]): num
     if (label.length < 2 || at < 0) continue
     if (!isPlainProducePreparation(name.slice(0, at)) || !isPlainProducePreparation(name.slice(at + label.length))) continue
     // Prefer a specific edible-preparation record, e.g. peeled apple.
-    const specificity = food.name_zh.includes('去皮') && name.includes('去皮') ? 10 : 0
+    const specificity = edibleParts.length * 10
     best = Math.max(best, label.length + specificity)
   }
   return best

@@ -267,6 +267,8 @@ describe('single produce photo references', () => {
   it('keeps the edible preparation and asks for a portion when weight is unknown', () => {
     for (const [label, id, kcal] of [
       ['蘋果（去皮切片）', 'wholefood-fr018', 48],
+      ['高麗菜（切絲）', 'wholefood-vg004', 23],
+      ['熟白花椰菜（水煮／蒸）', 'wholefood-vg002', 23],
       ['紅蘿蔔（切丁）', 'wholefood-vg065', 39],
       ['熟紅蘿蔔（切段）', 'wholefood-vg013', 35],
       ['水煮菠菜', 'wholefood-vg003', 23],

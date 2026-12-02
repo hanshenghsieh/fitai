@@ -116,7 +116,7 @@ export function createPhotoV2State(
 
   let outcome = unrecognized
     ? buildPhotoUnknownOutcome(label, [])
-    : resolveOutcomeWithCompoundGuard(label, searchCtx, allCandidates)
+    : resolveOutcomeWithCompoundGuard(label, searchCtx, allCandidates, opts?.store)
 
   if (!unrecognized) outcome = photoMenuOutcome(label, opts?.store, outcome)
   if (opts?.recognition_confidence === 'low' && outcome.level === 'A' && outcome.official_record) {
@@ -165,13 +165,16 @@ export function createPhotoV2State(
  * intervenes when the normal flow itself wasn't confident.
  */
 function resolveOutcomeWithCompoundGuard(
-  label: string, ctx: SearchV2Context, candidates: SearchV2Candidate[]
+  label: string, ctx: SearchV2Context, candidates: SearchV2Candidate[], store?: string
 ): SearchV2Outcome {
   const { eligible, selected } = isCompositeMealLabel(label)
     ? { eligible: candidates, selected: undefined }
     : photoProduceReferences(label, candidates)
-  const normalOutcome = searchNutritionV2(label, ctx, eligible)
-  if (normalOutcome.level === 'A') return normalOutcome
+  // A merchant may sell a whole dish under an ingredient name (e.g. 高麗菜, 380 kcal).
+  // Without a merchant identity, use the exact food and its preparation/weight.
+  const normalOutcome = searchNutritionV2(label, ctx, selected && !store ? [selected] : eligible)
+  const portionIsUnresolved = selected && selected.nutrition_confidence !== 'A' && normalOutcome.official_record?.id === selected.id
+  if (normalOutcome.level === 'A' && !portionIsUnresolved) return normalOutcome
   // Food identity can be known even when the eaten quantity still needs review.
   if (selected) {
     return {
