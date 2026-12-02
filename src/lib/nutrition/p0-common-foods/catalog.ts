@@ -1,3 +1,4 @@
+import { kitchenFoods } from '../home-cooked/kitchen-reference-map'
 import seedRows from '../../../../data/nutrition/p0-common-foods-seed.json'
 import { P0_ITEM_OVERRIDES, applyStapleCategoryHeuristic } from './p0-alias-overrides'
 import { buildServingOptions, dedupeKey, normalizeP0Name, seedRowToCommonFood } from './normalize'
@@ -15,6 +16,7 @@ function applyItemOverrides(item: CommonFoodItem): CommonFoodItem {
   const next: CommonFoodItem = {
     ...item,
     ...ov,
+    categoryServingEstimate: ov.kcalBase != null ? false : item.categoryServingEstimate,
     aliases,
   }
 
@@ -83,8 +85,11 @@ function buildCatalog(): {
 
   applyKitchenCatalog(byId)
 
+  const historicalIds = new Set(kitchenFoods.filter(food => food.replacesSearchId != null)
+    .map(food => `bb_p0_${String(food.replacesSearchId).padStart(4, '0')}`))
+  const items = [...byId.values()].filter(item => !historicalIds.has(item.id))
   const byNormalizedLabel = new Map<string, CommonFoodItem>()
-  for (const item of byId.values()) {
+  for (const item of items) {
     for (const label of item.aliases) {
       if (label === item.name) continue
       const norm = normalizeP0Name(label)
@@ -92,12 +97,11 @@ function buildCatalog(): {
       byNormalizedLabel.set(norm, item)
     }
   }
-  for (const item of byId.values()) {
+  for (const item of items) {
     const nameNorm = normalizeP0Name(item.name)
     if (nameNorm) byNormalizedLabel.set(nameNorm, item)
   }
 
-  const items = [...byId.values()]
   return { byId, byNormalizedLabel, items }
 }
 

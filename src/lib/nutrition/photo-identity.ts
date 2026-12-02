@@ -17,11 +17,19 @@ export function photoLabelExpressesUncertainty(label: string): boolean {
   })
 }
 
+export function isUnspecifiedFishPhoto(label: string): boolean {
+  if (!label.includes('魚')) return false
+  const name = (readFoodQuantity(label)?.name ?? label).normalize('NFKC').replace(/[()\s]/gu, '')
+  return /^(?:熟|生|水煮|清蒸|燙|香煎|油煎|煎|烤|炸|綜合)?(?:白肉魚|魚肉|魚片|魚排|魚塊|生魚片)$/u.test(name)
+}
+
 export function photoIdentityNeedsReview(label: string): boolean {
   if (photoLabelExpressesUncertainty(label)) return true
+  if (isUnspecifiedFishPhoto(label)) return true
   if (!label.includes('豆腐')) return false
   const name = (readFoodQuantity(label)?.name ?? label).normalize('NFKC').replace(/[()\s]/gu, '')
-  return /^(?:豆腐(?:塊|丁|切塊|切丁)?|切[塊丁]豆腐)$/u.test(name)
+  // A browned cube can be tofu, a starchy root or another food. The cooking word does not identify it.
+  return /^(?:豆腐(?:塊|丁|切塊|切丁)?|切[塊丁]豆腐|(?:香煎|乾煎|煎|烤|炸)(?:的)?(?:豆腐[塊丁]|[塊丁]狀豆腐))$/u.test(name)
 }
 
 const subject = '(?:主體(?:身[分份])?|(?:主要?|核心)?(?:食材|原料|材料|成分|配料|主料|食物|飲品)(?:的?(?:種類|類型|身[分份]|基底))?|種類|身[分份]|品項|基底)'

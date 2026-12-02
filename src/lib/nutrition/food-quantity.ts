@@ -68,3 +68,8 @@ export function readFoodQuantity(raw: string): FoodQuantity | null {
     .replace(/^(?:大約|約)\s*|\s*(?:大約|約)$/g, '').trim()
   return { value, unit, token: match[0], name }
 }
+
+/** Explicit estimates must not be promoted to user-weighed grams. */
+export function isEstimatedFoodQuantity(label: string): boolean {
+  return /目測|大約|大概|約莫|估重|估計|估算|粗估|左右|約\s*(?=[\d半一二三四五六七八九十])/u.test(label)
+}

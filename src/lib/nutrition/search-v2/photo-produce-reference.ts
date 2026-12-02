@@ -1,4 +1,4 @@
-import { readFoodQuantity } from '../food-quantity'
+import { isEstimatedFoodQuantity, readFoodQuantity } from '../food-quantity'
 import { isPlainProducePreparation, listWholeFoods } from '../home-cooked/whole-food-registry'
 import type { WholeFoodReference } from '../home-cooked/types'
 import type { SearchV2Candidate } from './types'
@@ -35,7 +35,11 @@ function matchScore(name: string, { food, labels }: typeof produce[number]): num
   for (const label of labels) {
     const at = name.indexOf(label)
     if (label.length < 2 || at < 0) continue
-    if (!isPlainProducePreparation(name.slice(0, at)) || !isPlainProducePreparation(name.slice(at + label.length))) continue
+    // A noun suffix may describe a fresh cut (西瓜塊, 鳳梨丁). A bare “片” can also mean a dried snack.
+    let suffix = name.slice(at + label.length)
+    suffix = suffix.replace(/^(?:小塊|塊|丁)/u, '')
+    if (food.id.startsWith('fr') && /去皮|去籽|新鮮/u.test(name)) suffix = suffix.replace(/^片/u, '')
+    if (!isPlainProducePreparation(name.slice(0, at)) || !isPlainProducePreparation(suffix)) continue
     // Prefer a specific edible-preparation record, e.g. peeled apple.
     const specificity = edibleParts.length * 10
     best = Math.max(best, label.length + specificity)
@@ -56,11 +60,12 @@ export function photoProduceReferences(label: string, candidates: SearchV2Candid
     }
   }
   const id = best && 'wholefood-' + best.id
-  const match = id && candidates.find(candidate => candidate.id === id)
-  const selected = match || (best && wholeFoodSearchCandidates(best.name_zh + (quantity?.token ?? '')).find(item => item.id === id))
+  const approximate = isEstimatedFoodQuantity(label)
+  const match = !approximate && id && candidates.find(candidate => candidate.id === id)
+  const selected = match || (best && wholeFoodSearchCandidates(best.name_zh + (approximate ? '' : quantity?.token ?? '')).find(item => item.id === id))
   // Other sources can still return an exact prepared dish. A fuzzy whole produce
   // record must not supply the whole dish when its dressing or method was unmatched.
-  const eligible = candidates.filter(item => !produceIds.has(item.id) || item.id === selected?.id)
+  const eligible = candidates.filter(item => !produceIds.has(item.id) || item === selected)
   if (selected && !eligible.includes(selected)) eligible.push(selected)
   return { eligible, selected }
 }

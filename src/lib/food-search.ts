@@ -25,6 +25,7 @@ export interface FoodSearchHit {
   sourceType?: FoodSourceType
   p0FoodId?: string
   p0MatchScore?: number
+  categoryServingEstimate?: boolean
   dishTemplateId?: string
   dishVariantId?: string
   dishBrandItemId?: string
@@ -136,7 +137,8 @@ export function foodSearchHitForP0(
     p0FoodId: item.id,
     p0MatchScore: score,
     searchSource: 'p0',
-    sourceLabel: item.sourceType === 'official' ? '官方資料' : '資料庫估算',
+    categoryServingEstimate: item.categoryServingEstimate,
+    sourceLabel: item.referenceDescription ?? (item.categoryServingEstimate ? '同類餐點每份粗估' : item.sourceType === 'official' ? '官方資料' : '資料庫估算'),
     initialPortionAmount: portion?.amount,
     initialPortionUnit: portion?.unit,
     portionLabel: portion?.label,

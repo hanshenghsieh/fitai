@@ -46,6 +46,8 @@ export function seedRowToCommonFood(row: P0SeedRow): CommonFoodItem {
   if (!aliases.includes(row.name)) aliases.unshift(row.name)
   return {
     id: row.food_id,
+    categoryServingEstimate: row.foodType === 'meal' && row.baseUnit === 'serving' &&
+      row.reviewStatus === 'v0.1_seed_estimate_needs_verification' && row.estimateMethod?.endsWith('_serving_estimate') === true,
     name: row.name,
     category: row.primary_category.replace(/^\d+_/, '').replace(/_/g, ' / '),
     foodType: row.foodType,

@@ -130,3 +130,44 @@ test('an unidentified photo offers correction or a photo-only log with nutrition
     dom.window.close()
   }
 })
+
+test('the steamed egg photo lets the person choose a recipe and then an actual portion', async t => {
+  const dom = mountDocument(t)
+  const snapshot = buildPhotoMatchSnapshot(createPhotoV2State('蒸蛋', { recognition_confidence: 'high' }))
+  const saves: Array<ReturnType<typeof buildPhotoLogCommitFromAccuracy>['payload']> = []
+  const root = createRoot(dom.window.document.getElementById('root')!)
+  const body = dom.window.document.body
+  const file = new File([], 'steamed-egg.jpg', { type: 'image/jpeg' })
+  const noop = () => {}
+  const find = (name: string) => [...body.querySelectorAll('button')].find(el => el.textContent === name)
+  function Screen() {
+    const [state, setState] = useState(() => photoAccuracyStateFromV2(snapshot))
+    return <PhotoLogSheet open targetDate="2026-12-02" accuracyEnabled
+      draft={{ file, source: 'library', previewUrl: '', name: '蒸蛋', calories: null, protein_g: null, loading: false, accuracy: state }}
+      onClose={noop} onPickFile={noop} onDraftChange={noop}
+      onAccuracyChange={patch => setState(previous => updatePhotoAccuracyState(previous, patch))}
+      onSave={() => saves.push(buildPhotoLogCommitFromAccuracy(state, { id: 'steamed-egg' }).payload)} />
+  }
+  try {
+    await act(async () => root.render(<Screen />))
+    for (const name of ['電鍋蒸蛋（蛋水等重）','市售蒸蛋','蒸蛋（樣品平均）']) {
+      assert.equal(find(name)?.getAttribute('aria-pressed'), 'false', name)
+    }
+    assert.ok(!find('這樣記錄可以'))
+    assert.ok(find('加入今日紀錄')?.disabled)
+    await act(async () => find('市售蒸蛋')!.click())
+    assert.equal(find('市售蒸蛋')?.getAttribute('aria-pressed'), 'true')
+    await act(async () => find('這樣記錄可以')!.click())
+    assert.ok(find('加入今日紀錄')?.disabled)
+    const portion = [...body.querySelectorAll('label')].find(el => el.textContent === '估約 50 g')?.querySelector('input')
+    assert.ok(portion)
+    await act(async () => portion.click())
+    assert.match(body.textContent ?? '', /16kcal/)
+    await act(async () => find('加入今日紀錄')!.click())
+    assert.equal(saves[0]?.calories, 16)
+    assert.equal(saves[0]?.nutrition_status, 'estimated')
+  } finally {
+    await act(async () => root.unmount())
+    dom.window.close()
+  }
+})

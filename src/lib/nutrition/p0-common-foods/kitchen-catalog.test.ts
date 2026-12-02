@@ -70,3 +70,74 @@ it('retains grams while the person chooses a tofu type', () => {
   assert.equal(searchFoodMenu('板豆腐 122克')[0]?.calories, 117)
   assert.equal(searchFoodMenu('嫩豆腐 122克')[0]?.calories, 65)
 })
+
+it('uses food-specific TFDA nutrients rather than category serving estimates for weighed prepared foods', () => {
+  for (const [query, kcal, sample] of [
+    ['菠蘿麵包80克', 302, 'Q1000801'], ['肉鬆麵包100g', 429, 'Q1000501'],
+    ['冷凍燕餃100g', 321, 'R6600701'], ['雞蛋豆腐122g', 96, 'R4701301'],
+    ['小籠包120g', 290, 'R2301101'], ['蚵仔煎100g', 192, 'R3000301'],
+    ['去湯擔仔麵200g', 248, 'R2100401'], ['肉羹塊75g', 185, 'R5900101'],
+  ] as const) {
+    const hit = searchFoodMenu(query)[0]!
+    const pub = searchPublicFoods(query)[0]!
+    assert.equal(hit.calories, kcal, query)
+    assert.equal(wholeFoodSearchCandidates(query)[0]?.macros.calories, kcal, query)
+    assert.match(hit.sourceLabel!, new RegExp(sample))
+    assert.equal(pub.portions[pub.initialIndex].calories, kcal)
+    assert.equal(pub.sourceUrl, 'https://data.gov.tw/dataset/8543')
+    assert.match(pub.detail, new RegExp(sample))
+  }
+  assert.equal(searchFoodMenu('三杯雞1份')[0]?.categoryServingEstimate, true)
+  assert.match(searchPublicFoods('三杯雞1份')[0]?.detail ?? '', /同類餐點每份粗估/)
+  assert.deepEqual(searchFoodMenu('三杯雞1份＋油3g'), [])
+  assert.deepEqual(searchFoodMenu('擔仔麵湯200g'), [])
+})
+
+describe('TFDA edible eggs and seafood from the public ingredient catalogue', () => {
+  // TFDA dataset 8543, per-100-g heat, crude protein, total carbohydrate, crude fat, sodium.
+  const samples = [
+    ['茶葉蛋', 'K01121', 145, 13.7, 2.2, 9.1, 444],
+    ['滷蛋', 'K01201', 184, 16.4, 4.6, 11.1, 1156],
+    ['鴨蛋', 'K0200101', 187, 13.1, 0.2, 14.4, 149],
+    ['皮蛋', 'K0213101', 164, 12.8, 2.7, 11.4, 590],
+    ['鹹蛋', 'K0214102', 183, 13.7, 0.8, 13.8, 2068],
+    ['蒸蛋', 'K01503', 64, 5.3, 2.2, 4.6, 151],
+    ['電鍋蒸蛋（蛋水等重）', 'K0150303', 80, 5.8, 1.3, 6.0, 62],
+    ['市售蒸蛋', 'K0150301', 32, 3.6, 3.4, 1.8, 327],
+    ['土魠魚', 'J0414301', 193, 18.7, 0, 12.5, 52],
+    ['虱目魚', 'J04010', 179, 21.8, 0.2, 9.5, 41],
+    ['虱目魚肚', 'J0401201', 342, 17.4, 0, 29.6, 47],
+    ['旗魚', 'J0414901', 111, 26, 0.8, 0, 36],
+    ['鱸魚', 'J04044', 98, 19.9, 0.9, 1.5, 62],
+    ['章魚', 'J3500201', 61, 13, 0.9, 0.6, 230],
+  ] as const
+  it('matches the analyzed sample and nutrients across lookup, public preview, and measured ingredient logging', () => {
+    for (const [name, sample, kcal, protein, carbs, fat, sodium] of samples) {
+      const query = name + '100g'
+      const hit = searchFoodMenu(query)[0]
+      const preview = searchPublicFoods(query)[0]
+      const portion = preview?.portions[preview.initialIndex]
+      const record = wholeFoodSearchCandidates(query)[0]
+      assert.deepEqual([hit?.calories, hit?.protein_g, hit?.carbs_g, hit?.fat_g], [kcal, protein, carbs, fat], name)
+      assert.deepEqual([portion?.calories, portion?.protein_g, portion?.carbs_g, portion?.fat_g], [kcal, protein, carbs, fat], name)
+      assert.ok(record?.nutrition_source?.includes('TFDA ' + sample + ' '), name)
+      assert.deepEqual([record.macros.calories, record.macros.protein, record.macros.carbs, record.macros.fat, record.macros.sodium], [kcal, protein, carbs, fat, sodium], name)
+    }
+  })
+
+  it('uses the measured weight of each egg and preserves fish cut, raw/cooked state, and recipe distinctions', () => {
+    for (const [query, kcal] of [
+      ['茶葉蛋2顆', 149], ['滷蛋2顆', 159], ['皮蛋1顆', 102], ['鹹蛋1顆', 108], ['鴨蛋1顆', 125],
+      ['生虱目魚肚45g', 154], ['生鱸魚125g', 123], ['生章魚70g', 43], ['蛋水等重蒸蛋150g', 120],
+    ] as const) {
+      const preview = searchPublicFoods(query)[0]!
+      assert.equal(preview.portions[preview.initialIndex]?.calories, kcal, query)
+      assert.equal(wholeFoodSearchCandidates(query)[0]?.macros.calories, kcal, query)
+    }
+    for (const [query, rejected] of [
+      ['香煎土魠魚100g', 'sf-tfda-mackerel'], ['熟虱目魚肉100g', 'sf-tfda-milkfish'],
+      ['蛤蜊蒸蛋100g', 'me-tfda-steamed'], ['生鹹鴨蛋100g', 'me069'], ['鹹蛋黃100g', 'me069'],
+    ]) assert.ok(!wholeFoodSearchCandidates(query!).some(hit => hit.id === 'wholefood-' + rejected), query)
+    assert.equal(searchFoodMenu('皮蛋50g＋油3g')[0]?.calories, 109)
+  })
+})

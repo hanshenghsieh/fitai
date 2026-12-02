@@ -8,8 +8,13 @@ export interface KitchenFood {
   ref: string
   /** Retain existing P0 identifiers so saved meals can still be opened for editing. */
   p0?: number
+  prepared?: boolean
+  /** Historical per-serving IDs remain available to reopen old records. */
+  replacesSearchId?: number
   aliases?: string[]
   exactSearchOnly?: boolean
+  /** Offer an exact food reference on a photo; raw fish and eggs require a stated raw state. */
+  photoPreparation?: 'prepared' | 'raw'
   friedVegetable?: boolean
 }
 
@@ -42,9 +47,43 @@ export const kitchenFoods: KitchenFood[] = [
   { ref: 'me-short-ribs-tw-raw', aliases: ['生去骨牛小排', '生無骨牛小排', '生去骨牛小排燒烤片', '生無骨牛小排燒烤片'] },
   { ref: 'me078', aliases: ['生豬五花', '生五花肉', '生豬五花肉', '生去皮五花肉', '生去皮豬五花肉'] },
   { ref: 'me-pork-belly-skin', aliases: ['生帶皮豬五花肉', '生帶皮五花肉'] },
+  { ref: 'tfda-r0400101', prepared: true, replacesSearchId: 300, aliases: ['豬肉粽'] },
+  { ref: 'tfda-q1000801', prepared: true, replacesSearchId: 387, aliases: ['菠蘿麵包'] },
+  { ref: 'tfda-q1000401', prepared: true, replacesSearchId: 389 },
+  { ref: 'tfda-r2301101', prepared: true, replacesSearchId: 526, aliases: ['豬肉小籠包'] },
+  { ref: 'tfda-q1000501', prepared: true, replacesSearchId: 388 },
+  { ref: 'tfda-r3000301', prepared: true, replacesSearchId: 217, aliases: ['蚵仔煎', '無醬蚵仔煎'] },
+  { ref: 'tfda-r0600101', prepared: true, replacesSearchId: 69 },
+  { ref: 'tfda-r0500401', prepared: true, replacesSearchId: 297 },
+  { ref: 'tfda-q0700101', prepared: true, replacesSearchId: 385 },
+  { ref: 'tfda-r2700101', prepared: true, replacesSearchId: 379 },
+  { ref: 'tfda-q0800201', prepared: true, replacesSearchId: 642 },
+  { ref: 'tfda-q0700501', prepared: true, replacesSearchId: 638 },
+  { ref: 'tfda-r4701301', prepared: true, replacesSearchId: 254 },
+  { ref: 'tfda-r4700201', prepared: true, replacesSearchId: 261, aliases: ['豆乾絲'] },
+  { ref: 'tfda-r4700801', prepared: true, replacesSearchId: 256 },
+  { ref: 'tfda-r2800101', prepared: true, aliases: ['韭菜盒'] },
+  { ref: 'tfda-r6600701', prepared: true },
+  { ref: 'tfda-r6600301', prepared: true },
+  { ref: 'tfda-r5900101', prepared: true, aliases: ['肉羹塊', '肉羹塊不含湯'] },
+  { ref: 'tfda-r2100401', prepared: true, aliases: ['去湯擔仔麵', '擔仔乾麵含肉燥'] },
   { ref: 'egg-scrambled-usda', exactSearchOnly: true, aliases: ['參考炒蛋'] },
   { ref: 'me012', aliases: ['全蛋液', '生全蛋液', '生蛋', '生蛋液', '生全蛋', '生雞蛋', '生雞蛋液'] },
   { ref: 'me013', p0: 240, aliases: ['生蛋白', '生雞蛋白'] },
+  { ref: 'me-tfda-tea', p0: 232, exactSearchOnly: true, photoPreparation: 'prepared', aliases: ['茶葉蛋', '茶蛋'] },
+  { ref: 'me-tfda-braised', p0: 239, exactSearchOnly: true, photoPreparation: 'prepared', aliases: ['滷蛋', '滷雞蛋'] },
+  { ref: 'me065', p0: 244, exactSearchOnly: true, photoPreparation: 'raw', aliases: ['鴨蛋', '生鴨蛋'] },
+  { ref: 'me068', p0: 242, exactSearchOnly: true, photoPreparation: 'prepared', aliases: ['皮蛋', '鴨皮蛋'] },
+  { ref: 'me069', p0: 243, exactSearchOnly: true, photoPreparation: 'prepared', aliases: ['鹹蛋', '鹹鴨蛋', '熟鹹蛋'] },
+  { ref: 'me-tfda-steamed', p0: 236, aliases: ['蒸蛋', '雞蛋羹'], exactSearchOnly: true, photoPreparation: 'prepared' },
+  { ref: 'me-tfda-steamed-rice-cooker', aliases: ['蛋水等重蒸蛋', '蛋水1比1蒸蛋', '蛋水一比一蒸蛋', '蛋水等重電鍋蒸蛋'], exactSearchOnly: true, photoPreparation: 'prepared' },
+  { ref: 'me-tfda-steamed-retail', aliases: ['蒸蛋（市售）'], exactSearchOnly: true, photoPreparation: 'prepared' },
+  { ref: 'sf-tfda-mackerel', p0: 181, aliases: ['土魠魚', '生土魠魚', '去皮土魠魚', '康氏馬加鰆切片（去皮）'], exactSearchOnly: true, photoPreparation: 'raw' },
+  { ref: 'sf-tfda-milkfish', p0: 177, aliases: ['虱目魚', '生虱目魚', '去皮虱目魚'], exactSearchOnly: true, photoPreparation: 'raw' },
+  { ref: 'sf-tfda-milkfish-belly', p0: 178, aliases: ['虱目魚肚', '虱目魚腹肉', '生虱目魚肚'], exactSearchOnly: true, photoPreparation: 'raw' },
+  { ref: 'sf-tfda-sailfish', p0: 184, aliases: ['旗魚', '生旗魚', '旗魚切片', '白肉旗魚切片'], exactSearchOnly: true, photoPreparation: 'raw' },
+  { ref: 'sf-tfda-seabass', p0: 175, aliases: ['鱸魚', '生鱸魚', '七星鱸', '日本花鱸'], exactSearchOnly: true, photoPreparation: 'raw' },
+  { ref: 'sf-tfda-octopus', p0: 215, aliases: ['章魚', '生章魚', '生小章魚'], exactSearchOnly: true, photoPreparation: 'raw' },
   { ref: 'sf011', aliases: ['生鮭魚片', '生三文魚'] },
   { ref: 'sf001', aliases: ['清蒸鮭魚', '蒸鮭魚', '烤鮭魚肉', '烤三文魚'] },
   { ref: 'sf024', aliases: ['生台灣鯛魚片', '生臺灣鯛魚片', '生台灣鯛', '生吳郭魚片'] },

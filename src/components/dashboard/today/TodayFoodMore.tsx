@@ -137,7 +137,7 @@ export default function TodayFoodMore({
   const hasSearch = trimmed.length > 0
   const noSearchHits = hasSearch && searchResults.length === 0
   const firstHit = searchResults[0]
-  const exactPortionHit = firstHit?.searchSource === 'p0' && (firstHit.p0MatchScore ?? 0) >= 95
+  const exactPortionHit = firstHit?.categoryServingEstimate ? null : firstHit?.searchSource === 'p0' && (firstHit.p0MatchScore ?? 0) >= 95
     ? firstHit : firstHit?.portionLabel ? firstHit : null
   const portionClarification = useMemo(() => noSearchHits
     ? measuredRecipeForQuery(trimmed)?.clarification ?? kitchenPortionClarification(trimmed)
@@ -327,7 +327,7 @@ export default function TodayFoodMore({
                   <p className="text-[14px] mt-1" style={{ color: DS.textSecondary }}>
                     {item.portionLabel ? `${item.portionLabel} · ` : ''}
                     {item.store ? `${item.store} · ` : ''}
-                    {item.calories} kcal · 蛋白質 {item.protein_g}g
+                    {item.categoryServingEstimate ? '約 ' : ''}{item.calories} kcal · 蛋白質 {item.protein_g}g
                     {item.sourceLabel ? ` · ${item.sourceLabel}` : ''}
                   </p>
                 </button>

@@ -27,6 +27,7 @@ const MAX_PLAUSIBLE_GRAMS = 1000
 const MAX_PLAUSIBLE_PIECES = 20
 /** Reference scale shown when no quantity is known and the food has no vetted piece weight. */
 const REFERENCE_GRAMS = 100
+const TFDA_DATASET_URL = 'https://data.gov.tw/dataset/8543'
 
 export interface ParsedFoodQuantity {
   grams: number
@@ -147,6 +148,7 @@ export function wholeFoodSearchCandidates(query: string): SearchV2Candidate[] {
       nutrition_status: 'official',
       nutrition_confidence: nutritionConfidence,
       nutrition_source: food.source ?? '食材資料庫',
+      nutrition_source_url: food.source?.endsWith(TFDA_DATASET_URL) ? TFDA_DATASET_URL : undefined,
       source_tier: 'official',
       match_score: matchScore,
       explanation: `一般食材資料庫比對：${food.name_zh}，${portionNote}${food.note ? `（${food.note}）` : ''}`,

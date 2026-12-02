@@ -10,6 +10,7 @@ const REGISTRY = new Map<string, WholeFoodReference>(
 
 // Use the same preparation-qualified names in photo correction and typed food lookup.
 const kitchenByLabel = new Map<string, WholeFoodReference>()
+const exactOnlyReferences = new Set(kitchenFoods.filter(food => food.exactSearchOnly).map(food => food.ref))
 for (const food of kitchenFoods) {
   const ref = REGISTRY.get(food.ref)
   if (!ref || food.friedVegetable) continue
@@ -88,7 +89,10 @@ export function resolveWholeFoodLabel(rawLabel: string): {
   }
   const statePrefix = exact.match(/^(泡發|冷凍)(.+)$/u)
   if (statePrefix) {
-    const reference = [...REGISTRY.values()].find(food => exactLabel(food.name_zh) === statePrefix[2] + '(' + statePrefix[1] + ')')
+    const reference = [...REGISTRY.values()].find(food => {
+      const name = exactLabel(food.name_zh)
+      return name === exact || name === statePrefix[2] + '(' + statePrefix[1] + ')'
+    })
     return { food: reference ?? null, confidence: reference ? 'high' : 'unmatched' }
   }
   const form = packagedFoodForm(exact)
@@ -122,7 +126,9 @@ export function resolveWholeFoodLabel(rawLabel: string): {
     }
   }
 
-  for (const food of eligible) {
+  // A verified preparation must not leak into a different ingredient or cooking state.
+  const fuzzyEligible = eligible.filter(food => !exactOnlyReferences.has(food.id))
+  for (const food of fuzzyEligible) {
     if (normLabel(food.name_zh) === norm) {
       return { food, confidence: 'high' }
     }
@@ -136,7 +142,7 @@ export function resolveWholeFoodLabel(rawLabel: string): {
   if (form) return { food: null, confidence: 'unmatched' }
   let best: WholeFoodReference | null = null
   let bestLen = 0
-  for (const food of eligible) {
+  for (const food of fuzzyEligible) {
     const candidates = [food.name_zh, ...food.aliases]
     for (const c of candidates) {
       const n = normLabel(c)
