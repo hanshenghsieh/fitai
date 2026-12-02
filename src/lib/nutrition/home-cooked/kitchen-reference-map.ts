@@ -1,3 +1,5 @@
+import { tfdaRawProduce } from './tfda-raw-produce'
+
 // Liquid cooking oil: USDA common measures, 4.5 g per teaspoon and 13.5 g per tablespoon.
 export const LIQUID_OIL_GRAMS_PER_ML = 0.9
 export function liquidKitchenOil(id?: string) {
@@ -22,6 +24,10 @@ export interface KitchenFood {
   photoPreparation?: 'prepared' | 'raw'
   friedVegetable?: boolean
 }
+
+// These three legacy vegetable rows used the same unsourced 25-kcal estimate.
+// Retain their existing IDs while replacing the exact sample and edible-weight basis.
+const produceSeedIds: Record<string, number> = { E1500101: 440, E3900101: 404, E6800101: 416 }
 
 /** Selected references are per 100 g of the edible ingredient in the stated condition. */
 export const kitchenFoods: KitchenFood[] = [
@@ -126,11 +132,16 @@ export const kitchenFoods: KitchenFood[] = [
   { ref: 'vg071', aliases: ['熟玉米筍', '燙玉米筍'] }, { ref: 'vg115', p0: 419 },
   { ref: 'vg078', p0: 400 }, { ref: 'vg003', aliases: ['燙菠菜'] }, { ref: 'vg015', p0: 408 },
   { ref: 'vg043', p0: 410 }, { ref: 'vg063', p0: 412 }, { ref: 'vg012', p0: 413 },
+  { ref: 'vg021', exactSearchOnly: true, aliases: ['熟茄子'] },
   { ref: 'vg062', p0: 417 }, { ref: 'vg045', p0: 430 }, { ref: 'vg089', p0: 431 },
   { ref: 'vg092', p0: 432 }, { ref: 'vg091', p0: 433 }, { ref: 'vg093', p0: 434 }, { ref: 'vg094', p0: 435 },
   { ref: 'oi003', p0: 616, aliases: ['食用油', '植物油', '油'] }, { ref: 'oi001', p0: 617 },
   { ref: 'oi005', p0: 618 }, { ref: 'oi003', p0: 619 }, { ref: 'oi004', p0: 620, aliases: ['麻油'] },
   { ref: 'oi002' }, { ref: 'oi006' }, { ref: 'oi007' },
+  ...tfdaRawProduce.map(food => ({
+    ref: food.id, p0: produceSeedIds[food.food_id], exactSearchOnly: true,
+    photoPreparation: 'raw' as const, includeReferenceAliases: true,
+  })),
 ]
 
 export function kitchenAliases(food: KitchenFood, name: string, reference: { name_zh: string; state?: string; aliases?: string[] }): string[] {

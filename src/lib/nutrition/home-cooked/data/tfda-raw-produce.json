@@ -1,0 +1,3339 @@
+{
+  "source": "https://data.gov.tw/dataset/8543",
+  "download": "https://data.fda.gov.tw/data/opendata/export/20/csv",
+  "sha256": "9aeb0cdbefad3f82be9b4089f044c8d0bc087a6b7453ba96832d126ff6ea3aa1",
+  "rows": [
+    {
+      "id": "D0100101",
+      "name": "山竹",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 0.6,
+        "sodium": 3,
+        "kcal": 69,
+        "fiber": 1.6,
+        "carbs": 18.1
+      }
+    },
+    {
+      "id": "D0200201",
+      "name": "青木瓜",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.6,
+        "sodium": 5,
+        "kcal": 29,
+        "fiber": 2.4,
+        "carbs": 7.2
+      }
+    },
+    {
+      "id": "D0300101",
+      "name": "安石榴",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "kcal": 67,
+        "fiber": 4.6,
+        "carbs": 16.8,
+        "fat": 0.1,
+        "protein": 1.7,
+        "sodium": 8
+      }
+    },
+    {
+      "id": "D0500101",
+      "name": "金黃奇異果",
+      "group": "水果類",
+      "description": "樣品狀態:黃肉種; 前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "kcal": 59,
+        "fiber": 1.4,
+        "carbs": 15,
+        "fat": 0.3,
+        "protein": 0.8,
+        "sodium": 2
+      }
+    },
+    {
+      "id": "D0500201",
+      "name": "奇異果",
+      "group": "水果類",
+      "description": "樣品狀態:綠肉種; 前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 1.1,
+        "sodium": 3,
+        "kcal": 56,
+        "fiber": 2.7,
+        "carbs": 14
+      }
+    },
+    {
+      "id": "D0600101",
+      "name": "紅毛丹",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.7,
+        "protein": 1,
+        "sodium": 8,
+        "kcal": 73,
+        "fiber": 1.5,
+        "carbs": 17.9
+      }
+    },
+    {
+      "id": "D0800701",
+      "name": "南華蕉",
+      "group": "水果類",
+      "description": "前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 1.1,
+        "sodium": 0,
+        "kcal": 124,
+        "fiber": 2.9,
+        "carbs": 33.2
+      }
+    },
+    {
+      "id": "D1000101",
+      "name": "榴槤",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 1.9,
+        "protein": 2.7,
+        "sodium": 2,
+        "kcal": 132,
+        "fiber": 3.2,
+        "carbs": 29.7
+      }
+    },
+    {
+      "id": "D1100201",
+      "name": "甘蔗鳳梨",
+      "group": "水果類",
+      "description": "樣品狀態:雜交種; 前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.7,
+        "sodium": 0,
+        "kcal": 57,
+        "fiber": 1.4,
+        "carbs": 15.1
+      }
+    },
+    {
+      "id": "D1100202",
+      "name": "甜蜜蜜鳳梨",
+      "group": "水果類",
+      "description": "樣品狀態:雜交種; 前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 1,
+        "sodium": 0,
+        "kcal": 42,
+        "fiber": 0.9,
+        "carbs": 10.6
+      }
+    },
+    {
+      "id": "D1100203",
+      "name": "金鑽鳳梨",
+      "group": "水果類",
+      "description": "樣品狀態:雜交種; 前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.5,
+        "sodium": 1,
+        "kcal": 50,
+        "fiber": 1.1,
+        "carbs": 13.2
+      }
+    },
+    {
+      "id": "D1100204",
+      "name": "牛奶鳳梨",
+      "group": "水果類",
+      "description": "樣品狀態:雜交種; 前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "kcal": 60,
+        "fiber": 0.7,
+        "carbs": 15.4,
+        "fat": 0.3,
+        "protein": 0.8,
+        "sodium": 0
+      }
+    },
+    {
+      "id": "D1200101",
+      "name": "釋迦",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 2.2,
+        "sodium": 7,
+        "kcal": 104,
+        "fiber": 2.7,
+        "carbs": 26.6
+      }
+    },
+    {
+      "id": "D1200201",
+      "name": "鳳梨釋迦",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 1.5,
+        "sodium": 2,
+        "kcal": 102,
+        "fiber": 1.7,
+        "carbs": 26
+      }
+    },
+    {
+      "id": "D1400101",
+      "name": "草莓",
+      "group": "水果類",
+      "description": "前處理描述:去蒂,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1,
+        "sodium": 7,
+        "kcal": 39,
+        "fiber": 1.8,
+        "carbs": 9.3
+      }
+    },
+    {
+      "id": "D1500101",
+      "name": "土芭樂",
+      "group": "水果類",
+      "description": "前處理描述:去蒂及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.7,
+        "sodium": 5,
+        "kcal": 39,
+        "fiber": 5,
+        "carbs": 10
+      }
+    },
+    {
+      "id": "D1500202",
+      "name": "世紀芭樂",
+      "group": "水果類",
+      "description": "樣品狀態:橢圓形; 前處理描述:去蒂及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.7,
+        "sodium": 0,
+        "kcal": 40,
+        "fiber": 3.4,
+        "carbs": 10.3
+      }
+    },
+    {
+      "id": "D1700301",
+      "name": "美國綠葡萄",
+      "group": "水果類",
+      "description": "樣品狀態:有籽種,綠皮; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.5,
+        "sodium": 7,
+        "kcal": 64,
+        "fiber": 0.4,
+        "carbs": 16.8
+      }
+    },
+    {
+      "id": "D1700302",
+      "name": "意大利葡萄",
+      "group": "水果類",
+      "description": "樣品狀態:有籽種,綠皮; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.5,
+        "sodium": 0,
+        "kcal": 52,
+        "fiber": 0.4,
+        "carbs": 13.7
+      }
+    },
+    {
+      "id": "D1900203",
+      "name": "黑美人西瓜",
+      "group": "水果類",
+      "description": "樣品狀態:紅肉小瓜; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.9,
+        "sodium": 2,
+        "kcal": 36,
+        "fiber": 0.3,
+        "carbs": 9.1
+      }
+    },
+    {
+      "id": "D1900301",
+      "name": "無籽西瓜",
+      "group": "水果類",
+      "description": "前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0,
+        "protein": 0.9,
+        "sodium": 1,
+        "kcal": 33,
+        "fiber": 0.6,
+        "carbs": 8.2
+      }
+    },
+    {
+      "id": "D1900401",
+      "name": "小玉西瓜",
+      "group": "水果類",
+      "description": "樣品狀態:黃肉小瓜; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.8,
+        "sodium": 2,
+        "kcal": 34,
+        "fiber": 0.3,
+        "carbs": 8.7
+      }
+    },
+    {
+      "id": "D2100101",
+      "name": "土芒果",
+      "group": "水果類",
+      "description": "樣品狀態:本地種; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 0.6,
+        "sodium": 2,
+        "kcal": 54,
+        "fiber": 1,
+        "carbs": 13.8
+      }
+    },
+    {
+      "id": "D2100201",
+      "name": "肯特芒果",
+      "group": "水果類",
+      "description": "樣品狀態:西洋種; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.5,
+        "sodium": 17,
+        "kcal": 49,
+        "fiber": 1.2,
+        "carbs": 12.7
+      }
+    },
+    {
+      "id": "D2100202",
+      "name": "海頓芒果",
+      "group": "水果類",
+      "description": "樣品狀態:西洋種; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.4,
+        "sodium": 4,
+        "kcal": 60,
+        "fiber": 1.7,
+        "carbs": 15.7
+      }
+    },
+    {
+      "id": "D2100203",
+      "name": "凱特芒果",
+      "group": "水果類",
+      "description": "樣品狀態:西洋種; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1.1,
+        "sodium": 1,
+        "kcal": 50,
+        "fiber": 1,
+        "carbs": 12.5
+      }
+    },
+    {
+      "id": "D2100204",
+      "name": "愛文芒果",
+      "group": "水果類",
+      "description": "樣品狀態:西洋種; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.4,
+        "sodium": 1,
+        "kcal": 42,
+        "fiber": 0.9,
+        "carbs": 11
+      }
+    },
+    {
+      "id": "D2100205",
+      "name": "聖心芒果",
+      "group": "水果類",
+      "description": "樣品狀態:西洋種; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.5,
+        "sodium": 0,
+        "kcal": 50,
+        "fiber": 1.3,
+        "carbs": 12.9
+      }
+    },
+    {
+      "id": "D2100301",
+      "name": "黑香芒果",
+      "group": "水果類",
+      "description": "樣品狀態:南洋種; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 0.8,
+        "sodium": 0,
+        "kcal": 66,
+        "fiber": 1.3,
+        "carbs": 16.9
+      }
+    },
+    {
+      "id": "D2100401",
+      "name": "四季芒果",
+      "group": "水果類",
+      "description": "樣品狀態:新興種; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.6,
+        "sodium": 0,
+        "kcal": 60,
+        "fiber": 1.8,
+        "carbs": 15.6
+      }
+    },
+    {
+      "id": "D2100402",
+      "name": "玉文芒果",
+      "group": "水果類",
+      "description": "樣品狀態:新興種; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 0.5,
+        "sodium": 0,
+        "kcal": 62,
+        "fiber": 0.7,
+        "carbs": 16.1
+      }
+    },
+    {
+      "id": "D2100403",
+      "name": "金煌芒果",
+      "group": "水果類",
+      "description": "樣品狀態:新興種; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "kcal": 52,
+        "fiber": 1.4,
+        "carbs": 13,
+        "fat": 0.2,
+        "protein": 0.8,
+        "sodium": 8
+      }
+    },
+    {
+      "id": "D2100404",
+      "name": "金蜜芒果",
+      "group": "水果類",
+      "description": "樣品狀態:新興種; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 0.6,
+        "sodium": 1,
+        "kcal": 64,
+        "fiber": 1.1,
+        "carbs": 16.3
+      }
+    },
+    {
+      "id": "D2100405",
+      "name": "金興芒果",
+      "group": "水果類",
+      "description": "樣品狀態:新興種; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.6,
+        "sodium": 0,
+        "kcal": 41,
+        "fiber": 0.6,
+        "carbs": 10.6
+      }
+    },
+    {
+      "id": "D2100406",
+      "name": "香水芒果",
+      "group": "水果類",
+      "description": "樣品狀態:新興種; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fiber": 1.4,
+        "carbs": 17.1,
+        "fat": 0.2,
+        "protein": 0.6,
+        "sodium": 0,
+        "kcal": 65
+      }
+    },
+    {
+      "id": "D2100407",
+      "name": "蓮花芒果",
+      "group": "水果類",
+      "description": "樣品狀態:新興種; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.4,
+        "sodium": 0,
+        "kcal": 47,
+        "fiber": 0.8,
+        "carbs": 12.2
+      }
+    },
+    {
+      "id": "D2200101",
+      "name": "玉荷苞荔枝",
+      "group": "水果類",
+      "description": "前處理描述:去殼及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1.2,
+        "sodium": 0,
+        "kcal": 68,
+        "fiber": 0.8,
+        "carbs": 17.3
+      }
+    },
+    {
+      "id": "D2200102",
+      "name": "黑葉仔荔枝",
+      "group": "水果類",
+      "description": "前處理描述:去殼及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.9,
+        "sodium": 2,
+        "kcal": 62,
+        "fiber": 0.9,
+        "carbs": 15.8
+      }
+    },
+    {
+      "id": "D2300101",
+      "name": "龍眼",
+      "group": "水果類",
+      "description": "前處理描述:去殼及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 1.1,
+        "sodium": 3,
+        "kcal": 72,
+        "fiber": 1.8,
+        "carbs": 18
+      }
+    },
+    {
+      "id": "D2400101",
+      "name": "加州青李",
+      "group": "水果類",
+      "description": "樣品狀態:青皮黃肉; 前處理描述:去籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.6,
+        "sodium": 0,
+        "kcal": 47,
+        "fiber": 1.8,
+        "carbs": 12
+      }
+    },
+    {
+      "id": "D2400102",
+      "name": "翡翠李",
+      "group": "水果類",
+      "description": "樣品狀態:青皮黃肉; 前處理描述:去籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.5,
+        "protein": 0.7,
+        "sodium": 0,
+        "kcal": 48,
+        "fiber": 1.3,
+        "carbs": 11.4
+      }
+    },
+    {
+      "id": "D2400304",
+      "name": "香水李",
+      "group": "水果類",
+      "description": "樣品狀態:紅皮黃肉; 前處理描述:去籽,混合均勻打碎",
+      "per100g": {
+        "fiber": 0.6,
+        "carbs": 8.8,
+        "fat": 0.3,
+        "protein": 0.7,
+        "sodium": 0,
+        "kcal": 36
+      }
+    },
+    {
+      "id": "D2400401",
+      "name": "黃肉李",
+      "group": "水果類",
+      "description": "樣品狀態:黃皮黃肉; 前處理描述:去籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.4,
+        "sodium": 0,
+        "kcal": 35,
+        "fiber": 0.9,
+        "carbs": 8.9
+      }
+    },
+    {
+      "id": "D2500101",
+      "name": "枇杷",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.3,
+        "sodium": 4,
+        "kcal": 38,
+        "fiber": 0.9,
+        "carbs": 9.8
+      }
+    },
+    {
+      "id": "D2600101",
+      "name": "筆柿",
+      "group": "水果類",
+      "description": "前處理描述:去皮及蒂,混合均勻打碎",
+      "per100g": {
+        "sodium": 2,
+        "kcal": 69,
+        "fiber": 4,
+        "carbs": 18.3,
+        "fat": 0.1,
+        "protein": 0.6
+      }
+    },
+    {
+      "id": "D2700203",
+      "name": "國產甜柿",
+      "group": "水果類",
+      "description": "前處理描述:去皮及蒂,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.4,
+        "sodium": 0,
+        "kcal": 47,
+        "fiber": 1.1,
+        "carbs": 12.7
+      }
+    },
+    {
+      "id": "D2800102",
+      "name": "甜蜜桃",
+      "group": "水果類",
+      "description": "樣品狀態:水蜜桃; 前處理描述:去籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.9,
+        "sodium": 0,
+        "kcal": 39,
+        "fiber": 2,
+        "carbs": 9.6
+      }
+    },
+    {
+      "id": "D2800201",
+      "name": "白油桃",
+      "group": "水果類",
+      "description": "樣品狀態:脆桃; 前處理描述:去籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.6,
+        "sodium": 1,
+        "kcal": 37,
+        "fiber": 2.6,
+        "carbs": 9.3
+      }
+    },
+    {
+      "id": "D2800202",
+      "name": "玫瑰桃",
+      "group": "水果類",
+      "description": "樣品狀態:脆桃; 前處理描述:去籽,混合均勻打碎",
+      "per100g": {
+        "kcal": 51,
+        "fiber": 1.7,
+        "carbs": 12.8,
+        "fat": 0.1,
+        "protein": 1.2,
+        "sodium": 7
+      }
+    },
+    {
+      "id": "D2800203",
+      "name": "福壽桃",
+      "group": "水果類",
+      "description": "樣品狀態:脆桃; 前處理描述:去籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.9,
+        "sodium": 0,
+        "kcal": 47,
+        "fiber": 3.1,
+        "carbs": 11.9
+      }
+    },
+    {
+      "id": "D2800204",
+      "name": "鶯哥桃",
+      "group": "水果類",
+      "description": "樣品狀態:脆桃; 前處理描述:去籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1,
+        "sodium": 0,
+        "kcal": 42,
+        "fiber": 2.7,
+        "carbs": 10.5
+      }
+    },
+    {
+      "id": "D2800301",
+      "name": "蟠桃",
+      "group": "水果類",
+      "description": "前處理描述:去籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.9,
+        "sodium": 0,
+        "kcal": 45,
+        "fiber": 1.7,
+        "carbs": 11.3
+      }
+    },
+    {
+      "id": "D3000201",
+      "name": "幸水梨",
+      "group": "水果類",
+      "description": "前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "sodium": 0,
+        "kcal": 34,
+        "fiber": 1.2,
+        "carbs": 9,
+        "fat": 0,
+        "protein": 0.4
+      }
+    },
+    {
+      "id": "D3000202",
+      "name": "大雪梨",
+      "group": "水果類",
+      "description": "前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.3,
+        "sodium": 0,
+        "kcal": 42,
+        "fiber": 1.1,
+        "carbs": 11.1
+      }
+    },
+    {
+      "id": "D3000203",
+      "name": "新世紀梨",
+      "group": "水果類",
+      "description": "前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.4,
+        "sodium": 6,
+        "kcal": 42,
+        "fiber": 1.8,
+        "carbs": 10.7
+      }
+    },
+    {
+      "id": "D3000204",
+      "name": "新興梨",
+      "group": "水果類",
+      "description": "前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "kcal": 44,
+        "fiber": 1.4,
+        "carbs": 11.9,
+        "fat": 0.1,
+        "protein": 0.2,
+        "sodium": 0
+      }
+    },
+    {
+      "id": "D3000205",
+      "name": "橫山梨",
+      "group": "水果類",
+      "description": "前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.4,
+        "sodium": 5,
+        "kcal": 47,
+        "fiber": 1.9,
+        "carbs": 12.4
+      }
+    },
+    {
+      "id": "D3000206",
+      "name": "豐水梨",
+      "group": "水果類",
+      "description": "前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.5,
+        "sodium": 0,
+        "kcal": 36,
+        "fiber": 1,
+        "carbs": 9.4
+      }
+    },
+    {
+      "id": "D3000301",
+      "name": "將軍蜜梨",
+      "group": "水果類",
+      "description": "樣品狀態:高接梨; 前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.4,
+        "sodium": 0,
+        "kcal": 50,
+        "fiber": 0.9,
+        "carbs": 13.3
+      }
+    },
+    {
+      "id": "D3000302",
+      "name": "梨山蜜梨",
+      "group": "水果類",
+      "description": "樣品狀態:高接梨; 前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "fat": 0,
+        "protein": 0.3,
+        "sodium": 0,
+        "kcal": 47,
+        "fiber": 1.6,
+        "carbs": 12.7
+      }
+    },
+    {
+      "id": "D3100201",
+      "name": "珍珠蜜棗",
+      "group": "水果類",
+      "description": "樣品狀態:小印度棗; 前處理描述:去蒂及籽,混合均勻打碎",
+      "per100g": {
+        "sodium": 1,
+        "kcal": 46,
+        "fiber": 2.2,
+        "carbs": 11.7,
+        "fat": 0,
+        "protein": 1.1
+      }
+    },
+    {
+      "id": "D3200101",
+      "name": "青龍蘋果",
+      "group": "水果類",
+      "description": "樣品狀態:青皮; 前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 0.3,
+        "sodium": 1,
+        "kcal": 54,
+        "fiber": 1.8,
+        "carbs": 14
+      }
+    },
+    {
+      "id": "D3200102",
+      "name": "翠玉青蘋果",
+      "group": "水果類",
+      "description": "樣品狀態:青皮; 前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.3,
+        "sodium": 3,
+        "kcal": 46,
+        "fiber": 1.7,
+        "carbs": 12.2
+      }
+    },
+    {
+      "id": "D3200301",
+      "name": "美國五爪蘋果",
+      "group": "水果類",
+      "description": "樣品狀態:紅皮; 前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.2,
+        "sodium": 2,
+        "kcal": 51,
+        "fiber": 1.6,
+        "carbs": 13.8
+      }
+    },
+    {
+      "id": "D3200401",
+      "name": "加拉蘋果",
+      "group": "水果類",
+      "description": "樣品狀態:混色; 前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.2,
+        "sodium": 0,
+        "kcal": 55,
+        "fiber": 1.5,
+        "carbs": 15
+      }
+    },
+    {
+      "id": "D3200402",
+      "name": "津輕蜜蘋果",
+      "group": "水果類",
+      "description": "樣品狀態:混色; 前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.2,
+        "sodium": 1,
+        "kcal": 56,
+        "fiber": 1.4,
+        "carbs": 15.1
+      }
+    },
+    {
+      "id": "D3200403",
+      "name": "秋香蘋果",
+      "group": "水果類",
+      "description": "樣品狀態:混色; 前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "fat": 0,
+        "protein": 0.3,
+        "sodium": 0,
+        "kcal": 45,
+        "fiber": 1.2,
+        "carbs": 12.3
+      }
+    },
+    {
+      "id": "D3200404",
+      "name": "富士蘋果",
+      "group": "水果類",
+      "description": "樣品狀態:混色; 前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "kcal": 49,
+        "fiber": 1.3,
+        "carbs": 13.1,
+        "fat": 0.1,
+        "protein": 0.2,
+        "sodium": 3
+      }
+    },
+    {
+      "id": "D3200601",
+      "name": "金冠蘋果",
+      "group": "水果類",
+      "description": "樣品狀態:黃皮; 前處理描述:去皮及核,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.4,
+        "sodium": 0,
+        "kcal": 49,
+        "fiber": 1.5,
+        "carbs": 13
+      }
+    },
+    {
+      "id": "D3300101",
+      "name": "櫻桃",
+      "group": "水果類",
+      "description": "樣品狀態:紅皮; 前處理描述:去籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 1.2,
+        "sodium": 2,
+        "kcal": 75,
+        "fiber": 1.3,
+        "carbs": 19.1
+      }
+    },
+    {
+      "id": "D3300201",
+      "name": "白櫻桃",
+      "group": "水果類",
+      "description": "樣品狀態:紅黃皮; 前處理描述:去籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.7,
+        "sodium": 1,
+        "kcal": 69,
+        "fiber": 1.1,
+        "carbs": 18.4
+      }
+    },
+    {
+      "id": "D3400101",
+      "name": "椪柑",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "sodium": 2,
+        "kcal": 40,
+        "fiber": 1.5,
+        "carbs": 10,
+        "fat": 0.2,
+        "protein": 0.8
+      }
+    },
+    {
+      "id": "D3400201",
+      "name": "紅柑",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.8,
+        "sodium": 1,
+        "kcal": 42,
+        "fiber": 1,
+        "carbs": 10.6
+      }
+    },
+    {
+      "id": "D3400202",
+      "name": "茂谷柑",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.6,
+        "sodium": 1,
+        "kcal": 44,
+        "fiber": 1.3,
+        "carbs": 11.5
+      }
+    },
+    {
+      "id": "D3400203",
+      "name": "海梨桶柑",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.9,
+        "sodium": 6,
+        "kcal": 44,
+        "fiber": 2,
+        "carbs": 11
+      }
+    },
+    {
+      "id": "D3400204",
+      "name": "高牆桶柑",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0,
+        "protein": 0.8,
+        "sodium": 1,
+        "kcal": 45,
+        "fiber": 1.4,
+        "carbs": 11.8
+      }
+    },
+    {
+      "id": "D3400205",
+      "name": "檸檬柑",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "kcal": 48,
+        "fiber": 1.9,
+        "carbs": 12.2,
+        "fat": 0.1,
+        "protein": 1.1,
+        "sodium": 1
+      }
+    },
+    {
+      "id": "D3400206",
+      "name": "砂糖橘",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 0.7,
+        "sodium": 3,
+        "kcal": 50,
+        "fiber": 1.7,
+        "carbs": 12.6
+      }
+    },
+    {
+      "id": "D3400301",
+      "name": "長果金柑",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1,
+        "sodium": 5,
+        "kcal": 56,
+        "fiber": 3.2,
+        "carbs": 14.1
+      }
+    },
+    {
+      "id": "D3400302",
+      "name": "圓果金柑",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.7,
+        "sodium": 4,
+        "kcal": 32,
+        "fiber": 2.2,
+        "carbs": 7.6
+      }
+    },
+    {
+      "id": "D3500101",
+      "name": "文旦",
+      "group": "水果類",
+      "description": "前處理描述:取果肉,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.7,
+        "sodium": 0,
+        "kcal": 34,
+        "fiber": 1.4,
+        "carbs": 8.8
+      }
+    },
+    {
+      "id": "D3500201",
+      "name": "白柚",
+      "group": "水果類",
+      "description": "前處理描述:取果肉,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.6,
+        "sodium": 7,
+        "kcal": 37,
+        "fiber": 1.2,
+        "carbs": 9.6
+      }
+    },
+    {
+      "id": "D3500301",
+      "name": "西施蜜柚",
+      "group": "水果類",
+      "description": "前處理描述:取果肉,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.8,
+        "sodium": 0,
+        "kcal": 40,
+        "fiber": 1.3,
+        "carbs": 10.1
+      }
+    },
+    {
+      "id": "D3600101",
+      "name": "柳橙",
+      "group": "水果類",
+      "description": "樣品狀態:普遍系; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.8,
+        "sodium": 5,
+        "kcal": 44,
+        "fiber": 2.1,
+        "carbs": 11
+      }
+    },
+    {
+      "id": "D3700101",
+      "name": "青皮葡萄柚",
+      "group": "水果類",
+      "description": "樣品狀態:青皮白肉; 前處理描述:取果肉,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.8,
+        "sodium": 1,
+        "kcal": 33,
+        "fiber": 1.2,
+        "carbs": 8.3
+      }
+    },
+    {
+      "id": "D3700401",
+      "name": "黃皮葡萄柚",
+      "group": "水果類",
+      "description": "樣品狀態:黃皮粉紅肉; 前處理描述:取果肉,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.7,
+        "sodium": 4,
+        "kcal": 37,
+        "fiber": 1.1,
+        "carbs": 9.2
+      }
+    },
+    {
+      "id": "D3800101",
+      "name": "檸檬",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.5,
+        "protein": 0.7,
+        "sodium": 4,
+        "kcal": 33,
+        "fiber": 1.2,
+        "carbs": 7.4
+      }
+    },
+    {
+      "id": "D3800201",
+      "name": "萊姆",
+      "group": "水果類",
+      "description": "前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "fat": 1,
+        "protein": 0.5,
+        "sodium": 1,
+        "kcal": 38,
+        "fiber": 1.9,
+        "carbs": 7.7
+      }
+    },
+    {
+      "id": "D4000101",
+      "name": "人心果",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.8,
+        "protein": 0.6,
+        "sodium": 10,
+        "kcal": 83,
+        "fiber": 9,
+        "carbs": 20.5
+      }
+    },
+    {
+      "id": "D4300101",
+      "name": "蛋黃果",
+      "group": "水果類",
+      "description": "樣品狀態:長形種; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "sodium": 3,
+        "kcal": 106,
+        "fiber": 6.1,
+        "carbs": 27.3,
+        "fat": 0.3,
+        "protein": 1.4
+      }
+    },
+    {
+      "id": "D4400101",
+      "name": "無花果",
+      "group": "水果類",
+      "description": "前處理描述:去蒂,混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 1.2,
+        "sodium": 9,
+        "kcal": 67,
+        "fiber": 2.5,
+        "carbs": 16.5
+      }
+    },
+    {
+      "id": "D4500101",
+      "name": "黃金果",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.9,
+        "sodium": 0,
+        "kcal": 44,
+        "fiber": 0.9,
+        "carbs": 11
+      }
+    },
+    {
+      "id": "D4700101",
+      "name": "牛奶果",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 0.8,
+        "sodium": 3,
+        "kcal": 62,
+        "fiber": 2.4,
+        "carbs": 15.8
+      }
+    },
+    {
+      "id": "D4800101",
+      "name": "餘甘子",
+      "group": "水果類",
+      "description": "前處理描述:去籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 0.3,
+        "sodium": 2,
+        "kcal": 43,
+        "fiber": 3.8,
+        "carbs": 10.8
+      }
+    },
+    {
+      "id": "D4900101",
+      "name": "嘉寶果",
+      "group": "水果類",
+      "description": "前處理描述:去皮及籽混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 0.3,
+        "sodium": 0,
+        "kcal": 59,
+        "fiber": 0.7,
+        "carbs": 15.3
+      }
+    },
+    {
+      "id": "E0100101",
+      "name": "牛蒡",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 2.5,
+        "sodium": 15,
+        "kcal": 84,
+        "fiber": 5.1,
+        "carbs": 19.1
+      }
+    },
+    {
+      "id": "E0200102",
+      "name": "向陽二號胡蘿蔔",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去蒂及皮,混合均勻打碎",
+      "per100g": {
+        "kcal": 44,
+        "fiber": 2.5,
+        "carbs": 10.6,
+        "fat": 0.1,
+        "protein": 0.6,
+        "sodium": 92
+      }
+    },
+    {
+      "id": "E0300101",
+      "name": "根菾菜根",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "kcal": 27,
+        "fiber": 1.7,
+        "carbs": 6,
+        "fat": 0.1,
+        "protein": 1.2,
+        "sodium": 236
+      }
+    },
+    {
+      "id": "E0500101",
+      "name": "百合鱗片",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 3.8,
+        "sodium": 4,
+        "kcal": 137,
+        "fiber": 2.7,
+        "carbs": 32.3
+      }
+    },
+    {
+      "id": "E0700101",
+      "name": "金針菜嫩莖",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.7,
+        "sodium": 1,
+        "kcal": 24,
+        "fiber": 2.1,
+        "carbs": 5.3
+      }
+    },
+    {
+      "id": "E0800101",
+      "name": "草石蠶",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0,
+        "protein": 1.7,
+        "sodium": 0,
+        "kcal": 75,
+        "fiber": 2.4,
+        "carbs": 18
+      }
+    },
+    {
+      "id": "E0900101",
+      "name": "球莖甘藍",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1.6,
+        "sodium": 18,
+        "kcal": 20,
+        "fiber": 0.9,
+        "carbs": 3.6
+      }
+    },
+    {
+      "id": "E1000101",
+      "name": "孟宗竹筍",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去殼,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 4,
+        "sodium": 12,
+        "kcal": 40,
+        "fiber": 2.1,
+        "carbs": 7.3
+      }
+    },
+    {
+      "id": "E1200101",
+      "name": "烏殼綠竹筍",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去殼,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1.8,
+        "sodium": 17,
+        "kcal": 21,
+        "fiber": 1.7,
+        "carbs": 3.8
+      }
+    },
+    {
+      "id": "E1300101",
+      "name": "茭白筍",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去殼,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1.3,
+        "sodium": 5,
+        "kcal": 20,
+        "fiber": 2.1,
+        "carbs": 4
+      }
+    },
+    {
+      "id": "E1400101",
+      "name": "麻竹筍",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去殼,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 1.4,
+        "sodium": 1,
+        "kcal": 22,
+        "fiber": 1.6,
+        "carbs": 4.4
+      }
+    },
+    {
+      "id": "E1500101",
+      "name": "綠竹筍",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去殼,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1.7,
+        "sodium": 0,
+        "kcal": 25,
+        "fiber": 1.7,
+        "carbs": 4.7
+      }
+    },
+    {
+      "id": "E1700101",
+      "name": "白蘆筍",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去粗皮及粗莖,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1.8,
+        "sodium": 4,
+        "kcal": 25,
+        "fiber": 1.8,
+        "carbs": 4.9
+      }
+    },
+    {
+      "id": "E1700201",
+      "name": "綠蘆筍",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去粗皮及粗莖,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1.3,
+        "sodium": 6,
+        "kcal": 22,
+        "fiber": 1.4,
+        "carbs": 4.5
+      }
+    },
+    {
+      "id": "E1700301",
+      "name": "蘆筍花",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去粗皮及粗莖,混合均勻打碎",
+      "per100g": {
+        "carbs": 2.7,
+        "fat": 0.3,
+        "protein": 2.9,
+        "sodium": 2,
+        "kcal": 21,
+        "fiber": 1.8
+      }
+    },
+    {
+      "id": "E1800101",
+      "name": "嫩莖萵苣",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "sodium": 22,
+        "kcal": 16,
+        "fiber": 1.2,
+        "carbs": 3.1,
+        "fat": 0.2,
+        "protein": 1
+      }
+    },
+    {
+      "id": "E1900101",
+      "name": "嫩薑",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 0,
+        "sodium": 12,
+        "kcal": 21,
+        "fiber": 1.4,
+        "carbs": 4.8
+      }
+    },
+    {
+      "id": "E1900102",
+      "name": "粉薑",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 1,
+        "sodium": 7,
+        "kcal": 28,
+        "fiber": 2.7,
+        "carbs": 6.1
+      }
+    },
+    {
+      "id": "E1900103",
+      "name": "老薑",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.5,
+        "protein": 1.1,
+        "sodium": 4,
+        "kcal": 53,
+        "fiber": 3.2,
+        "carbs": 11.7
+      }
+    },
+    {
+      "id": "E2000101",
+      "name": "檳榔嫩莖",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 2.2,
+        "sodium": 10,
+        "kcal": 31,
+        "fiber": 2.6,
+        "carbs": 5.6
+      }
+    },
+    {
+      "id": "E2100201",
+      "name": "青蒜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部及葉尾與外葉,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 2.1,
+        "sodium": 3,
+        "kcal": 33,
+        "fiber": 3.2,
+        "carbs": 6.4
+      }
+    },
+    {
+      "id": "E2300102",
+      "name": "山東大蔥",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部及葉尾與外葉,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 1.3,
+        "sodium": 1,
+        "kcal": 31,
+        "fiber": 1.3,
+        "carbs": 6.7
+      }
+    },
+    {
+      "id": "E2300103",
+      "name": "日本甜蔥",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部及葉尾與外葉,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 1,
+        "sodium": 1,
+        "kcal": 33,
+        "fiber": 2.7,
+        "carbs": 7.6
+      }
+    },
+    {
+      "id": "E2300104",
+      "name": "宜蘭粉蔥",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部及葉尾與外葉,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1.6,
+        "sodium": 1,
+        "kcal": 27,
+        "fiber": 2.2,
+        "carbs": 5.4
+      }
+    },
+    {
+      "id": "E2400101",
+      "name": "白洋蔥",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部及外皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 1,
+        "sodium": 3,
+        "kcal": 42,
+        "fiber": 1.3,
+        "carbs": 10
+      }
+    },
+    {
+      "id": "E2400201",
+      "name": "紫洋蔥",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部及外皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.9,
+        "sodium": 4,
+        "kcal": 32,
+        "fiber": 1.5,
+        "carbs": 7.3
+      }
+    },
+    {
+      "id": "E2400301",
+      "name": "黃洋蔥",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部及外皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1,
+        "sodium": 2,
+        "kcal": 42,
+        "fiber": 1.4,
+        "carbs": 9.5
+      }
+    },
+    {
+      "id": "E2500101",
+      "name": "紅蔥頭",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部及外皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 3.4,
+        "sodium": 16,
+        "kcal": 75,
+        "fiber": 2.5,
+        "carbs": 16.4
+      }
+    },
+    {
+      "id": "E2600101",
+      "name": "韮菜花",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1.8,
+        "sodium": 3,
+        "kcal": 28,
+        "fiber": 2.5,
+        "carbs": 5.6
+      }
+    },
+    {
+      "id": "E2600201",
+      "name": "韮菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去腐葉,混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 1.9,
+        "sodium": 2,
+        "kcal": 23,
+        "fiber": 2.4,
+        "carbs": 3.9
+      }
+    },
+    {
+      "id": "E2600301",
+      "name": "韮黃",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去腐葉,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 1.5,
+        "sodium": 3,
+        "kcal": 16,
+        "fiber": 1.7,
+        "carbs": 2.9
+      }
+    },
+    {
+      "id": "E2700101",
+      "name": "九層塔",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去粗梗,混合均勻打碎",
+      "per100g": {
+        "kcal": 27,
+        "fiber": 3.4,
+        "carbs": 4.4,
+        "fat": 0.3,
+        "protein": 2.9,
+        "sodium": 2
+      }
+    },
+    {
+      "id": "E2800101",
+      "name": "小麥苗",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.5,
+        "protein": 3.3,
+        "sodium": 3,
+        "kcal": 34,
+        "fiber": 3.9,
+        "carbs": 5.5
+      }
+    },
+    {
+      "id": "E3000301",
+      "name": "甘藍芽",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.6,
+        "protein": 2.7,
+        "sodium": 12,
+        "kcal": 33,
+        "fiber": 2.1,
+        "carbs": 5.4
+      }
+    },
+    {
+      "id": "E3100101",
+      "name": "甘藷葉",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去粗莖,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 3.2,
+        "sodium": 39,
+        "kcal": 28,
+        "fiber": 3.3,
+        "carbs": 4.4
+      }
+    },
+    {
+      "id": "E3200501",
+      "name": "千寶菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "kcal": 20,
+        "fiber": 2.2,
+        "carbs": 3.6,
+        "fat": 0.2,
+        "protein": 1.7,
+        "sodium": 46
+      }
+    },
+    {
+      "id": "E3200901",
+      "name": "珍珠小白菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 1.5,
+        "sodium": 4,
+        "kcal": 11,
+        "fiber": 1.7,
+        "carbs": 1.7
+      }
+    },
+    {
+      "id": "E3201001",
+      "name": "油菜心",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.9,
+        "protein": 3.2,
+        "sodium": 21,
+        "kcal": 31,
+        "fiber": 2.3,
+        "carbs": 4
+      }
+    },
+    {
+      "id": "E3201601",
+      "name": "廣島野菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部,混合均勻打碎",
+      "per100g": {
+        "fat": 0,
+        "protein": 1.7,
+        "sodium": 19,
+        "kcal": 16,
+        "fiber": 1.5,
+        "carbs": 2.9
+      }
+    },
+    {
+      "id": "E3400101",
+      "name": "白鳳菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去粗莖,混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 2,
+        "sodium": 28,
+        "kcal": 27,
+        "fiber": 3.3,
+        "carbs": 4.8
+      }
+    },
+    {
+      "id": "E3400201",
+      "name": "紅鳳菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去粗莖,混合均勻打碎",
+      "per100g": {
+        "sodium": 13,
+        "kcal": 22,
+        "fiber": 2.6,
+        "carbs": 3.5,
+        "fat": 0.4,
+        "protein": 2.1
+      }
+    },
+    {
+      "id": "E3500101",
+      "name": "豆瓣菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 2.2,
+        "sodium": 45,
+        "kcal": 21,
+        "fiber": 2,
+        "carbs": 3.2
+      }
+    },
+    {
+      "id": "E3600101",
+      "name": "明日葉",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "kcal": 57,
+        "fiber": 6.1,
+        "carbs": 11.9,
+        "fat": 0.8,
+        "protein": 1.4,
+        "sodium": 4
+      }
+    },
+    {
+      "id": "E3700101",
+      "name": "山芹菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 2.1,
+        "sodium": 2,
+        "kcal": 28,
+        "fiber": 3.4,
+        "carbs": 5.2
+      }
+    },
+    {
+      "id": "E3800101",
+      "name": "大心芥菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去外皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0,
+        "protein": 1,
+        "sodium": 12,
+        "kcal": 13,
+        "fiber": 1,
+        "carbs": 2.5
+      }
+    },
+    {
+      "id": "E3800201",
+      "name": "大芥菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去粗根,混合均勻打碎",
+      "per100g": {
+        "fat": 0.5,
+        "protein": 0.8,
+        "sodium": 35,
+        "kcal": 19,
+        "fiber": 1.6,
+        "carbs": 3.4
+      }
+    },
+    {
+      "id": "E3800401",
+      "name": "芥菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 1.6,
+        "sodium": 3,
+        "kcal": 18,
+        "fiber": 1.5,
+        "carbs": 3.2
+      }
+    },
+    {
+      "id": "E3900101",
+      "name": "芥藍菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去粗莖,混合均勻打碎",
+      "per100g": {
+        "carbs": 3.2,
+        "fat": 0.3,
+        "protein": 1.7,
+        "sodium": 27,
+        "kcal": 20,
+        "fiber": 1.9
+      }
+    },
+    {
+      "id": "E3900201",
+      "name": "芥藍芽",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去粗莖,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 2.2,
+        "sodium": 7,
+        "kcal": 26,
+        "fiber": 1.9,
+        "carbs": 4.5
+      }
+    },
+    {
+      "id": "E4000101",
+      "name": "芫荽",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 2.3,
+        "sodium": 17,
+        "kcal": 26,
+        "fiber": 3.2,
+        "carbs": 4.5
+      }
+    },
+    {
+      "id": "E4100101",
+      "name": "紅梗珍珠菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 1,
+        "protein": 2.6,
+        "sodium": 12,
+        "kcal": 37,
+        "fiber": 6.4,
+        "carbs": 5.6
+      }
+    },
+    {
+      "id": "E4200101",
+      "name": "食茱萸",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 11.9,
+        "sodium": 5,
+        "kcal": 127,
+        "fiber": 16.8,
+        "carbs": 23.8
+      }
+    },
+    {
+      "id": "E4300101",
+      "name": "香樁",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 1.5,
+        "protein": 4.3,
+        "sodium": 17,
+        "kcal": 99,
+        "fiber": 5.9,
+        "carbs": 19.4
+      }
+    },
+    {
+      "id": "E4400101",
+      "name": "茴香",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 2.2,
+        "sodium": 50,
+        "kcal": 24,
+        "fiber": 2.8,
+        "carbs": 4.1
+      }
+    },
+    {
+      "id": "E4500101",
+      "name": "馬齒莧",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 1.2,
+        "sodium": 94,
+        "kcal": 14,
+        "fiber": 0.4,
+        "carbs": 1.9
+      }
+    },
+    {
+      "id": "E4600101",
+      "name": "茼蒿",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 1.7,
+        "sodium": 69,
+        "kcal": 16,
+        "fiber": 1.6,
+        "carbs": 2.2
+      }
+    },
+    {
+      "id": "E4700101",
+      "name": "隼人瓜苗",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 3.3,
+        "sodium": 3,
+        "kcal": 24,
+        "fiber": 2.3,
+        "carbs": 3.5
+      }
+    },
+    {
+      "id": "E4800101",
+      "name": "白莧菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部及粗莖,混合均勻打碎",
+      "per100g": {
+        "fiber": 2.4,
+        "carbs": 2.6,
+        "fat": 0.3,
+        "protein": 1.9,
+        "sodium": 20,
+        "kcal": 17
+      }
+    },
+    {
+      "id": "E4800201",
+      "name": "紅莧菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部及粗莖,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 2.6,
+        "sodium": 12,
+        "kcal": 22,
+        "fiber": 3.1,
+        "carbs": 3.3
+      }
+    },
+    {
+      "id": "E4800301",
+      "name": "野莧菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.6,
+        "protein": 6.3,
+        "sodium": 20,
+        "kcal": 41,
+        "fiber": 4.3,
+        "carbs": 4.9
+      }
+    },
+    {
+      "id": "E4900101",
+      "name": "紫蘇",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去莖,取葉片,混合均勻打碎",
+      "per100g": {
+        "fat": 1.2,
+        "protein": 5.5,
+        "sodium": 1,
+        "kcal": 71,
+        "fiber": 8.8,
+        "carbs": 11.9
+      }
+    },
+    {
+      "id": "E5000101",
+      "name": "菠菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部,混合均勻打碎",
+      "per100g": {
+        "sodium": 43,
+        "kcal": 18,
+        "fiber": 1.9,
+        "carbs": 2.4,
+        "fat": 0.3,
+        "protein": 2.2
+      }
+    },
+    {
+      "id": "E5100101",
+      "name": "菾菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 2,
+        "sodium": 108,
+        "kcal": 21,
+        "fiber": 2,
+        "carbs": 3.7
+      }
+    },
+    {
+      "id": "E5100201",
+      "name": "黃金菾菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 2.4,
+        "sodium": 77,
+        "kcal": 18,
+        "fiber": 2.4,
+        "carbs": 2.6
+      }
+    },
+    {
+      "id": "E5300601",
+      "name": "結球萵苣",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.7,
+        "sodium": 7,
+        "kcal": 13,
+        "fiber": 0.9,
+        "carbs": 2.8
+      }
+    },
+    {
+      "id": "E5500101",
+      "name": "龍葵",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 3.8,
+        "sodium": 32,
+        "kcal": 26,
+        "fiber": 2.5,
+        "carbs": 3.4
+      }
+    },
+    {
+      "id": "E5600401",
+      "name": "水蕹菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.5,
+        "protein": 2.6,
+        "sodium": 41,
+        "kcal": 24,
+        "fiber": 2.4,
+        "carbs": 3.3
+      }
+    },
+    {
+      "id": "E5700101",
+      "name": "蘿蔔葉",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1.7,
+        "sodium": 214,
+        "kcal": 14,
+        "fiber": 1.9,
+        "carbs": 2
+      }
+    },
+    {
+      "id": "E5800301",
+      "name": "紫色花椰菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 3.1,
+        "sodium": 20,
+        "kcal": 40,
+        "fiber": 3.9,
+        "carbs": 7.6
+      }
+    },
+    {
+      "id": "E5800601",
+      "name": "青花菜筍",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.5,
+        "protein": 3,
+        "sodium": 6,
+        "kcal": 32,
+        "fiber": 3,
+        "carbs": 5.1
+      }
+    },
+    {
+      "id": "E5900101",
+      "name": "金針菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.5,
+        "protein": 2.4,
+        "sodium": 2,
+        "kcal": 40,
+        "fiber": 2.9,
+        "carbs": 7.4
+      }
+    },
+    {
+      "id": "E6100101",
+      "name": "絲瓜花",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "sodium": 6,
+        "kcal": 31,
+        "fiber": 3.1,
+        "carbs": 4.8,
+        "fat": 0.3,
+        "protein": 3.9
+      }
+    },
+    {
+      "id": "E6300101",
+      "name": "日本南瓜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 0.6,
+        "sodium": 3,
+        "kcal": 86,
+        "fiber": 3.1,
+        "carbs": 20.8
+      }
+    },
+    {
+      "id": "E6300102",
+      "name": "台灣南瓜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1.7,
+        "sodium": 1,
+        "kcal": 49,
+        "fiber": 1.4,
+        "carbs": 11.1
+      }
+    },
+    {
+      "id": "E6300103",
+      "name": "栗子南瓜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "kcal": 86,
+        "fiber": 3.3,
+        "carbs": 20.7,
+        "fat": 0.2,
+        "protein": 1.4,
+        "sodium": 1
+      }
+    },
+    {
+      "id": "E6300104",
+      "name": "菊花南瓜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 3.8,
+        "sodium": 1,
+        "kcal": 76,
+        "fiber": 2.2,
+        "carbs": 16.8
+      }
+    },
+    {
+      "id": "E6400101",
+      "name": "胡瓜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "kcal": 14,
+        "fiber": 0.5,
+        "carbs": 2.9,
+        "fat": 0.1,
+        "protein": 0.7,
+        "sodium": 3
+      }
+    },
+    {
+      "id": "E6500401",
+      "name": "野苦瓜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去蒂及囊籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.6,
+        "protein": 1.7,
+        "sodium": 6,
+        "kcal": 30,
+        "fiber": 4.1,
+        "carbs": 5.3
+      }
+    },
+    {
+      "id": "E6600101",
+      "name": "隼人瓜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去蒂,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.7,
+        "sodium": 6,
+        "kcal": 23,
+        "fiber": 1.6,
+        "carbs": 5.2
+      }
+    },
+    {
+      "id": "E6700101",
+      "name": "白皮蛇瓜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 1.4,
+        "sodium": 22,
+        "kcal": 19,
+        "fiber": 1.2,
+        "carbs": 3.2
+      }
+    },
+    {
+      "id": "E6700201",
+      "name": "綠皮蛇瓜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0.6,
+        "protein": 1.9,
+        "sodium": 10,
+        "kcal": 32,
+        "fiber": 2.9,
+        "carbs": 5.6
+      }
+    },
+    {
+      "id": "E6800101",
+      "name": "絲瓜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 1.1,
+        "sodium": 0,
+        "kcal": 19,
+        "fiber": 1,
+        "carbs": 3.9
+      }
+    },
+    {
+      "id": "E6800201",
+      "name": "稜角絲瓜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 0.9,
+        "sodium": 5,
+        "kcal": 20,
+        "fiber": 1.2,
+        "carbs": 4.1
+      }
+    },
+    {
+      "id": "E6900101",
+      "name": "越瓜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去蒂及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.6,
+        "sodium": 2,
+        "kcal": 18,
+        "fiber": 1,
+        "carbs": 4.1
+      }
+    },
+    {
+      "id": "E7000301",
+      "name": "葫蘆瓜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去皮,混合均勻打碎",
+      "per100g": {
+        "kcal": 20,
+        "fiber": 1.3,
+        "carbs": 4.1,
+        "fat": 0.3,
+        "protein": 0.5,
+        "sodium": 0
+      }
+    },
+    {
+      "id": "E7100101",
+      "name": "黃櫛瓜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去頭尾,混合均勻打碎",
+      "per100g": {
+        "carbs": 2.7,
+        "fat": 0.1,
+        "protein": 1.5,
+        "sodium": 0,
+        "kcal": 15,
+        "fiber": 0.9
+      }
+    },
+    {
+      "id": "E7100201",
+      "name": "綠櫛瓜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去頭尾,混合均勻打碎",
+      "per100g": {
+        "fat": 0,
+        "protein": 2.2,
+        "sodium": 0,
+        "kcal": 13,
+        "fiber": 0.9,
+        "carbs": 1.8
+      }
+    },
+    {
+      "id": "E7300101",
+      "name": "長茄子",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生,長茄; 前處理描述:去蒂,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1.2,
+        "sodium": 2,
+        "kcal": 25,
+        "fiber": 2.7,
+        "carbs": 5.3
+      }
+    },
+    {
+      "id": "E7300201",
+      "name": "圓茄子",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生,圓茄; 前處理描述:去蒂,混合均勻打碎",
+      "per100g": {
+        "fat": 0,
+        "protein": 1,
+        "sodium": 2,
+        "kcal": 21,
+        "fiber": 1.6,
+        "carbs": 4.5
+      }
+    },
+    {
+      "id": "E7400701",
+      "name": "香瓜茄",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去蒂及籽,混合均勻打碎",
+      "per100g": {
+        "fiber": 0.7,
+        "carbs": 6.2,
+        "fat": 0.1,
+        "protein": 0.4,
+        "sodium": 3,
+        "kcal": 26
+      }
+    },
+    {
+      "id": "E7600101",
+      "name": "黃秋葵",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去蒂,混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 2.1,
+        "sodium": 9,
+        "kcal": 36,
+        "fiber": 3.7,
+        "carbs": 7.5
+      }
+    },
+    {
+      "id": "E7700201",
+      "name": "苜蓿芽",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 3.2,
+        "sodium": 65,
+        "kcal": 20,
+        "fiber": 1.8,
+        "carbs": 2.5
+      }
+    },
+    {
+      "id": "E7700401",
+      "name": "黃豆芽",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 1.6,
+        "protein": 5.3,
+        "sodium": 7,
+        "kcal": 47,
+        "fiber": 3.3,
+        "carbs": 5
+      }
+    },
+    {
+      "id": "E7700501",
+      "name": "黑豆芽",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 1.1,
+        "protein": 6.6,
+        "sodium": 3,
+        "kcal": 52,
+        "fiber": 4.3,
+        "carbs": 6.4
+      }
+    },
+    {
+      "id": "E7700601",
+      "name": "葵花芽",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 2.5,
+        "sodium": 1,
+        "kcal": 26,
+        "fiber": 2.4,
+        "carbs": 4.3
+      }
+    },
+    {
+      "id": "E7700701",
+      "name": "綠豆芽",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "kcal": 24,
+        "fiber": 1.3,
+        "carbs": 4.1,
+        "fat": 0.2,
+        "protein": 2.3,
+        "sodium": 16
+      }
+    },
+    {
+      "id": "E7700801",
+      "name": "豌豆芽",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 4,
+        "sodium": 2,
+        "kcal": 25,
+        "fiber": 1.9,
+        "carbs": 2.9
+      }
+    },
+    {
+      "id": "E7700901",
+      "name": "蕎麥芽",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 1.9,
+        "sodium": 4,
+        "kcal": 20,
+        "fiber": 2.1,
+        "carbs": 3.4
+      }
+    },
+    {
+      "id": "E7701001",
+      "name": "蘿蔔芽",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 2.1,
+        "sodium": 7,
+        "kcal": 24,
+        "fiber": 1.2,
+        "carbs": 3.9
+      }
+    },
+    {
+      "id": "E8700101",
+      "name": "山蘇菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 3,
+        "sodium": 5,
+        "kcal": 26,
+        "fiber": 3.3,
+        "carbs": 4.4
+      }
+    },
+    {
+      "id": "E8800101",
+      "name": "火炭母草",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 1.6,
+        "sodium": 26,
+        "kcal": 12,
+        "fiber": 1.7,
+        "carbs": 1.2
+      }
+    },
+    {
+      "id": "E8900101",
+      "name": "石蓮花",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.4,
+        "sodium": 40,
+        "kcal": 11,
+        "fiber": 0.6,
+        "carbs": 2.2
+      }
+    },
+    {
+      "id": "E9000101",
+      "name": "青葙",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 1.6,
+        "protein": 2.5,
+        "sodium": 44,
+        "kcal": 50,
+        "fiber": 3.3,
+        "carbs": 7.7
+      }
+    },
+    {
+      "id": "E9100101",
+      "name": "假人蔘",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 2.2,
+        "protein": 1.6,
+        "sodium": 17,
+        "kcal": 32,
+        "fiber": 1,
+        "carbs": 2.2
+      }
+    },
+    {
+      "id": "E9200101",
+      "name": "野苦瓜嫩梢",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "sodium": 16,
+        "kcal": 77,
+        "fiber": 8.8,
+        "carbs": 12.2,
+        "fat": 1.7,
+        "protein": 5.7
+      }
+    },
+    {
+      "id": "E9300101",
+      "name": "過溝菜蕨",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "sodium": 6,
+        "kcal": 27,
+        "fiber": 2.9,
+        "carbs": 3.2,
+        "fat": 0.8,
+        "protein": 3.1
+      }
+    },
+    {
+      "id": "E9500101",
+      "name": "龍骨瓣莕菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部,混合均勻打碎",
+      "per100g": {
+        "fiber": 1.9,
+        "carbs": 3.1,
+        "fat": 0.3,
+        "protein": 1.1,
+        "sodium": 111,
+        "kcal": 17
+      }
+    },
+    {
+      "id": "E9600101",
+      "name": "薄荷",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.6,
+        "protein": 3.1,
+        "sodium": 14,
+        "kcal": 55,
+        "fiber": 7.5,
+        "carbs": 10.9
+      }
+    },
+    {
+      "id": "E9700101",
+      "name": "蕺菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.9,
+        "protein": 3.2,
+        "sodium": 23,
+        "kcal": 46,
+        "fiber": 1.9,
+        "carbs": 7.7
+      }
+    },
+    {
+      "id": "E9800101",
+      "name": "蘆薈",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 0.1,
+        "sodium": 18,
+        "kcal": 4,
+        "fiber": 1.4,
+        "carbs": 0.2
+      }
+    },
+    {
+      "id": "E9900101",
+      "name": "皇宮菜",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 2.2,
+        "sodium": 20,
+        "kcal": 22,
+        "fiber": 2.1,
+        "carbs": 3.5
+      }
+    },
+    {
+      "id": "E9900201",
+      "name": "香芫荽",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去莖部,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 2.4,
+        "sodium": 74,
+        "kcal": 23,
+        "fiber": 2.2,
+        "carbs": 3.9
+      }
+    },
+    {
+      "id": "E9900301",
+      "name": "荷蘭豆菜心",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.6,
+        "protein": 3.9,
+        "sodium": 9,
+        "kcal": 30,
+        "fiber": 2.8,
+        "carbs": 3.9
+      }
+    },
+    {
+      "id": "E9900401",
+      "name": "厥子",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 2.3,
+        "sodium": 3,
+        "kcal": 23,
+        "fiber": 5.7,
+        "carbs": 3.9
+      }
+    },
+    {
+      "id": "E9900501",
+      "name": "義大利茼蒿",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去根部,混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 1.6,
+        "sodium": 1,
+        "kcal": 15,
+        "fiber": 1.6,
+        "carbs": 1.9
+      }
+    },
+    {
+      "id": "E9900601",
+      "name": "龍延草",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fiber": 0.7,
+        "carbs": 12.7,
+        "fat": 2.3,
+        "protein": 3.9,
+        "sodium": 22,
+        "kcal": 79
+      }
+    },
+    {
+      "id": "E9900901",
+      "name": "木虌果",
+      "group": "蔬菜類",
+      "description": "樣品狀態:生; 前處理描述:去皮及籽,混合均勻打碎",
+      "per100g": {
+        "fat": 3.1,
+        "protein": 1.1,
+        "sodium": 1,
+        "kcal": 70,
+        "fiber": 4,
+        "carbs": 10.5
+      }
+    },
+    {
+      "id": "G0100101",
+      "name": "木耳",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 0.9,
+        "sodium": 12,
+        "kcal": 38,
+        "fiber": 7.4,
+        "carbs": 8.8
+      }
+    },
+    {
+      "id": "G0200101",
+      "name": "銀耳",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0,
+        "protein": 1.1,
+        "sodium": 5,
+        "kcal": 31,
+        "fiber": 6.4,
+        "carbs": 7.2
+      }
+    },
+    {
+      "id": "G0200201",
+      "name": "白毛木耳",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 1.2,
+        "sodium": 2,
+        "kcal": 45,
+        "fiber": 7.2,
+        "carbs": 10.6
+      }
+    },
+    {
+      "id": "G0300101",
+      "name": "草菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 3.8,
+        "sodium": 3,
+        "kcal": 36,
+        "fiber": 2.1,
+        "carbs": 5.9
+      }
+    },
+    {
+      "id": "G0400101",
+      "name": "雞腿菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 2.1,
+        "sodium": 11,
+        "kcal": 36,
+        "fiber": 2.1,
+        "carbs": 7.5
+      }
+    },
+    {
+      "id": "G0500101",
+      "name": "松茸",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:去菌柄基部,混合均勻打碎",
+      "per100g": {
+        "fat": 0.5,
+        "protein": 3.1,
+        "sodium": 1,
+        "kcal": 36,
+        "fiber": 1.4,
+        "carbs": 5.9
+      }
+    },
+    {
+      "id": "G0700101",
+      "name": "柳松菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 3.7,
+        "sodium": 0,
+        "kcal": 36,
+        "fiber": 1.5,
+        "carbs": 6
+      }
+    },
+    {
+      "id": "G0800103",
+      "name": "花菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 3.6,
+        "sodium": 2,
+        "kcal": 52,
+        "fiber": 5.4,
+        "carbs": 10.7
+      }
+    },
+    {
+      "id": "G1000101",
+      "name": "姬松茸",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "kcal": 40,
+        "fiber": 2.3,
+        "carbs": 6.9,
+        "fat": 0.4,
+        "protein": 4,
+        "sodium": 1
+      }
+    },
+    {
+      "id": "G1100101",
+      "name": "酒杯菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 4.6,
+        "sodium": 1,
+        "kcal": 50,
+        "fiber": 4,
+        "carbs": 9
+      }
+    },
+    {
+      "id": "G1200101",
+      "name": "秀珍菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 3.3,
+        "sodium": 1,
+        "kcal": 28,
+        "fiber": 1.3,
+        "carbs": 4.6
+      }
+    },
+    {
+      "id": "G1200201",
+      "name": "天喜菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "kcal": 26,
+        "fiber": 2.2,
+        "carbs": 2.5,
+        "fat": 0.5,
+        "protein": 4.5,
+        "sodium": 1
+      }
+    },
+    {
+      "id": "G1200301",
+      "name": "白蠔菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 2.2,
+        "sodium": 1,
+        "kcal": 33,
+        "fiber": 3.1,
+        "carbs": 6.4
+      }
+    },
+    {
+      "id": "G1200401",
+      "name": "玫瑰菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 4.5,
+        "sodium": 1,
+        "kcal": 35,
+        "fiber": 4.5,
+        "carbs": 5.6
+      }
+    },
+    {
+      "id": "G1300101",
+      "name": "杏香菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.1,
+        "protein": 2.7,
+        "sodium": 2,
+        "kcal": 26,
+        "fiber": 1.4,
+        "carbs": 4.6
+      }
+    },
+    {
+      "id": "G1400301",
+      "name": "珊瑚菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:去菌柄基部,混合均勻打碎",
+      "per100g": {
+        "protein": 4,
+        "sodium": 0,
+        "kcal": 33,
+        "fiber": 1.7,
+        "carbs": 5.2,
+        "fat": 0.2
+      }
+    },
+    {
+      "id": "G1600101",
+      "name": "金針菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.3,
+        "protein": 2.6,
+        "sodium": 2,
+        "kcal": 37,
+        "fiber": 2.3,
+        "carbs": 7.2
+      }
+    },
+    {
+      "id": "G1600201",
+      "name": "華翠菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 2.5,
+        "sodium": 1,
+        "kcal": 29,
+        "fiber": 2.2,
+        "carbs": 5.1
+      }
+    },
+    {
+      "id": "G1700101",
+      "name": "滑菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:去菌柄基部,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 2.6,
+        "sodium": 2,
+        "kcal": 27,
+        "fiber": 1.4,
+        "carbs": 4.7
+      }
+    },
+    {
+      "id": "G1800101",
+      "name": "舞菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:去菌柄基部,混合均勻打碎",
+      "per100g": {
+        "kcal": 28,
+        "fiber": 0.3,
+        "carbs": 5.8,
+        "fat": 0.1,
+        "protein": 1.4,
+        "sodium": 1
+      }
+    },
+    {
+      "id": "G2000101",
+      "name": "洋菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "protein": 3,
+        "sodium": 19,
+        "kcal": 25,
+        "fiber": 1.3,
+        "carbs": 3.8,
+        "fat": 0.2
+      }
+    },
+    {
+      "id": "G2300101",
+      "name": "猴頭菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 2.1,
+        "sodium": 2,
+        "kcal": 30,
+        "fiber": 2.3,
+        "carbs": 5.9
+      }
+    },
+    {
+      "id": "G9000101",
+      "name": "松茸白菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.5,
+        "protein": 5.1,
+        "sodium": 1,
+        "kcal": 38,
+        "fiber": 3.1,
+        "carbs": 5.3
+      }
+    },
+    {
+      "id": "G9000201",
+      "name": "金喜菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:去菌柄基部,混合均勻打碎",
+      "per100g": {
+        "fat": 0.2,
+        "protein": 2.7,
+        "sodium": 5,
+        "kcal": 39,
+        "fiber": 2.5,
+        "carbs": 7.7
+      }
+    },
+    {
+      "id": "G9000301",
+      "name": "喜來菇",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "sodium": 1,
+        "kcal": 37,
+        "fiber": 2.2,
+        "carbs": 6.3,
+        "fat": 0.4,
+        "protein": 3.5
+      }
+    },
+    {
+      "id": "G9000401",
+      "name": "富珍茸",
+      "group": "菇類",
+      "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+      "per100g": {
+        "fat": 0.4,
+        "protein": 3,
+        "sodium": 1,
+        "kcal": 37,
+        "fiber": 2.4,
+        "carbs": 6.8
+      }
+    }
+  ]
+}

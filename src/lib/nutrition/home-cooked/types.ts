@@ -33,6 +33,8 @@ export interface WholeFoodReference {
   density_g_per_ml?: number
   /** Editable reference serving when no amount is visible or stated. */
   reference_serving_g?: number
+  /** The official sample applies only to an exact ingredient and state. */
+  exact_name_only?: boolean
   vegan?: boolean
   source?: string
   source_url?: string
