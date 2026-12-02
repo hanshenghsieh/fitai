@@ -116,7 +116,29 @@
       "verified_at": "2026-12-01T20:19:00.000Z",
       "verified_by": "MOS Taiwan product nutrition label",
       "verification_count": 1,
-      "confidence": "A"
+      "confidence": "A",
+      "aliases": [
+        "燒肉珍珠堡（牛）"
+      ]
+    },
+    {
+      "name": "超級大麥燒肉珍珠堡",
+      "calories": 436.3,
+      "protein": 13.5,
+      "fat": 17.9,
+      "carbs": 55.4,
+      "fiber": null,
+      "sugar": null,
+      "sodium": 424,
+      "serving_size": "單點 1 個",
+      "source_url": "https://www.mos.com.tw/menu/set_detail.aspx?id=M000851",
+      "verified_at": "2026-12-02T14:14:50.623Z",
+      "verified_by": "MOS Taiwan product nutrition label",
+      "verification_count": 1,
+      "confidence": "A",
+      "aliases": [
+        "大麥燒肉珍珠堡"
+      ]
     }
   ]
 }
