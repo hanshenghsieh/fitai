@@ -58,7 +58,7 @@ export function applyReviewedPhotoProduct(state: PhotoV2State, product: Reviewed
 
 function lookupPhotoMenuOutcome(label: string, store: string | undefined, outcome: SearchV2Outcome): SearchV2Outcome {
   // A cooked, weighed reference is available for plain scrambled egg even when the visual model guessed a recipe.
-  if (!store && /^(?:(?:美式|原味|嫩|家常|香嫩)\s*)?炒(?:雞)?蛋(?:[（(](?:熟|炒熟)[）)])?$/u.test(label.trim())) {
+  if (!store && /^(?:(?:一般|美式|原味|嫩|家常|香嫩)\s*)?炒(?:雞)?蛋(?:[（(](?:熟|炒熟)[）)])?$/u.test(label.trim())) {
     const base = wholeFoodSearchCandidates('炒蛋成品參考 100g')[0]
     if (base) {
       const record: SearchV2Candidate = { ...base, name: '炒蛋成品參考', portion_basis: 'reference',

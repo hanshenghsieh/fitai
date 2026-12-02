@@ -1,6 +1,8 @@
 import { readFoodQuantity } from './food-quantity'
 import { normalizeP0Name } from './p0-common-foods/normalize'
 
+export const COOKED_SCRAMBLED_EGG = '炒蛋成品參考'
+
 /** These names refer to different preparations or samples. Only the person eating can choose. */
 export function foodSampleChoices(query: string) {
   const quantity = readFoodQuantity(query)
@@ -8,6 +10,12 @@ export function foodSampleChoices(query: string) {
   if (/^(?:雞)?蛋(?:白|清)$/u.test(name)) return {
     choices: ['生蛋白', '水煮蛋白'], ids: ['me-tfda-raw-white', 'me-tfda-cooked-white'],
     hint: '請註明蛋白是生重或熟重，例如「生蛋白 100g」或「水煮蛋白 100g」。',
+  }
+  // The camera can name the dish before it establishes the ingredients or portion.
+  const literal = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/gu, '')
+  if ((!quantity || quantity.unit === 'g') && /^(?:一般|原味|家常|美式|香嫩|嫩)?炒(?:雞)?蛋(?:\((?:種類待確認|熟|炒熟)\))?$/u.test(literal)) return {
+    choices: [COOKED_SCRAMBLED_EGG], ids: ['egg-scrambled-usda'],
+    hint: '知道成品重量時，可選「炒蛋成品參考」按熟重估算。知道配方時，可填生雞蛋、油、奶及各自用量。',
   }
   if (/^(?:原味)?(?:杏仁|扁桃仁|扁桃仁杏仁|杏仁扁桃仁)$/u.test(name)) return {
     choices: ['生杏仁', '無鹽乾烤杏仁'], ids: ['ns001', 'usda-almond-dry-roasted'],

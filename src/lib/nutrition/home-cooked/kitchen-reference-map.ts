@@ -91,7 +91,7 @@ const curatedKitchenFoods: KitchenFood[] = [
   { ref: 'tfda-r6600301', prepared: true },
   { ref: 'tfda-r5900101', prepared: true, aliases: ['肉羹塊', '肉羹塊不含湯'] },
   { ref: 'tfda-r2100401', prepared: true, aliases: ['去湯擔仔麵', '擔仔乾麵含肉燥'] },
-  { ref: 'egg-scrambled-usda', exactSearchOnly: true, aliases: ['參考炒蛋'] },
+  { ref: 'egg-scrambled-usda', exactSearchOnly: true, photoPreparation: 'prepared', includeReferenceAliases: true },
   { ref: 'me012', aliases: ['全蛋液', '生全蛋液', '生蛋', '生蛋液', '生全蛋', '生雞蛋', '生雞蛋液'] },
   { ref: 'me013', p0: 240, aliases: ['生蛋白', '生雞蛋白'] },
   { ref: 'me-tfda-tea', p0: 232, exactSearchOnly: true, photoPreparation: 'prepared', aliases: ['茶葉蛋', '茶蛋'] },

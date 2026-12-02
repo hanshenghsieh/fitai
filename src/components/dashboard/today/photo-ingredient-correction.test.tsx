@@ -4,6 +4,9 @@ import { JSDOM } from 'jsdom'
 import { act } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import PhotoIngredientCorrection from './PhotoIngredientCorrection'
+import { searchPublicFoods } from '@/lib/public-food-search'
+import { ingredientPreparationChoices } from '@/lib/nutrition/ingredient-preparation-choices'
+import { photoAccuracyDisplayMacros } from '@/lib/nutrition/photo-log-accuracy'
 import { previewPhotoIngredients } from '@/lib/nutrition/photo-ingredient-correction'
 import { buildFoodLogFromManualPhotoCorrection, buildPhotoAiMeta } from '@/lib/nutrition/photo-manual-correction'
 import { buildPhotoVisualParse } from '@/lib/nutrition/photo-visual-parse'
@@ -117,6 +120,17 @@ test('photo correction shows the reference before accepting a pizza and requires
   const pizza = await calculate('起司披薩 35g')
   assert.match(pizza, /一般餅皮參考.*93 大卡.*USDA.*品牌.*實際食譜/)
   assert.match(document.querySelector('a')?.href ?? '', /173292/)
+
+  await act(async () => root.render(<Correction key="egg" detectedLabel="炒蛋（種類待確認）" needsIdentity onChoose={() => {}} />))
+  assert.doesNotMatch(document.body.textContent ?? '', /188 大卡|149 大卡/)
+  assert.ok([...document.querySelectorAll('button')].some(button => button.textContent === '炒蛋成品參考'))
+  assert.match(await calculate('一般炒蛋 126g'), /成品重量/)
+  const choose = [...document.querySelectorAll('button')].find(button => button.textContent === '炒蛋成品參考')!
+  await act(async () => choose.click())
+  assert.equal(document.querySelector('input')!.value, '炒蛋成品參考 126g')
+  assert.match(document.querySelector('[aria-live=polite]')!.textContent ?? '', /188 大卡.*實際做法、用油、奶與配料/)
+  assert.match(document.querySelector('a')?.href ?? '', /172187/)
+
 })
 
 test('correcting a possible mixed meal never offers plain rice as the whole dish or reuses its total weight', () => {
@@ -128,4 +142,24 @@ test('correcting a possible mixed meal never offers plain rice as the whole dish
   const plain = renderToStaticMarkup(<PhotoIngredientCorrection detectedLabel="穀物米飯（種類待確認）" needsIdentity measuredGrams={88} onChoose={() => {}} />)
   assert.match(plain, /熟糙米飯/)
   assert.match(plain, /沿用剛填的實秤重量/)
+})
+
+test('plain scrambled eggs offer an explicit cooked-weight reference across text, public lookup and photos', () => {
+  for (const name of ['炒蛋', '一般炒蛋', '炒蛋（種類待確認）']) {
+    assert.equal(photoAccuracyDisplayMacros(photoAccuracyStateFromV2(createPhotoV2State(name))).calories, null, name)
+  }
+  for (const name of ['炒蛋', '一般炒蛋', '炒雞蛋']) {
+    const label = name + ' 126g'
+    assert.deepEqual(ingredientPreparationChoices(label), ['炒蛋成品參考 126g'])
+    const hit = searchPublicFoods(label)[0]!
+    assert.equal(hit.portions[hit.initialIndex].calories, 188, name)
+    assert.equal(hit.sourceUrl, 'https://fdc.nal.usda.gov/food-details/172187/nutrients')
+  }
+  const accepted = previewPhotoIngredients('成品炒蛋 126g')
+  assert.ok('candidate' in accepted)
+  assert.equal(accepted.candidate.macros.calories, 188)
+  for (const label of ['炒蛋白 126g', '蛋白炒蛋 126g', '牛奶炒蛋 126g', '番茄肉末炒蛋 126g', '炒蛋（無油）126g', '炒蛋 2顆']) {
+    assert.deepEqual(ingredientPreparationChoices(label), [], label)
+    assert.ok(searchPublicFoods(label).every(item => !item.sourceUrl?.includes('172187')), label)
+  }
 })
