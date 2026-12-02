@@ -65,12 +65,25 @@ def raw_sample(row):
     return state in {"生", "生,長茄", "生,圓茄"} and prep in VEG_PREP
 
 
+# Two separate cooked references are compared with the peeled raw lotus sample.
+# Keep the packaged ingredients in the identity instead of calling every slice plain.
+COOKED_LOTUS = {
+    "B0900201": ("熟蓮藕", "樣品狀態:熟(已去皮); 前處理描述:浸泡水中,去藕節,混合均勻打碎"),
+    "B0900202": ("熟蓮藕切片(水煮)", "樣品狀態:熟(蓮藕,檸檬酸等); 前處理描述:混合均勻打碎"),
+}
+
+
+def cooked_lotus_sample(row):
+    return (row["食品分類"] == "澱粉類" and row["資料類別"] == "樣品基本資料" and
+            COOKED_LOTUS.get(row["整合編號"]) == (row["樣品名稱"], row["內容物描述"]))
+
+
 def collect(path):
     samples = {}
     with ZipFile(path) as archive, archive.open("20_2.csv") as data:
         for row in csv.DictReader(io.TextIOWrapper(data, encoding="utf-8-sig")):
             nutrient = NUTRIENTS.get(row["分析項"])
-            if not nutrient or not raw_sample(row):
+            if not nutrient or not (raw_sample(row) or cooked_lotus_sample(row)):
                 continue
             code = row["整合編號"]
             key, unit = nutrient
@@ -100,6 +113,10 @@ if __name__ == "__main__":
     records = collect(args.archive)
     meta = {"source": "https://data.gov.tw/dataset/8543",
             "download": "https://data.fda.gov.tw/data/opendata/export/20/csv",
-            "sha256": hashlib.sha256(args.archive.read_bytes()).hexdigest(), "rows": records}
+            "sha256": hashlib.sha256(args.archive.read_bytes()).hexdigest(),
+            "rows": [r for r in records if r["id"] not in COOKED_LOTUS],
+            "cookedLotus": [r for r in records if r["id"] in COOKED_LOTUS]}
+    if {r["id"] for r in meta["cookedLotus"]} != COOKED_LOTUS.keys():
+        raise ValueError("Check the cooked lotus root sample or preparation before regenerating")
     args.output.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(records)} complete unique samples")

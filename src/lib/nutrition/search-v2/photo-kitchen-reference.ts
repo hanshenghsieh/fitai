@@ -18,12 +18,15 @@ const steamedEggChoices = ['me-tfda-steamed-rice-cooker', 'me-tfda-steamed-retai
 export function auditedKitchenPhotoOutcome(label: string): SearchV2Outcome | undefined {
   const quantity = readFoodQuantity(label)
   const name = normalizeP0Name(quantity?.name ?? label)
-  const reference = photoReferences.find(item => item.labels.has(name))
+  const genericLotus = name === '熟蓮藕' || name === '水煮蓮藕'
+  const reference = genericLotus
+    ? photoReferences.find(item => item.food.id === 'tfda-b0900201')
+    : photoReferences.find(item => item.labels.has(name))
   if (!reference) return
   const { food } = reference
   const genericSteamedEgg = food.id === steamedEggId && name !== normalizeP0Name(food.name_zh)
   const portionToken = isEstimatedFoodQuantity(label) ? '' : quantity?.token ?? ''
-  const ids = genericSteamedEgg ? steamedEggChoices : [food.id]
+  const ids = genericLotus ? ['tfda-b0900201', 'tfda-b0900202'] : genericSteamedEgg ? steamedEggChoices : [food.id]
   const candidates = ids.flatMap(id => {
     const record = getWholeFoodById(id)
     if (!record) return []
@@ -32,9 +35,9 @@ export function auditedKitchenPhotoOutcome(label: string): SearchV2Outcome | und
   if (!candidates.length) return
 
   const missingRawState = reference.raw && !name.includes('生')
-  if (genericSteamedEgg || missingRawState) {
+  if (genericLotus || genericSteamedEgg || missingRawState) {
     return { query: label, level: 'B', action: 'pick_candidate', candidates,
-      explanation: genericSteamedEgg ? '請選「電鍋蒸蛋（蛋水等重）」、「市售蒸蛋」或「蒸蛋（樣品平均）」，再確認吃下的重量。'
+      explanation: genericLotus ? '請按烹調方式或包裝配料選蓮藕樣品，並確認吃下的熟重。' : genericSteamedEgg ? '請選「電鍋蒸蛋（蛋水等重）」、「市售蒸蛋」或「蒸蛋（樣品平均）」，再確認吃下的重量。'
         : '請確認是否為下列生重可食部。可在名稱前加「生」，若已煮熟請補上料理方式與食用重量。' }
   }
 

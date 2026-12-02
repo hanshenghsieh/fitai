@@ -2,11 +2,11 @@ import { isCornWithCob, kitchenAliases, kitchenFoods } from './kitchen-reference
 import { normalizeP0Name } from '../p0-common-foods/normalize'
 import ingredientDb from '@/lib/nutrition/home-cooked/data/ingredient-db.json'
 import { SYNTHETIC_WHOLE_FOODS, getSyntheticWholeFood } from '@/lib/nutrition/home-cooked/synthetic-foods'
-import { tfdaRawProduce } from './tfda-raw-produce'
+import { cookedLotusSamples, tfdaRawProduce } from './tfda-raw-produce'
 import type { WholeFoodReference } from '@/lib/nutrition/home-cooked/types'
 
 const REGISTRY = new Map<string, WholeFoodReference>(
-  [...(ingredientDb as WholeFoodReference[]), ...tfdaRawProduce].map(f => [f.id, f])
+  [...(ingredientDb as WholeFoodReference[]), ...tfdaRawProduce, ...cookedLotusSamples].map(f => [f.id, f])
 )
 
 // Use the same preparation-qualified names in photo correction and typed food lookup.

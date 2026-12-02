@@ -51,3 +51,18 @@ export const tfdaRawProduce: WholeFoodReference[] = dataset.rows.flatMap(sample 
 export const retainedProduceForText = [...retainedReferences].map(([ref, aliases]) => ({
   ref, aliases, exactSearchOnly: true,
 }))
+
+export const cookedLotusSamples: WholeFoodReference[] = dataset.cookedLotus.map(sample => {
+  const plain = sample.id === 'B0900201'
+  const name = plain ? '去皮浸水熟蓮藕' : '水煮蓮藕切片（含檸檬酸）'
+  const { kcal, protein, carbs, fat, fiber, sodium } = sample.per100g
+  return {
+    id: 'tfda-' + sample.id.toLowerCase(), food_id: sample.id, name_zh: name,
+    category: 'veg', excel_category: sample.group, state: '熟/可食部',
+    aliases: plain ? [name, '熟蓮藕（去皮浸水）'] : [name, '含檸檬酸水煮蓮藕切片'],
+    calories_per_100: kcal, protein_g_per_100: protein, carbs_g_per_100: carbs,
+    fat_g_per_100: fat, fiber_g_per_100: fiber, sodium_mg_per_100: sodium,
+    default_unit: 'g', exact_name_only: true, source: '台灣食藥署食品營養成分資料集', source_url: dataset.source,
+    note: `食藥署 ${sample.id} · ${sample.name}每 100 克成品。樣品${plain ? '去皮、去藕節並浸水' : '成分含蓮藕、檸檬酸等'}。`,
+  }
+})

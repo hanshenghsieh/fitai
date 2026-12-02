@@ -1,4 +1,4 @@
-import { tfdaRawProduce } from './tfda-raw-produce'
+import { cookedLotusSamples, tfdaRawProduce } from './tfda-raw-produce'
 
 // Liquid cooking oil: USDA common measures, 4.5 g per teaspoon and 13.5 g per tablespoon.
 export const LIQUID_OIL_GRAMS_PER_ML = 0.9
@@ -158,6 +158,9 @@ const exactRawSample = { exactSearchOnly: true, photoPreparation: 'raw' as const
 
 export const kitchenFoods: KitchenFood[] = [
   ...curatedKitchenFoods.map(food => produceIds.has(food.ref) ? { ...food, ...exactRawSample } : food),
+  ...cookedLotusSamples.map(food => ({
+    ref: food.id, exactSearchOnly: true, photoPreparation: 'prepared' as const, includeReferenceAliases: true,
+  })),
   ...tfdaRawProduce.filter(food => !configuredIds.has(food.id)).map(food => ({
     ref: food.id, p0: produceSeedIds[food.food_id], ...exactRawSample,
   })),

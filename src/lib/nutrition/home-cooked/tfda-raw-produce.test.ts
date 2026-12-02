@@ -106,3 +106,29 @@ test('traceable edible parts cover either water bamboo spelling, lotus root and 
     assert.ok('hint' in previewPhotoIngredients(q), q)
   }
 })
+
+test('water-soaked cooked lotus and packaged citric-acid slices require the correct preparation', () => {
+  for (const query of ['熟蓮藕100g', '水煮蓮藕100g']) {
+    const outcome = createPhotoV2State(query).outcome
+    assert.equal(outcome.action, 'pick_candidate')
+    assert.equal(outcome.official_record, undefined)
+    assert.deepEqual(outcome.candidates.map(c => [c.id, c.macros.calories]), [
+      ['wholefood-tfda-b0900201', 50], ['wholefood-tfda-b0900202', 73],
+    ])
+    assert.ok('hint' in previewPhotoIngredients(query))
+    assert.match(kitchenPortionClarification(query) ?? '', /配料|包裝/)
+  }
+  for (const [food, id, kcal] of [
+    ['去皮浸水熟蓮藕', 'B0900201', 50], ['水煮蓮藕切片（含檸檬酸）', 'B0900202', 73],
+  ] as const) {
+    const label = food + '100g'
+    const result = searchFoodMenu(label, 1)[0]!
+    const source = samples.cookedLotus.find(r => r.id === id)!
+    assert.equal(result.calories, source.per100g.kcal)
+    assert.equal(result.calories, kcal)
+    assert.ok(result.sourceLabel?.includes(id))
+    const photo = previewPhotoIngredients(label)
+    assert.ok('candidate' in photo)
+    assert.equal(photo.candidate.macros.calories, kcal)
+  }
+})
