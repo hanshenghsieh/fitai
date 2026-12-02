@@ -2,6 +2,7 @@ import taiwanMcDonalds from '../../../data/food-kb/official-reference/mcdonald.j
 import taiwanKfc from '../../../data/food-kb/official-reference/kfc.json'
 import taiwanMos from '../../../data/food-kb/official-reference/mos.json'
 import taiwanWutau from '../../../data/food-kb/official-reference/wutau.json'
+import { canonicalRestaurantName, restaurantQuery } from './restaurant-query'
 import { readFoodQuantity } from './food-quantity'
 
 // Keep meaningful modifiers such as 套餐, 雙層, and the number of nuggets.
@@ -33,13 +34,17 @@ export type VerifiedMenuProduct = NonNullable<ReturnType<typeof verifiedProductF
 
 /** Prefer a Taiwan single-item nutrition panel only for the exact product and package. */
 export function verifiedProductForQuery(query: string, storeHint?: string) {
-  const text = productKey(query)
+  const order = restaurantQuery(query)
+  const hint = canonicalRestaurantName(storeHint)
+  if (hint && order && hint !== order.store) return null
+  const requestedStore = hint || order?.store
+  const text = productKey(order?.foodName ?? query) || productKey(query)
   for (const { id, item, store, storeNames, names, brandNames } of products) {
-    if (storeHint && !storeNames.includes(productKey(storeHint))) continue
+    if (requestedStore && requestedStore !== canonicalRestaurantName(store)) continue
     // The bento panel includes rice and sides; a side order can use the same menu name.
     if (item.serving_size?.includes('含飯與原配菜') && /單點/.test(query)) continue
     // Product names shared across chains need an explicit brand or the selected store.
-    const identified = store === '麥當勞' || !!storeHint || storeNames.some(name => text.includes(name))
+    const identified = store === '麥當勞' || !!requestedStore || storeNames.some(name => text.includes(name))
     if (!identified || (!storeHint && query.trim() === store)) continue
     for (const key of [...brandNames, ...names]) {
       const remainder = text.startsWith(key) ? text.slice(key.length)

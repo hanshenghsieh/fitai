@@ -149,3 +149,36 @@ test('a missing oil quantity is asked once even if more than one ingredient is f
   assert.equal(result?.clarification?.split('請補上烹調用油').length, 2)
   assert.match(result?.clarification ?? '', /未知粉料3g/)
 })
+
+test('water aliases and household measures keep the rice recipe and its eaten fraction across all entries', async () => {
+  const { searchPublicFoods } = await import('@/lib/public-food-search')
+  const { previewPhotoIngredients } = await import('../photo-ingredient-correction')
+  const base = '生白米300g、去皮烤雞胸肉200g'
+  for (const water of ['清水350ml','白開水350毫升','飲用水350cc','水0.35公升','溫開水0.35L','純水350mL',
+    '清水半米杯','1杯白開水','飲用水一碗','清水2大匙','冷開水半瓶']) {
+    const query = '好市多烤雞炊飯：' + base + '、' + water + '，全鍋分4份，我吃1份'
+    const result = measuredRecipeForQuery(query)?.recipe
+    assert.ok(result, water)
+    assert.equal(result.macros.calories, 356)
+    assert.deepEqual([result.macros.protein_g, result.macros.carbs_g, result.macros.fat_g], [20.8,60,2.3])
+    const preview = searchPublicFoods(query)[0]
+    assert.equal(preview?.portions[preview.initialIndex].calories, 356)
+    assert.equal(searchFoodMenu(query)[0]?.calories, 356)
+    const photo = previewPhotoIngredients(query)
+    assert.ok('candidate' in photo)
+    assert.equal(photo.candidate.macros.calories, 356)
+    const plain = searchPublicFoods(water)[0]
+    assert.equal(plain?.portions[plain.initialIndex].calories, 0, water)
+  }
+  const full = await POST(new Request('https://example.invalid/api/food-preview', {method:'POST',
+    body:JSON.stringify({query:'好市多烤雞炊飯：' + base + '、清水350ml，全鍋分4份，我吃1份'})}))
+  const envelope = await full.json()
+  assert.equal(envelope.results[0].portions[0].calories,356)
+  assert.equal(envelope.results[0].portions[0].label,'取 1／4 份')
+  assert.equal(measuredRecipeForQuery(base + '、清水350ml')?.recipe?.macros.calories, 1425)
+  for (const liquid of ['糖水350ml','含糖飲用水1杯','雞汁350ml','高湯0.35L','鹽水350ml','椰子水1碗','清水350ml加糖','清水-350ml']) {
+    const query = base + '、' + liquid + '，全鍋分4份，我吃1份'
+    assert.equal(measuredRecipeForQuery(query)?.recipe, undefined, liquid)
+    assert.deepEqual(searchPublicFoods(query), [], liquid)
+  }
+})

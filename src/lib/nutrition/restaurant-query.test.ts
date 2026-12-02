@@ -63,3 +63,28 @@ test('named restaurants never inherit another kitchen, a generic ingredient, or 
     assert.equal(picked.portions[picked.initialIndex].calories, kcal, q)
   }
 })
+
+test('official SKU lookup uses restaurant spelling variants while retaining portion, customizations and explicit store hints', async () => {
+  const { searchPublicFoods } = await import('../public-food-search')
+  const { verifiedProductForQuery } = await import('./verified-product-lookup')
+  for (const [query, canonical, calories] of [
+    ['悟饕飯包 黃金豬排飯包', '黃金豬排飯包', 749],
+    ['悟饕池上便當 黃金豬排飯包 半盒', '黃金豬排飯包', 375],
+    ['MOS Burger 燒肉珍珠堡', '燒肉珍珠堡', 474.4],
+    ['MOS Burger 超級大麥燒肉珍珠堡', '超級大麥燒肉珍珠堡', 436.3],
+    ['McDonald’s 大麥克 單點 半份', '大麥克', 252],
+  ] as const) {
+    const product = verifiedProductForQuery(query)
+    assert.equal(product?.name, canonical, query)
+    assert.equal(product.calories, calories, query)
+    const preview = searchPublicFoods(query)[0]!
+    assert.equal(preview.portions[preview.initialIndex].calories, calories, query)
+  }
+  for (const query of ['悟饕飯包 黃金豬排飯包 單點', '悟饕池上便當 黃金排骨飯包', '悟饕飯包 黃金豬排飯包 換菜',
+    'MOS Burger 燒肉珍珠堡套餐', 'McDonald’s 大麥克 去醬半份']) {
+    assert.equal(verifiedProductForQuery(query), null, query)
+  }
+  assert.equal(verifiedProductForQuery('大麥克', 'MOS Burger'), null)
+  assert.equal(verifiedProductForQuery('McDonald’s 大麥克', 'MOS Burger'), null)
+  assert.equal(verifiedProductForQuery('黃金豬排飯包', '悟饕池上便當')?.calories, 749)
+})
