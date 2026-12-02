@@ -20,6 +20,7 @@ import { describe, it } from 'node:test'
 import {
   createPhotoV2State,
   photoV2ReadyForLog,
+  photoRecipeToReview,
   updatePhotoV2State,
   finalizePhotoV2ToFoodLogPayload,
 } from '@/lib/nutrition/search-v2/photo-pipeline'
@@ -179,6 +180,11 @@ describe('Build 38 BUG 7 — CASE 9: compound_db_estimate also survives despite 
         official_record: compoundCandidate!,
       },
     }
+    state = updatePhotoV2State(state, { user_confirmed: true, answers: { portion_size: 'one' } })
+    assert.equal(photoV2ReadyForLog(state), false)
+    const recipe = photoRecipeToReview(state.detected_label, compoundCandidate!)
+    assert.deepEqual(recipe?.components, ['小黃瓜', '火腿'])
+    state = updatePhotoV2State(state, { answers: { confirmed_recipe_id: recipe!.id } })
     state = updatePhotoV2State(state, { user_confirmed: true, answers: { portion_size: 'one' } })
     assert.equal(photoV2ReadyForLog(state), true)
     const payload = finalizePhotoV2ToFoodLogPayload(state, { id: 'case9' })

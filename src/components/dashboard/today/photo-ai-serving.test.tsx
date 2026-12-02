@@ -69,7 +69,7 @@ test('photo review previews and saves the selected fraction of the original AI s
     assert.ok(button('加入今日紀錄').disabled)
     await act(async () => button('換成我吃的食物').click())
     assert.equal(corrections, 1)
-    assert.deepEqual(saved, [])
+    assert.equal(saved.length, 0)
     await act(async () => button('是這個食物').click())
     assert.match(body.textContent ?? '', /這張照片無法確認重量/)
     assert.doesNotMatch(body.textContent ?? '', /480kcal/)
