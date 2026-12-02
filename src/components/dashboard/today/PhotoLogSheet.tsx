@@ -436,6 +436,18 @@ export function AccuracyConfirmSection({
 
   const answerFor = (qid: ConfirmationQuestion['id']) => accuracy.answers[qid]
 
+  const soup = accuracy.soup_recipe
+  if (soup && accuracy.answers.confirmed_recipe_id !== soup.id) {
+    return (
+      <section className="space-y-2 rounded-2xl p-4" style={{ backgroundColor: TODAY.surface }}>
+        <h3 className="font-semibold">這一碗是「{soup.name}」嗎？</h3>
+        <p className="text-sm">請核對主料和湯底。豆腐、勾芡、奶或用油都會影響熱量。配方不同時，可在上方填實際食材。</p>
+        <button type="button" className="min-h-11 rounded-xl border px-4 text-sm font-semibold"
+          onClick={() => onAccuracyChange({ confirmed_recipe_id: soup.id })}>這道菜相符，依此估算</button>
+      </section>
+    )
+  }
+
   if (unknown) {
     return (
       <div className="space-y-3 p-4" style={{ backgroundColor: TODAY.surface, borderRadius: 24 }}>

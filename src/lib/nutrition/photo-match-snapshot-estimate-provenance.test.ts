@@ -357,3 +357,21 @@ describe('unweighed photographed meals', () => {
     }
   })
 })
+
+it('requires the soup recipe to be checked independently of the amount eaten', () => {
+  const snapshot = realWorldAiFallbackSnapshot('白菜雞絲湯', {
+    canonical_name: '白菜雞絲湯', estimated_weight_g: 350, calories: 85, protein_g: 6, carbs_g: 4, fat_g: 5,
+    confidence: 0.7, reason: '推測清湯', source_type: 'ai_estimate',
+  })
+  let accuracy = photoAccuracyStateFromV2(snapshot)
+  assert.ok(accuracy.soup_recipe)
+  assert.match(renderToStaticMarkup(React.createElement(AccuracyConfirmSection, { accuracy, onAccuracyChange: () => {} })), /核對主料和湯底/)
+  accuracy = updatePhotoAccuracyState(accuracy, { portion_size: 'one', user_confirmed: true })
+  assert.equal(photoAccuracyDisplayMacros(accuracy).calories, null)
+  assert.equal(photoV2ReadyForLog(accuracy.v2), false)
+  accuracy = updatePhotoAccuracyState(accuracy, { confirmed_recipe_id: 'a-different-recipe' })
+  assert.equal(accuracy.ready_for_food_log, false)
+  accuracy = updatePhotoAccuracyState(accuracy, { confirmed_recipe_id: accuracy.soup_recipe!.id })
+  assert.equal(photoAccuracyDisplayMacros(accuracy).calories, 85)
+  assert.equal(accuracy.ready_for_food_log, true)
+})

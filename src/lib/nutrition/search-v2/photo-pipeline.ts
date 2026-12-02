@@ -238,6 +238,7 @@ export function updatePhotoV2State(
 
   const answers = { ...state.answers }
   if (patch.selected_candidate_id && patch.selected_candidate_id !== state.selected_candidate_id) {
+    delete answers.confirmed_recipe_id
     delete answers.portion_size
     delete answers.consumed_weight_g
     delete answers.user_estimated_weight_g
@@ -294,6 +295,14 @@ export function photoRequiresPortionChoice(label: string, candidate: SearchV2Can
   if (candidate.estimate_provenance !== 'ai_estimate') return false
   const stated = !isCompositeMealLabel(label) && readFoodQuantity(label)
   return !(stated && stated.unit === 'g' && stated.value === candidate.estimated_weight_g)
+}
+
+// The weight of a bowl does not establish what went into its broth or thickener.
+export function photoSoupRecipe(label: string, candidate: SearchV2Candidate | undefined) {
+  if (!candidate || candidate.reference_serving || !candidate.estimate_provenance) return undefined
+  if (candidate.estimate_provenance === 'compound_db_estimate' && candidate.portion_basis === 'declared') return undefined
+  const name = label + ' ' + candidate.name
+  return /湯(?!匙)|羹|燴|火鍋|鍋物|鍋燒|豆漿麵/u.test(name) ? candidate : undefined
 }
 
 export function photoPortionChosen(answers: Record<string, string>, candidate: SearchV2Candidate | undefined): boolean {
@@ -354,6 +363,8 @@ export function photoV2ReadyForLog(state: PhotoV2State): boolean {
   const resolved = resolvePhotoV2Outcome(state)
   const picked = resolvePhotoOfficialRecord(state)
 
+  const soup = photoSoupRecipe(state.detected_label, picked)
+  if (soup && state.answers.confirmed_recipe_id !== soup.id) return false
   if (photoRequiresPortionChoice(state.detected_label, picked) && (!state.user_confirmed || !photoPortionChosen(state.answers, picked))) return false
   if (['measured', 'estimated'].includes(state.answers.portion_size ?? '') && !photoPortionChosen(state.answers, picked)) return false
 

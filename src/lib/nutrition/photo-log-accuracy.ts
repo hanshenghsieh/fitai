@@ -6,6 +6,7 @@ import {
   photoReferenceWeight,
   photoRequiresPortionChoice,
   photoPortionChosen,
+  photoSoupRecipe,
   consumedPhotoGrams,
   createPhotoV2State,
   finalizePhotoV2ToFoodLogPayload,
@@ -52,6 +53,7 @@ export interface PhotoAccuracyState {
   /** Build 38 BUG 4 — only set when is_ai_estimate is true; see EstimateProvenance. */
   estimate_provenance?: EstimateProvenance
   reference_weight_g?: number
+  soup_recipe?: { id: string; name: string }
   requires_portion_choice?: boolean
   reviewed_serving?: { macros: SearchV2Candidate['macros']; servings: number; size?: string }
   nutrition_status: 'official' | 'estimated' | 'unknown'
@@ -92,6 +94,8 @@ function buildPhotoAccuracyStateFromV2(v2: PhotoV2State): PhotoAccuracyState {
   const picked = resolvePhotoOfficialRecord(v2)
   const requiresPortion = photoRequiresPortionChoice(v2.detected_label, picked)
   const portionChosen = photoPortionChosen(v2.answers, picked)
+  const soup = photoSoupRecipe(v2.detected_label, picked)
+  const recipeConfirmed = !soup || v2.answers.confirmed_recipe_id === soup.id
   const finalized = (confirmed || Boolean(v2.selected_candidate_id && v2.answers.portion_size)) && Boolean(picked)
 
   // Build 38 Task C — CASE 1/2/3 are mutually exclusive:
@@ -123,10 +127,11 @@ function buildPhotoAccuracyStateFromV2(v2: PhotoV2State): PhotoAccuracyState {
     },
     ready_for_food_log: photoV2ReadyForLog(v2),
     ui_message: photoV2UiMessage(v2),
-    show_macros: !unknown && (!requiresPortion || portionChosen) && (levelA || levelC || finalized || oneReferenceFood),
+    show_macros: recipeConfirmed && !unknown && (!requiresPortion || portionChosen) && (levelA || levelC || finalized || oneReferenceFood),
     show_candidate_picker: showCandidatePicker,
     is_ai_estimate: levelC,
     estimate_provenance: levelC ? picked?.estimate_provenance : undefined,
+    soup_recipe: soup ? { id: soup.id, name: soup.name } : undefined,
     reference_weight_g: photoReferenceWeight(picked),
     requires_portion_choice: requiresPortion,
     reviewed_serving: picked?.reference_serving ? { ...picked.reference_serving, size: picked.serving_size } : undefined,
@@ -169,6 +174,9 @@ export function updatePhotoAccuracyState(
 
   const supportsServing = state.reviewed_serving || state.estimate_provenance || state.reference_weight_g || state.requires_portion_choice
   const answers: Record<string, string> = {}
+  if (state.soup_recipe && patch.confirmed_recipe_id === state.soup_recipe.id) {
+    answers.confirmed_recipe_id = state.soup_recipe.id
+  }
   if (supportsServing && patch.portion_size && (!['measured', 'estimated'].includes(patch.portion_size) || state.reference_weight_g)) {
     answers.portion_size = patch.portion_size
   }
@@ -201,6 +209,7 @@ export function photoAccuracyDisplayMacros(state: PhotoAccuracyState): {
 } {
   const empty = { calories: null, protein_g: null, carbs_g: null, fat_g: null }
 
+  if (state.soup_recipe && state.answers.confirmed_recipe_id !== state.soup_recipe.id) return empty
   if (state.requires_portion_choice && !state.show_macros) return empty
   if (state.answers.portion_size === 'measured' && !consumedPhotoGrams(state.answers.consumed_weight_g)) return empty
   if (state.answers.portion_size === 'estimated' && !consumedPhotoGrams(state.answers.user_estimated_weight_g)) return empty
@@ -229,6 +238,7 @@ export function photoAccuracyPreviewMacros(state: PhotoAccuracyState): {
 } {
   const empty = { calories: null, protein_g: null, carbs_g: null, fat_g: null }
   const official = resolvePhotoOfficialRecord(state.v2)
+  if (state.soup_recipe && state.answers.confirmed_recipe_id !== state.soup_recipe.id) return empty
   const candidate = official ?? photoV2DisplayCandidates(state.v2)[0]
   if (!candidate?.macros || (photoRequiresPortionChoice(state.label, candidate) && !photoPortionChosen(state.v2.answers, candidate))) return empty
   return {
