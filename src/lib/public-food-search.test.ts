@@ -61,6 +61,15 @@ test('a panel or a powder weight needs a real product before showing a food resu
     assert.match(result.clarification, /營養標示|蛋白粉/, query)
     assert.deepEqual(searchFoodMenu(query), [], query)
   }
-  assert.equal(searchPublicFoods('蛋白 28g')[0]?.name, '蛋白')
+  for (const query of ['蛋白 28g', '雞蛋清28克']) {
+    const result = searchPublicFoods(query)
+    assert.deepEqual(result.map(item => item.portions[item.initialIndex]?.calories), [14, 17])
+    assert.match(result[0].name, /生雞蛋白/)
+    assert.match(result[1].name, /水煮雞蛋白/)
+    for (const item of result) {
+      const portion = item.portions[item.initialIndex]
+      assert.equal(searchFoodMenu(portion.query, 1)[0]?.id, item.id)
+    }
+  }
   assert.equal(searchPublicFoods('無糖豆漿300ml')[0]?.name, '無糖豆漿')
 })

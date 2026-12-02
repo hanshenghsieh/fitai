@@ -71,7 +71,6 @@ export function kitchenPortionClarification(query: string): string | null {
       return '量杯量的是體積。請補實際吃下的熟飯克數，例如「熟白飯 2 米杯（實秤 200g）」。'
     }
   }
-  if (quantity && /^(?:雞)?蛋(?:白|清)$/.test(label)) return '請註明蛋白是生重或熟重，例如「生蛋白 100g」或「水煮蛋白 100g」。'
   if (/蛋白|蛋清/.test(label)) {
     const eggWhite = cookedEggWeightClarification(query)
     if (eggWhite) return eggWhite

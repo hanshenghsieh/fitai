@@ -5,6 +5,10 @@ import { normalizeP0Name } from './p0-common-foods/normalize'
 export function foodSampleChoices(query: string) {
   const quantity = readFoodQuantity(query)
   const name = normalizeP0Name(quantity?.name ?? query)
+  if (/^(?:雞)?蛋(?:白|清)$/u.test(name)) return {
+    choices: ['生蛋白', '水煮蛋白'], ids: ['me-tfda-raw-white', 'me-tfda-cooked-white'],
+    hint: '請註明蛋白是生重或熟重，例如「生蛋白 100g」或「水煮蛋白 100g」。',
+  }
   if (/^(?:原味)?(?:杏仁|扁桃仁|扁桃仁杏仁|杏仁扁桃仁)$/u.test(name)) return {
     choices: ['生杏仁', '無鹽乾烤杏仁'], ids: ['ns001', 'usda-almond-dry-roasted'],
     hint: '請確認是生杏仁或無鹽乾烤杏仁。加鹽或調味款可依包裝標示。',
