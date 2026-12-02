@@ -16,7 +16,7 @@ for (const [label, identified, estimated, labeled, protein, sodium] of [
   ['義式蕃茄肉醬義大利麵', null, 609, 305, 24.5, null],
   ['照燒牛肉漢堡', '燒肉珍珠堡', 520, 474.4, 15, 428],
 ] as const) {
-  test(identified ? 'correcting ' + label + ' records its chosen Taiwanese product with the original image' : 'retaining the ' + label + ' estimate stores the selected serving with the original image', async t => {
+  test(identified ? 'correcting ' + label + ' records its chosen Taiwanese product with the original image' : 'deferring the ' + label + ' photo preserves its image without restaurant-serving nutrients', async t => {
     const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/' })
     for (const [key, value] of Object.entries({
       window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement,
@@ -81,20 +81,17 @@ for (const [label, identified, estimated, labeled, protein, sodium] of [
     try {
       await act(async () => root.render(<Screen />))
       assert.doesNotMatch(body.textContent ?? '', /營養資料來自官方資料庫/)
-      assert.match(body.textContent ?? '', /實際吃了多少/)
+      assert.ok(button('選擇品牌與商品'))
       assert.ok(!body.textContent?.includes(estimated + 'kcal'))
       if (!identified) {
-        assert.equal(button('加入今日紀錄').disabled, true)
-        const half = [...body.querySelectorAll('label')].find(el => el.textContent === '0.5 份')?.querySelector('input')
-        assert.ok(half)
-        await act(async () => half.click())
-        assert.ok(body.textContent?.includes(labeled + 'kcal'))
-        await act(async () => button('加入今日紀錄').click())
+        assert.equal([...body.querySelectorAll('label')].some(el => el.textContent === '0.5 份'), false)
+        await act(async () => button('只存照片（營養待補）').click())
         const entry = saved[0]
         assert.ok(entry)
         assert.equal(entry.photo_data_url, image)
-        assert.deepEqual([entry.calories, entry.protein_g, entry.nutrition_status, entry.matched_restaurant],
-          [labeled, protein, 'estimated', undefined])
+        assert.equal(entry.nutrition_status, 'unknown')
+        assert.equal(entry.calories, null)
+        assert.equal(entry.protein_g, null)
         return
       }
       const selectServing = async (quantity: number) => {
@@ -113,10 +110,10 @@ for (const [label, identified, estimated, labeled, protein, sodium] of [
         await act(async () => button(identified + ' · ').click())
       }
       const halfHotdog = identified === '熱狗堡'
-      if (halfHotdog) await selectServing(0.5)
       await pickItem()
       assert.match(body.textContent ?? '', new RegExp('摩斯漢堡 · ' + identified))
       if (halfHotdog) {
+        await selectServing(0.5)
         assert.ok(body.textContent?.includes('139.2kcal'))
         assert.ok(body.textContent?.includes('6.35g'))
         for (const count of [2, 1, 0.5]) {
