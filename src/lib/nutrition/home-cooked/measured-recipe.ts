@@ -1,0 +1,98 @@
+import { readFoodQuantity } from '../food-quantity'
+import { calculateFoodRecordNutrition } from '../p0-common-foods/calculate'
+import { foodRecordDraftForQuery, kitchenPortionClarification, portionFromQuery } from '../p0-common-foods/portion-from-query'
+import { searchP0CommonFoods } from '../p0-common-foods/search'
+import { parseFoodQuantityGrams } from '../search-v2/whole-food-candidates'
+import { ingredientBeforeAddingOil, isMeasuredCookingOil, NO_ADDED_OIL } from './cooking-adjustments'
+import { calculateIngredientPortion } from './portion-calculator'
+import { resolveWholeFoodLabel } from './whole-food-registry'
+
+type Macros = { calories: number; protein_g: number; carbs_g: number; fat_g: number }
+export type MeasuredRecipe = { name: string; portionLabel: string; macros: Macros; detail: string }
+type RecipeResult = { recipe: MeasuredRecipe; clarification?: undefined } | { clarification: string; recipe?: undefined }
+
+const countPattern = '[0-9零〇一二兩三四五六七八九十百]+(?:[.]\\d+)?|半'
+const servingsPattern = new RegExp('(?:整鍋|整盤|全鍋|全盤|總共|一共)?\\s*(?:平均分成|平均分|分成|分為|分作|分|共)\\s*(' + countPattern + ')\\s*(?:人份|份|等份)(?:[，,、\\s]*(?:我)?(?:只)?(?:吃了|吃|食用)\\s*(' + countPattern + ')\\s*份)?$', 'u')
+const consumedPattern = /(?:我)?(?:只)?(?:吃了|吃|食用)\s*(一半|半份|全部|[0-9]+\s*[/⁄]\s*[0-9]+)$/u
+
+function readShare(text: string) {
+  const servings = text.match(servingsPattern)
+  if (servings) {
+    const whole = readFoodQuantity(servings[1] + '份')?.value ?? 0
+    const eaten = readFoodQuantity((servings[2] ?? '1') + '份')?.value ?? 0
+    return { body: text.slice(0, servings.index), fraction: eaten / whole, label: `取 ${eaten}／${whole} 份`,
+      valid: Number.isInteger(whole) && whole > 0 && eaten > 0 && eaten <= whole }
+  }
+  const consumed = text.match(consumedPattern)
+  if (consumed) {
+    const raw = consumed[1]!
+    const fraction = raw === '全部' ? 1 : /半/.test(raw) ? 0.5 : readFoodQuantity(raw + '份')?.value ?? 0
+    return { body: text.slice(0, consumed.index), fraction, label: `食用${raw}`, valid: fraction > 0 && fraction <= 1 }
+  }
+  return { body: text, fraction: 1, label: '全部所列食材', valid: true }
+}
+
+function ingredientNutrition(text: string): Macros | null {
+  const quantity = readFoodQuantity(text)
+  if (!quantity || !(quantity.value > 0) || !quantity.name || /[-−]\s*\d/u.test(text)) return null
+  const [match] = searchP0CommonFoods(quantity.name, 1)
+  if (match && match.score >= 95) {
+    const portion = portionFromQuery(match.item, text)
+    if (portion) return calculateFoodRecordNutrition(match.item, foodRecordDraftForQuery(match.item, text, portion))
+  }
+  const { food, confidence } = resolveWholeFoodLabel(quantity.name)
+  if (!food || confidence !== 'high') return null
+  const mass = parseFoodQuantityGrams(text, food)
+  if (mass.explicit && !mass.unresolved && !mass.clamped) {
+    return calculateIngredientPortion({ food, amount: mass.grams, unit: /100\s*ml/i.test(food.state ?? '') ? 'ml' : 'g' })
+  }
+  return null
+}
+
+// Sum only an explicitly measured ingredient list. Unknown lines cannot become zero-calorie ingredients.
+export function measuredRecipeForQuery(query: string): RecipeResult | null {
+  const text = query.normalize('NFKC').trim()
+  if (!/[+、，,；;\n和加配分共吃\s]/u.test(text)) return null
+  const share = readShare(text)
+  const body = share.body.replace(/^[\s,、+;]+|[\s,、+;]+$/gu, '')
+  const title = body.match(/^([^:+,、;\n]{1,32}):\s*(.+)$/su)
+  const ingredients = title && !readFoodQuantity(title[1]!) ? title[2]! : body
+  const list = ingredients
+    .replace(/(克|毫升|顆|片|碗|匙|[0-9]\s*(?:g|ml|cc))\s*(?:搭配|配上|加上|加|和|配)\s*/giu, '$1+')
+    .split(/[+,、;\n]/u).flatMap(part => {
+      const chunks = part.trim().replace(/(g|ml|克|毫升|顆|匙|片)\s+(?=[\u4e00-\u9fff])/giu, '$1+').split('+')
+      return chunks.length > 1 && chunks.every(chunk => readFoodQuantity(chunk)?.name)
+        ? chunks : [part]
+    })
+  const lines = list.map(part => part.trim()).filter(Boolean)
+  const hasSharing = share.body !== text
+  if ((!hasSharing && lines.length < 2) || !lines.some(part => readFoodQuantity(part))) return null
+  if (!share.valid) return { clarification: '請確認這鍋分幾份，以及實際吃了幾份。' }
+  const oilSpecified = lines.some(line => NO_ADDED_OIL.test(line) || isMeasuredCookingOil(line))
+  const missingOil = '請補上烹調用油的種類和用量，例如「＋橄欖油 5g」。無油料理可填「＋無油」。'
+  if (title && /炒|煎|炸/.test(title[1]!) && !oilSpecified) return { clarification: missingOil }
+  const ingredientLabels = lines.filter(line => !NO_ADDED_OIL.test(line))
+  const totals: Macros = { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 }
+  const references: string[] = []
+  for (const label of ingredientLabels) {
+    if (isMeasuredCookingOil(label) && readFoodQuantity(label)?.value === 0 && !/[-−]/u.test(label)) continue
+    const input = ingredientBeforeAddingOil(label)
+    if (input !== label && !oilSpecified) return { clarification: missingOil }
+    if (!input) return { clarification: `請把「${label}」改填為未加油的食材名稱和用量，並另列用油。` }
+    const clarification = kitchenPortionClarification(input)
+    if (clarification) return { clarification }
+    const item = ingredientNutrition(input)
+    if (!item) return { clarification: `請確認「${label}」的食材名稱和用量，例如「白飯 150g＋雞蛋 2 顆＋橄欖油 5g」。` }
+    references.push(input)
+    totals.calories += item.calories
+    totals.protein_g += item.protein_g
+    totals.carbs_g += item.carbs_g
+    totals.fat_g += item.fat_g
+  }
+  const macro = (total: number) => Math.round(total * share.fraction * 10) / 10
+  return { recipe: {
+    name: body, portionLabel: share.label, detail: `依所列食材換算 · ${references.join('、')}`,
+    macros: { calories: Math.round(totals.calories * share.fraction), protein_g: macro(totals.protein_g),
+      carbs_g: macro(totals.carbs_g), fat_g: macro(totals.fat_g) },
+  } }
+}

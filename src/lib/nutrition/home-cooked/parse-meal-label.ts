@@ -1,3 +1,4 @@
+import { ingredientBeforeAddingOil, isMeasuredCookingOil, NO_ADDED_OIL } from './cooking-adjustments'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { listWholeFoods, packagedFoodForm, resolveWholeFoodLabel } from '@/lib/nutrition/home-cooked/whole-food-registry'
 import type {
@@ -118,8 +119,10 @@ function detectDistinctIngredientsInLabel(mealLabel: string): DetectedIngredient
 export function parseMealLabelToDraft(mealLabel: string): HomeCookedMealDraft {
   const parts = splitMealLabel(mealLabel)
 
-  const ingredients = parts.flatMap(raw => {
-    const name = readFoodQuantity(raw)?.name ?? raw
+  const oilSpecified = parts.some(part => isMeasuredCookingOil(part) || NO_ADDED_OIL.test(part))
+  const ingredients = parts.filter(part => !NO_ADDED_OIL.test(part)).flatMap(raw => {
+    const base = oilSpecified ? ingredientBeforeAddingOil(raw) ?? raw : raw
+    const name = readFoodQuantity(base)?.name ?? base
     const { food, confidence } = resolveWholeFoodLabel(name)
     if (confidence !== 'high' && !packagedFoodForm(name)) {
       const distinct = detectDistinctIngredientsInLabel(name)
@@ -134,7 +137,7 @@ export function parseMealLabelToDraft(mealLabel: string): HomeCookedMealDraft {
     meal_label: mealLabel,
     ingredients,
     meal_cooking_method: method,
-    meal_oil_level: oilLevel,
+    meal_oil_level: oilSpecified || /無油|不(?:加|放)油|沒(?:有)?加油/.test(mealLabel) ? 'none' : oilLevel,
     sauce_level: inferSauceLevel(mealLabel, ingredients),
   }
 }

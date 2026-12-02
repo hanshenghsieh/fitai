@@ -10,6 +10,8 @@ import { isNativeIOS } from '@/lib/capacitor-native'
 import AppOverlay from '@/components/ui/AppOverlay'
 
 import { foodSearchHitForP0, type FoodSearchHit } from '@/lib/food-search'
+import { kitchenPortionClarification } from '@/lib/nutrition/p0-common-foods/portion-from-query'
+import { measuredRecipeForQuery } from '@/lib/nutrition/home-cooked/measured-recipe'
 import { findP0FoodCandidates } from '@/lib/nutrition/p0-common-foods/resolve-p0-food'
 import { TextSearchAiFallbackController } from '@/lib/nutrition/text-search-ai-fallback-controller'
 import { fetchTextAiEstimate } from '@/lib/nutrition/text-search-ai-fallback-client'
@@ -135,10 +137,13 @@ export default function TodayFoodMore({
   const firstHit = searchResults[0]
   const exactPortionHit = firstHit?.searchSource === 'p0' && (firstHit.p0MatchScore ?? 0) >= 95
     ? firstHit : firstHit?.portionLabel ? firstHit : null
+  const portionClarification = useMemo(() => noSearchHits
+    ? measuredRecipeForQuery(trimmed)?.clarification ?? kitchenPortionClarification(trimmed)
+    : null, [noSearchHits, trimmed])
   const nearCandidates = useMemo(() => {
-    if (!noSearchHits) return []
+    if (!noSearchHits || portionClarification) return []
     return findP0FoodCandidates(trimmed, 5)
-  }, [noSearchHits, trimmed])
+  }, [noSearchHits, portionClarification, trimmed])
 
   useEffect(() => {
     if (noSearchHits && nearCandidates.length === 0) {
@@ -193,7 +198,7 @@ export default function TodayFoodMore({
   }
 
   const handlePrimaryAction = () => {
-    if (!trimmed) return
+    if (!trimmed || portionClarification) return
     setShowAllFrequent(false)
     const selected = selectedSearchHit ?? exactPortionHit
     if (selected) {
@@ -357,7 +362,9 @@ export default function TodayFoodMore({
             </div>
           )}
 
-          {noSearchHits && nearCandidates.length === 0 && (onCreateEstimate || onCreateFreeText) && (
+          {portionClarification && <p role="status" className="mb-4 text-[14px]" style={{ color: DS.text }}>{portionClarification}</p>}
+
+          {noSearchHits && !portionClarification && nearCandidates.length === 0 && (onCreateEstimate || onCreateFreeText) && (
             <div
               className="mb-5 py-6 px-4"
               style={{
@@ -444,13 +451,13 @@ export default function TodayFoodMore({
           >
             <button
               type="button"
-              disabled={!trimmed || (aiPhase.status === 'loading' && aiPhase.query === trimmed)}
+              disabled={!trimmed || !!portionClarification || (aiPhase.status === 'loading' && aiPhase.query === trimmed)}
               onClick={handlePrimaryAction}
               className="w-full h-14 rounded-[22px] text-[15px] flex items-center justify-center gap-2 disabled:opacity-40 active:opacity-90"
               style={{ backgroundColor: DS.mocha, color: '#FFFFFF', fontWeight: 500 }}
             >
               <PenLine className="h-4 w-4" strokeWidth={ICON_STROKE} />
-              {trimmed
+              {portionClarification ? '請先補齊食材或份量' : trimmed
                 ? selectedSearchHit
                   ? `加入${targetDate === getNutritionDayKey() ? '今日' : '所選日期'}紀錄`
                   : exactPortionHit

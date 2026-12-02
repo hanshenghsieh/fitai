@@ -367,3 +367,20 @@ for (const query of ['漢堡王雙層華堡', '星巴克大杯拿鐵', '肯德�
     }
   })
 }
+
+test('weighed home recipe records the selected share and asks to complete an unknown ingredient before any request', async () => {
+  const view = await renderHarness('白飯150g＋水煮蛋2顆＋橄欖油5g，分成2份')
+  try {
+    assert.match(view.body.textContent ?? '', /197 kcal/)
+    await view.act(async () => findPrimaryButton(view.body).click())
+    assert.equal((view.picked[0] as { calories: number }).calories, 197)
+    view.setQuery('白飯150g＋神秘密醬10g')
+    assert.match(view.body.textContent ?? '', /請確認「神秘密醬10g」/)
+    const disabled = [...view.body.querySelectorAll('button')].find(el => el.textContent === '請先補齊食材或份量')
+    assert.equal(disabled?.disabled, true)
+    assert.equal(fetchCalls.filter(call => call.url.includes('/food-text/ai-estimate')).length, 0)
+    assert.equal(view.picked.length, 1)
+  } finally {
+    view.cleanup()
+  }
+})
