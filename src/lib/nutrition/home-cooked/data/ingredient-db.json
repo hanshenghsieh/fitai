@@ -10063,5 +10063,26 @@
     "default_unit": "g",
     "source": "台灣食品營養成分資料庫：小三角油豆腐；對照原樣品轉載 https://tools.vege.club/food-calories/fried-tofu/",
     "note": "以小三角油豆腐樣品為基準，依產品標示可調整。"
+  },
+  {
+    "id": "me-short-ribs-tw-raw",
+    "food_id": "I0100101",
+    "name_zh": "去骨牛小排（生）",
+    "category": "protein",
+    "state": "生/可食部",
+    "aliases": [
+      "生去骨牛小排",
+      "生無骨牛小排",
+      "生去骨牛小排燒烤片",
+      "無骨牛小排（生）"
+    ],
+    "calories_per_100": 290,
+    "protein_g_per_100": 17.1,
+    "carbs_g_per_100": 0,
+    "fat_g_per_100": 24,
+    "sodium_mg_per_100": 59,
+    "default_unit": "g",
+    "source": "TFDA I0100101 去骨牛小排（生，牛肋脊部位，冷凍樣品） https://data.gov.tw/dataset/8543",
+    "note": "生肉可食部每 100 克，牛肉油花及修脂程度會影響估算。"
   }
 ]

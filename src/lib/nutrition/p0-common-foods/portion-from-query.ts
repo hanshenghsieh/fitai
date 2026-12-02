@@ -69,8 +69,8 @@ export function kitchenPortionClarification(query: string): string | null {
   if (/骰子牛/.test(quantity.name) && !/(肩|里肌|肋|腰脊|後腿)/.test(quantity.name)) {
     return '骰子牛指切法，各部位的油脂差異很大。請填包裝標示的牛肉部位、生重或熟重，或依包裝營養標示手動填寫。'
   }
-  if (/牛小排/.test(quantity.name) && /燒烤片|去骨/.test(quantity.name) && !/生|熟/.test(quantity.name)) {
-    return '請註明牛小排的生重或熟重，以及是否含骨。若包裝有營養標示，可直接依標示填寫。'
+  if (/牛小排/.test(quantity.name) && !/生|熟/.test(quantity.name)) {
+    return '請註明牛小排的生重或熟重，以及是否含骨，例如「去骨牛小排（生）220g」。也可以依包裝營養標示填寫。'
   }
   if (!/^(盤|盒|片|塊|個|碗)$/.test(quantity.unit)) return null
   const item = getP0FoodByNormalizedLabel(quantity.name)

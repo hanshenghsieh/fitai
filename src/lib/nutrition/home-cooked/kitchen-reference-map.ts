@@ -37,6 +37,7 @@ export const kitchenFoods: KitchenFood[] = [
   { ref: 'me018', aliases: ['熟帶皮雞腿肉'] },
   { ref: 'me026', aliases: ['生瘦豬里肌肉', '生豬里肌肉', '生豬大里肌'] },
   { ref: 'me004', p0: 41, aliases: ['熟豬里肌肉'] },
+  { ref: 'me-short-ribs-tw-raw', aliases: ['生去骨牛小排', '生無骨牛小排', '生去骨牛小排燒烤片', '生無骨牛小排燒烤片'] },
   { ref: 'me078', aliases: ['生豬五花', '生五花肉', '生豬五花肉'] },
   { ref: 'me012', aliases: ['全蛋液', '生全蛋液', '生蛋液', '生全蛋', '生雞蛋', '生雞蛋液'] },
   { ref: 'me013', p0: 240, aliases: ['生蛋白', '生雞蛋白'] },
