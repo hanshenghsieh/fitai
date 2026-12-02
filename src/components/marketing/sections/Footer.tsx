@@ -34,7 +34,7 @@ export default function Footer() {
               <span className="text-base font-semibold tracking-tight text-gray-900">BetterBit</span>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-gray-500">
-              AI 外食減脂助手，幫你輕鬆達成飲食目標。
+              記錄外食與自煮餐點的份量、熱量和營養。
             </p>
             <div className="mt-5 flex items-center gap-3 text-gray-400">
               <a

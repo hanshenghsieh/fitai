@@ -35,6 +35,7 @@ export type ManualPhotoCorrectionResult =
     }
   | {
       mode: 'unknown_photo'
+      pendingPortion?: boolean
       label: string
       restaurant?: string
       category: FoodCategory
@@ -152,12 +153,14 @@ export function buildFoodLogFromManualPhotoCorrection(
   }
 
   const label = result.label.trim()
-  enqueueUnknownPhoto({
-    detected_label: result.photoAi.photo_ai_detected_label,
-    user_label: label,
-    restaurant: result.restaurant ?? null,
-    possible_matches: result.photoAi.photo_ai_original_candidates.slice(0, 5),
-  })
+  if (!result.pendingPortion) {
+    enqueueUnknownPhoto({
+      detected_label: result.photoAi.photo_ai_detected_label,
+      user_label: label,
+      restaurant: result.restaurant ?? null,
+      possible_matches: result.photoAi.photo_ai_original_candidates.slice(0, 5),
+    })
+  }
 
   return {
     ...base,
@@ -171,6 +174,7 @@ export function buildFoodLogFromManualPhotoCorrection(
     fat_g: null,
     nutrition_status: 'unknown',
     nutrition_confidence: 'Unknown',
+    ...(result.pendingPortion ? { match_type: 'pending_photo_portion' } : {}),
     capture_status: 'photo_only',
   }
 }

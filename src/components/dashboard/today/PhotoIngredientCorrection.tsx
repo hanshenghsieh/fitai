@@ -9,6 +9,9 @@ interface Props {
   detectedLabel: string
   needsIdentity: boolean
   measuredGrams?: number
+  initiallyExpanded?: boolean
+  initialInput?: string
+  saveLabel?: string
   saving?: boolean
   onChoose: (query: string, candidate: SearchV2Candidate) => void
 }
@@ -23,9 +26,9 @@ function ingredientChoices(label: string): string[] {
   return []
 }
 
-export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity, measuredGrams, saving, onChoose }: Props) {
-  const [expanded, setExpanded] = useState(needsIdentity)
-  const [input, setInput] = useState('')
+export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity, measuredGrams, initiallyExpanded = needsIdentity, initialInput = '', saveLabel = '用這份食材記錄照片', saving, onChoose }: Props) {
+  const [expanded, setExpanded] = useState(initiallyExpanded)
+  const [input, setInput] = useState(initialInput)
   const field = useRef<HTMLInputElement>(null)
   const tofuChoices = tofuPortionChoices(input || detectedLabel)
   const choices = tofuChoices.length ? tofuChoices : needsIdentity ? ingredientChoices(detectedLabel) : []
@@ -62,7 +65,7 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
               <p className="font-semibold">{result.candidate.macros.calories} 大卡 · 蛋白質 {result.candidate.macros.protein} g</p>
               <button type="button" disabled={saving} className="min-h-11 rounded-lg bg-stone-800 px-4 text-white disabled:opacity-50"
                 onClick={() => onChoose(result.query, result.candidate)}>
-                {saving ? '記錄中…' : '用這份食材記錄照片'}
+                {saving ? '記錄中…' : saveLabel}
               </button>
             </>}
           </div>}

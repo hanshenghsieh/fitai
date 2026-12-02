@@ -103,6 +103,8 @@ export interface FoodLogEntry {
   source: 'search' | 'dice' | 'plan' | 'free_text' | 'photo' | 'frequent'
   /** User-captured meal photo (data URL) */
   photo_data_url?: string
+  /** Small re-encoded diary preview for photos explicitly saved for later. */
+  photo_thumbnail_data_url?: string
   photo_ai_meta?: PhotoAiMeta
   photo_correction_meta?: PhotoCorrectionMeta
   /** Background AI still processing */

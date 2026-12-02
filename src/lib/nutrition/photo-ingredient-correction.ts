@@ -26,7 +26,7 @@ export function previewPhotoIngredients(input: string, measuredGrams?: number): 
     query += ' ' + measuredGrams + 'g'
   }
   const recipe = measuredRecipeForQuery(query)
-  const hint = recipe?.clarification ?? kitchenPortionClarification(query)
+  const hint = recipe ? recipe.clarification : kitchenPortionClarification(query)
   if (hint) return { hint }
 
   const quantity = readFoodQuantity(query)

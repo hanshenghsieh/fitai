@@ -1,0 +1,51 @@
+'use client'
+
+import { useRef, useState } from 'react'
+import { toast } from 'sonner'
+import AppOverlay from '@/components/ui/AppOverlay'
+import type { FoodLogEntry } from '@/lib/banks/types'
+import { isUnrecognizablePhotoLabel } from '@/lib/nutrition/search-v2/photo-pipeline'
+import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
+import PhotoIngredientCorrection from './PhotoIngredientCorrection'
+
+interface Props {
+  log: FoodLogEntry
+  onClose: () => void
+  onSave: (query: string, candidate: SearchV2Candidate) => void | Promise<void>
+}
+
+export default function PendingPhotoEditor({ log, onClose, onSave }: Props) {
+  const [saving, setSaving] = useState(false)
+  const locked = useRef(false)
+  const label = log.display_label ?? log.name
+  const image = log.photo_data_url ?? log.photo_thumbnail_data_url
+  const needsIdentity = isUnrecognizablePhotoLabel(label)
+  return (
+    <AppOverlay open onClose={() => { if (!locked.current) onClose() }} variant="sheet" ariaLabel="補登照片的食材與份量">
+      <section className="ios-bottom-sheet max-w-lg mx-auto w-full rounded-t-3xl bg-white">
+        <header className="flex items-center justify-between px-5 pt-4">
+          <h2 className="font-semibold">補登照片的食材與份量</h2>
+          <button type="button" className="min-h-11 px-3" disabled={saving} onClick={onClose}>關閉</button>
+        </header>
+        <div className="ios-bottom-sheet__scroll px-5 pb-5">
+          {image && <img src={image} alt={label} className="h-24 w-full rounded-xl object-contain" />}
+          <PhotoIngredientCorrection detectedLabel={label} needsIdentity={needsIdentity} initiallyExpanded initialInput={needsIdentity ? '' : label}
+            saveLabel="更新這筆紀錄" saving={saving} onChoose={async (query, candidate) => {
+              if (locked.current) return
+              locked.current = true
+              setSaving(true)
+              try {
+                await onSave(query, candidate)
+                onClose()
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : '更新失敗，請再試一次。')
+              } finally {
+                locked.current = false
+                setSaving(false)
+              }
+            }} />
+        </div>
+      </section>
+    </AppOverlay>
+  )
+}

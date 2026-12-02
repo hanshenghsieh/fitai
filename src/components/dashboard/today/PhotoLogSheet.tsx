@@ -305,7 +305,8 @@ function PhotoReviewFooter({
   const photoOnly = iosLiteMode || (draft.accuracy
     ? draft.accuracy.nutrition_status === 'unknown'
     : !!draft.photo_v2 && resolvePhotoV2Outcome(draft.photo_v2).action === 'create_unknown')
-  const handlePrimary = iosLiteMode && onSavePhotoOnly ? onSavePhotoOnly : onSave
+  const deferPortion = !photoOnly && !awaitingNutrition && !readyForLog && draft.accuracy?.requires_portion_choice && onSavePhotoOnly
+  const handlePrimary = photoOnly && onSavePhotoOnly ? onSavePhotoOnly : onSave
 
   return (
     <div className="ios-bottom-sheet__footer shrink-0 px-5 pt-2 pb-3 space-y-2">
@@ -350,11 +351,12 @@ function PhotoReviewFooter({
       ) : null}
       <button
         type="button"
-        onClick={onClose}
+        onClick={deferPortion || onClose}
+        disabled={saving}
         className="w-full h-11 text-[14px] active:opacity-80"
         style={{ color: TODAY.textSecondary, fontWeight: 500 }}
       >
-        稍後再說
+        {deferPortion ? '先存照片，稍後補份量' : '稍後再說'}
       </button>
     </div>
   )

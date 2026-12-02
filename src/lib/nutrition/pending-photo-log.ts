@@ -1,0 +1,43 @@
+import type { FoodLogEntry } from '@/lib/banks/types'
+import { buildPhotoAiMeta, buildFoodLogFromManualPhotoCorrection } from './photo-manual-correction'
+import { buildPhotoVisualParse } from './photo-visual-parse'
+import { isNutritionPendingConfirmation } from './nutrition-pending-status'
+import type { PhotoV2State } from './search-v2/photo-pipeline'
+import type { SearchV2Candidate } from './search-v2/types'
+
+export function buildDeferredPhotoLog(
+  label: string, original: PhotoV2State | undefined, pendingPortion: boolean,
+  options: Parameters<typeof buildFoodLogFromManualPhotoCorrection>[1], thumbnail: string
+): FoodLogEntry {
+  const visual = original?.visual_parse ?? buildPhotoVisualParse(label)
+  const log = buildFoodLogFromManualPhotoCorrection({
+    mode: 'unknown_photo', pendingPortion, label, category: visual.visual_category,
+    photoAi: buildPhotoAiMeta(visual, original?.photo_ai_original_candidates ?? []),
+  }, options)
+  return { ...log, photo_thumbnail_data_url: thumbnail }
+}
+
+export function isPendingPhoto(log: FoodLogEntry): boolean {
+  return log.source === 'photo' && log.capture_status === 'photo_only' && isNutritionPendingConfirmation(log)
+}
+
+/** Keep the original capture, date and identity while replacing its pending nutrition. */
+export function completePendingPhoto(log: FoodLogEntry, query: string, candidate: SearchV2Candidate): FoodLogEntry {
+  if (!isPendingPhoto(log)) throw new Error('這張照片已經補登，請重新開啟紀錄。')
+  const visual = buildPhotoVisualParse(log.photo_ai_meta?.photo_ai_detected_label ?? log.name)
+  const updated = buildFoodLogFromManualPhotoCorrection({
+    mode: 'verified', label: query, category: visual.visual_category, candidate,
+    photoAi: buildPhotoAiMeta(visual, log.photo_ai_meta?.photo_ai_original_candidates ?? []),
+  }, { id: log.id, logged_at: log.logged_at, slot: log.slot, photo_data_url: log.photo_data_url })
+  return {
+    ...log, ...updated, photo_ai_meta: log.photo_ai_meta ?? updated.photo_ai_meta,
+    fiber_g: candidate.macros.fiber ?? undefined, sugar_g: candidate.macros.sugar ?? undefined,
+    sodium_mg: candidate.macros.sodium ?? undefined,
+    nutrition_accuracy_meta: {
+      accuracy_level: candidate.nutrition_confidence === 'A' ? 'A' : 'B',
+      source_type: candidate.nutrition_source, user_confirmed: true,
+      portion_adjustments: { portion: query }, candidate_label: candidate.name,
+      source_url: candidate.nutrition_source_url, serving_size: candidate.serving_size,
+    },
+  }
+}

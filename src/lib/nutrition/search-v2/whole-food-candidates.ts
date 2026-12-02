@@ -14,6 +14,7 @@
  * never treating "1 顆" as if it were "100g".
  */
 import { LIQUID_OIL_GRAMS_PER_ML, liquidKitchenOil } from '../home-cooked/kitchen-reference-map'
+import { meatWeightClarification } from '../home-cooked/meat-weight'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { CATEGORY_PORTION_GRAMS } from '@/lib/nutrition/home-cooked/meal-portion-presets'
 import { WHITE_RICE_PORTIONS } from '@/lib/nutrition/rice-portion-profile'
@@ -109,7 +110,9 @@ export function wholeFoodSearchCandidates(query: string): SearchV2Candidate[] {
   const trimmed = query.trim()
   if (!trimmed || isCompositeMealLabel(trimmed)) return []
 
-  const nameOnly = readFoodQuantity(trimmed)?.name ?? trimmed
+  const portion = readFoodQuantity(trimmed)
+  if (portion?.unit === 'g' && meatWeightClarification(portion.name)) return []
+  const nameOnly = portion?.name ?? trimmed
   if (!nameOnly) return []
   const { food, confidence } = resolveWholeFoodLabel(nameOnly)
   // 'low' confidence here is loose prefix/suffix overlap (e.g. "茶葉蛋" would

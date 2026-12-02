@@ -145,6 +145,9 @@ export function runAutoApplyQaGate(
 }
 
 export function evaluateAutoApply(log: FoodLogEntry): AutoApplyDecision {
+  if (log.match_type === 'pending_photo_portion') {
+    return { eligible: false, qa: { pass: false, reasons: ['等待使用者補份量'] }, pending_review: false }
+  }
   if (log.nutrition_status === 'user_entered') {
     return { eligible: false, qa: { pass: false, reasons: ['user_entered'] }, pending_review: false }
   }

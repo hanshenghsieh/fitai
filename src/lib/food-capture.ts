@@ -216,6 +216,15 @@ async function downscaleFileToJpegBlob(
   }
 }
 
+/** Re-encode a small preview without the original photo's metadata for the private diary. */
+export async function buildDeferredPhotoThumbnail(file: File): Promise<string> {
+  const limit = 24 * 1024
+  let blob = await downscaleFileToJpegBlob(file, 320, 0.68)
+  if (blob.size > limit) blob = await downscaleFileToJpegBlob(file, 160, 0.52)
+  if (blob.size > limit) throw new Error('無法建立照片縮圖，請重新選擇照片。')
+  return fileToDataUrl(new File([blob], 'diary-preview.jpg', { type: 'image/jpeg' }))
+}
+
 /** Compress large gallery photos before upload — single-pass resize only. */
 export async function prepareFoodPhotoFile(file: File): Promise<{
   file: File

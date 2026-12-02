@@ -2,9 +2,9 @@ import type { FoodLogEntry } from '@/lib/banks/types'
 import { resolveFoodLogsFromSession, writeFoodLogsSessionCache } from '@/lib/food-log-session-cache'
 import { readTodayOfflineSnapshot } from '@/lib/today-offline-cache'
 import { getNutritionDayKey, isLocalDateKey } from '@/lib/timezone'
-import {
-  type UserMemoryMeta,
-} from '@/lib/checkin-utils'
+import { userMemoryForPersist, type UserMemoryMeta } from '@/lib/checkin-utils'
+import { completePendingPhoto } from '@/lib/nutrition/pending-photo-log'
+import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 import { createClient } from '@/lib/supabase/client'
 import {
   enqueueCheckinMutation,
@@ -34,7 +34,8 @@ export function mergeCapturedFoodLogsForDate(
 export async function patchFoodLogsForDate(
   date: string,
   updater: (logs: FoodLogEntry[], memory: UserMemoryMeta | undefined) => FoodLogEntry[],
-  weeklyPlanId: string | null
+  weeklyPlanId: string | null,
+  serverLogs: FoodLogEntry[] = []
 ): Promise<FoodLogEntry[]> {
   if (!isLocalDateKey(date)) throw new Error('Invalid targetDate')
   const supabase = createClient()
@@ -47,7 +48,7 @@ export async function patchFoodLogsForDate(
   const pendingEntry = readPendingCheckinMutation(userId, date)
   const pendingMemory = pendingEntry?.payload.notes_patch?.user_memory
   const prevLogs =
-    readPendingFoodLogs(userId, date) ?? resolveFoodLogsFromSession([], date)
+    readPendingFoodLogs(userId, date) ?? resolveFoodLogsFromSession(serverLogs, date)
   const nextLogs = updater(prevLogs, pendingMemory as UserMemoryMeta | undefined)
   const mismatched = nextLogs.find(log => foodLogNutritionDayKey(log) !== date)
   if (mismatched) {
@@ -81,7 +82,7 @@ export async function patchFoodLogsForDate(
     nutritionDate: date,
     payload: {
       weekly_plan_id: weeklyPlanId,
-      notes_patch: { user_memory: nextMemory },
+      notes_patch: { user_memory: userMemoryForPersist(nextMemory) },
     },
   })
   if (!queued.durable) {
@@ -106,6 +107,19 @@ export async function patchFoodLogsForDate(
   requestOfflineMutationReplay(userId)
 
   return nextLogs
+}
+
+export function updatePendingPhotoForDate(
+  photo: FoodLogEntry, query: string, candidate: SearchV2Candidate,
+  weeklyPlanId: string | null, serverLogs: FoodLogEntry[]
+): Promise<FoodLogEntry[]> {
+  const date = foodLogNutritionDayKey(photo)
+  return patchFoodLogsForDate(date, logs => {
+    const original = logs.find(log => log.id === photo.id)
+    if (!original) throw new Error('找不到這筆照片紀錄，請重新開啟日記。')
+    const updated = completePendingPhoto(original, query, candidate)
+    return logs.map(log => log.id === photo.id ? updated : log)
+  }, weeklyPlanId, serverLogs)
 }
 
 export async function patchTodayFoodLogs(

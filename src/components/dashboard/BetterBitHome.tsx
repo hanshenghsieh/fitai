@@ -25,6 +25,8 @@ import NutritionConfirmationSheet from '@/components/dashboard/today/NutritionCo
 import MealEditSheet from '@/components/dashboard/today/MealEditSheet'
 import { patchFoodRecordOnLog } from '@/lib/nutrition/p0-common-foods/apply-to-log'
 import type { CommonFoodItem, FoodRecordDraft } from '@/lib/nutrition/p0-common-foods/types'
+import PendingPhotoEditor from '@/components/dashboard/today/PendingPhotoEditor'
+import { isPendingPhoto } from '@/lib/nutrition/pending-photo-log'
 import PendingNutritionQueueSheet from '@/components/dashboard/today/PendingNutritionQueueSheet'
 import { filterPendingNutritionLogs } from '@/lib/nutrition/food-log-display'
 import AppOverlay from '@/components/ui/AppOverlay'
@@ -70,7 +72,7 @@ import {
 import { preloadDiceMenuBulk } from '@/lib/dice-menu-pool'
 import { getVerifiedExerciseVideo, exerciseVideoPlaceholder } from '@/lib/exercise-video-map'
 import { getNutritionDayKey, getPreviousNutritionDayKey, isLocalDateKey } from '@/lib/timezone'
-import { filterFoodLogsForNutritionDay } from '@/lib/nutrition-day-food-logs'
+import { filterFoodLogsForNutritionDay, foodLogNutritionDayKey } from '@/lib/nutrition-day-food-logs'
 import { addWaterMl, resetWaterMl, resolveDailyWaterGoalMl, setWaterMl as applyWaterTotal } from '@/lib/water-log'
 import { TODAY } from '@/lib/today-design'
 import TodayWaterLog from '@/components/dashboard/today/TodayWaterLog'
@@ -112,6 +114,7 @@ import { moveTodayMealLogSlot } from '@/lib/today-meal-overview'
 import {
   mergeCapturedFoodLogsForDate,
   patchFoodLogsForDate,
+  updatePendingPhotoForDate,
 } from '@/lib/record/mutate-today-food-log'
 import { traceRecordDate } from '@/lib/record-date-trace'
 
@@ -1115,7 +1118,7 @@ export default function BetterBitHome({
         onReroll={onDashboard ? dispatchRollDice : undefined}
         showReroll={mealUiState.hasDicePreview}
         onMoveLog={handleMoveLogSlot}
-        onEditLog={setEditLog}
+        onEditLog={log => isPendingPhoto(log) ? openNutritionConfirmation(log) : setEditLog(log)}
         onDeleteLog={handleDeleteLog}
         onOpenPendingQueue={() => setPendingQueueOpen(true)}
         interstitial={
@@ -1339,8 +1342,21 @@ export default function BetterBitHome({
         onSelectLog={log => openNutritionConfirmation(log)}
       />
 
+      {confirmLogLive && isPendingPhoto(confirmLogLive) && (
+        <PendingPhotoEditor key={confirmLogLive.id} log={confirmLogLive} onClose={() => setConfirmLog(null)}
+          onSave={async (query, candidate) => {
+            const isToday = foodLogNutritionDayKey(confirmLogLive) === trackedDayKey
+            const next = await updatePendingPhotoForDate(confirmLogLive, query, candidate, isToday ? weeklyPlanId : null, displayFoodLogs)
+            if (isToday) {
+              const memory = { ...userMemoryRef.current, food_logs_today: next }
+              userMemoryRef.current = memory
+              setUserMemory(memory)
+            }
+            toast.message('已更新這筆照片紀錄')
+          }} />
+      )}
       <NutritionConfirmationSheet
-        open={!!confirmLogLive}
+        open={!!confirmLogLive && !isPendingPhoto(confirmLogLive)}
         log={confirmLogLive}
         onClose={() => setConfirmLog(null)}
         onConfirmVerified={handleConfirmVerified}
