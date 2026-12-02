@@ -1,0 +1,70 @@
+'use client'
+
+import { useRef, useState } from 'react'
+import { previewPhotoIngredients } from '@/lib/nutrition/photo-ingredient-correction'
+import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
+
+interface Props {
+  detectedLabel: string
+  needsIdentity: boolean
+  measuredGrams?: number
+  saving?: boolean
+  onChoose: (query: string, candidate: SearchV2Candidate) => void
+}
+
+function ingredientChoices(label: string): string[] {
+  // Prompts for a single ambiguous food. None is selected until the person chooses.
+  if (/[+＋、]/.test(label)) return []
+  if (/根莖|塊莖|薯塊/.test(label)) return ['水煮馬鈴薯', '烤馬鈴薯', '地瓜（蒸）']
+  if (/米飯|穀物|炒飯/.test(label) && !/飲|粥|漿/.test(label)) return ['熟白飯', '熟糙米飯']
+  if (/豆腐|豆製品/.test(label)) return ['板豆腐', '嫩豆腐', '豆干']
+  return []
+}
+
+export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity, measuredGrams, saving, onChoose }: Props) {
+  const [expanded, setExpanded] = useState(needsIdentity)
+  const [input, setInput] = useState('')
+  const field = useRef<HTMLInputElement>(null)
+  const choices = needsIdentity ? ingredientChoices(detectedLabel) : []
+  const [result, setResult] = useState<ReturnType<typeof previewPhotoIngredients> | null>(null)
+
+  return (
+    <section className="rounded-2xl bg-white p-4 text-sm">
+      <button type="button" className="min-h-11 w-full text-left font-semibold" aria-expanded={expanded}
+        onClick={() => setExpanded(previous => !previous)}>
+        {needsIdentity ? '這餐實際吃了什麼？' : '補上實際食材、用油或份量'}
+      </button>
+      {expanded && (
+        <form className="space-y-3" onSubmit={event => {
+          event.preventDefault()
+          if (!saving) setResult(previewPhotoIngredients(input, measuredGrams))
+        }}>
+          {choices.length > 0 && <div className="flex flex-wrap gap-2" role="group" aria-label="選擇實際吃的食物">
+            {choices.map(name => <button key={name} type="button" className="min-h-11 rounded-lg border px-3"
+              onClick={() => { setInput(name); setResult(null); field.current?.focus() }}>{name}</button>)}
+          </div>}
+          <label className="block">
+            <span className="block pb-1">吃下的食材與份量</span>
+            <input ref={field} value={input} maxLength={360} placeholder="例：板豆腐 120g＋橄欖油 3g"
+              className="min-h-11 w-full rounded-lg border bg-white px-3 text-base"
+              onChange={event => { setInput(event.target.value); setResult(null) }} />
+          </label>
+          {measuredGrams != null && <p>單一食材可沿用剛填的實秤重量 {measuredGrams} g。</p>}
+          <button type="submit" disabled={saving || !input.trim()} className="min-h-11 rounded-lg border px-4 disabled:opacity-50">
+            依食材試算
+          </button>
+          {result && <div aria-live="polite" className="space-y-2">
+            {'hint' in result ? <p>{result.hint}</p> : <>
+              <p>{result.candidate.name}</p>
+              <p className="font-semibold">{result.candidate.macros.calories} 大卡 · 蛋白質 {result.candidate.macros.protein} g</p>
+              <button type="button" disabled={saving} className="min-h-11 rounded-lg bg-stone-800 px-4 text-white disabled:opacity-50"
+                onClick={() => onChoose(result.query, result.candidate)}>
+                {saving ? '記錄中…' : '用這份食材記錄照片'}
+              </button>
+            </>}
+          </div>}
+        </form>
+      )}
+    </section>
+  )
+}

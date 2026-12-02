@@ -1,5 +1,7 @@
 'use client'
 
+import PhotoIngredientCorrection from './PhotoIngredientCorrection'
+import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Camera, Loader2, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -73,6 +75,7 @@ interface Props {
   onSave: () => void
   saving?: boolean
   onBackToCapture?: () => void
+  onFoodCorrection?: (query: string, candidate: SearchV2Candidate) => void
   onOpenManualCorrection?: () => void
   onPhotoV2Select?: (candidateId: string) => void
   onSavePhotoOnly?: () => void
@@ -704,6 +707,7 @@ function ReviewStep({
   onAccuracyChange,
   onSave,
   saving,
+  onFoodCorrection,
   onOpenManualCorrection,
   onPhotoV2Select,
   onSavePhotoOnly,
@@ -718,6 +722,7 @@ function ReviewStep({
   onAccuracyChange?: Props['onAccuracyChange']
   onSave: () => void
   saving?: boolean
+  onFoodCorrection?: Props['onFoodCorrection']
   onOpenManualCorrection?: () => void
   onPhotoV2Select?: Props['onPhotoV2Select']
   onSavePhotoOnly?: () => void
@@ -825,6 +830,13 @@ function ReviewStep({
           ) : null}
         </div>
 
+        {!draft.loading && !draft.matchingNutrition && onFoodCorrection && (
+          <PhotoIngredientCorrection key={draft.previewUrl} detectedLabel={draft.name}
+            needsIdentity={unresolvedError || (draft.accuracy?.v2 ?? draft.photo_v2)?.outcome.action === 'create_unknown'}
+            measuredGrams={draft.accuracy?.answers.portion_size === 'measured' && Number(draft.accuracy.answers.consumed_weight_g) > 0
+              ? Number(draft.accuracy.answers.consumed_weight_g) : undefined}
+            saving={saving} onChoose={onFoodCorrection} />
+        )}
         {!draft.loading && !draft.matchingNutrition && onReviewedProduct && (
           <ReviewedProductPicker onChoose={onReviewedProduct} />
         )}
@@ -1033,6 +1045,7 @@ export default function PhotoLogSheet({
   onSave,
   saving,
   onBackToCapture,
+  onFoodCorrection,
   onOpenManualCorrection,
   onPhotoV2Select,
   onSavePhotoOnly,
@@ -1064,6 +1077,7 @@ export default function PhotoLogSheet({
             onAccuracyChange={onAccuracyChange}
             onSave={onSave}
             saving={saving}
+            onFoodCorrection={onFoodCorrection}
             onOpenManualCorrection={onOpenManualCorrection}
             onPhotoV2Select={onPhotoV2Select}
             onSavePhotoOnly={onSavePhotoOnly}

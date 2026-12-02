@@ -93,7 +93,7 @@ export function buildFoodLogFromManualPhotoCorrection(
     const isTemplate = c.source_tier === 'food_dna'
     const measuredRecipe = c.estimate_provenance === 'compound_db_estimate'
     // User explicitly picked this item in manual correction — nutrition is confirmed, not pending.
-    const nutrition_status = isTemplate || measuredRecipe
+    const nutrition_status = isTemplate || measuredRecipe || c.nutrition_status === 'estimated'
       ? 'estimated'
       : c.nutrition_status === 'verified'
         ? 'verified'

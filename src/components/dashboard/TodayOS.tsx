@@ -2408,6 +2408,15 @@ export default function TodayOS({
         onDraftChange={handleDraftChange}
         onAccuracyChange={handleAccuracyChange}
         onReviewedProduct={handleReviewedPhotoProduct}
+        onFoodCorrection={(query, candidate) => {
+          if (!photoDraft || photoSaving) return
+          const original = photoDraft.accuracy?.v2 ?? photoDraft.photo_v2
+          const visual = original?.visual_parse ?? buildPhotoVisualParse(photoDraft.name)
+          handleManualPhotoCorrection({
+            mode: 'verified', candidate, label: query, category: visual.visual_category,
+            photoAi: buildPhotoAiMeta(visual, original?.photo_ai_original_candidates ?? []),
+          })
+        }}
         onSave={savePhotoDraft}
         onBackToCapture={resetPhotoCapture}
         onOpenManualCorrection={() => {
