@@ -1,5 +1,3 @@
-import { plainTeaDescription } from './plain-tea'
-
 export type FoodQuantityUnit =
   | 'g' | 'ml' | '碗' | '顆' | '個' | '粒' | '塊' | '支' | '片' | '份' | '杯' | '米杯' | '瓶' | '包' | '盤' | '盒' | '茶匙' | '大匙' | '匙'
 
@@ -13,6 +11,7 @@ export interface FoodQuantity {
 const NUMERAL = /\d+\s*[/⁄]\s*\d+|\d+(?:\.\d+)?|半|[零〇一二兩三四五六七八九十百千]+/
 const UNIT = /電鍋量米杯|電鍋米杯|量米杯|米杯|量杯|茶匙|小匙|大匙|湯匙|匙|公斤|千克|公克|毫升|公升|升|毫克|kg\b|ml(?![a-z])|cc(?![a-z])|l(?![a-z])|g(?![a-z])|克|碗|顆|個|粒|塊|支|片|份|杯|瓶|包|盤|盒/
 const TOKEN = new RegExp(`(${NUMERAL.source})\\s*(${UNIT.source})(半(?!熟|糖|脂))?`, 'gi')
+const METRIC_UNIT = /^(?:公克|克|公斤|千克|g|kg|ml|cc|毫升|公升|升|l)$/i
 const DIGITS = '零一二三四五六七八九'
 
 function numberValue(raw: string): number {
@@ -44,16 +43,15 @@ export function readFoodQuantity(raw: string): FoodQuantity | null {
     const after = text.slice(m.index! + m[0].length).trimStart()
     // A nutrition panel, a range or a nutrient amount does not specify the amount eaten.
     if (m[0] === '三杯' && /^(?:雞|中卷|小卷|透抽|杏鮑菇|豆腐|茄子)/.test(after)) return false
-    // A named granular ingredient has a weighed amount. Bare 糖15g can be a nutrition-panel value.
-    const weighedSugar = /^(?:精製白砂糖|白細砂糖|細砂糖|白砂糖|砂糖)$/.test(before)
+    // A nutrient amount such as 總糖15g does not describe food eaten. A named food ending
+    // in 糖 (including an unknown sweetener) can still have a real, user-entered weight.
+    if (before.endsWith('糖') && (isNutritionLabelOnly(before) || /(?:營養標示|每一?份|添加糖$|總糖$)/u.test(before))) return false
     return !/(?:每|每份|每一份|蛋白質|蛋白質含量|碳水|脂肪|鈉|[-–—~～至]\s*)$/.test(before)
-      && (!before.endsWith('糖') || weighedSugar || plainTeaDescription(before) != null)
       && !/^(?:蛋白質|脂肪|碳水|鈉|熱量)/.test(after)
       && !/^\s*[-–—~～至]\s*[\d半零一二兩三四五六七八九十]/.test(after)
       && m[2] !== '毫克'
   })
-  const metric = /^(?:公克|克|公斤|千克|g|kg|ml|cc|毫升|公升|升|l)$/i
-  const match = matches.find(m => metric.test(m[2]!)) ?? matches[0]
+  const match = matches.find(m => METRIC_UNIT.test(m[2]!)) ?? matches[0]
   if (!match) return null
 
   const unitText = match[2]!.toLowerCase()
@@ -72,6 +70,12 @@ export function readFoodQuantity(raw: string): FoodQuantity | null {
   name = name.replace(/(?:大約|大概|約)?\s*\(\s*(?:大約|約)?\s*\)/g, '')
     .replace(/^(?:大約|約)\s*|\s*(?:大約|約)$/g, '').trim()
   return { value, unit, token: match[0], name }
+}
+
+// The item may be unknown or the number may describe a label. A supplied number is not a missing amount.
+export function hasWrittenFoodMeasurement(raw: string): boolean {
+  return Array.from(raw.normalize('NFKC').matchAll(TOKEN)).some(match =>
+    METRIC_UNIT.test(match[2]!))
 }
 
 /** Explicit estimates must not be promoted to user-weighed grams. */
