@@ -1,3 +1,4 @@
+import type { PhotoComponentSelection } from './photo-meal-components'
 import type { FoodLogEntry } from '@/lib/banks/types'
 import { buildPhotoAiMeta, buildFoodLogFromManualPhotoCorrection } from './photo-manual-correction'
 import { buildPhotoVisualParse } from './photo-visual-parse'
@@ -7,14 +8,14 @@ import type { SearchV2Candidate } from './search-v2/types'
 
 export function buildDeferredPhotoLog(
   label: string, original: PhotoV2State | undefined, pendingPortion: boolean,
-  options: Parameters<typeof buildFoodLogFromManualPhotoCorrection>[1], thumbnail: string
+  options: Parameters<typeof buildFoodLogFromManualPhotoCorrection>[1], thumbnail: string, selection?: PhotoComponentSelection
 ): FoodLogEntry {
   const visual = original?.visual_parse ?? buildPhotoVisualParse(label)
   const log = buildFoodLogFromManualPhotoCorrection({
     mode: 'unknown_photo', pendingPortion, label, category: visual.visual_category,
     photoAi: buildPhotoAiMeta(visual, original?.photo_ai_original_candidates ?? []),
   }, options)
-  return { ...log, photo_thumbnail_data_url: thumbnail }
+  return { ...log, photo_thumbnail_data_url: thumbnail, ...(selection && { photo_component_selection: selection }) }
 }
 
 export function isPendingPhoto(log: FoodLogEntry): boolean {

@@ -1,4 +1,4 @@
-import { kitchenAliases, kitchenFoods } from './kitchen-reference-map'
+import { isCornWithCob, kitchenAliases, kitchenFoods } from './kitchen-reference-map'
 import { normalizeP0Name } from '../p0-common-foods/normalize'
 import ingredientDb from '@/lib/nutrition/home-cooked/data/ingredient-db.json'
 import { SYNTHETIC_WHOLE_FOODS, getSyntheticWholeFood } from '@/lib/nutrition/home-cooked/synthetic-foods'
@@ -66,6 +66,7 @@ export function resolveWholeFoodLabel(rawLabel: string): {
   food: WholeFoodReference | null
   confidence: 'high' | 'medium' | 'low' | 'unmatched'
 } {
+  if (isCornWithCob(rawLabel)) return { food: null, confidence: 'unmatched' }
   const exact = exactLabel(rawLabel)
   const drink = exact.replace(/[()]/g, '')
   if (/^(?:原味)?豆[漿奶]$/.test(drink)) return { food: null, confidence: 'unmatched' }

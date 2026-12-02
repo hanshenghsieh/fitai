@@ -1,5 +1,7 @@
 'use client'
 
+import type { PhotoComponentSelection } from '@/lib/nutrition/photo-meal-components'
+import PhotoMealComponentsReview from './PhotoMealComponentsReview'
 import PhotoIngredientCorrection from './PhotoIngredientCorrection'
 import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 import { useEffect, useRef, useState } from 'react'
@@ -14,7 +16,7 @@ import {
   isCapacitorCameraUsable,
   pickFoodPhotoFromGallery,
 } from '@/lib/native-camera'
-import { consumedPhotoGrams, resolvePhotoV2Outcome } from '@/lib/nutrition/search-v2/photo-pipeline'
+import { isPhotoSoupRecipe, consumedPhotoGrams, resolvePhotoV2Outcome } from '@/lib/nutrition/search-v2/photo-pipeline'
 import type { PhotoAccuracyState } from '@/lib/nutrition/photo-log-accuracy'
 import { createPhotoAccuracyState, photoAccuracyStateFromV2, photoAccuracyDisplayMacros } from '@/lib/nutrition/photo-log-accuracy'
 import type { PhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
@@ -33,6 +35,7 @@ export interface PhotoLogDraft {
   source: FoodPhotoSource
   previewUrl: string
   dataUrl?: string
+  componentSelection?: PhotoComponentSelection
   name: string
   calories: number | null
   protein_g: number | null
@@ -70,7 +73,7 @@ interface Props {
   accuracyEnabled?: boolean
   onClose: () => void
   onPickFile: (file: File, source: FoodPhotoSource) => void
-  onDraftChange: (patch: Partial<Pick<PhotoLogDraft, 'name' | 'calories' | 'protein_g'>>) => void
+  onDraftChange: (patch: Partial<Pick<PhotoLogDraft, 'name' | 'calories' | 'protein_g' | 'componentSelection'>>) => void
   onAccuracyChange?: (patch: Partial<UserConfirmationAnswers>) => void
   onSave: () => void
   saving?: boolean
@@ -356,7 +359,7 @@ function PhotoReviewFooter({
         className="w-full h-11 text-[14px] active:opacity-80"
         style={{ color: TODAY.textSecondary, fontWeight: 500 }}
       >
-        {deferPortion ? '先存照片，稍後補份量' : '稍後再說'}
+        {deferPortion ? (draft.accuracy?.recipe_review?.components ? '先存照片，稍後補食材與份量' : '先存照片，稍後補份量') : '稍後再說'}
       </button>
     </div>
   )
@@ -426,9 +429,19 @@ function IosLiteConfirmSection({
 export function AccuracyConfirmSection({
   accuracy,
   onAccuracyChange,
+  onCorrectIdentity,
+  onFoodCorrection,
+  saving,
+  componentSelection,
+  onComponentSelection,
 }: {
   accuracy: PhotoAccuracyState
+  onCorrectIdentity?: () => void
   onAccuracyChange: NonNullable<Props['onAccuracyChange']>
+  onFoodCorrection?: Props['onFoodCorrection']
+  componentSelection?: PhotoComponentSelection
+  onComponentSelection?: (selection: PhotoComponentSelection) => void
+  saving?: boolean
 }) {
   const mustChoose = accuracy.v2.outcome.action === 'pick_candidate' && !accuracy.v2.outcome.official_record
   const selectedId = accuracy.answers.selected_candidate_id ?? (mustChoose ? undefined : accuracy.candidates[0]?.id)
@@ -440,8 +453,26 @@ export function AccuracyConfirmSection({
   const answerFor = (qid: ConfirmationQuestion['id']) => accuracy.answers[qid]
 
   const recipe = accuracy.recipe_review
+  if (recipe?.components && (recipe.needsIngredientAmounts || accuracy.answers.confirmed_recipe_id !== recipe.id)) {
+    return <PhotoMealComponentsReview key={recipe.id} components={recipe.components} saving={saving}
+      initialKept={componentSelection?.reviewId === recipe.id ? componentSelection.kept : undefined}
+      onKeptChange={kept => onComponentSelection?.({ reviewId: recipe.id, suggested: recipe.components!, kept })}
+      onConfirmAll={recipe.needsIngredientAmounts ? undefined : () => onAccuracyChange({ confirmed_recipe_id: recipe.id })} onChoose={onFoodCorrection} />
+  }
   if (recipe && accuracy.answers.confirmed_recipe_id !== recipe.id) {
     const eggs = recipe.id === 'wholefood-egg-scrambled-usda'
+    if (!eggs && !isPhotoSoupRecipe(accuracy.label, recipe.name)) {
+      return (
+        <section className="space-y-2 rounded-2xl p-4" style={{ backgroundColor: TODAY.surface }}>
+          <h3 className="font-semibold">照片裡是「{recipe.name}」嗎？</h3>
+          <p className="text-sm">這個品項是 AI 看圖推測的。認對了，再填你吃的份量。</p>
+          <button type="button" className="min-h-11 rounded-xl border px-4 text-sm font-semibold"
+            onClick={() => onAccuracyChange({ confirmed_recipe_id: recipe.id })}>是這個食物</button>
+          {onCorrectIdentity && <button type="button" className="min-h-11 rounded-xl border px-4 text-sm font-semibold"
+            onClick={onCorrectIdentity}>換成我吃的食物</button>}
+        </section>
+      )
+    }
     return (
       <section className="space-y-2 rounded-2xl p-4" style={{ backgroundColor: TODAY.surface }}>
         <h3 className="font-semibold">{eggs ? '要用炒蛋成品的參考值嗎？' : '這一碗是「' + recipe.name + '」嗎？'}</h3>
@@ -503,7 +534,7 @@ export function AccuracyConfirmSection({
             : isWeighableIngredient ? '依所選食材的營養資料計算，可調整實際食用份量。'
             : '營養資料來自官方資料庫，確認後點下方「加入今日紀錄」。'}
         </p>
-        {reviewPortion && !accuracy.show_macros && <p className="text-[15px] font-semibold">{accuracy.label}</p>}
+        {reviewPortion && !accuracy.show_macros && <p className="text-[15px] font-semibold">{accuracy.recipe_review?.name ?? accuracy.label}</p>}
         {(reference || accuracy.estimate_provenance || isWeighableIngredient || reviewPortion) && (
           <fieldset className="space-y-1">
             <legend className="text-[13px] font-semibold">實際吃了多少？</legend>
@@ -761,7 +792,10 @@ function ReviewStep({
   onRetryUpload?: () => void
   onReviewedProduct?: (product: VerifiedMenuProduct) => void
 }) {
-  const iosLiteMode = isNativeIOS() && accuracyEnabled === true && !draft.accuracy
+  const nativeIOS = isNativeIOS()
+  const iosLiteMode = nativeIOS && accuracyEnabled === true && !draft.accuracy
+  const [expandedPreview, setExpandedPreview] = useState<string | null>(null)
+  const photoExpanded = Boolean(draft.previewUrl && expandedPreview === draft.previewUrl)
   const accuracyMode = accuracyEnabled && !!draft.accuracy
   const macroDisplay = draft.accuracy
     ? photoAccuracyDisplayMacros(draft.accuracy)
@@ -814,19 +848,38 @@ function ReviewStep({
         <div
           className="relative w-full overflow-hidden"
           style={{
-            height: isNativeIOS() ? 120 : 360,
+            height: nativeIOS ? (photoExpanded ? 320 : 120) : 360,
             borderRadius: BB_V2.radius.sheet,
             backgroundColor: BB_V2.bg.pill,
           }}
         >
-          {draft.previewUrl && !isNativeIOS() ? (
+          {draft.previewUrl && nativeIOS ? (
+            <button
+              type="button"
+              aria-label={photoExpanded ? '縮小餐點照片' : '放大餐點照片'}
+              aria-expanded={photoExpanded}
+              onClick={() => setExpandedPreview(photoExpanded ? null : draft.previewUrl)}
+              className="relative flex h-full w-full items-center gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+            >
+              <img src={draft.previewUrl} alt="本次選取的餐點照片" decoding="async"
+                className={`h-full object-contain ${photoExpanded ? 'w-full' : 'w-2/5'}`} />
+              {photoExpanded ? (
+                <span className="absolute bottom-2 right-2 rounded-full bg-white px-3 py-1 text-[13px]" style={{ color: TODAY.mocha }}>縮小照片</span>
+              ) : (
+                <span className="min-w-0 flex-1 space-y-1 pr-4">
+                  {draft.name && <span className="block line-clamp-2 text-[14px] font-semibold" style={{ color: TODAY.text }}>{draft.name}</span>}
+                  <span className="block text-[13px] underline" style={{ color: TODAY.mocha }}>放大照片</span>
+                </span>
+              )}
+            </button>
+          ) : draft.previewUrl ? (
             <img
               src={draft.previewUrl}
               alt={draft.name || '食物照片'}
               decoding="async"
               className="absolute inset-0 h-full w-full object-cover"
             />
-          ) : !draft.loading && draft.name && isNativeIOS() ? (
+          ) : !draft.loading && draft.name && nativeIOS ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 py-3 text-center">
               <Camera className="h-7 w-7 shrink-0" strokeWidth={ICON_STROKE} style={{ color: TODAY.mocha }} />
               <p className="text-[14px] leading-snug line-clamp-3" style={{ color: TODAY.text, fontWeight: 600 }}>
@@ -846,7 +899,7 @@ function ReviewStep({
               </p>
             </div>
           )}
-          {!draft.loading && draft.name && !accuracyMode && !isNativeIOS() ? (
+          {!draft.loading && draft.name && !accuracyMode && !nativeIOS ? (
             <div className="absolute inset-0 p-4 flex flex-wrap content-start gap-2 pointer-events-none">
               {guessFoodTags(draft.name).map((tag, i) => (
                 <FoodTag
@@ -923,7 +976,12 @@ function ReviewStep({
             </p>
           </div>
         ) : accuracyMode && draft.accuracy && onAccuracyChange ? (
-          <AccuracyConfirmSection accuracy={draft.accuracy} onAccuracyChange={onAccuracyChange} />
+          <AccuracyConfirmSection
+            accuracy={draft.accuracy} onAccuracyChange={onAccuracyChange}
+            onCorrectIdentity={onOpenManualCorrection} onFoodCorrection={onFoodCorrection} saving={saving}
+            componentSelection={draft.componentSelection}
+            onComponentSelection={componentSelection => onDraftChange({ componentSelection })}
+          />
         ) : (
           <p className="text-[13px] leading-relaxed" style={{ color: TODAY.textSecondary, fontWeight: 400 }}>
             這餐看起來像這樣，你可以微調一下。

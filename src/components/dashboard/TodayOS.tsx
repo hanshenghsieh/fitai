@@ -1265,9 +1265,14 @@ export default function TodayOS({
       const preview = await buildDeferredPhotoThumbnail(photoDraft.file)
       if (request.aborted) return
       const original = photoDraft.accuracy?.v2 ?? photoDraft.photo_v2
+      const review = photoDraft.accuracy?.recipe_review
+      const selection = review?.components ? (
+        photoDraft.componentSelection?.reviewId === review.id ? photoDraft.componentSelection :
+          { reviewId: review.id, suggested: review.components, kept: review.components }
+      ) : undefined
       const entry = buildDeferredPhotoLog(
         label, original, Boolean(photoDraft.accuracy?.requires_portion_choice),
-        { id: logId, photo_data_url: url, slot: activeSlot }, preview
+        { id: logId, photo_data_url: url, slot: activeSlot }, preview, selection
       )
       commitLog({
         id: entry.id,
@@ -1285,6 +1290,7 @@ export default function TodayOS({
         source: entry.source,
         photo_data_url: entry.photo_data_url,
         photo_thumbnail_data_url: entry.photo_thumbnail_data_url,
+        photo_component_selection: entry.photo_component_selection,
         photo_ai_meta: entry.photo_ai_meta,
         photo_correction_meta: entry.photo_correction_meta,
         capture_status: entry.capture_status,
@@ -1858,7 +1864,7 @@ export default function TodayOS({
     resetPhotoCapture()
   }, [resetPhotoCapture])
   const handleDraftChange = useCallback(
-    (patch: Partial<Pick<PhotoLogDraft, 'name' | 'calories' | 'protein_g'>>) => {
+    (patch: Partial<Pick<PhotoLogDraft, 'name' | 'calories' | 'protein_g' | 'componentSelection'>>) => {
       beginPhotoEdit()
       setPhotoDraft(prev => (prev ? { ...prev, loading: false, matchingNutrition: false, ...patch } : prev))
     },

@@ -155,7 +155,11 @@ test('photo catalog recipes require identification across stores and food types;
   const state = photoAccuracyStateFromV2(createPhotoV2State(label))
   assert.equal(state.estimate_provenance, 'compound_db_estimate')
   assert.equal(state.ready_for_food_log, false)
-  const confirmed = updatePhotoAccuracyState(state, { user_confirmed: true, portion_size: 'one' })
+  assert.deepEqual(state.recipe_review?.components, ['小黃瓜', '火腿'])
+  const portionOnly = updatePhotoAccuracyState(state, { user_confirmed: true, portion_size: 'one' })
+  assert.equal(buildPhotoLogCommitFromAccuracy(portionOnly, { id: 'test' }).payload, null)
+  const identified = updatePhotoAccuracyState(state, { confirmed_recipe_id: state.recipe_review!.id })
+  const confirmed = updatePhotoAccuracyState(identified, { user_confirmed: true, portion_size: 'one' })
   const payload = buildPhotoLogCommitFromAccuracy(confirmed, { id: 'test' }).payload
   for (const key of ['calories', 'protein', 'carbs', 'fat'] as const) {
     const expected = ['小黃瓜', '火腿'].reduce((sum, item) => sum + (wholeFoodSearchCandidates(item)[0]!.macros[key] ?? 0), 0)

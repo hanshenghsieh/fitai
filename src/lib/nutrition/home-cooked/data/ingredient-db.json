@@ -109,12 +109,15 @@
       "玉米"
     ],
     "calories_per_100": 96,
-    "protein_g_per_100": 3.4,
-    "carbs_g_per_100": 21,
+    "protein_g_per_100": 3.41,
+    "carbs_g_per_100": 20.98,
     "fat_g_per_100": 1.5,
     "sodium_mg_per_100": 1,
     "default_unit": "g",
-    "source": "USDA FDC"
+    "source": "USDA SR Legacy NDB 11168",
+    "fiber_g_per_100": 2.4,
+    "source_url": "https://fdc.nal.usda.gov/food-details/169999/nutrients",
+    "note": "USDA 未加鹽水煮黃甜玉米，以吃下的玉米粒重量估算。"
   },
   {
     "id": "st007",
@@ -10859,5 +10862,96 @@
     "default_unit": "g",
     "source": "TFDA J3500201 章魚，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
     "note": "生的小型章魚可食部；燙熟、乾製章魚另計。"
+  },
+  {
+    "id": "st-tfda-sweet-corn-raw",
+    "food_id": "A0400301",
+    "name_zh": "生甜玉米粒",
+    "category": "carb",
+    "state": "生/可食部",
+    "aliases": [
+      "生甜玉米粒",
+      "生黃甜玉米粒"
+    ],
+    "calories_per_100": 107,
+    "protein_g_per_100": 3.3,
+    "carbs_g_per_100": 17.8,
+    "fat_g_per_100": 2.5,
+    "sodium_mg_per_100": 2,
+    "default_unit": "g",
+    "source": "TFDA A0400301 https://data.gov.tw/dataset/8543",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "食藥署 A0400301 生甜玉米，以取下的玉米粒重量估算。"
+  },
+  {
+    "id": "usda-pizza-21299",
+    "food_id": "21299",
+    "name_zh": "起司披薩（一般餅皮參考）",
+    "category": "other",
+    "state": "熟/成品可食重量",
+    "aliases": [
+      "一般餅皮起司披薩",
+      "一般餅皮起司比薩",
+      "起司披薩（一般餅皮）",
+      "起司比薩（一般餅皮）",
+      "起司披薩",
+      "起司比薩",
+      "一般起司披薩",
+      "一般起司比薩",
+      "原味起司披薩"
+    ],
+    "calories_per_100": 266,
+    "protein_g_per_100": 11.39,
+    "carbs_g_per_100": 33.33,
+    "fat_g_per_100": 9.69,
+    "sodium_mg_per_100": 598,
+    "default_unit": "g",
+    "source": "USDA SR Legacy NDB 21299",
+    "source_url": "https://fdc.nal.usda.gov/food-details/173292/nutrients",
+    "note": "USDA 14 吋連鎖一般餅皮起司披薩，每 100 克 266 大卡。可改用品牌營養標示、包裝資料或實際食譜。"
+  },
+  {
+    "id": "usda-pizza-21300",
+    "food_id": "21300",
+    "name_zh": "起司披薩（厚皮參考）",
+    "category": "other",
+    "state": "熟/成品可食重量",
+    "aliases": [
+      "厚皮起司披薩",
+      "厚皮起司比薩",
+      "起司披薩（厚皮）",
+      "起司比薩（厚皮）"
+    ],
+    "calories_per_100": 271,
+    "protein_g_per_100": 10.81,
+    "carbs_g_per_100": 33.17,
+    "fat_g_per_100": 10.54,
+    "sodium_mg_per_100": 597,
+    "default_unit": "g",
+    "source": "USDA SR Legacy NDB 21300",
+    "source_url": "https://fdc.nal.usda.gov/food-details/173293/nutrients",
+    "note": "USDA 14 吋連鎖厚皮起司披薩，每 100 克 271 大卡。可改用品牌營養標示、包裝資料或實際食譜。"
+  },
+  {
+    "id": "usda-pizza-21301",
+    "food_id": "21301",
+    "name_zh": "起司披薩（薄皮參考）",
+    "category": "other",
+    "state": "熟/成品可食重量",
+    "aliases": [
+      "薄皮起司披薩",
+      "薄皮起司比薩",
+      "起司披薩（薄皮）",
+      "起司比薩（薄皮）"
+    ],
+    "calories_per_100": 302,
+    "protein_g_per_100": 12.85,
+    "carbs_g_per_100": 31.2,
+    "fat_g_per_100": 13.95,
+    "sodium_mg_per_100": 742,
+    "default_unit": "g",
+    "source": "USDA SR Legacy NDB 21301",
+    "source_url": "https://fdc.nal.usda.gov/food-details/173294/nutrients",
+    "note": "USDA 14 吋連鎖薄皮起司披薩，每 100 克 302 大卡。可改用品牌營養標示、包裝資料或實際食譜。"
   }
 ]

@@ -35,6 +35,7 @@ export interface WholeFoodReference {
   reference_serving_g?: number
   vegan?: boolean
   source?: string
+  source_url?: string
   note?: string
   /**
    * Build 38 BUG 2 — fraction (0-1) of a reported gross/as-served weight

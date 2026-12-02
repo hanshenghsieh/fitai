@@ -4,6 +4,10 @@ export function liquidKitchenOil(id?: string) {
   return id != null && /^oi00[1-7]$/.test(id)
 }
 
+export function isCornWithCob(label: string): boolean {
+  return /玉米/.test(label) && !/玉米筍/.test(label) && /(?:帶|含|連)(?:玉米)?[芯心梗軸]|玉米(?:棒|穗|整根)|(?:整根|整支)玉米/.test(label)
+}
+
 export interface KitchenFood {
   ref: string
   /** Retain existing P0 identifiers so saved meals can still be opened for editing. */
@@ -13,6 +17,7 @@ export interface KitchenFood {
   replacesSearchId?: number
   aliases?: string[]
   exactSearchOnly?: boolean
+  includeReferenceAliases?: boolean
   /** Offer an exact food reference on a photo; raw fish and eggs require a stated raw state. */
   photoPreparation?: 'prepared' | 'raw'
   friedVegetable?: boolean
@@ -30,7 +35,11 @@ export const kitchenFoods: KitchenFood[] = [
   { ref: 'st005', aliases: ['蒸馬鈴薯'] },
   { ref: 'st-boiled-potato', aliases: ['水煮洋芋', '水煮馬鈴薯'] },
   { ref: 'st008', aliases: ['蒸南瓜'] }, { ref: 'vg060', p0: 421 },
-  { ref: 'st006', p0: 420, aliases: ['熟玉米粒', '水煮玉米粒', '甜玉米粒'] },
+  { ref: 'st006', p0: 420, aliases: ['熟玉米粒', '水煮玉米粒', '熟甜玉米粒', '水煮甜玉米粒', '去芯熟玉米', '去心熟玉米'] },
+  { ref: 'st-tfda-sweet-corn-raw', exactSearchOnly: true, photoPreparation: 'raw', aliases: ['生黃甜玉米粒'] },
+  { ref: 'usda-pizza-21299', exactSearchOnly: true, includeReferenceAliases: true },
+  { ref: 'usda-pizza-21300', exactSearchOnly: true, includeReferenceAliases: true },
+  { ref: 'usda-pizza-21301', exactSearchOnly: true, includeReferenceAliases: true },
   { ref: 'vg090', aliases: ['乾香菇', '香菇乾重'] },
   { ref: 'st004', aliases: ['蒸地瓜', '蒸番薯'] },
   { ref: 'st063', p0: 541, aliases: ['烤番薯'] },
@@ -124,8 +133,8 @@ export const kitchenFoods: KitchenFood[] = [
   { ref: 'oi002' }, { ref: 'oi006' }, { ref: 'oi007' },
 ]
 
-export function kitchenAliases(food: KitchenFood, name: string, reference: { name_zh: string; state?: string }): string[] {
-  const aliases = new Set([name, ...(food.aliases ?? [])])
+export function kitchenAliases(food: KitchenFood, name: string, reference: { name_zh: string; state?: string; aliases?: string[] }): string[] {
+  const aliases = new Set([name, ...(food.aliases ?? []), ...(food.includeReferenceAliases ? reference.aliases ?? [] : [])])
   if (food.friedVegetable) return [...aliases]
   aliases.add(reference.name_zh)
   const state = reference.state?.split('/')[0]

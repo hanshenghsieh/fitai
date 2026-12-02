@@ -151,7 +151,7 @@ export function wholeFoodSearchCandidates(query: string): SearchV2Candidate[] {
       nutrition_status: 'official',
       nutrition_confidence: nutritionConfidence,
       nutrition_source: food.source ?? '食材資料庫',
-      nutrition_source_url: food.source?.endsWith(TFDA_DATASET_URL) ? TFDA_DATASET_URL : undefined,
+      nutrition_source_url: food.source_url ?? (food.source?.endsWith(TFDA_DATASET_URL) ? TFDA_DATASET_URL : undefined),
       source_tier: 'official',
       match_score: matchScore,
       explanation: `一般食材資料庫比對：${food.name_zh}，${portionNote}${food.note ? `（${food.note}）` : ''}`,

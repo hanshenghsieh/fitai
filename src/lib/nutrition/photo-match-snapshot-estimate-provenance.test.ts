@@ -116,6 +116,11 @@ function levelCAiFallbackAccuracy() {
   return photoAccuracyStateFromV2(photo_v2)
 }
 
+function confirmFoodName(state: ReturnType<typeof photoAccuracyStateFromV2>) {
+  assert.ok(state.recipe_review)
+  return updatePhotoAccuracyState(state, { confirmed_recipe_id: state.recipe_review.id })
+}
+
 describe('weighed home-cooked photo portions', () => {
   it('previews and saves the same edible weight for a complete ingredient plate', () => {
     const snapshot = buildPhotoMatchSnapshot(createPhotoV2State('100g白飯 + 2顆水煮蛋'))
@@ -159,7 +164,7 @@ describe('weighed home-cooked photo portions', () => {
 
 describe('user-weighed AI photo servings', () => {
   it('carries the model weight over the wire and saves the previewed macros at the consumed weight', () => {
-    const original = levelCAiFallbackAccuracy()
+    const original = confirmFoodName(levelCAiFallbackAccuracy())
     assert.equal(original.reference_weight_g, 120)
     const ui = renderToStaticMarkup(React.createElement(AccuracyConfirmSection, { accuracy: original, onAccuracyChange: () => {} }))
     assert.match(ui, /這張照片無法確認重量/)
@@ -202,7 +207,7 @@ describe('user-weighed AI photo servings', () => {
   it('retains servings and manual correction when an older response has no model weight', () => {
     const current = levelCAiFallbackAccuracy().v2
     const record = { ...current.outcome.official_record!, estimated_weight_g: undefined }
-    const old = photoAccuracyStateFromV2({ ...current, outcome: { ...current.outcome, candidates: [record], official_record: record } })
+    const old = confirmFoodName(photoAccuracyStateFromV2({ ...current, outcome: { ...current.outcome, candidates: [record], official_record: record } }))
     const html = renderToStaticMarkup(React.createElement(AccuracyConfirmSection, { accuracy: old, onAccuracyChange: () => {} }))
     assert.doesNotMatch(html, /輸入實秤重量/)
     assert.match(html, /0.5 份/)
@@ -219,7 +224,7 @@ describe('Build 38 BUG 6 — CASE 4: real AI fallback renders the confirm button
     assert.equal(accuracy.answers.user_confirmed, false)
 
     const html = renderToStaticMarkup(
-      React.createElement(AccuracyConfirmSection, { accuracy, onAccuracyChange: () => {} })
+      React.createElement(AccuracyConfirmSection, { accuracy: confirmFoodName(accuracy), onAccuracyChange: () => {} })
     )
     assert.doesNotMatch(html, /<button[^>]*>這樣記錄可以<\/button>/)
     assert.match(html, /自行估重/)
@@ -235,7 +240,8 @@ describe('Build 38 BUG 6 — CASE 5: confirming updates the real PhotoV2State an
 
     const missing = updatePhotoAccuracyState(accuracy, { user_confirmed: true })
     assert.equal(missing.ready_for_food_log, false)
-    const confirmed = updatePhotoAccuracyState(accuracy, { portion_size: 'one', user_confirmed: true })
+    assert.equal(updatePhotoAccuracyState(accuracy, { portion_size: 'one', user_confirmed: true }).ready_for_food_log, false)
+    const confirmed = updatePhotoAccuracyState(confirmFoodName(accuracy), { portion_size: 'one', user_confirmed: true })
     assert.equal(confirmed.v2.user_confirmed, true)
     assert.equal(confirmed.ready_for_food_log, true)
     assert.equal(photoV2ReadyForLog(confirmed.v2), true)
@@ -248,6 +254,27 @@ describe('Build 38 BUG 6 — CASE 6: this fix does not auto-confirm an AI estima
     assert.equal(accuracy.answers.user_confirmed, false)
     assert.equal(accuracy.ready_for_food_log, false)
   })
+})
+
+it('a new or reopened AI-only identification cannot be approved by entering a weight or a serving alone', () => {
+  const wire = realWorldAiFallbackSnapshot('1顆百香果（切半）', {
+    canonical_name: '百香果（整顆）', estimated_weight_g: 60, calories: 34, protein_g: 1, carbs_g: 8,
+    fat_g: 0.3, confidence: 0.8, reason: 'AI 食物估算', source_type: 'ai_estimate',
+  })
+  for (const state of [wire, { ...wire, user_confirmed: true, answers: { portion_size: 'one' } }]) {
+    const start = photoAccuracyStateFromV2(state)
+    const measured = updatePhotoAccuracyState(start, { portion_size: 'measured', consumed_weight_g: '49' })
+    const beforeIdentification = updatePhotoAccuracyState(measured, { user_confirmed: true })
+    assert.equal(buildPhotoLogCommitFromAccuracy(beforeIdentification, { id: 'corn-slice' }).payload, null)
+    assert.equal(photoAccuracyDisplayMacros(beforeIdentification).calories, null)
+    const identified = confirmFoodName(start)
+    assert.equal(identified.ready_for_food_log, false)
+    assert.equal(identified.answers.portion_size, undefined)
+    const sized = updatePhotoAccuracyState(identified, { portion_size: 'measured', consumed_weight_g: '49' })
+    const saved = buildPhotoLogCommitFromAccuracy(updatePhotoAccuracyState(sized, { user_confirmed: true }), { id: 'fruit' }).payload
+    assert.equal(saved?.name, '百香果（整顆）')
+    assert.equal(saved?.calories, 28)
+  }
 })
 
 describe('Build 38 BUG 6 — CASE 7: Level A / Level B / create_unknown golden behavior unchanged', () => {
@@ -316,7 +343,7 @@ describe('unweighed photographed meals', () => {
       for (const mode of ['estimated', 'measured'] as const) {
         const grams = mode === 'estimated' ? sample.estimated : sample.weighed
         const weightKey = mode === 'estimated' ? 'user_estimated_weight_g' : 'consumed_weight_g'
-        const editing = updatePhotoAccuracyState(start, { portion_size: mode, [weightKey]: String(grams) })
+        const editing = updatePhotoAccuracyState(confirmFoodName(start), { portion_size: mode, [weightKey]: String(grams) })
         const confirmed = updatePhotoAccuracyState(editing, { user_confirmed: true })
         const entry = buildPhotoLogCommitFromAccuracy(confirmed, { id: 'sample' }).payload!
         assert.equal(entry.calories, Math.round(sample.calories * grams / sample.weight))
