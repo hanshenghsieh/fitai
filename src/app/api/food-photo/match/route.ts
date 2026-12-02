@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     // canonicalization) found nothing at all for this label. Never runs
     // when the trusted DB already resolved a candidate — see
     // resolveNutritionWithAiFallback's short-circuit and this same check.
-    if (v2.outcome.action === 'create_unknown' && !isUnrecognizablePhotoLabel(v2.detected_label)) {
+    if (v2.outcome.action === 'create_unknown' && !v2.outcome.photo_review_reason && !isUnrecognizablePhotoLabel(v2.detected_label)) {
       const portionContext = typeof visual_portion_context === 'string'
         ? visual_portion_context.trim().slice(0, 240) : ''
       const aiResult = await runAiNutritionFallback({

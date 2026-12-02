@@ -1,3 +1,4 @@
+import { applyFoodRecordToLog, patchFoodRecordOnLog } from './apply-to-log'
 import { previewPhotoIngredients } from '../photo-ingredient-correction'
 import { tofuPortionChoices } from '../tofu-portion-choices'
 import assert from 'node:assert/strict'
@@ -203,4 +204,52 @@ it('separates corn cob weights from raw and cooked edible kernels and matches we
     const photo = previewPhotoIngredients(query)
     assert.match('hint' in photo ? photo.hint : '', /品牌或包裝/, query)
   }
+})
+
+it('keeps all weighed ingredients, sodium and exact sample provenance in family recipes', () => {
+  const redPepper = 33, yellowPepper = 28, orangePepper = 35
+  const mixedKcal = Math.round((redPepper + yellowPepper + orangePepper) / 3 * 0.40 + 11 * 0.60 + 122 * 0.01 + 884 * 0.05)
+  const tests = [
+    ['彩椒40克＋西芹60克＋蒜頭1克＋橄欖油5克＋鹽0.5克', mixedKcal, 247],
+    ['涼拌西芹：西芹80g＋黃甜椒25g＋蒜末2g＋橄欖油3g＋食鹽0.3g', 45, 186],
+    ['雙蔬菇菇炊飯：乾白米120g＋鴻喜菇90g＋胡蘿蔔35g＋水200ml，分成兩份', 239, undefined],
+    ['熟蛋白96g＋熟青花菜88.78g＋橄欖油2.22g', 109, 200],
+    ['醬油5g＋鹽0.5g', 3, undefined],
+  ] as const
+  for (const [q, kcal, sodium] of tests) {
+    const hit = searchFoodMenu(q)[0]!
+    const publicResult = searchPublicFoods(q)[0]!
+    const shown = publicResult.portions[publicResult.initialIndex]!
+    const photo = previewPhotoIngredients(q)
+    assert.ok('candidate' in photo, q)
+    assert.deepEqual([hit.calories, shown.calories, photo.candidate.macros.calories], [kcal, kcal, kcal], q)
+    assert.deepEqual([hit.sodium_mg, shown.sodium_mg, photo.candidate.macros.sodium], [sodium, sodium, sodium ?? null], q)
+  }
+  const detail = searchFoodMenu(tests[0][0])[0]!.sourceLabel!
+  for (const token of ['紅黃橙等重','E7500201','E7500301','E7500401','E3700301','E2100101','USDA 04053','鹽 0.5克','USDA 02047']) {
+    assert.ok(detail.includes(token), token)
+  }
+  const chicken = '生白米160克＋去骨雞腿肉400克＋鴻喜菇100克＋玉米筍95克＋胡蘿蔔20克＋娃娃菜100克＋牛番茄100克，我吃一半'
+  assert.deepEqual(searchFoodMenu(chicken), [])
+  assert.match(kitchenPortionClarification('去骨雞腿肉400克') ?? '', /是否吃皮.*生重或熟重/)
+  assert.match(kitchenPortionClarification('娃娃菜100克') ?? '', /白菜芽.*抱子芥菜/)
+  const resolved = chicken.replace('去骨雞腿肉','生去骨去皮雞腿肉').replace('娃娃菜','白菜芽')
+  const result = searchFoodMenu(resolved)[0]!
+  assert.equal(result.calories, 677)
+  assert.equal(result.sodium_mg, 162)
+  for (const sample of ['I0404501','G1900101','E1300201','E02001','E3300201','E7400101']) assert.ok(result.sourceLabel?.includes(sample), sample)
+  assert.equal(searchFoodMenu('水煮蛋白96克')[0]?.calories, 59)
+  assert.equal(searchFoodMenu('生蛋白96克')[0]?.calories, 48)
+})
+
+it('retains reference-based or explicitly entered sodium when saving a single weighed ingredient', () => {
+  const query = '食鹽0.5g'
+  const salt = resolveP0FoodByLabel(query)!
+  const draft = foodRecordDraftForQuery(salt, query)
+  const logged = applyFoodRecordToLog(salt, draft)
+  assert.equal(logged.sodium_mg, 194)
+  const entry = { id: 'salt', name: '鹽', calories: 0, protein_g: 0, logged_at: '', user_declared: true, source: 'search' } as const
+  assert.equal(patchFoodRecordOnLog(entry, salt, { ...draft, amount: 1 }).sodium_mg, 388)
+  assert.equal(applyFoodRecordToLog(salt, { ...draft, sauceLevel: 'normal' }).sodium_mg, undefined)
+  assert.equal(applyFoodRecordToLog(salt, { ...draft, manualOverride: { sodium_mg: 187 } }).sodium_mg, 187)
 })

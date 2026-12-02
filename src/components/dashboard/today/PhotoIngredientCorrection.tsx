@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { photoMealPartsFromLabel } from '@/lib/nutrition/photo-meal-components'
 import { tofuPortionChoices } from '@/lib/nutrition/tofu-portion-choices'
 import { isCornWithCob } from '@/lib/nutrition/home-cooked/kitchen-reference-map'
 import { previewPhotoIngredients } from '@/lib/nutrition/photo-ingredient-correction'
@@ -31,10 +32,12 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
   const [expanded, setExpanded] = useState(initiallyExpanded)
   const [input, setInput] = useState(initialInput)
   const [enteredCobWeight, setEnteredCobWeight] = useState(false)
-  const reuseWeight = !enteredCobWeight && !isCornWithCob(detectedLabel) && !isCornWithCob(initialInput)
+  const correctingMixedDish = /炒飯|炊飯|燉飯|拌飯|蓋飯|燴飯|炒麵|燴麵|便當|鍋物|火鍋|什錦/u.test(detectedLabel) ||
+    photoMealPartsFromLabel(detectedLabel).length > 1
+  const reuseWeight = !correctingMixedDish && !enteredCobWeight && !isCornWithCob(detectedLabel) && !isCornWithCob(initialInput)
   const field = useRef<HTMLInputElement>(null)
-  const tofuChoices = tofuPortionChoices(input || detectedLabel)
-  const choices = tofuChoices.length ? tofuChoices : needsIdentity ? ingredientChoices(detectedLabel) : []
+  const tofuChoices = tofuPortionChoices(input || (correctingMixedDish ? '' : detectedLabel))
+  const choices = tofuChoices.length ? tofuChoices : needsIdentity && !correctingMixedDish ? ingredientChoices(detectedLabel) : []
   const [result, setResult] = useState<ReturnType<typeof previewPhotoIngredients> | null>(null)
 
   return (
@@ -51,6 +54,7 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
             setResult(previewPhotoIngredients(input, reuseWeight ? measuredGrams : undefined))
           }
         }}>
+          {correctingMixedDish && <p>混合餐請分別填寫主食、配菜和用油，以及自己吃的比例。單一食材請填它自己的重量。</p>}
           {choices.length > 0 && <div className="flex flex-wrap gap-2" role="group" aria-label="選擇實際吃的食物">
             {choices.map(name => <button key={name} type="button" className="min-h-11 rounded-lg border px-3"
               onClick={() => { setInput(name); setResult(null); field.current?.focus() }}>{name}</button>)}
@@ -66,9 +70,10 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
             依食材試算
           </button>
           {result && <div aria-live="polite" className="space-y-2">
-            {'hint' in result ? <p>{result.hint}</p> : <>
+            {'hint' in result ? <p className="whitespace-pre-line">{result.hint}</p> : <>
               <p>{result.candidate.name}</p>
-              <p className="font-semibold">{result.candidate.macros.calories} 大卡 · 蛋白質 {result.candidate.macros.protein} g</p>
+              <p className="font-semibold">{result.candidate.macros.calories} 大卡 · 蛋白質 {result.candidate.macros.protein} g{result.candidate.macros.sodium != null && ` · 鈉 ${result.candidate.macros.sodium} mg`}</p>
+              {result.candidate.estimate_provenance === 'compound_db_estimate' && <p className="text-xs">{result.candidate.explanation}</p>}
               {result.candidate.nutrition_source_url && <p className="text-xs">
                 {result.candidate.explanation} <a className="underline" href={result.candidate.nutrition_source_url} target="_blank" rel="noreferrer">查看資料來源</a>
               </p>}

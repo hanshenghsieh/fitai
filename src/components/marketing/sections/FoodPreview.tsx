@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
-import { rememberPublicFood, type PublicFoodResult } from '@/lib/public-food-preview'
+import { PUBLIC_FOOD_QUERY_MAX_LENGTH, rememberPublicFood, type PublicFoodResult } from '@/lib/public-food-preview'
 
 const examples = [
   { label: '半碗白飯' },
@@ -85,7 +85,7 @@ export default function FoodPreview() {
         <p className="mt-2 text-gray-600">免登入。外食可查品名或品牌，自煮可輸入食材和用量。分食時可加上「我吃一半」。</p>
         <form className="mt-6 flex gap-2" onSubmit={submit}>
           <label htmlFor="public-food-query" className="sr-only">食物、品牌或份量</label>
-          <input id="public-food-query" type="search" maxLength={100} value={query} onChange={event => edit(event.target.value)}
+          <input id="public-food-query" type="search" maxLength={PUBLIC_FOOD_QUERY_MAX_LENGTH} value={query} onChange={event => edit(event.target.value)}
             placeholder="例如：白飯 100g" className="min-w-0 flex-1 rounded-xl border border-[#a5bdaf] bg-white px-4 py-3 text-base text-gray-900" />
           <button disabled={!query.trim() || busy} className="min-h-11 shrink-0 rounded-xl bg-[#345e49] px-5 font-semibold text-white disabled:opacity-50">查詢</button>
         </form>
@@ -97,7 +97,7 @@ export default function FoodPreview() {
             </button>
           ))}
         </div>
-        <div aria-live="polite" role="status" className="mt-4 text-sm text-gray-700">
+        <div aria-live="polite" role="status" className="mt-4 whitespace-pre-line text-sm text-gray-700">
           {busy && '正在查詢…'}
           {failed && '暫時無法查詢，請再試一次。'}
           {results?.length === 0 && (clarification ?? '沒有找到可比對份量的品項。可換個名稱，或加上品牌再查。')}
@@ -119,7 +119,7 @@ export default function FoodPreview() {
             </fieldset>
             <div aria-live="polite" className="mt-5 border-t border-gray-100 pt-4">
               <p className="text-3xl font-bold tabular-nums text-[#315843]">{portion.calories} <span className="text-base">kcal</span></p>
-              <p className="mt-2 text-sm leading-6 text-gray-700">蛋白質 {portion.protein_g} g{portion.carbs_g != null && ` · 碳水 ${portion.carbs_g} g`}{portion.fat_g != null && ` · 脂肪 ${portion.fat_g} g`}</p>
+              <p className="mt-2 text-sm leading-6 text-gray-700">蛋白質 {portion.protein_g} g{portion.carbs_g != null && ` · 碳水 ${portion.carbs_g} g`}{portion.fat_g != null && ` · 脂肪 ${portion.fat_g} g`}{portion.sodium_mg != null && ` · 鈉 ${portion.sodium_mg} mg`}</p>
             </div>
             <a href="/login" onClick={continueToLogin} className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#315843] underline underline-offset-4">登入後確認這一餐</a>
           </div>

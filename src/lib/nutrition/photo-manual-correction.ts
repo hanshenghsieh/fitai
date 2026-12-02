@@ -112,6 +112,7 @@ export function buildFoodLogFromManualPhotoCorrection(
       protein_g: c.macros.protein,
       carbs_g: c.macros.carbs,
       fat_g: c.macros.fat,
+      sodium_mg: c.macros.sodium ?? undefined,
       nutrition_status,
       nutrition_confidence: isTemplate ? 'C' : c.nutrition_confidence ?? 'B',
       capture_status: 'resolved',

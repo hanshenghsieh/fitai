@@ -56,7 +56,7 @@ export function previewPhotoIngredients(input: string, measuredGrams?: number): 
   const name = hit.portionLabel ? hit.name + '（' + hit.portionLabel + '）' : hit.name
   return { query, candidate: {
     id: hit.id, name, serving_size: hit.portionLabel,
-    macros: { ...NULL_MACROS, calories: hit.calories, protein: hit.protein_g, carbs: hit.carbs_g ?? null, fat: hit.fat_g ?? null },
+    macros: { ...NULL_MACROS, calories: hit.calories, protein: hit.protein_g, carbs: hit.carbs_g ?? null, fat: hit.fat_g ?? null, sodium: hit.sodium_mg ?? null },
     nutrition_status: 'estimated', nutrition_confidence: 'B', nutrition_source: reference?.referenceDescription ?? '依所填食材換算',
     nutrition_source_url: reference?.referenceUrl,
     source_tier: 'official', match_score: 95, explanation: hit.sourceLabel ?? '依食材與份量換算',

@@ -364,7 +364,7 @@ export default function TodayFoodMore({
             </div>
           )}
 
-          {portionClarification && <p role="status" className="mb-4 text-[14px]" style={{ color: DS.text }}>{portionClarification}</p>}
+          {portionClarification && <p role="status" className="mb-4 whitespace-pre-line text-[14px]" style={{ color: DS.text }}>{portionClarification}</p>}
 
           {portionClarification && /^(?:炒蛋|炒雞蛋)$/.test((readFoodQuantity(trimmed)?.name ?? trimmed).trim()) && (
             <button type="button" className="mb-3 min-h-11 rounded-lg border px-3"

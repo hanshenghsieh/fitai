@@ -524,7 +524,7 @@ export default function RecordV2Screen({
                               onClick={() => setActionTarget({ kind: 'food', log, mealLabel: meal.label })}
                             >
                               <span className="v2-record-food-name">{getFoodLogDisplayLabel(log)}</span>
-                              <span className="v2-record-food-kcal">{isPendingPhoto(log) ? '待補份量 · 補登' : formatLogCaloriesLine(log)}</span>
+                              <span className="v2-record-food-kcal">{isPendingPhoto(log) ? (log.photo_vegetable_portion?.oil === 'unknown' ? '用油待補 · 補登' : '待補份量 · 補登') : formatLogCaloriesLine(log)}</span>
                             </button>
                           </li>
                         ))}

@@ -5,6 +5,7 @@ import {
   getFoodDNATemplate,
   resolveTemplateIdFromLabel,
 } from '@/lib/nutrition/food-dna-catalog'
+import { isNutritionLabelOnly } from '../food-quantity'
 import { normalizeFoodName } from '@/lib/food-kb/normalize'
 import type {
   NutritionMacros,
@@ -151,7 +152,7 @@ function runtimeCandidates(query: string, limit = 8): SearchV2Candidate[] {
 
 export function collectClientCandidates(query: string, ctx?: SearchV2Context): SearchV2Candidate[] {
   const trimmed = query.trim()
-  if (!trimmed) return []
+  if (!trimmed || isNutritionLabelOnly(trimmed)) return []
 
   const seen = new Set<string>()
   const merged: SearchV2Candidate[] = []

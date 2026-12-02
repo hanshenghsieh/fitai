@@ -375,7 +375,7 @@ test('weighed home recipe records the selected share and asks to complete an unk
     await view.act(async () => findPrimaryButton(view.body).click())
     assert.equal((view.picked[0] as { calories: number }).calories, 197)
     view.setQuery('白飯150g＋神秘密醬10g')
-    assert.match(view.body.textContent ?? '', /請確認「神秘密醬10g」/)
+    assert.match(view.body.textContent ?? '', /已收到「神秘密醬10g」的用量/)
     const disabled = [...view.body.querySelectorAll('button')].find(el => el.textContent === '請先補齊食材或份量')
     assert.equal(disabled?.disabled, true)
     assert.equal(fetchCalls.filter(call => call.url.includes('/food-text/ai-estimate')).length, 0)

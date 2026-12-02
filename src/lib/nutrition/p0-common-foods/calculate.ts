@@ -64,7 +64,7 @@ function usesWeightBasedNutrition(item: CommonFoodItem, draft: FoodRecordDraft):
   return unit === 'g' || unit === 'ml'
 }
 
-export function calculateFoodRecordNutrition(item: CommonFoodItem, draft: FoodRecordDraft): FoodRecordNutrition {
+export function calculateUnroundedFoodRecordNutrition(item: CommonFoodItem, draft: FoodRecordDraft): FoodRecordNutrition {
   const manual = draft.manualOverride
   const weightBased = usesWeightBasedNutrition(item, draft)
   const divisor = weightBased
@@ -98,11 +98,17 @@ export function calculateFoodRecordNutrition(item: CommonFoodItem, draft: FoodRe
   if (draft.toppings?.length) calories += draft.toppings.length * 45
 
   return {
-    calories: Math.round(manual?.calories ?? calories),
-    protein_g: Math.round((manual?.protein_g ?? protein) * 10) / 10,
-    carbs_g: Math.round((manual?.carbs_g ?? carbs) * 10) / 10,
-    fat_g: Math.round((manual?.fat_g ?? fat) * 10) / 10,
-    sodium_mg: Math.round(manual?.sodium_mg ?? sodium),
+    calories: manual?.calories ?? calories, protein_g: manual?.protein_g ?? protein,
+    carbs_g: manual?.carbs_g ?? carbs, fat_g: manual?.fat_g ?? fat, sodium_mg: manual?.sodium_mg ?? sodium,
+  }
+}
+
+export function calculateFoodRecordNutrition(item: CommonFoodItem, draft: FoodRecordDraft): FoodRecordNutrition {
+  const raw = calculateUnroundedFoodRecordNutrition(item, draft)
+  return {
+    calories: Math.round(raw.calories), protein_g: Math.round(raw.protein_g * 10) / 10,
+    carbs_g: Math.round(raw.carbs_g * 10) / 10, fat_g: Math.round(raw.fat_g * 10) / 10,
+    sodium_mg: Math.round(raw.sodium_mg),
   }
 }
 

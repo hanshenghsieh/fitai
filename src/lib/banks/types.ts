@@ -105,6 +105,7 @@ export interface FoodLogEntry {
   photo_data_url?: string
   /** Small re-encoded diary preview for photos explicitly saved for later. */
   photo_thumbnail_data_url?: string
+  photo_vegetable_portion?: import('@/lib/nutrition/photo-vegetable-portion').PhotoVegetablePortion
   photo_component_selection?: import('@/lib/nutrition/photo-meal-components').PhotoComponentSelection
   photo_ai_meta?: PhotoAiMeta
   photo_correction_meta?: PhotoCorrectionMeta

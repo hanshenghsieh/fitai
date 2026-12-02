@@ -97,6 +97,7 @@ function detectDistinctIngredientsInLabel(mealLabel: string): DetectedIngredient
 
   const hits: Array<{ food: WholeFoodReference; alias: string; start: number; length: number }> = []
   for (const food of listWholeFoods()) {
+    if (food.exact_name_only) continue
     for (const alias of [food.name_zh, ...food.aliases]) {
       const n = normForScan(alias)
       if (n.length < 2) continue

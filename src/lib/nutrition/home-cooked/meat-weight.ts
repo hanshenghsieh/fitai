@@ -4,6 +4,14 @@ export function meatWeightClarification(label: string): string | null {
     const skinHint = /雞|鴨|鵝/.test(label) ? '也請註明是否吃皮。' : ''
     return '請填去骨後實際吃下的肉重與部位，註明生重或熟重。' + skinHint
   }
+  if (/(?:去骨|無骨)/.test(label) && /雞腿/.test(label)) {
+    const skin = /帶皮|含皮|去皮|無皮/.test(label)
+    const state = /生|熟|烤|蒸|水煮/.test(label)
+    if (!skin || !state) {
+      const missing = !skin && !state ? '是否吃皮，以及秤的是生重或熟重' : !skin ? '是否吃皮' : '秤的是生重或熟重'
+      return '去骨雞腿肉請註明' + missing + '。可填「去骨去皮雞腿肉（生）」或「去骨帶皮雞腿肉（熟）」並保留原克數。'
+    }
+  }
   if (/骰子牛/.test(label) && !/肩|里肌|肋|腰脊|後腿/.test(label)) {
     return '骰子牛指切法，各部位的油脂差異很大。請填包裝標示的牛肉部位、生重或熟重，或依包裝營養標示手動填寫。'
   }

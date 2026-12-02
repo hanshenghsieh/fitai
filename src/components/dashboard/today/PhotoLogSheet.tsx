@@ -1,6 +1,8 @@
 'use client'
 
 import type { PhotoComponentSelection } from '@/lib/nutrition/photo-meal-components'
+import VegetablePhotoCorrection from './VegetablePhotoCorrection'
+import type { PhotoVegetablePortion } from '@/lib/nutrition/photo-vegetable-portion'
 import PhotoMealComponentsReview from './PhotoMealComponentsReview'
 import PhotoIngredientCorrection from './PhotoIngredientCorrection'
 import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
@@ -36,6 +38,7 @@ export interface PhotoLogDraft {
   previewUrl: string
   dataUrl?: string
   componentSelection?: PhotoComponentSelection
+  vegetablePortion?: PhotoVegetablePortion
   name: string
   calories: number | null
   protein_g: number | null
@@ -73,7 +76,7 @@ interface Props {
   accuracyEnabled?: boolean
   onClose: () => void
   onPickFile: (file: File, source: FoodPhotoSource) => void
-  onDraftChange: (patch: Partial<Pick<PhotoLogDraft, 'name' | 'calories' | 'protein_g' | 'componentSelection'>>) => void
+  onDraftChange: (patch: Partial<Pick<PhotoLogDraft, 'name' | 'calories' | 'protein_g' | 'componentSelection' | 'vegetablePortion'>>) => void
   onAccuracyChange?: (patch: Partial<UserConfirmationAnswers>) => void
   onSave: () => void
   saving?: boolean
@@ -916,6 +919,9 @@ function ReviewStep({
         </div>
 
         {!draft.loading && !draft.matchingNutrition && onFoodCorrection && (
+          (draft.accuracy?.v2 ?? draft.photo_v2)?.outcome.photo_review_reason === 'vegetable' ?
+            <VegetablePhotoCorrection key={draft.previewUrl} label={draft.name} initial={draft.vegetablePortion} saving={saving}
+              onChange={vegetablePortion => onDraftChange({vegetablePortion})} onChoose={onFoodCorrection} /> :
           <PhotoIngredientCorrection key={draft.previewUrl} detectedLabel={draft.name}
             needsIdentity={unresolvedError || (draft.accuracy?.v2 ?? draft.photo_v2)?.outcome.action === 'create_unknown'}
             measuredGrams={draft.accuracy?.answers.portion_size === 'measured' && Number(draft.accuracy.answers.consumed_weight_g) > 0

@@ -1,3 +1,5 @@
+import { tfdaRawProduce } from './tfda-raw-produce'
+
 // Liquid cooking oil: USDA common measures, 4.5 g per teaspoon and 13.5 g per tablespoon.
 export const LIQUID_OIL_GRAMS_PER_ML = 0.9
 export function liquidKitchenOil(id?: string) {
@@ -23,8 +25,12 @@ export interface KitchenFood {
   friedVegetable?: boolean
 }
 
+// These three legacy vegetable rows used the same unsourced 25-kcal estimate.
+// Retain their existing IDs while replacing the exact sample and edible-weight basis.
+const produceSeedIds: Record<string, number> = { E1500101: 440, E3900101: 404, E6800101: 416 }
+
 /** Selected references are per 100 g of the edible ingredient in the stated condition. */
-export const kitchenFoods: KitchenFood[] = [
+const curatedKitchenFoods: KitchenFood[] = [
   { ref: 'st-tfda-electric-rice', exactSearchOnly: true, aliases: ['台灣白飯（白米加水1.1倍）', '白米加1.1倍水煮飯', '台灣電鍋白飯1.1倍水', '白米飯1.1倍水'] },
   { ref: 'st002', p0: 284, aliases: ['熟糙米', '煮熟糙米飯'] },
   { ref: 'st013', aliases: ['煮熟義大利麵', '水煮義大利麵', '熟義大利麵條'] },
@@ -47,10 +53,11 @@ export const kitchenFoods: KitchenFood[] = [
   { ref: 'me001', p0: 85, aliases: ['雞胸', '去皮雞胸', '去皮雞胸肉', '烤雞胸', '烤雞胸肉', '烤去皮雞胸肉', '去皮烤雞胸', '去皮烤雞胸肉', '熟去皮烤雞胸', '熟去皮烤雞胸肉', '熟烤去皮雞胸肉', '無皮雞胸肉'] },
   { ref: 'me-boiled-chicken-breast', aliases: ['水煮雞胸', '水煮雞胸肉', '水煮去皮雞胸肉'] },
   { ref: 'me015', aliases: ['生去皮雞胸肉', '生無皮雞胸肉', '生去皮雞胸', '去皮生雞胸肉'] },
-  { ref: 'me017', aliases: ['生去皮雞腿肉', '去皮生雞腿肉', '生去皮去骨雞腿肉', '生去骨去皮雞腿肉'] },
-  { ref: 'me002', aliases: ['熟去皮雞腿肉', '去皮烤雞腿肉', '烤去皮雞腿肉', '熟去皮去骨雞腿肉', '熟去骨去皮雞腿肉'] },
+  { ref: 'me017', aliases: ['生去皮雞腿肉', '去皮生雞腿肉', '生去皮去骨雞腿肉', '生去骨去皮雞腿肉', '生去骨去皮雞腿', '生去皮去骨雞腿'] },
+  { ref: 'me002', aliases: ['熟去皮雞腿肉', '去皮烤雞腿肉', '烤去皮雞腿肉', '熟去皮去骨雞腿肉', '熟去骨去皮雞腿肉', '熟去骨去皮雞腿', '熟去皮去骨雞腿'] },
   { ref: 'me016', aliases: ['熟帶皮雞胸肉'] },
-  { ref: 'me018', aliases: ['熟帶皮雞腿肉'] },
+  { ref: 'me018', aliases: ['熟帶皮雞腿肉', '熟去骨帶皮雞腿肉', '熟帶皮去骨雞腿肉', '熟去骨帶皮雞腿', '熟帶皮去骨雞腿'] },
+  { ref: 'me-usda-thigh-skin-raw', exactSearchOnly: true, aliases: ['生帶皮去骨雞腿肉', '生帶皮雞腿肉', '生去骨帶皮雞腿', '生帶皮去骨雞腿'] },
   { ref: 'me026', aliases: ['生瘦豬里肌肉', '生豬里肌肉', '生豬大里肌'] },
   { ref: 'me004', p0: 41, aliases: ['熟豬里肌肉'] },
   { ref: 'me-short-ribs-tw-raw', aliases: ['生去骨牛小排', '生無骨牛小排', '生去骨牛小排燒烤片', '生無骨牛小排燒烤片'] },
@@ -121,16 +128,39 @@ export const kitchenFoods: KitchenFood[] = [
   { ref: 'vg001', aliases: ['熟綠花椰菜', '水煮綠花椰菜', '燙青花菜', '燙綠花椰菜'] },
   { ref: 'vg077', p0: 407 }, { ref: 'vg002', aliases: ['燙白花椰菜'] },
   { ref: 'vg065', p0: 411, aliases: ['胡蘿蔔', '生胡蘿蔔'] }, { ref: 'vg013', aliases: ['熟紅蘿蔔', '水煮紅蘿蔔'] },
-  { ref: 'vg053', aliases: ['牛番茄'] },
+  { ref: 'vg053', aliases: ['牛番茄', '牛蕃茄'] },
+  { ref: 'vg-mixed-bell-peppers', p0: 409, exactSearchOnly: true, aliases: ['彩椒', '甜椒', '綜合彩椒'] },
+  { ref: 'vg049', exactSearchOnly: true, aliases: ['紅椒', '紅彩椒', '紅色甜椒'] },
+  { ref: 'vg050', exactSearchOnly: true, aliases: ['黃椒', '黃彩椒', '黃色甜椒'] },
+  { ref: 'vg-orange-bell-pepper', exactSearchOnly: true, aliases: ['橙椒', '橙彩椒', '橘甜椒', '橘椒'] },
+  { ref: 'vg-western-celery', exactSearchOnly: true, aliases: ['西芹', '西洋芹', '美國芹菜'] },
+  { ref: 'vg108', exactSearchOnly: true, aliases: ['本地芹菜', '台灣芹菜'] },
+  { ref: 'vg-baby-napa', exactSearchOnly: true, aliases: ['白菜芽', '白菜芽娃娃菜'] },
+  { ref: 'vg-baby-mustard', exactSearchOnly: true, aliases: ['抱子芥菜', '抱子芥菜娃娃菜', '兒菜'] },
+  { ref: 'me-tfda-cooked-white', exactSearchOnly: true, aliases: ['熟蛋白', '熟雞蛋白', '水煮蛋白', '水煮雞蛋白', '熟蛋清'] },
+  { ref: 'me-tfda-raw-white', exactSearchOnly: true, aliases: ['生蛋白', '生雞蛋白', '生蛋清'] },
+  { ref: 'ot013', exactSearchOnly: true, aliases: ['食鹽', '精鹽', '一般食鹽'] },
   { ref: 'vg011', p0: 418, aliases: ['蕃茄', '生蕃茄'] }, { ref: 'vg052', aliases: ['熟蕃茄'] },
-  { ref: 'vg071', aliases: ['熟玉米筍', '燙玉米筍'] }, { ref: 'vg115', p0: 419 },
+  { ref: 'vg071', aliases: ['熟玉米筍', '燙玉米筍'] }, { ref: 'vg115', p0: 419, aliases: ['玉米筍', '番麥筍', '珍珠筍'] },
   { ref: 'vg078', p0: 400 }, { ref: 'vg003', aliases: ['燙菠菜'] }, { ref: 'vg015', p0: 408 },
   { ref: 'vg043', p0: 410 }, { ref: 'vg063', p0: 412 }, { ref: 'vg012', p0: 413 },
-  { ref: 'vg062', p0: 417 }, { ref: 'vg045', p0: 430 }, { ref: 'vg089', p0: 431 },
+  { ref: 'vg021', exactSearchOnly: true, aliases: ['熟茄子'] },
+  { ref: 'vg062', p0: 417 }, { ref: 'vg045', p0: 430, exactSearchOnly: true, aliases: ['蒜頭', '蒜瓣', '大蒜頭', '生蒜', '蒜', '蒜末'] }, { ref: 'vg089', p0: 431 },
   { ref: 'vg092', p0: 432 }, { ref: 'vg091', p0: 433 }, { ref: 'vg093', p0: 434 }, { ref: 'vg094', p0: 435 },
   { ref: 'oi003', p0: 616, aliases: ['食用油', '植物油', '油'] }, { ref: 'oi001', p0: 617 },
   { ref: 'oi005', p0: 618 }, { ref: 'oi003', p0: 619 }, { ref: 'oi004', p0: 620, aliases: ['麻油'] },
   { ref: 'oi002' }, { ref: 'oi006' }, { ref: 'oi007' },
+]
+
+const configuredIds = new Set(curatedKitchenFoods.map(food => food.ref))
+const produceIds = new Set(tfdaRawProduce.map(food => food.id))
+const exactRawSample = { exactSearchOnly: true, photoPreparation: 'raw' as const, includeReferenceAliases: true }
+
+export const kitchenFoods: KitchenFood[] = [
+  ...curatedKitchenFoods.map(food => produceIds.has(food.ref) ? { ...food, ...exactRawSample } : food),
+  ...tfdaRawProduce.filter(food => !configuredIds.has(food.id)).map(food => ({
+    ref: food.id, p0: produceSeedIds[food.food_id], ...exactRawSample,
+  })),
 ]
 
 export function kitchenAliases(food: KitchenFood, name: string, reference: { name_zh: string; state?: string; aliases?: string[] }): string[] {

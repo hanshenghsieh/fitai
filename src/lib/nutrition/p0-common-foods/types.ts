@@ -55,6 +55,8 @@ export interface CommonFoodItem {
   servingModel?: 'weight' | 'volume' | 'whole_meal'
   dishFamily?: string
   referenceUrl?: string
+  referenceSample?: string
+  hasSodiumReference?: boolean
   referenceDescription?: string
   categoryServingEstimate?: boolean
   estimationAssumption?: string

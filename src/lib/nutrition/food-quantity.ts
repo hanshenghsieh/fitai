@@ -73,3 +73,14 @@ export function readFoodQuantity(raw: string): FoodQuantity | null {
 export function isEstimatedFoodQuantity(label: string): boolean {
   return /目測|大約|大概|約莫|估重|估計|估算|粗估|左右|約\s*(?=[\d半一二三四五六七八九十])/u.test(label)
 }
+
+/** A nutrition panel describes the food's contents. It does not identify a dish or a serving eaten. */
+export function isNutritionLabelOnly(raw: string): boolean {
+  const text = raw.normalize('NFKC').toLowerCase()
+  const nutrient = /蛋白質|碳水化合物|碳水|飽和脂肪|反式脂肪|脂肪|膳食纖維|添加糖|鈉|熱量|卡路里|protein|carbohydrates?|carbs?|fats?|sodium|calories?|fiber/gu
+  if (!nutrient.test(text)) return false
+  const remainder = text.replace(nutrient, '')
+    .replace(/營養(?:標示|標籤)|每一?份|一份|含量|含有|公克|毫克|大卡|千卡|kcal|mg|grams?|g|克|份|含/gu, '')
+    .replace(/[\s\p{P}\d+%=]+/gu, '')
+  return remainder.length === 0
+}

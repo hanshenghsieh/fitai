@@ -125,6 +125,7 @@ export interface UnknownQueueEntry {
 }
 
 export interface SearchV2Outcome {
+  photo_review_reason?: 'vegetable' | 'menu_portion'
   level: SearchMatchLevel
   action: 'create_official' | 'clarify' | 'create_unknown' | 'pick_candidate'
   query: string

@@ -7,6 +7,8 @@ import type { FoodLogEntry } from '@/lib/banks/types'
 import { isUnrecognizablePhotoLabel } from '@/lib/nutrition/search-v2/photo-pipeline'
 import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 import { photoMealPartsFromLabel } from '@/lib/nutrition/photo-meal-components'
+import { photoVegetableContext } from '@/lib/nutrition/photo-generic-dish'
+import VegetablePhotoCorrection from './VegetablePhotoCorrection'
 import PhotoMealComponentsReview from './PhotoMealComponentsReview'
 import PhotoIngredientCorrection from './PhotoIngredientCorrection'
 
@@ -48,7 +50,9 @@ export default function PendingPhotoEditor({ log, onClose, onSave }: Props) {
         </header>
         <div className="ios-bottom-sheet__scroll px-5 pb-5">
           {image && <img src={image} alt={label} className="h-24 w-full rounded-xl object-contain" />}
-          {components.length ? <PhotoMealComponentsReview components={components} initialKept={selection?.kept} saving={saving} saveLabel="更新這筆紀錄" onChoose={save} /> :
+          {log.photo_vegetable_portion || photoVegetableContext(label) ?
+            <VegetablePhotoCorrection label={label} initial={log.photo_vegetable_portion} saving={saving} saveLabel="更新這筆紀錄" onChoose={save} /> :
+            components.length ? <PhotoMealComponentsReview components={components} initialKept={selection?.kept} saving={saving} saveLabel="更新這筆紀錄" onChoose={save} /> :
             <PhotoIngredientCorrection detectedLabel={label} needsIdentity={needsIdentity} initiallyExpanded initialInput={needsIdentity ? '' : label}
               saveLabel="更新這筆紀錄" saving={saving} onChoose={save} />}
         </div>

@@ -1,7 +1,7 @@
 import { isCornWithCob } from '../home-cooked/kitchen-reference-map'
 import { meatWeightClarification } from '../home-cooked/meat-weight'
 import { tofuPortionChoices } from '../tofu-portion-choices'
-import { readFoodQuantity } from '../food-quantity'
+import { isNutritionLabelOnly, readFoodQuantity } from '../food-quantity'
 import { resolveWhiteRicePortion, WHITE_RICE_CANONICAL_ID, WHITE_RICE_PORTIONS } from '../rice-portion-profile'
 import { defaultFoodRecordDraft, inferPresetFromAmount } from './calculate'
 import { getP0FoodByNormalizedLabel } from './catalog'
@@ -58,8 +58,14 @@ export function foodRecordDraftForQuery(item: CommonFoodItem, query: string, por
 
 /** Kitchen portions with no known edible weight cannot use a default packet, fillet or plate. */
 export function kitchenPortionClarification(query: string): string | null {
+  if (isNutritionLabelOnly(query)) return '這是營養標示。請補上食物或產品名稱，以及實際吃了幾份或幾克。'
   const quantity = readFoodQuantity(query)
   const label = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/g, '')
+  if (/^(?:生|熟)?娃娃菜(?:[（(](?:生|熟)[）)])?$/.test(label)) return '「娃娃菜」也可能指兩種不同蔬菜。葉片包成小白菜形可填「白菜芽」，一顆顆芽球可填「抱子芥菜」，並保留原克數和生熟。'
+  if (!quantity && /^(?:鹽|一般食鹽|食鹽|精鹽)$/.test(label)) return '請填實際加入的食鹽克數，例如「食鹽 0.5克」。'
+  if (/^(?:原味|無糖)?(?:乳清(?:蛋白(?:粉)?)?|蛋白粉|高蛋白粉|乳清高蛋白)(?:粉末)?$/u.test(label)) {
+    return '請填乳清或蛋白粉的品牌、品名和喝了幾份。若依包裝記錄，請區分每份粉末重量與每份蛋白質克數。'
+  }
   if (isCornWithCob(label)) return '這是連玉米芯的重量。請另填吃下的玉米粒重量，或用整段重量減去剩下的芯重，並註明生熟。'
   if (/^(?:甜|黃甜)?玉米粒$/.test(label)) return '請註明生熟與已去芯的玉米粒重量，例如「生甜玉米粒 49g」或「水煮玉米粒 49g」。'
   if (quantity && /(?:起司|乳酪|芝士).*?[披比]薩|[披比]薩.*?(?:起司|乳酪|芝士)/u.test(label) && !getP0FoodByNormalizedLabel(label)) {

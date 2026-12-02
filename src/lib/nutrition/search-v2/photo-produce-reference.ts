@@ -22,6 +22,9 @@ const produceIds = new Set(produce.map(({ food }) => 'wholefood-' + food.id))
 
 /** Each character must belong to a reference name or a preparation that does not add ingredients. */
 function matchScore(name: string, { food, labels }: typeof produce[number]): number {
+  // These samples have explicit parts and preparation. Exact matches already
+  // go through auditedKitchenPhotoOutcome, which also asks about raw weight.
+  if (food.exact_name_only) return 0
   const hydratedOrCooked = moistPreparation.test(name)
   if (food.state?.startsWith('熟') && !hydratedOrCooked) return 0
   if (food.state?.startsWith('生') && hydratedOrCooked) return 0

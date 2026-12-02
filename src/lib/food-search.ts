@@ -21,6 +21,7 @@ export interface FoodSearchHit {
   protein_g: number
   carbs_g?: number
   fat_g?: number
+  sodium_mg?: number
   foodType?: FoodType
   sourceType?: FoodSourceType
   p0FoodId?: string
@@ -132,6 +133,7 @@ export function foodSearchHitForP0(
     protein_g: nutrition.protein_g,
     carbs_g: nutrition.carbs_g,
     fat_g: nutrition.fat_g,
+    sodium_mg: item.hasSodiumReference ? nutrition.sodium_mg : undefined,
     foodType: item.foodType,
     sourceType: item.sourceType,
     p0FoodId: item.id,

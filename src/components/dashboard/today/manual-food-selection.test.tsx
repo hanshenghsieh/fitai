@@ -75,7 +75,7 @@ test('a corrected food, weight or brand cannot save an earlier search selection'
     assert.deepEqual(entry.photo_ai_meta?.photo_ai_original_candidates, ['飯糰'])
     await change('餐點名稱', '白飯150g＋神秘密醬10g')
     assert.equal(button('加入今日紀錄').disabled, true)
-    assert.match(body.textContent ?? '', /請確認「神秘密醬10g」/)
+    assert.match(body.textContent ?? '', /已收到「神秘密醬10g」的用量/)
     await change('餐點名稱', '熱狗堡')
     await change('餐廳 / 品牌', '摩斯漢堡')
     const mos = button('摩斯')

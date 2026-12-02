@@ -49,7 +49,7 @@ export function findSimilarVerifiedItems(query: string, limit = 8): MenuLookupHi
 }
 
 export function enqueueUnknownFromLog(log: FoodLogEntry): void {
-  if (log.match_type === 'pending_photo_portion') return
+  if ((log.match_type === 'pending_photo_portion' || log.match_type === 'pending_photo_ingredients')) return
   const label = log.display_label ?? log.name
   if (resolveP0FoodByLabel(label)) return
 

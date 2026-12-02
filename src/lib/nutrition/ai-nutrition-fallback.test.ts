@@ -215,3 +215,10 @@ it('estimates two simultaneous photos of the same named dish using their distinc
   assert.equal(small.estimate.calories, 150)
   assert.equal(large.estimate.calories, 300)
 })
+
+it('does not look up food or call the estimator for a bare nutrient panel', async () => {
+  const result = await resolveNutritionWithAiFallback('蛋白質28克 碳水4克 脂肪3克', {}, async () => {
+    throw new Error('nutrition panels must not be estimated as dishes')
+  })
+  assert.deepEqual(result, { outcome: 'unresolved', candidate: null })
+})

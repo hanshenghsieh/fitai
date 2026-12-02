@@ -1,13 +1,13 @@
 import { readFoodQuantity } from '../food-quantity'
-import { calculateFoodRecordNutrition } from '../p0-common-foods/calculate'
+import { calculateUnroundedFoodRecordNutrition } from '../p0-common-foods/calculate'
 import { foodRecordDraftForQuery, kitchenPortionClarification, portionFromQuery } from '../p0-common-foods/portion-from-query'
 import { getP0FoodByNormalizedLabel } from '../p0-common-foods/catalog'
 import { parseFoodQuantityGrams } from '../search-v2/whole-food-candidates'
 import { cookedEggWeightClarification, ingredientBeforeAddingOil, isMeasuredCookingOil, isZeroCookingOil, NO_ADDED_OIL } from './cooking-adjustments'
-import { calculateIngredientPortion } from './portion-calculator'
+import { ingredientNutrients } from './portion-calculator'
 import { resolveWholeFoodLabel } from './whole-food-registry'
 
-type Macros = { calories: number; protein_g: number; carbs_g: number; fat_g: number }
+type Macros = { calories: number; protein_g: number; carbs_g: number; fat_g: number; sodium_mg?: number }
 export type MeasuredRecipe = { name: string; portionLabel: string; macros: Macros; detail: string }
 type RecipeResult = { recipe: MeasuredRecipe; clarification?: undefined } | { clarification: string; recipe?: undefined }
 
@@ -61,18 +61,41 @@ function ingredientNutrition(text: string): { macros: Macros; reference: string 
     const portion = portionFromQuery(item, text)
     if (portion) {
       const reference = item.category.startsWith('食材 / ') ? item.category.slice('食材 / '.length) : item.name
-      return { macros: calculateFoodRecordNutrition(item, foodRecordDraftForQuery(item, text, portion)),
-        reference: `${reference} ${quantity.token}` }
+      const macros = calculateUnroundedFoodRecordNutrition(item, foodRecordDraftForQuery(item, text, portion))
+      return { macros: { ...macros, sodium_mg: item.hasSodiumReference ? macros.sodium_mg : undefined },
+        reference: `${reference} ${quantity.token}${item.referenceSample ? ' (' + item.referenceSample + ')' : ''}` }
     }
   }
   const { food, confidence } = resolveWholeFoodLabel(quantity.name)
   if (!food || confidence !== 'high') return null
   const mass = parseFoodQuantityGrams(text, food)
   if (mass.explicit && !mass.unresolved && !mass.clamped) {
-    return { macros: calculateIngredientPortion({ food, amount: mass.grams, unit: /100\s*ml/i.test(food.state ?? '') ? 'ml' : 'g' }),
+    return { macros: ingredientNutrients({ food, amount: mass.grams, unit: /100\s*ml/i.test(food.state ?? '') ? 'ml' : 'g' }),
       reference: `${food.name_zh} ${quantity.token}` }
   }
   return null
+}
+
+const missingOil = '請補上烹調用油的種類和用量，例如「＋橄欖油 5g」。無油料理可填「＋無油」。'
+
+function reviewIngredient(label: string, oilSpecified: boolean) {
+  const cookedEggWeight = cookedEggWeightClarification(label)
+  if (cookedEggWeight) return { clarification: cookedEggWeight }
+  if (/(?:炒|煎|荷包蛋)/u.test(label) && !oilSpecified) return { clarification: missingOil }
+  const input = ingredientBeforeAddingOil(label, oilSpecified)
+  if (!input) return { clarification: `請把「${label}」改填為未加油的食材名稱和用量，並另列用油。` }
+  const clarification = kitchenPortionClarification(input)
+  if (clarification) return { clarification }
+  const item = ingredientNutrition(input)
+  if (item) return { item }
+
+  const quantity = readFoodQuantity(input)
+  if (!quantity) return { clarification: `請補上「${label}」的用量，例如可食重量或包裝標示的份量。` }
+  if (quantity.value <= 0 || /[-−]\s*\d/u.test(input)) return { clarification: `請確認「${label}」的用量，必須大於零。` }
+  if (quantity.unit === 'g' || quantity.unit === 'ml') {
+    return { clarification: `已收到「${label}」的用量，目前找不到能按這個重量或容量換算的食材資料。請填包裝上的品名，或補上食材的種類和生熟狀態。` }
+  }
+  return { clarification: `目前無法把「${label}」換算成可食份量。請填可食部分的克數或包裝標示的重量。` }
 }
 
 // Sum only an explicitly measured ingredient list. Unknown lines cannot become zero-calorie ingredients.
@@ -97,32 +120,33 @@ export function measuredRecipeForQuery(query: string): RecipeResult | null {
   if ((!hasSharing && lines.length < 2) || !lines.some(part => readFoodQuantity(part))) return null
   if (!share.valid) return { clarification: '請確認整鍋份量與實際吃下的份量，食用量須大於零且不超過整鍋。' }
   const oilSpecified = lines.some(line => NO_ADDED_OIL.test(line) || isMeasuredCookingOil(line))
-  const missingOil = '請補上烹調用油的種類和用量，例如「＋橄欖油 5g」。無油料理可填「＋無油」。'
-  if (title && /炒|煎|炸/.test(title[1]!) && !oilSpecified) return { clarification: missingOil }
+  const issues = new Set<string>()
+  if (title && /炒|煎|炸/.test(title[1]!) && !oilSpecified) issues.add(missingOil)
   const ingredientLabels = lines.filter(line => !NO_ADDED_OIL.test(line))
-  const totals: Macros = { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 }
+  const totals: Macros = { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0, sodium_mg: 0 }
   const references: string[] = []
   for (const label of ingredientLabels) {
     if (isZeroCookingOil(label)) continue
-    const cookedEggWeight = cookedEggWeightClarification(label)
-    if (cookedEggWeight) return { clarification: cookedEggWeight }
-    const input = ingredientBeforeAddingOil(label, oilSpecified)
-    if (/(?:炒|煎|荷包蛋)/u.test(label) && !oilSpecified) return { clarification: missingOil }
-    if (!input) return { clarification: `請把「${label}」改填為未加油的食材名稱和用量，並另列用油。` }
-    const clarification = kitchenPortionClarification(input)
-    if (clarification) return { clarification }
-    const item = ingredientNutrition(input)
-    if (!item) return { clarification: `請確認「${label}」的食材名稱和用量，例如「白飯 150g＋雞蛋 2 顆＋橄欖油 5g」。` }
+    const review = reviewIngredient(label, oilSpecified)
+    if (!review.item) {
+      issues.add(review.clarification)
+      continue
+    }
+    const item = review.item
     references.push(item.reference)
     totals.calories += item.macros.calories
     totals.protein_g += item.macros.protein_g
     totals.carbs_g += item.macros.carbs_g
     totals.fat_g += item.macros.fat_g
+    totals.sodium_mg = totals.sodium_mg != null && item.macros.sodium_mg != null
+      ? totals.sodium_mg + item.macros.sodium_mg : undefined
   }
+  if (issues.size) return { clarification: [...issues].join('\n') }
   const macro = (total: number) => Math.round(total * share.fraction * 10) / 10
   return { recipe: {
-    name: body, portionLabel: share.label, detail: `依所列食材換算 · ${references.join('、')}`,
+    name: body, portionLabel: share.label, detail: `依所列食材換算 · ${references.join('、')}${totals.sodium_mg == null ? ' · 部分食材缺鈉資料，未估總鈉' : ''}`,
     macros: { calories: Math.round(totals.calories * share.fraction), protein_g: macro(totals.protein_g),
-      carbs_g: macro(totals.carbs_g), fat_g: macro(totals.fat_g) },
+      carbs_g: macro(totals.carbs_g), fat_g: macro(totals.fat_g),
+      sodium_mg: totals.sodium_mg == null ? undefined : Math.round(totals.sodium_mg * share.fraction) },
   } }
 }

@@ -29,7 +29,38 @@ test('a no-credentials request returns explicit empty results for an unknown foo
   const none = await ask(JSON.stringify({query:'不存在食物XYZ4297'}))
   assert.deepEqual(await none.json(), { results: [] })
   assert.equal(none.headers.get('cache-control'), 'no-store')
-  for (const invalid of ['{', '{}', JSON.stringify({ query: ' ' }), JSON.stringify({query:'飯'.repeat(101)})]) {
+  for (const invalid of ['{', '{}', JSON.stringify({ query: ' ' }), JSON.stringify({query:'飯'.repeat(361)})]) {
     assert.equal((await ask(invalid)).status, 400)
   }
+})
+
+test('the public trial carries a complete long family recipe and its share into the signed-in meal', async () => {
+  const whole = '家庭晚餐分裝：熟白飯 450 克＋水煮蛋 3 顆＋板豆腐 200 克＋熟雞胸肉 180 克＋花椰菜 100 克＋高麗菜 120 克＋番茄 160 克＋紅蘿蔔 100 克＋橄欖油 10 克＋無糖豆漿 200 毫升'
+  const query = whole + '，整鍋分成四份，我吃一份'
+  assert.ok(query.length > 100 && query.length < 360)
+  const response = await POST(new Request('https://example.invalid/api/food-preview', {
+    method: 'POST', body: JSON.stringify({ query }),
+  }))
+  assert.equal(response.status, 200)
+  const { results } = await response.json()
+  const preview = results[0]?.portions[0]
+  assert.ok(preview)
+  assert.equal(preview.query, query)
+  assert.match(preview.label, /取 1／4 份/)
+  assert.equal(preview.calories, searchFoodMenu(query, 1)[0]!.calories)
+  assert.ok(Math.abs(preview.calories * 4 - searchFoodMenu(whole, 1)[0]!.calories) <= 2)
+})
+
+test('a panel or a powder weight needs a real product before showing a food result', async () => {
+  for (const query of ['蛋白質28克', '一份蛋白質28克', '脂肪15克', 'protein 28 g', '每份蛋白質28克、碳水4克、脂肪3克', '乳清蛋白粉28克', '一匙乳清']) {
+    const response = await POST(new Request('https://example.invalid/api/food-preview', {
+      method: 'POST', body: JSON.stringify({ query }),
+    }))
+    const result = await response.json()
+    assert.deepEqual(result.results, [], query)
+    assert.match(result.clarification, /營養標示|蛋白粉/, query)
+    assert.deepEqual(searchFoodMenu(query), [], query)
+  }
+  assert.equal(searchPublicFoods('蛋白 28g')[0]?.name, '蛋白')
+  assert.equal(searchPublicFoods('無糖豆漿300ml')[0]?.name, '無糖豆漿')
 })

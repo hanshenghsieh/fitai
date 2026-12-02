@@ -1,10 +1,18 @@
 import { kitchenAliases, kitchenFoods, LIQUID_OIL_GRAMS_PER_ML } from '../home-cooked/kitchen-reference-map'
+import { retainedProduceForText } from '../home-cooked/tfda-raw-produce'
 import { getWholeFoodById } from '../home-cooked/whole-food-registry'
 import { buildServingOptions } from './normalize'
 import type { CommonFoodItem, FoodType } from './types'
 
 export function applyKitchenCatalog(byId: Map<string, CommonFoodItem>): void {
-  for (const food of kitchenFoods) {
+  const configured = new Set(kitchenFoods.map(food => food.ref))
+  const gramSeeds = new Map([...byId.values()].filter(item => !item.brand && item.baseUnit === 'g' &&
+    /^bb_p0_\d+$/u.test(item.id)).map(item => [item.name, Number(item.id.slice('bb_p0_'.length))]))
+  const additional = retainedProduceForText.filter(food => !configured.has(food.ref)).map(food => ({
+    ...food, p0: food.aliases.map(name => gramSeeds.get(name)).find(id => id !== undefined),
+  }))
+  const foods: typeof kitchenFoods = [...kitchenFoods, ...additional]
+  for (const food of foods) {
     const ref = getWholeFoodById(food.ref)
     if (!ref) throw new Error(`Missing kitchen reference: ${food.ref}`)
     const id = food.p0 ? `bb_p0_${String(food.p0).padStart(4, '0')}` : `ingredient_${ref.id}`
@@ -20,6 +28,8 @@ export function applyKitchenCatalog(byId: Map<string, CommonFoodItem>): void {
     const displayState = food.friedVegetable ? '熟菜可食重量，用油另計' : ref.name_zh
     byId.set(id, {
       ...serving, id, name, exactSearchOnly: food.exactSearchOnly, category: `食材 / ${displayState}`, aliases: kitchenAliases(food, name, ref), tags: [],
+      referenceSample: ref.source_url ? ref.source?.match(/^(?:TFDA [A-Z]\d+(?:[、+][A-Z]\d+)*|USDA SR Legacy NDB \d+)/)?.[0].replace(' SR Legacy NDB', '') : undefined,
+      hasSodiumReference: ref.sodium_mg_per_100 != null,
       referenceDescription: ref.source_url && ref.note ? ref.note : food.prepared ? `食藥署成品樣本 ${ref.food_id} · 每100克` : undefined,
       referenceUrl: ref.source_url ?? (food.prepared ? 'https://data.gov.tw/dataset/8543' : undefined),
       sourceType: 'database_estimate', defaultServing: { amount: serving.normalAmount, unit: serving.defaultUnit }, servingOptions: buildServingOptions(serving),

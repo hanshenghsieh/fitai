@@ -34,7 +34,7 @@ for (const [query, calories] of [
   ['炒高麗菜150g＋油0g', 35],
   ['白飯100g、熟雞胸肉100g、橄欖油1茶匙', 335],
   ['白飯100g、熟雞胸肉100g、橄欖油1大匙', 414],
-  ['生雞胸肉200g＋生番茄150g＋橄欖油5g，整鍋分成兩份', 156],
+  ['生雞胸肉200g＋生番茄150g＋橄欖油5g，整鍋分成兩份', 155],
   ['雞蛋2顆＋醬油5g', 158],
   ['熟白飯150g 雞蛋2顆', 350],
 ] as const) {
@@ -129,4 +129,23 @@ test('photo meal components never infer raw egg weight from a cooked dish and us
     assert.equal(measuredRecipeForQuery(label)?.recipe?.macros.calories, kcal, label)
     assert.equal(calculateHomeCookedMeal(buildPhotoEstimatedMealDraft(label))?.calories, kcal, label)
   }
+})
+
+test('a partially weighed recipe surfaces all outstanding questions in one pass', () => {
+  const query = '白飯100g＋神秘密醬10g＋神秘粉5g＋雞蛋'
+  const result = measuredRecipeForQuery(query)
+  assert.equal(result?.recipe, undefined)
+  const hint = result?.clarification ?? ''
+  assert.match(hint, /已收到「神秘密醬10g」的用量/)
+  assert.match(hint, /已收到「神秘粉5g」的用量/)
+  assert.match(hint, /請補上「雞蛋」的用量/)
+  assert.doesNotMatch(hint, /白飯100g/)
+  assert.equal(hint.split('\n').length, 3)
+})
+
+test('a missing oil quantity is asked once even if more than one ingredient is fried', () => {
+  const result = measuredRecipeForQuery('炒青菜：煎蛋1顆＋炒高麗菜100g＋未知粉料3g')
+  assert.equal(result?.recipe, undefined)
+  assert.equal(result?.clarification?.split('請補上烹調用油').length, 2)
+  assert.match(result?.clarification ?? '', /未知粉料3g/)
 })
