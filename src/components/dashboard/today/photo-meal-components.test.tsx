@@ -6,7 +6,8 @@ import { createPhotoV2State, applyReviewedPhotoProduct, type PhotoV2State } from
 import { type SearchV2Candidate, NULL_MACROS } from '@/lib/nutrition/search-v2/types'
 import { buildPhotoMatchSnapshot } from '@/lib/nutrition/photo-match-snapshot'
 import { buildPhotoLogCommitFromAccuracy, photoAccuracyStateFromV2, photoAccuracyDisplayMacros, updatePhotoAccuracyState } from '@/lib/nutrition/photo-log-accuracy'
-import { photoMealComponents, photoMealPartsFromLabel } from '@/lib/nutrition/photo-meal-components'
+import { userMemoryForPersist } from '@/lib/checkin-utils'
+import { photoMealComponents, photoMealPartsFromLabel, type PhotoComponentSelection } from '@/lib/nutrition/photo-meal-components'
 import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
 import { buildDeferredPhotoLog } from '@/lib/nutrition/pending-photo-log'
 
@@ -68,6 +69,7 @@ test('remove the imagined rice and greens, select the tofu type and use only tha
   t.after(async () => { await act(async () => root.unmount()); dom.window.close(); restore.forEach(fn=>fn()) })
   const saved: Array<{query:string, food:SearchV2Candidate}> = []
   const choose = (query:string, food:SearchV2Candidate) => { saved.push({query,food}) }
+  const selections: PhotoComponentSelection[] = []
   const pending = buildDeferredPhotoLog(label, original, true, {id:'deferred-1'}, 'data:image/jpeg;base64,AA==')
   const accuracy = photoAccuracyStateFromV2(original)
   const button = (name:string) => {
@@ -75,7 +77,7 @@ test('remove the imagined rice and greens, select the tofu type and use only tha
     assert.ok(element,name); return element
   }
   for (const [page, saveLabel] of [
-    [<AccuracyConfirmSection accuracy={accuracy} onAccuracyChange={()=>{}} onFoodCorrection={choose} />, '用這份食材記錄照片'],
+    [<AccuracyConfirmSection accuracy={accuracy} onAccuracyChange={()=>{}} onFoodCorrection={choose} onComponentSelection={selection => selections.push(selection)} />, '用這份食材記錄照片'],
     [<PendingPhotoEditor log={pending} onClose={()=>{}} onSave={choose} />, '更新這筆紀錄'],
   ] as const) {
     await act(async()=>root.render(page))
@@ -100,4 +102,14 @@ test('remove the imagined rice and greens, select the tofu type and use only tha
     assert.equal(saved.at(-1)?.query, '嫩豆腐 96g')
   }
   assert.equal(saved.length,2)
+  const selected = selections.at(-1)
+  assert.deepEqual(selected?.kept, ['豆腐'])
+  const deferred = buildDeferredPhotoLog(label, original, true, {id:'deferred-with-choices'}, 'data:image/jpeg;base64,AA==', selected)
+  const reopened = JSON.parse(JSON.stringify(userMemoryForPersist({ food_logs_today: [deferred] }))).food_logs_today[0]
+  await act(async()=>root.render(<PendingPhotoEditor key="cold-reopen" log={reopened} onClose={()=>{}} onSave={choose} />))
+  const checked = [...dom.window.document.querySelectorAll('input[type=checkbox]:checked')].map(el => el.parentElement?.textContent)
+  assert.deepEqual(checked, ['豆腐'])
+  assert.equal((dom.window.document.querySelector('input[placeholder^="例：板豆腐"]') as HTMLInputElement).value, '豆腐')
+  assert.equal(reopened.calories, null)
+  assert.equal(reopened.protein_g, null)
 })

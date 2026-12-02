@@ -1,5 +1,6 @@
 'use client'
 
+import type { PhotoComponentSelection } from '@/lib/nutrition/photo-meal-components'
 import PhotoMealComponentsReview from './PhotoMealComponentsReview'
 import PhotoIngredientCorrection from './PhotoIngredientCorrection'
 import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
@@ -34,6 +35,7 @@ export interface PhotoLogDraft {
   source: FoodPhotoSource
   previewUrl: string
   dataUrl?: string
+  componentSelection?: PhotoComponentSelection
   name: string
   calories: number | null
   protein_g: number | null
@@ -71,7 +73,7 @@ interface Props {
   accuracyEnabled?: boolean
   onClose: () => void
   onPickFile: (file: File, source: FoodPhotoSource) => void
-  onDraftChange: (patch: Partial<Pick<PhotoLogDraft, 'name' | 'calories' | 'protein_g'>>) => void
+  onDraftChange: (patch: Partial<Pick<PhotoLogDraft, 'name' | 'calories' | 'protein_g' | 'componentSelection'>>) => void
   onAccuracyChange?: (patch: Partial<UserConfirmationAnswers>) => void
   onSave: () => void
   saving?: boolean
@@ -430,11 +432,15 @@ export function AccuracyConfirmSection({
   onCorrectIdentity,
   onFoodCorrection,
   saving,
+  componentSelection,
+  onComponentSelection,
 }: {
   accuracy: PhotoAccuracyState
   onCorrectIdentity?: () => void
   onAccuracyChange: NonNullable<Props['onAccuracyChange']>
   onFoodCorrection?: Props['onFoodCorrection']
+  componentSelection?: PhotoComponentSelection
+  onComponentSelection?: (selection: PhotoComponentSelection) => void
   saving?: boolean
 }) {
   const mustChoose = accuracy.v2.outcome.action === 'pick_candidate' && !accuracy.v2.outcome.official_record
@@ -449,6 +455,8 @@ export function AccuracyConfirmSection({
   const recipe = accuracy.recipe_review
   if (recipe?.components && (recipe.needsIngredientAmounts || accuracy.answers.confirmed_recipe_id !== recipe.id)) {
     return <PhotoMealComponentsReview key={recipe.id} components={recipe.components} saving={saving}
+      initialKept={componentSelection?.reviewId === recipe.id ? componentSelection.kept : undefined}
+      onKeptChange={kept => onComponentSelection?.({ reviewId: recipe.id, suggested: recipe.components!, kept })}
       onConfirmAll={recipe.needsIngredientAmounts ? undefined : () => onAccuracyChange({ confirmed_recipe_id: recipe.id })} onChoose={onFoodCorrection} />
   }
   if (recipe && accuracy.answers.confirmed_recipe_id !== recipe.id) {
@@ -971,6 +979,8 @@ function ReviewStep({
           <AccuracyConfirmSection
             accuracy={draft.accuracy} onAccuracyChange={onAccuracyChange}
             onCorrectIdentity={onOpenManualCorrection} onFoodCorrection={onFoodCorrection} saving={saving}
+            componentSelection={draft.componentSelection}
+            onComponentSelection={componentSelection => onDraftChange({ componentSelection })}
           />
         ) : (
           <p className="text-[13px] leading-relaxed" style={{ color: TODAY.textSecondary, fontWeight: 400 }}>

@@ -22,7 +22,8 @@ export default function PendingPhotoEditor({ log, onClose, onSave }: Props) {
   const label = log.display_label ?? log.name
   const image = log.photo_data_url ?? log.photo_thumbnail_data_url
   const needsIdentity = isUnrecognizablePhotoLabel(label)
-  const components = needsIdentity ? [] : photoMealPartsFromLabel(label)
+  const selection = log.photo_component_selection
+  const components = selection?.suggested ?? (needsIdentity ? [] : photoMealPartsFromLabel(label))
   async function save(query: string, candidate: SearchV2Candidate) {
     if (locked.current) return
     locked.current = true
@@ -47,7 +48,7 @@ export default function PendingPhotoEditor({ log, onClose, onSave }: Props) {
         </header>
         <div className="ios-bottom-sheet__scroll px-5 pb-5">
           {image && <img src={image} alt={label} className="h-24 w-full rounded-xl object-contain" />}
-          {components.length ? <PhotoMealComponentsReview components={components} saving={saving} saveLabel="更新這筆紀錄" onChoose={save} /> :
+          {components.length ? <PhotoMealComponentsReview components={components} initialKept={selection?.kept} saving={saving} saveLabel="更新這筆紀錄" onChoose={save} /> :
             <PhotoIngredientCorrection detectedLabel={label} needsIdentity={needsIdentity} initiallyExpanded initialInput={needsIdentity ? '' : label}
               saveLabel="更新這筆紀錄" saving={saving} onChoose={save} />}
         </div>

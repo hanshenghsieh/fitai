@@ -2,6 +2,12 @@ import { splitMealLabel } from './home-cooked/parse-meal-label'
 import { isPlainProducePreparation } from './home-cooked/whole-food-registry'
 import type { SearchV2Candidate } from './search-v2/types'
 
+export interface PhotoComponentSelection {
+  reviewId: string
+  suggested: string[]
+  kept: string[]
+}
+
 export interface PhotoRecipeReview {
   id: string
   name: string
