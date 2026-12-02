@@ -13,6 +13,7 @@
  * query is converted to grams before scaling from the per-100g reference —
  * never treating "1 顆" as if it were "100g".
  */
+import { LIQUID_OIL_GRAMS_PER_ML, liquidKitchenOil } from '../home-cooked/kitchen-reference-map'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { CATEGORY_PORTION_GRAMS } from '@/lib/nutrition/home-cooked/meal-portion-presets'
 import { WHITE_RICE_PORTIONS } from '@/lib/nutrition/rice-portion-profile'
@@ -61,6 +62,10 @@ export function parseFoodQuantityGrams(
     let grams: number | undefined
     const perMl = /100\s*ml/i.test(food.state ?? '')
     if (portion.unit === (perMl ? 'ml' : 'g')) grams = portion.value
+    else if (liquidKitchenOil(food.id) && (portion.unit === 'ml' || portion.unit === '茶匙' || portion.unit === '大匙')) {
+      const milliliters = portion.value * (portion.unit === '茶匙' ? 5 : portion.unit === '大匙' ? 15 : 1)
+      grams = milliliters * LIQUID_OIL_GRAMS_PER_ML
+    }
     else if (pieceUnit && food.grams_per_piece != null) grams = portion.value * food.grams_per_piece
     else if (portion.unit === '碗' && food.id === 'st001') {
       grams = portion.value * WHITE_RICE_PORTIONS.bowl.amount

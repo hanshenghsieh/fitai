@@ -22,7 +22,7 @@ function amountToGrams(amount: number, unit: PortionUnit, food: WholeFoodReferen
   return amount
 }
 
-export function calculateIngredientPortion(input: {
+function ingredientNutrients(input: {
   food: WholeFoodReference
   amount: number
   unit: PortionUnit
@@ -42,23 +42,39 @@ export function calculateIngredientPortion(input: {
     name_zh: food.name_zh,
     amount,
     unit,
-    calories: Math.round(food.calories_per_100 * factor),
-    protein_g: Math.round(food.protein_g_per_100 * factor * 10) / 10,
-    carbs_g: Math.round(food.carbs_g_per_100 * factor * 10) / 10,
-    fat_g: Math.round(food.fat_g_per_100 * factor * 10) / 10,
-    sodium_mg: food.sodium_mg_per_100 != null ? Math.round(food.sodium_mg_per_100 * factor) : undefined,
+    calories: food.calories_per_100 * factor,
+    protein_g: food.protein_g_per_100 * factor,
+    carbs_g: food.carbs_g_per_100 * factor,
+    fat_g: food.fat_g_per_100 * factor,
+    sodium_mg: food.sodium_mg_per_100 != null ? food.sodium_mg_per_100 * factor : undefined,
   }
 }
 
+function roundIngredient(item: IngredientPortionResult): IngredientPortionResult {
+  return {
+    ...item, calories: Math.round(item.calories), protein_g: Math.round(item.protein_g * 10) / 10,
+    fat_g: Math.round(item.fat_g * 10) / 10, carbs_g: Math.round(item.carbs_g * 10) / 10,
+    sodium_mg: item.sodium_mg != null ? Math.round(item.sodium_mg) : undefined,
+  }
+}
+
+export function calculateIngredientPortion(input: {
+  food: WholeFoodReference
+  amount: number
+  unit: PortionUnit
+}): IngredientPortionResult {
+  return roundIngredient(ingredientNutrients(input))
+}
+
 export function calculateHomeCookedMeal(draft: HomeCookedMealDraft): HomeCookedMealTotals | null {
-  const items: IngredientPortionResult[] = []
+  const ingredients: IngredientPortionResult[] = []
 
   for (const line of draft.ingredients) {
     if (line.amount == null || line.amount <= 0) continue
     const food = line.food_id ? getWholeFoodById(line.food_id) : null
     if (!food) continue
-    items.push(
-      calculateIngredientPortion({
+    ingredients.push(
+      ingredientNutrients({
         food,
         amount: line.amount,
         unit: line.unit,
@@ -66,9 +82,10 @@ export function calculateHomeCookedMeal(draft: HomeCookedMealDraft): HomeCookedM
     )
   }
 
-  if (items.length === 0) return null
+  if (ingredients.length === 0) return null
+  const items = ingredients.map(roundIngredient)
 
-  const subtotal = items.reduce(
+  const subtotal = ingredients.reduce(
     (acc, item) => ({
       calories: acc.calories + item.calories,
       protein_g: acc.protein_g + item.protein_g,
@@ -84,7 +101,7 @@ export function calculateHomeCookedMeal(draft: HomeCookedMealDraft): HomeCookedM
     protein_g: Math.round(subtotal.protein_g * 10) / 10,
     carbs_g: Math.round(subtotal.carbs_g * 10) / 10,
     fat_g: Math.round(subtotal.fat_g * 10) / 10,
-    sodium_mg: subtotal.sodium_mg > 0 ? subtotal.sodium_mg : undefined,
+    sodium_mg: subtotal.sodium_mg > 0 ? Math.round(subtotal.sodium_mg) : undefined,
     meal_oil_g: 0,
     items,
   }

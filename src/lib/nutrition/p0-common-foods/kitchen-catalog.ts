@@ -1,0 +1,33 @@
+import { kitchenAliases, kitchenFoods, LIQUID_OIL_GRAMS_PER_ML } from '../home-cooked/kitchen-reference-map'
+import { getWholeFoodById } from '../home-cooked/whole-food-registry'
+import { buildServingOptions } from './normalize'
+import type { CommonFoodItem, FoodType } from './types'
+
+export function applyKitchenCatalog(byId: Map<string, CommonFoodItem>): void {
+  for (const food of kitchenFoods) {
+    const ref = getWholeFoodById(food.ref)
+    if (!ref) throw new Error(`Missing kitchen reference: ${food.ref}`)
+    const id = food.p0 ? `bb_p0_${String(food.p0).padStart(4, '0')}` : `ingredient_${ref.id}`
+    const existing = byId.get(id)
+    const name = existing?.name ?? ref.name_zh
+    const foodType: FoodType = ref.category === 'carb' ? 'staple' : ref.category === 'fat' ? 'sauce' : 'ingredient'
+    const isOil = ref.category === 'fat'
+    const serving = { foodType, defaultUnit: 'g', smallAmount: isOil ? 5 : 50, normalAmount: isOil ? 10 : 100, largeAmount: isOil ? 15 : 150 }
+    const defaultRatio = serving.normalAmount / 100
+    const displayState = food.friedVegetable ? '熟菜可食重量，用油另計' : ref.name_zh
+    byId.set(id, {
+      ...serving, id, name, category: `食材 / ${displayState}`, aliases: kitchenAliases(food, name, ref), tags: [],
+      sourceType: 'database_estimate', defaultServing: { amount: serving.normalAmount, unit: 'g' }, servingOptions: buildServingOptions(serving),
+      baseAmount: 100, baseUnit: 'g', ...(isOil ? { densityGPerMl: LIQUID_OIL_GRAMS_PER_ML } : {}),
+      kcalBase: ref.calories_per_100, kcalDefault: ref.calories_per_100 * defaultRatio,
+      proteinBase_g: ref.protein_g_per_100, proteinDefault_g: ref.protein_g_per_100 * defaultRatio,
+      carbsBase_g: ref.carbs_g_per_100, carbsDefault_g: ref.carbs_g_per_100 * defaultRatio,
+      fatBase_g: ref.fat_g_per_100, fatDefault_g: ref.fat_g_per_100 * defaultRatio,
+      sodiumBase_mg: ref.sodium_mg_per_100 ?? 0, sodiumDefault_mg: (ref.sodium_mg_per_100 ?? 0) * defaultRatio,
+      supportsOilOptions: food.friedVegetable === true || (!isOil && existing?.supportsOilOptions === true), supportsCookingMethod: false, supportsSauce: false,
+      supportsRiceAmount: false, supportsSugarLevel: false, supportsToppings: false,
+      estimationAssumption: isOil ? '液態油平量匙約 4.5 克／茶匙、13.5 克／大匙；實際秤重更準。'
+        : `依${displayState}每 100 克可食部估算。請分開計入用油與調味料。`,
+    })
+  }
+}

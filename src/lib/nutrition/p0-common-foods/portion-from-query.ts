@@ -1,6 +1,7 @@
 import { readFoodQuantity } from '../food-quantity'
 import { resolveWhiteRicePortion, WHITE_RICE_CANONICAL_ID, WHITE_RICE_PORTIONS } from '../rice-portion-profile'
 import { defaultFoodRecordDraft, inferPresetFromAmount } from './calculate'
+import { getP0FoodByNormalizedLabel } from './catalog'
 import { normalizeP0Name } from './normalize'
 import type { CommonFoodItem } from './types'
 
@@ -19,6 +20,10 @@ export function portionFromQuery(item: CommonFoodItem, query: string) {
   const { value, unit, token } = quantity
   if (isRice && unit === '碗') {
     return { amount: value * WHITE_RICE_PORTIONS.bowl.amount, unit: 'g', label: token }
+  }
+  if ((unit === '茶匙' || unit === '大匙') && item.densityGPerMl && item.baseUnit === 'g') {
+    const milliliters = value * (unit === '茶匙' ? 5 : 15)
+    return { amount: Number((milliliters * item.densityGPerMl).toFixed(3)), unit: 'g', label: token }
   }
   if (unit === 'g' || unit === 'ml') {
     const knownDensity = unit === 'ml' && item.baseUnit === 'g' && item.densityGPerMl != null
@@ -43,4 +48,25 @@ export function foodRecordDraftForQuery(item: CommonFoodItem, query: string, por
     unit: portion.unit,
     portionPreset: portion.unit === item.defaultUnit ? inferPresetFromAmount(item, portion.amount) : 'custom' as const,
   }
+}
+
+/** Kitchen portions with no known edible weight cannot use a default packet, fillet or plate. */
+export function kitchenPortionClarification(query: string): string | null {
+  const quantity = readFoodQuantity(query)
+  if (!quantity) return null
+  if (/(帶殼|含殼|連殼)/.test(quantity.name) && /蛤[蜊蠣蜆]|文蛤|蜆仔/.test(quantity.name)) {
+    return '帶殼重量包含不能吃的外殼。請填去殼後的蛤蜊肉重量，並註明生重或熟重。'
+  }
+  if (/骰子牛/.test(quantity.name) && !/(肩|里肌|肋|腰脊|後腿)/.test(quantity.name)) {
+    return '骰子牛指切法，各部位的油脂差異很大。請填包裝標示的牛肉部位、生重或熟重，或依包裝營養標示手動填寫。'
+  }
+  if (/牛小排/.test(quantity.name) && /燒烤片|去骨/.test(quantity.name) && !/生|熟/.test(quantity.name)) {
+    return '請註明牛小排的生重或熟重，以及是否含骨。若包裝有營養標示，可直接依標示填寫。'
+  }
+  if (!/^(盤|盒|片|塊|個|碗)$/.test(quantity.unit)) return null
+  const item = getP0FoodByNormalizedLabel(quantity.name)
+  if (!item || portionFromQuery(item, query)) return null
+  if (item.foodType !== 'ingredient' && !item.category.startsWith('食材 /')) return null
+  const oilHint = /炒|煎/.test(quantity.name) ? '，並列出用油克數或註明無油' : ''
+  return `「${quantity.token}」的重量不固定。請輸入實際吃下的可食重量${oilHint}，例如「${quantity.name} 100g」。`
 }

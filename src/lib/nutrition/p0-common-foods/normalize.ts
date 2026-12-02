@@ -1,7 +1,11 @@
 import type { CommonFoodItem, FoodType, P0SeedRow, ServingOption } from './types'
 
 export function preserveFoodState(name: string): string {
-  return name.replace(/([^（(]+)[（(](生|熟|乾)(?:重)?[)）]/g, '$2$1')
+  return name
+    .replace(/([^（(]+)[（(](生|熟|乾)(?:重)?[)）]/g, '$2$1')
+    .replace(/([^（(]+)[（(](水煮去皮|水煮|清蒸|蒸|烤|生去皮|熟去皮|生帶皮|熟帶皮)[)）]/g, '$2$1')
+    .replace(/^(.+?)(生|熟|乾)重$/, '$2$1')
+    .replace(/[（(]((?!沒(?:有)?加油|不加油|無油)[^()（）]*(?:帶殼|含殼|帶骨|去骨|酥炸|油炸|油煎|油漬|加油|裹粉|奶油|起司|加醬)[^()（）]*)[)）]/g, '$1')
 }
 
 /** P0 lookup normalizer — do NOT apply menu synonym collapsing (e.g. 雞排 ≠ 地瓜球). */

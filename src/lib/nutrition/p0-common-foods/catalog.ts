@@ -3,6 +3,7 @@ import { P0_ITEM_OVERRIDES, applyStapleCategoryHeuristic } from './p0-alias-over
 import { buildServingOptions, dedupeKey, normalizeP0Name, seedRowToCommonFood } from './normalize'
 import type { CommonFoodItem, P0SeedRow } from './types'
 import { WHITE_RICE_CANONICAL_ID, WHITE_RICE_DEPRECATED_VARIANT_IDS } from '@/lib/nutrition/rice-portion-profile'
+import { applyKitchenCatalog } from './kitchen-catalog'
 import { getWholeFoodById } from '../home-cooked/whole-food-registry'
 
 function applyItemOverrides(item: CommonFoodItem): CommonFoodItem {
@@ -79,6 +80,8 @@ function buildCatalog(): {
     }
     byId.set(item.id, item)
   }
+
+  applyKitchenCatalog(byId)
 
   const byNormalizedLabel = new Map<string, CommonFoodItem>()
   for (const item of byId.values()) {

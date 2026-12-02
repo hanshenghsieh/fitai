@@ -9945,5 +9945,82 @@
     "source": "USDA FDC / Taiwan FDA nutrition DB",
     "reference_serving_g": 13,
     "note": "未指定份量時，參考 Hellmann’s Real Mayonnaise 標示的 1 湯匙（13g），請依實際用量調整"
+  },
+  {
+    "id": "st-boiled-sweet-potato",
+    "food_id": "ST-BOILED-SWEET-POTATO",
+    "name_zh": "地瓜（水煮去皮）",
+    "category": "carb",
+    "state": "熟/可食部",
+    "aliases": [
+      "水煮地瓜",
+      "水煮番薯",
+      "去皮水煮地瓜"
+    ],
+    "calories_per_100": 76,
+    "protein_g_per_100": 1.37,
+    "carbs_g_per_100": 17.72,
+    "fat_g_per_100": 0.14,
+    "sodium_mg_per_100": 27,
+    "default_unit": "g",
+    "source": "USDA FoodData Central SR Legacy 168484 https://fdc.nal.usda.gov/food-details/168484/nutrients"
+  },
+  {
+    "id": "me078",
+    "food_id": "ME078",
+    "name_zh": "豬五花肉（生）",
+    "category": "protein",
+    "state": "生/可食部",
+    "aliases": [
+      "生豬五花",
+      "生豬五花肉",
+      "生五花肉"
+    ],
+    "calories_per_100": 518,
+    "protein_g_per_100": 9.34,
+    "carbs_g_per_100": 0,
+    "fat_g_per_100": 53.01,
+    "sodium_mg_per_100": 32,
+    "default_unit": "g",
+    "source": "USDA FoodData Central SR Legacy 167812 https://fdc.nal.usda.gov/food-details/167812/nutrients"
+  },
+  {
+    "id": "st-boiled-potato",
+    "food_id": "ST-BOILED-POTATO",
+    "name_zh": "水煮馬鈴薯",
+    "category": "carb",
+    "state": "熟/可食部",
+    "aliases": [
+      "水煮洋芋",
+      "水煮馬鈴薯",
+      "馬鈴薯（水煮）"
+    ],
+    "calories_per_100": 87,
+    "protein_g_per_100": 1.87,
+    "carbs_g_per_100": 20.13,
+    "fat_g_per_100": 0.1,
+    "sodium_mg_per_100": 4,
+    "default_unit": "g",
+    "source": "USDA FoodData Central SR Legacy 170438 https://fdc.nal.usda.gov/food-details/170438/nutrients"
+  },
+  {
+    "id": "me-boiled-chicken-breast",
+    "food_id": "ME-BOILED-CHICKEN-BREAST",
+    "name_zh": "水煮去皮雞胸肉",
+    "category": "protein",
+    "state": "熟/可食部",
+    "aliases": [
+      "水煮雞胸",
+      "水煮雞胸肉",
+      "水煮去皮雞胸肉",
+      "雞胸肉（水煮）"
+    ],
+    "calories_per_100": 151,
+    "protein_g_per_100": 28.98,
+    "carbs_g_per_100": 0,
+    "fat_g_per_100": 3.03,
+    "sodium_mg_per_100": 63,
+    "default_unit": "g",
+    "source": "USDA FoodData Central SR Legacy 171478 https://fdc.nal.usda.gov/food-details/171478/nutrients"
   }
 ]
