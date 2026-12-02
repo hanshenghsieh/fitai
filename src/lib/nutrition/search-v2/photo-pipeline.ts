@@ -287,6 +287,7 @@ export function photoReferenceWeight(candidate: SearchV2Candidate | undefined): 
 export function photoRequiresPortionChoice(label: string, candidate: SearchV2Candidate | undefined): boolean {
   if (!candidate || candidate.reference_serving) return false
   if (candidate.portion_basis) return candidate.portion_basis === 'reference'
+  if (candidate.estimate_provenance === 'generic_menu_estimate') return true
   // Older snapshots did not carry portion_basis. Preserve declared quantities.
   if (candidate.id.startsWith('wholefood-')) return !readFoodQuantity(label)
   if (candidate.estimate_provenance === 'compound_db_estimate') return splitMealLabel(label).some(part => !readFoodQuantity(part))

@@ -81,15 +81,14 @@ for (const [label, identified, estimated, labeled, protein, sodium] of [
     try {
       await act(async () => root.render(<Screen />))
       assert.doesNotMatch(body.textContent ?? '', /營養資料來自官方資料庫/)
-      assert.ok(button(ai ? '這樣記錄可以' : '照目前估算記錄'))
-      assert.ok(body.textContent?.includes(estimated + 'kcal'))
+      assert.match(body.textContent ?? '', /實際吃了多少/)
+      assert.ok(!body.textContent?.includes(estimated + 'kcal'))
       if (!identified) {
         assert.equal(button('加入今日紀錄').disabled, true)
         const half = [...body.querySelectorAll('label')].find(el => el.textContent === '0.5 份')?.querySelector('input')
         assert.ok(half)
         await act(async () => half.click())
         assert.ok(body.textContent?.includes(labeled + 'kcal'))
-        await act(async () => button('照目前估算記錄').click())
         await act(async () => button('加入今日紀錄').click())
         const entry = saved[0]
         assert.ok(entry)

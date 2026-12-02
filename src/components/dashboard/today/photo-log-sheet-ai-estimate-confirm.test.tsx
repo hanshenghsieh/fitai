@@ -52,7 +52,7 @@ describe('Build 38 BUG 4 — CASE 3: Level C confirmation state transition', () 
     const v2 = levelCState('未知食物不在資料庫')
     assert.equal(photoV2ReadyForLog(v2), false)
 
-    const confirmed = updatePhotoV2State(v2, { user_confirmed: true })
+    const confirmed = updatePhotoV2State(v2, { user_confirmed: true, answers: { portion_size: 'one' } })
     assert.equal(photoV2ReadyForLog(confirmed), true)
   })
 })
@@ -60,7 +60,7 @@ describe('Build 38 BUG 4 — CASE 3: Level C confirmation state transition', () 
 describe('Build 38 BUG 4 — CASE 4: UI must expose a real control for the transition', () => {
   it('renders an actionable confirm button when is_ai_estimate && !user_confirmed (not just a boolean)', () => {
     const v2 = levelCState('未知食物不在資料庫')
-    const accuracy = photoAccuracyStateFromV2(v2)
+    const accuracy = photoAccuracyStateFromV2(updatePhotoV2State(v2, { answers: { portion_size: 'measured', consumed_weight_g: '47' } }))
     assert.equal(accuracy.is_ai_estimate, true)
     assert.equal(accuracy.show_candidate_picker, false)
     assert.equal(accuracy.answers.user_confirmed, false)
@@ -88,7 +88,7 @@ describe('Build 38 BUG 4 — CASE 4: UI must expose a real control for the trans
 
   it('clicking the confirm button fires onAccuracyChange({ user_confirmed: true })', () => {
     const v2 = levelCState('未知食物不在資料庫')
-    const accuracy = photoAccuracyStateFromV2(v2)
+    const accuracy = photoAccuracyStateFromV2(updatePhotoV2State(v2, { answers: { portion_size: 'estimated', user_estimated_weight_g: '50' } }))
     let received: unknown = null
     // Extract the onClick handler directly from the element tree (no jsdom
     // in this test environment) and invoke it — proves the button is wired

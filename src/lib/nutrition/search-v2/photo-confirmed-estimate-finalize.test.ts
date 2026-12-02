@@ -68,7 +68,7 @@ describe('Build 38 BUG 7 — CASE 1: AI fallback happy path readiness gate', () 
     assert.equal(state.outcome.official_record?.estimate_provenance, 'ai_estimate')
     assert.equal(photoV2ReadyForLog(state), false)
 
-    const confirmed = updatePhotoV2State(state, { user_confirmed: true })
+    const confirmed = updatePhotoV2State(state, { user_confirmed: true, answers: { portion_size: 'one' } })
     assert.equal(photoV2ReadyForLog(confirmed), true)
   })
 })
@@ -77,7 +77,7 @@ describe('Build 38 BUG 7 — CASE 2: confirmed AI estimate finalize preserves re
   it('finalizePhotoV2ToFoodLogPayload returns the real AI estimate, never null/0/unknown', () => {
     const state = updatePhotoV2State(
       aiFallbackState('不存在於資料庫的通用測試食物名稱', GENERIC_ESTIMATE),
-      { user_confirmed: true }
+      { user_confirmed: true, answers: { portion_size: 'one' } }
     )
     const payload = finalizePhotoV2ToFoodLogPayload(state, { id: 'case2' })
     assert.ok(payload)
@@ -100,7 +100,7 @@ describe('Build 38 BUG 7 — CASE 4: core invariant — confirmed AI estimate su
     // AI-generated dish name with no matching row), reproduced generically.
     const label = '完全不存在於任何資料庫的合成測試食物名稱ZZZ'
     const state = updatePhotoV2State(aiFallbackState(label, { ...GENERIC_ESTIMATE, canonical_name: label }), {
-      user_confirmed: true,
+      user_confirmed: true, answers: { portion_size: 'one' },
     })
     assert.equal(photoV2ReadyForLog(state), true)
     const payload = finalizePhotoV2ToFoodLogPayload(state, { id: 'case4' })
@@ -174,7 +174,7 @@ describe('Build 38 BUG 7 — CASE 9: compound_db_estimate also survives despite 
         official_record: compoundCandidate!,
       },
     }
-    state = updatePhotoV2State(state, { user_confirmed: true })
+    state = updatePhotoV2State(state, { user_confirmed: true, answers: { portion_size: 'one' } })
     assert.equal(photoV2ReadyForLog(state), true)
     const payload = finalizePhotoV2ToFoodLogPayload(state, { id: 'case9' })
     assert.ok(payload)
@@ -188,7 +188,7 @@ describe('Build 38 BUG 7 — CASE 10: persistence round trip (finalize -> FoodLo
   it('macros and status survive the full downstream chain a saved log goes through on Today', () => {
     const state = updatePhotoV2State(
       aiFallbackState('不存在於資料庫的通用測試食物名稱', GENERIC_ESTIMATE),
-      { user_confirmed: true }
+      { user_confirmed: true, answers: { portion_size: 'one' } }
     )
     const payload = finalizePhotoV2ToFoodLogPayload(state, { id: 'case10' })
     assert.ok(payload)
