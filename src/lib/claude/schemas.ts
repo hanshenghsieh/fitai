@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 
 const MealItemSchema = z.object({
   id: z.string(),
@@ -98,7 +99,18 @@ export const FoodPhotoParseSchema = z.object({
   items: z.array(z.object({
     name: z.string(),
     portion: z.string().optional(),
+    portion_evidence: z.enum(['visible_count', 'scale_readout', 'serving_label', 'none']).nullish(),
     confidence: z.enum(['high', 'medium', 'low']),
+  }).transform(item => {
+    if (!item.portion) return item
+    if (item.portion_evidence === 'scale_readout' || item.portion_evidence === 'serving_label') return item
+    const quantity = readFoodQuantity(item.portion)
+    const reportedMetric = quantity?.unit === 'g' || quantity?.unit === 'ml'
+    const counted = reportedMetric ? readFoodQuantity(item.portion.normalize('NFKC').replace(quantity.token, '')) : quantity
+    if (item.portion_evidence !== 'none' && counted && /^(顆|個|粒|塊|支|片|瓶|包|盒)$/.test(counted.unit)) {
+      return { ...item, portion: counted.token }
+    }
+    return { ...item, portion: undefined }
   })).max(8),
   meal_summary: z.string().optional(),
   visual_portion_context: z.string().nullish().transform(value => value?.trim().slice(0, 240) || undefined),

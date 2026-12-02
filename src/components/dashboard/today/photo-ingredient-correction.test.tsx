@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { JSDOM } from 'jsdom'
+import { act } from 'react'
+import { previewPhotoIngredients } from '@/lib/nutrition/photo-ingredient-correction'
+import { buildFoodLogFromManualPhotoCorrection, buildPhotoAiMeta } from '@/lib/nutrition/photo-manual-correction'
+import { buildPhotoVisualParse } from '@/lib/nutrition/photo-visual-parse'
+import type { PhotoLogDraft } from './PhotoLogSheet'
+import { createPhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
+import { photoAccuracyStateFromV2 } from '@/lib/nutrition/photo-log-accuracy'
+
+test('a photo correction can use the person’s own weight only for one unquantified food', () => {
+  for (const [input, grams, kcal] of [
+    ['鳳梨', 47, 24], ['鳳梨 100g', 47, 50], ['水煮蛋 2 顆', undefined, 155],
+    ['半碗白飯', undefined, 98], ['四季豆140克＋油3克', 300, 76], ['板豆腐120g＋油3g', undefined, 142],
+  ] as const) {
+    const result = previewPhotoIngredients(input, grams)
+    assert.ok('candidate' in result, input)
+    assert.equal(result.candidate.macros.calories, kcal, input)
+  }
+  for (const [input, grams] of [
+    ['豆腐＋青菜', 200], ['蘋果50g＋豆漿240ml', undefined], ['水果沙拉含不明醬30g', undefined],
+    ['蘋果（糖漬）100g', undefined], ['鳳梨', undefined], ['水煮蛋-2顆', undefined],
+  ] as const) assert.ok('hint' in previewPhotoIngredients(input, grams), input)
+})
+
+test('recalculate an unresolved photo and explicitly save the selected food with its original photo and AI history', async t => {
+  const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/' })
+  const restore: Array<() => void> = []
+  for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document,
+    HTMLElement: dom.window.HTMLElement, CustomEvent: dom.window.CustomEvent, IS_REACT_ACT_ENVIRONMENT: true })) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, key)
+    Object.defineProperty(globalThis, key, { configurable: true, value })
+    restore.push(() => { if (previous) Object.defineProperty(globalThis, key, previous); else Reflect.deleteProperty(globalThis, key) })
+  }
+  const uncertain = '淺色食材（種類待確認）'
+  const image = 'data:image/jpeg;base64,cGhvdG8='
+  const draft: PhotoLogDraft = { file: new File([], 'meal.jpg'), source: 'library', previewUrl: image, name: uncertain,
+    calories: null, protein_g: null, loading: false, accuracy: photoAccuracyStateFromV2(createPhotoV2State(uncertain)) }
+  const logs: ReturnType<typeof buildFoodLogFromManualPhotoCorrection>[] = []
+  const { createRoot } = await import('react-dom/client')
+  const { default: PhotoLogSheet } = await import('./PhotoLogSheet')
+  const root = createRoot(dom.window.document.querySelector('#root')!)
+  t.after(async () => { await act(async () => root.unmount()); dom.window.close(); restore.forEach(fn => fn()) })
+  await act(async () => root.render(<PhotoLogSheet open targetDate="2026-12-02" draft={draft} accuracyEnabled
+    onClose={() => {}} onDraftChange={() => {}} onPickFile={() => {}} onSave={() => {}} onAccuracyChange={() => {}}
+    onFoodCorrection={(query, candidate) => logs.push(buildFoodLogFromManualPhotoCorrection({
+      mode: 'verified', label: query, candidate, category: 'unknown', photoAi: buildPhotoAiMeta(buildPhotoVisualParse(uncertain), []),
+    }, {id:'photo-qa', slot:'dinner', photo_data_url:image}))} />))
+  const button = (label: string) => {
+    const target = [...dom.window.document.querySelectorAll('button')].find(b => b.textContent?.trim() === label)
+    assert.ok(target, label); return target
+  }
+  const input = dom.window.document.querySelector('input[placeholder^="例：板豆腐"]') as HTMLInputElement
+  assert.ok(input)
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')!.set!.call(input, '鳳梨 47g')
+    input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+  })
+  await act(async () => button('依食材試算').click())
+  assert.match(dom.window.document.body.textContent!, /24 大卡/)
+  assert.equal(logs.length, 0)
+  await act(async () => button('用這份食材記錄照片').click())
+  assert.equal(logs.length, 1)
+  assert.equal(logs[0]?.calories, 24)
+  assert.equal(logs[0]?.photo_data_url, image)
+  assert.equal(logs[0]?.nutrition_status, 'estimated')
+  assert.equal(logs[0]?.photo_ai_meta?.photo_ai_detected_label, uncertain)
+})

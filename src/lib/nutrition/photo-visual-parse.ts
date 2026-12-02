@@ -8,6 +8,7 @@ export interface PhotoVisualParse {
   detected_label: string
   visual_category: FoodCategory
   category_confidence: CategoryConfidence
+  recognition_confidence?: CategoryConfidence
   possible_categories: FoodCategory[]
   visual_evidence: string[]
 }
@@ -35,6 +36,7 @@ export function buildPhotoVisualParse(
     detected_label: label,
     visual_category: primary,
     category_confidence: confidence,
+    recognition_confidence: recognitionConfidence,
     possible_categories: possible,
     visual_evidence: primary === 'unknown' ? [] : [`文字線索：${label}`],
   }

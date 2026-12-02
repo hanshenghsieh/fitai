@@ -17,6 +17,7 @@ import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup
 import { applyReviewedPhotoProduct } from '@/lib/nutrition/search-v2/photo-menu-reference'
 import { buildPhotoMatchSnapshot, slimCandidate } from '@/lib/nutrition/photo-match-snapshot'
 import { aiEstimateToCandidate } from '@/lib/nutrition/ai-nutrition-fallback'
+import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-candidates'
 import { compoundMealCandidateFromLabel } from '@/lib/nutrition/search-v2/compound-meal-candidate'
 import { buildPhotoLogCommitFromAccuracy, photoAccuracyDisplayMacros, photoAccuracyStateFromV2, updatePhotoAccuracyState } from '@/lib/nutrition/photo-log-accuracy'
 import { AccuracyConfirmSection } from '@/components/dashboard/today/PhotoLogSheet'
@@ -161,7 +162,9 @@ describe('user-weighed AI photo servings', () => {
     const original = levelCAiFallbackAccuracy()
     assert.equal(original.reference_weight_g, 120)
     const ui = renderToStaticMarkup(React.createElement(AccuracyConfirmSection, { accuracy: original, onAccuracyChange: () => {} }))
-    assert.match(ui, /AI 估計這一份約 120 g/)
+    assert.match(ui, /這張照片無法確認重量/)
+    assert.match(ui, /估約 120 g/)
+    assert.equal(photoAccuracyDisplayMacros(original).calories, null)
     assert.match(ui, /輸入實秤重量/)
     for (const value of ['', '0', '-8', 'Infinity', 'x']) {
       const invalid = updatePhotoAccuracyState(original, { portion_size: 'measured', consumed_weight_g: value })
@@ -218,7 +221,8 @@ describe('Build 38 BUG 6 — CASE 4: real AI fallback renders the confirm button
     const html = renderToStaticMarkup(
       React.createElement(AccuracyConfirmSection, { accuracy, onAccuracyChange: () => {} })
     )
-    assert.match(html, /<button[^>]*>這樣記錄可以<\/button>/)
+    assert.doesNotMatch(html, /<button[^>]*>這樣記錄可以<\/button>/)
+    assert.match(html, /自行估重/)
     // Now that estimate_provenance survives, the label must say "AI".
     assert.match(html, /🟡 AI 營養估算/)
   })
@@ -229,7 +233,9 @@ describe('Build 38 BUG 6 — CASE 5: confirming updates the real PhotoV2State an
     const accuracy = levelCAiFallbackAccuracy()
     assert.equal(photoV2ReadyForLog(accuracy.v2), false)
 
-    const confirmed = updatePhotoAccuracyState(accuracy, { user_confirmed: true })
+    const missing = updatePhotoAccuracyState(accuracy, { user_confirmed: true })
+    assert.equal(missing.ready_for_food_log, false)
+    const confirmed = updatePhotoAccuracyState(accuracy, { portion_size: 'one', user_confirmed: true })
     assert.equal(confirmed.v2.user_confirmed, true)
     assert.equal(confirmed.ready_for_food_log, true)
     assert.equal(photoV2ReadyForLog(confirmed.v2), true)
@@ -289,6 +295,65 @@ describe('Build 38 BUG 6 — whitelist drift invariant', () => {
         key in slimmed,
         `slimCandidate silently dropped "${key}" — a future SearchV2Candidate field was added without updating this whitelist`
       )
+    }
+  })
+})
+
+describe('unweighed photographed meals', () => {
+  for (const sample of [
+    { name: '鳳梨（去皮切塊）', weight: 180, calories: 90, protein: 1, carbs: 23.4, fat: 0.2, weighed: 47, estimated: 50 },
+    { name: '豆腐炒蘑菇小番茄', weight: 300, calories: 165, protein: 11, carbs: 10, fat: 8, weighed: 142, estimated: 135 },
+  ]) {
+    it('reviews and saves either a weighed or personally estimated amount for ' + sample.name, () => {
+      const snapshot = realWorldAiFallbackSnapshot(sample.name, {
+        canonical_name: sample.name, estimated_weight_g: sample.weight, calories: sample.calories,
+        protein_g: sample.protein, carbs_g: sample.carbs, fat_g: sample.fat,
+        confidence: 0.8, reason: '每份參考值', source_type: 'ai_estimate',
+      })
+      const start = photoAccuracyStateFromV2(snapshot)
+      assert.equal(photoAccuracyDisplayMacros(start).calories, null)
+      assert.equal(buildPhotoLogCommitFromAccuracy(updatePhotoAccuracyState(start, { user_confirmed: true }), { id: 'sample' }).payload, null)
+      for (const mode of ['estimated', 'measured'] as const) {
+        const grams = mode === 'estimated' ? sample.estimated : sample.weighed
+        const weightKey = mode === 'estimated' ? 'user_estimated_weight_g' : 'consumed_weight_g'
+        const editing = updatePhotoAccuracyState(start, { portion_size: mode, [weightKey]: String(grams) })
+        const confirmed = updatePhotoAccuracyState(editing, { user_confirmed: true })
+        const entry = buildPhotoLogCommitFromAccuracy(confirmed, { id: 'sample' }).payload!
+        assert.equal(entry.calories, Math.round(sample.calories * grams / sample.weight))
+        assert.equal(entry.calories, photoAccuracyDisplayMacros(editing).calories)
+        assert.equal(entry.display_label, sample.name + '（' + (mode === 'estimated' ? '估約 ' : '實秤 ') + grams + ' g）')
+        assert.equal(entry.nutrition_status, 'estimated')
+        assert.equal(entry.estimated_portion?.estimated_consumed_weight_g, mode === 'estimated' ? grams : undefined)
+        assert.equal(entry.measured_portion?.consumed_weight_g, mode === 'measured' ? grams : undefined)
+        const cleared = updatePhotoAccuracyState(confirmed, { [weightKey]: '' })
+        assert.equal(cleared.ready_for_food_log, false)
+        assert.equal(photoAccuracyDisplayMacros(cleared).calories, null)
+      }
+    })
+  }
+
+  it('presents portion review directly for one recognized database ingredient, and retains identity review for low confidence', () => {
+    const label = '鳳梨（去皮切塊）'
+    const [ingredient] = wholeFoodSearchCandidates('鳳梨')
+    assert.ok(ingredient)
+    for (const recognition_confidence of ['high', 'low'] as const) {
+      const initial = createPhotoV2State(label, { recognition_confidence })
+      const state = photoAccuracyStateFromV2(buildPhotoMatchSnapshot({
+        ...initial, outcome: { level: 'B', action: 'pick_candidate', query: label, candidates: [ingredient], official_record: ingredient, explanation: '' },
+      }))
+      assert.equal(state.show_candidate_picker, recognition_confidence === 'low')
+      const identified = recognition_confidence === 'low'
+        ? updatePhotoAccuracyState(state, { selected_candidate_id: ingredient.id, user_confirmed: true }) : state
+      assert.equal(identified.show_candidate_picker, false)
+      assert.equal(photoAccuracyDisplayMacros(identified).calories, null)
+      const html = renderToStaticMarkup(React.createElement(AccuracyConfirmSection, { accuracy: identified, onAccuracyChange: () => {} }))
+      assert.match(html, /自行估重/)
+      const estimated = updatePhotoAccuracyState(identified, { portion_size: 'estimated', user_estimated_weight_g: '50' })
+      const entry = buildPhotoLogCommitFromAccuracy(updatePhotoAccuracyState(estimated, { user_confirmed: true }), { id: 'sample' }).payload!
+      assert.equal(entry.calories, photoAccuracyDisplayMacros(estimated).calories)
+      assert.equal(entry.nutrition_status, 'estimated')
+      assert.equal(entry.measured_portion, undefined)
+      assert.equal(entry.estimated_portion?.estimated_consumed_weight_g, 50)
     }
   })
 })

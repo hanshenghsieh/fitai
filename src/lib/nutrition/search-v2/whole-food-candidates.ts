@@ -140,6 +140,7 @@ export function wholeFoodSearchCandidates(query: string): SearchV2Candidate[] {
   return [
     {
       id: `wholefood-${food.id}`,
+      portion_basis: quantity.explicit && !needsConfirmation ? 'declared' : 'reference',
       estimated_weight_g: unit === 'g' && !food.edible_fraction && !quantity.clamped ? quantity.grams : undefined,
       name: food.name_zh,
       macros,

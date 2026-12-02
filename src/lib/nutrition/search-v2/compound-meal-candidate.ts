@@ -59,6 +59,7 @@ export function compoundMealCandidateFromLabel(label: string): SearchV2Candidate
     id: `compound-${matched.map(candidate => candidate.id).join('-')}`,
     name: label,
     estimated_weight_g: referenceWeight,
+    portion_basis: matched.every(c => c.portion_basis === 'declared') ? 'declared' : 'reference',
     macros,
     // Same LEVEL 3 semantics as an AI nutrition estimate — a sum built from
     // per-ingredient reference portions is never treated as exact/official,

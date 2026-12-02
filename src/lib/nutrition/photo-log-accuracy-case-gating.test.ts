@@ -9,7 +9,7 @@ const PHOTO_LABEL = '溏心蛋（半熟水煮蛋）'
 
 describe('Build 38 BUG 2 Task C — the three CASEs are mutually exclusive (Regression 8)', () => {
   it('CASE 1 (trusted Level A canonical match): shows nutrition only, never the product candidate selector', () => {
-    const state = createPhotoAccuracyState(PHOTO_LABEL, { photo_id: 'case1' })
+    const state = createPhotoAccuracyState('2顆水煮蛋', { photo_id: 'case1' })
     assert.equal(state.v2.outcome.level, 'A')
     assert.equal(state.show_macros, true)
     assert.equal(state.show_candidate_picker, false)
@@ -36,7 +36,7 @@ describe('Build 38 BUG 2 Task C — the three CASEs are mutually exclusive (Regr
     assert.equal(updated.show_macros, true)
   })
 
-  it('CASE 3 (AI fallback, Level C): shows an AI-estimate-labeled macro card, never a multi-item picker', () => {
+  it('CASE 3 (AI fallback, Level C): requests a serving before showing calories, without a product picker', () => {
     const base = createPhotoV2State('未知食物不在資料庫', { photo_id: 'case3' })
     const estimate: AiNutritionEstimate = {
       canonical_name: '未知食物不在資料庫',
@@ -63,7 +63,8 @@ describe('Build 38 BUG 2 Task C — the three CASEs are mutually exclusive (Regr
     }
     const state = photoAccuracyStateFromV2(v2WithAiEstimate)
     assert.equal(state.is_ai_estimate, true)
-    assert.equal(state.show_macros, true)
+    assert.equal(state.requires_portion_choice, true)
+    assert.equal(state.show_macros, false)
     assert.equal(state.show_candidate_picker, false)
     assert.equal(state.nutrition_status, 'estimated')
   })

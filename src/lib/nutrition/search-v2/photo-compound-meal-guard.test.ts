@@ -13,6 +13,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { scoreNameMatch, searchFoodMenuExtended } from '@/lib/food-menu-lookup'
 import { normalizeFoodName } from '@/lib/food-kb/normalize'
+import { resolveWholeFoodLabel } from '@/lib/nutrition/home-cooked/whole-food-registry'
 import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-candidates'
 import { applyVisualCategoryGuard } from '@/lib/nutrition/food-category-guard'
 import {
@@ -259,4 +260,40 @@ it('requests a whole-meal estimate when a mixed plate would only offer individua
   assert.equal(state.outcome.unknown_record?.food_name, label)
   assert.equal(state.outcome.official_record, undefined)
   assert.equal(state.outcome.candidates.length, 0)
+})
+
+
+describe('single produce photo references', () => {
+  it('keeps the edible preparation and asks for a portion when weight is unknown', () => {
+    for (const [label, id, kcal] of [
+      ['蘋果（去皮切片）', 'wholefood-fr018', 48],
+      ['紅蘿蔔（切丁）', 'wholefood-vg065', 39],
+      ['熟紅蘿蔔（切段）', 'wholefood-vg013', 35],
+      ['水煮菠菜', 'wholefood-vg003', 23],
+    ] as const) {
+      const state = createPhotoV2State(label)
+      assert.equal(state.outcome.action, 'pick_candidate', label)
+      assert.equal(state.outcome.official_record?.id, id, label)
+      assert.equal(state.outcome.official_record?.macros.calories, kcal, label)
+      assert.equal(photoV2ReadyForLog(state), false, label)
+    }
+  })
+
+  it('scales the pineapple reference to the declared edible weight', () => {
+    const state = createPhotoV2State('鳳梨（去皮切塊）47g')
+    assert.equal(state.outcome.action, 'create_official')
+    assert.equal(state.outcome.official_record?.id, 'wholefood-fr007')
+    assert.equal(state.outcome.official_record?.macros.calories, 24)
+  })
+
+  it('does not resolve a seasoned ingredient, a gross weight, or an unknown mixed dish to plain produce', () => {
+    for (const label of ['蘋果（糖漬）', '鳳梨（含糖）', '四季豆（淋橄欖油）']) {
+      assert.equal(resolveWholeFoodLabel(label).food, null, label)
+      assert.deepEqual(wholeFoodSearchCandidates(label + '100g'), [], label)
+    }
+    for (const label of ['蘋果（糖漬）100g', '四季豆（淋橄欖油）', '香蕉（帶皮秤重）', '帶殼蛤蜊300g',
+      '切絲蛋白質食材（種類待確認）', '蘋果＋雞肉＋未知沙拉醬']) {
+      assert.equal(createPhotoV2State(label).outcome.official_record, undefined, label)
+    }
+  })
 })

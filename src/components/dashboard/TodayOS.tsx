@@ -1363,7 +1363,8 @@ export default function TodayOS({
               accuracy_level: meta.accuracy_level,
               source_type: meta.source_type,
               user_confirmed: meta.user_confirmed,
-              portion_adjustments: payload.measured_portion ? { portion_size: 'measured', ...payload.measured_portion } : payload.reference_serving
+              portion_adjustments: payload.measured_portion ? { portion_size: 'measured', ...payload.measured_portion } : payload.estimated_portion
+                ? { portion_size: accuracy.answers.portion_size, ...payload.estimated_portion } : payload.reference_serving
                 ? { servings: payload.reference_serving.servings, portion_size: accuracy.answers.portion_size }
                 : accuracy.is_ai_estimate && accuracy.answers.portion_size ? { portion_size: accuracy.answers.portion_size } : {},
               candidate_label: meta.candidate_label,
@@ -2408,6 +2409,15 @@ export default function TodayOS({
         onDraftChange={handleDraftChange}
         onAccuracyChange={handleAccuracyChange}
         onReviewedProduct={handleReviewedPhotoProduct}
+        onFoodCorrection={(query, candidate) => {
+          if (!photoDraft || photoSaving) return
+          const original = photoDraft.accuracy?.v2 ?? photoDraft.photo_v2
+          const visual = original?.visual_parse ?? buildPhotoVisualParse(photoDraft.name)
+          handleManualPhotoCorrection({
+            mode: 'verified', candidate, label: query, category: visual.visual_category,
+            photoAi: buildPhotoAiMeta(visual, original?.photo_ai_original_candidates ?? []),
+          })
+        }}
         onSave={savePhotoDraft}
         onBackToCapture={resetPhotoCapture}
         onOpenManualCorrection={() => {

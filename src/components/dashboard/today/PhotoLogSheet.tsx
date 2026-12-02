@@ -1,5 +1,7 @@
 'use client'
 
+import PhotoIngredientCorrection from './PhotoIngredientCorrection'
+import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Camera, Loader2, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -73,6 +75,7 @@ interface Props {
   onSave: () => void
   saving?: boolean
   onBackToCapture?: () => void
+  onFoodCorrection?: (query: string, candidate: SearchV2Candidate) => void
   onOpenManualCorrection?: () => void
   onPhotoV2Select?: (candidateId: string) => void
   onSavePhotoOnly?: () => void
@@ -458,13 +461,17 @@ export function AccuracyConfirmSection({
     // dead-end (the only way forward was the unrelated "手動修正" flow).
     // Reuses the exact same confirm button/action as the picker branch
     // below, just gated on is_ai_estimate instead of a selected candidate.
+    const reviewPortion = accuracy.requires_portion_choice === true
     const isAiEstimate = accuracy.estimate_provenance === 'ai_estimate'
     const isGenericMenu = accuracy.estimate_provenance === 'generic_menu_estimate'
     const isIngredientSum = accuracy.estimate_provenance === 'compound_db_estimate'
     const estimatedGrams = accuracy.reference_weight_g
     const isWeighableIngredient = Boolean(estimatedGrams && !accuracy.estimate_provenance && !accuracy.reviewed_serving)
     const measuring = accuracy.answers.portion_size === 'measured'
-    const validWeight = consumedPhotoGrams(accuracy.answers.consumed_weight_g) != null
+    const estimating = accuracy.answers.portion_size === 'estimated'
+    const editingWeight = measuring || estimating
+    const inputWeight = measuring ? accuracy.answers.consumed_weight_g : accuracy.answers.user_estimated_weight_g
+    const validWeight = consumedPhotoGrams(inputWeight) != null
     const reference = accuracy.reviewed_serving
     const servings = reference?.servings ?? (accuracy.answers.portion_size === 'half' ? 0.5 : accuracy.answers.portion_size === 'two' ? 2 : 1)
     return (
@@ -480,12 +487,16 @@ export function AccuracyConfirmSection({
             : isWeighableIngredient ? '依所選食材的營養資料計算，可調整實際食用份量。'
             : '營養資料來自官方資料庫，確認後點下方「加入今日紀錄」。'}
         </p>
-        {(reference || accuracy.estimate_provenance || isWeighableIngredient) && (
+        {reviewPortion && !accuracy.show_macros && <p className="text-[15px] font-semibold">{accuracy.label}</p>}
+        {(reference || accuracy.estimate_provenance || isWeighableIngredient || reviewPortion) && (
           <fieldset className="space-y-1">
             <legend className="text-[13px] font-semibold">實際吃了多少？</legend>
             <p className="text-[12px]" style={{ color: TODAY.textSecondary }}>
               {reference
                 ? `每份官方標示（${reference.size}）· ${reference.macros.calories} kcal · 蛋白質 ${reference.macros.protein}g · 碳水 ${reference.macros.carbs}g · 脂肪 ${reference.macros.fat}g`
+                : reviewPortion ? (estimatedGrams
+                  ? '這張照片無法確認重量。可選參考值、自行估重或輸入實秤克數。'
+                  : '這張照片無法確認份量。請選吃下的參考份量，或手動修正食材。')
                 : isWeighableIngredient ? `目前以可食部分 ${estimatedGrams} g 計算。輸入去殼、去骨後的重量可重新換算。`
                 : isIngredientSum && estimatedGrams ? `食材參考份量合計 ${estimatedGrams} g。輸入食用重量會依原食材比例換算。`
                 : isIngredientSum ? '1 份為畫面所列食材合計的參考份量。'
@@ -498,12 +509,19 @@ export function AccuracyConfirmSection({
                   <input
                     type="radio"
                     name="photo-estimate-serving"
-                    checked={!measuring && servings === count}
-                    onChange={() => onAccuracyChange({ portion_size: value })}
+                    checked={!editingWeight && (!reviewPortion || !!accuracy.answers.portion_size) && servings === count}
+                    onChange={() => onAccuracyChange(reviewPortion ? { portion_size: value, user_confirmed: true } : { portion_size: value })}
                   />
-                  {count} 份
+                  {reviewPortion && estimatedGrams ? `估約 ${Math.round(estimatedGrams * count * 10) / 10} g` : `${count} 份`}
                 </label>
               ))}
+              {reviewPortion && estimatedGrams && (
+                <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-[14px]">
+                  <input type="radio" name="photo-estimate-serving" checked={estimating}
+                    onChange={() => onAccuracyChange({ portion_size: 'estimated' })} />
+                  自行估重
+                </label>
+              )}
               {estimatedGrams && (
                 <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-[14px]">
                   <input type="radio" name="photo-estimate-serving" checked={measuring}
@@ -512,23 +530,23 @@ export function AccuracyConfirmSection({
                 </label>
               )}
             </div>
-            {estimatedGrams && measuring && (
+            {estimatedGrams && editingWeight && (
               <label className="block text-[13px]">
-                實際吃下的重量（g）
+                {measuring ? '實秤可食重量（g）' : '你估計吃下的重量（g）'}
                 <input type="number" inputMode="decimal" min="0" step="any" placeholder="克數"
                   className="mt-1 block w-full rounded-xl border px-3 py-2 text-base"
-                  value={accuracy.answers.consumed_weight_g ?? ''}
-                  onChange={event => onAccuracyChange({ consumed_weight_g: event.target.value })} />
+                  value={inputWeight ?? ''}
+                  onChange={event => onAccuracyChange(measuring ? { consumed_weight_g: event.target.value } : { user_estimated_weight_g: event.target.value })} />
                 {!validWeight && <span>請輸入大於 0 的克數。</span>}
               </label>
             )}
           </fieldset>
         )}
-        {accuracy.is_ai_estimate && !confirmed && (
+        {(accuracy.is_ai_estimate || reviewPortion) && !confirmed && (!reviewPortion || editingWeight) && (
           <button
             type="button"
             onClick={() => onAccuracyChange({ user_confirmed: true })}
-            disabled={measuring && !validWeight}
+            disabled={editingWeight && !validWeight}
             className="w-full h-11 text-[14px] active:opacity-90"
             style={{
               borderRadius: 20,
@@ -630,7 +648,7 @@ export function AccuracyConfirmSection({
       {selectedId && !confirmed && (
         <button
           type="button"
-          onClick={() => onAccuracyChange({ user_confirmed: true })}
+          onClick={() => onAccuracyChange({ selected_candidate_id: selectedId, user_confirmed: true })}
           className="w-full h-11 text-[14px] active:opacity-90"
           style={{
             borderRadius: 20,
@@ -704,6 +722,7 @@ function ReviewStep({
   onAccuracyChange,
   onSave,
   saving,
+  onFoodCorrection,
   onOpenManualCorrection,
   onPhotoV2Select,
   onSavePhotoOnly,
@@ -718,6 +737,7 @@ function ReviewStep({
   onAccuracyChange?: Props['onAccuracyChange']
   onSave: () => void
   saving?: boolean
+  onFoodCorrection?: Props['onFoodCorrection']
   onOpenManualCorrection?: () => void
   onPhotoV2Select?: Props['onPhotoV2Select']
   onSavePhotoOnly?: () => void
@@ -825,6 +845,13 @@ function ReviewStep({
           ) : null}
         </div>
 
+        {!draft.loading && !draft.matchingNutrition && onFoodCorrection && (
+          <PhotoIngredientCorrection key={draft.previewUrl} detectedLabel={draft.name}
+            needsIdentity={unresolvedError || (draft.accuracy?.v2 ?? draft.photo_v2)?.outcome.action === 'create_unknown'}
+            measuredGrams={draft.accuracy?.answers.portion_size === 'measured' && Number(draft.accuracy.answers.consumed_weight_g) > 0
+              ? Number(draft.accuracy.answers.consumed_weight_g) : undefined}
+            saving={saving} onChoose={onFoodCorrection} />
+        )}
         {!draft.loading && !draft.matchingNutrition && onReviewedProduct && (
           <ReviewedProductPicker onChoose={onReviewedProduct} />
         )}
@@ -1033,6 +1060,7 @@ export default function PhotoLogSheet({
   onSave,
   saving,
   onBackToCapture,
+  onFoodCorrection,
   onOpenManualCorrection,
   onPhotoV2Select,
   onSavePhotoOnly,
@@ -1064,6 +1092,7 @@ export default function PhotoLogSheet({
             onAccuracyChange={onAccuracyChange}
             onSave={onSave}
             saving={saving}
+            onFoodCorrection={onFoodCorrection}
             onOpenManualCorrection={onOpenManualCorrection}
             onPhotoV2Select={onPhotoV2Select}
             onSavePhotoOnly={onSavePhotoOnly}

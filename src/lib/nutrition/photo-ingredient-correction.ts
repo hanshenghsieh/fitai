@@ -1,0 +1,37 @@
+import { readFoodQuantity } from './food-quantity'
+import { measuredRecipeForQuery } from './home-cooked/measured-recipe'
+import { kitchenPortionClarification } from './p0-common-foods/portion-from-query'
+import { searchFoodMenu } from '../food-search'
+import { NULL_MACROS, type SearchV2Candidate } from './search-v2/types'
+
+type CorrectionPreview = { query: string; candidate: SearchV2Candidate } | { hint: string }
+
+/** Recalculate from the user's description of what they ate, independently of the camera's guess. */
+export function previewPhotoIngredients(input: string, measuredGrams?: number): CorrectionPreview {
+  let query = input.trim()
+  if (!query) return { hint: '請填食材名稱和吃下的份量。' }
+
+  if (!readFoodQuantity(query) && measuredGrams && Number.isFinite(measuredGrams) && measuredGrams > 0 &&
+      !/[+＋、，,；;\n和配加]/u.test(query)) {
+    query += ' ' + measuredGrams + 'g'
+  }
+  const recipe = measuredRecipeForQuery(query)
+  const hint = recipe?.clarification ?? kitchenPortionClarification(query)
+  if (hint) return { hint }
+
+  const quantity = readFoodQuantity(query)
+  if (!quantity) return { hint: '請在食材後面加上吃下的份量，例如「水煮蛋 2 顆」或「半碗白飯」。' }
+  if (!(quantity.value > 0) || /[-−]\s*\d/u.test(query)) return { hint: '請填大於零的食用份量。' }
+  const hit = searchFoodMenu(query, 8).find(result => result.searchSource === 'recipe' ||
+    (result.p0FoodId && (result.p0MatchScore ?? 0) >= 95 && result.initialPortionAmount != null))
+  if (!hit) return { hint: '找不到能按這個份量換算的食材。可補上生熟、烹調方式或更明確的名稱。' }
+
+  const name = hit.portionLabel ? hit.name + '（' + hit.portionLabel + '）' : hit.name
+  return { query, candidate: {
+    id: hit.id, name, serving_size: hit.portionLabel,
+    macros: { ...NULL_MACROS, calories: hit.calories, protein: hit.protein_g, carbs: hit.carbs_g ?? null, fat: hit.fat_g ?? null },
+    nutrition_status: 'estimated', nutrition_confidence: 'B', nutrition_source: '依所填食材換算',
+    source_tier: 'official', match_score: 95, explanation: hit.sourceLabel ?? '依食材與份量換算',
+    ...(hit.searchSource === 'recipe' ? { estimate_provenance: 'compound_db_estimate' as const } : {}),
+  } }
+}
