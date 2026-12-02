@@ -428,7 +428,8 @@ export function AccuracyConfirmSection({
   accuracy: PhotoAccuracyState
   onAccuracyChange: NonNullable<Props['onAccuracyChange']>
 }) {
-  const selectedId = accuracy.answers.selected_candidate_id ?? accuracy.candidates[0]?.id
+  const mustChoose = accuracy.v2.outcome.action === 'pick_candidate' && !accuracy.v2.outcome.official_record
+  const selectedId = accuracy.answers.selected_candidate_id ?? (mustChoose ? undefined : accuracy.candidates[0]?.id)
   const questions = accuracy.confirmation_questions.slice(0, 3)
   const confirmed = accuracy.answers.user_confirmed === true
   const ready = accuracy.ready_for_food_log
@@ -588,7 +589,7 @@ export function AccuracyConfirmSection({
         <p className="text-[13px] leading-relaxed" style={{ color: TODAY.textSecondary, fontWeight: 400 }}>
           {accuracy.visual_parse.category_confidence === 'low'
             ? '照片辨識信心較低，請確認品項，或點「手動修正」。'
-            : '請選擇最接近的品項，也可以點「手動修正」。'}
+            : mustChoose ? accuracy.ui_message : '請選擇最接近的品項，也可以點「手動修正」。'}
         </p>
       </div>
 
@@ -603,6 +604,7 @@ export function AccuracyConfirmSection({
                 <button
                   key={c.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => onAccuracyChange({ selected_candidate_id: c.id, user_confirmed: false })}
                   className="px-4 py-2.5 text-[14px] active:opacity-85 text-left"
                   style={{
