@@ -62,9 +62,10 @@ describe('BUG 2 — whole-food ingredient candidates (egg accuracy root cause fi
       assert.equal(candidate!.macros.calories, 78)
     })
 
-    it('"茶葉蛋" is NOT hijacked by the generic egg entry (no ingredient-db row for it — Food DNA already handles it correctly)', () => {
-      const candidates = wholeFoodSearchCandidates('茶葉蛋')
-      assert.equal(candidates.length, 0)
+    it('uses the tea egg reference and its measured serving size', () => {
+      const [candidate] = wholeFoodSearchCandidates('茶葉蛋')
+      assert.equal(candidate?.id, 'wholefood-me-tfda-tea')
+      assert.equal(candidate?.macros.calories, 75)
     })
 
     it('"荷包蛋" resolves to a distinctly higher-fat entry than 水煮蛋 (frying adds fat)', () => {

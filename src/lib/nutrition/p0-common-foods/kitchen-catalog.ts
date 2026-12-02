@@ -12,14 +12,17 @@ export function applyKitchenCatalog(byId: Map<string, CommonFoodItem>): void {
     const name = existing?.name ?? ref.name_zh
     const foodType: FoodType = ref.category === 'carb' ? 'staple' : ref.category === 'fat' ? 'sauce' : 'ingredient'
     const isOil = ref.category === 'fat'
-    const serving = { foodType, defaultUnit: 'g', smallAmount: isOil ? 5 : 50, normalAmount: isOil ? 10 : 100, largeAmount: isOil ? 15 : 150 }
-    const defaultRatio = serving.normalAmount / 100
+    const countBased = existing?.defaultUnit === '顆' && ref.grams_per_piece != null
+    const serving = countBased
+      ? { foodType, defaultUnit: '顆', smallAmount: existing.smallAmount, normalAmount: existing.normalAmount, largeAmount: existing.largeAmount }
+      : { foodType, defaultUnit: 'g', smallAmount: isOil ? 5 : 50, normalAmount: isOil ? 10 : 100, largeAmount: isOil ? 15 : 150 }
+    const defaultRatio = serving.normalAmount * (countBased ? ref.grams_per_piece! : 1) / 100
     const displayState = food.friedVegetable ? '熟菜可食重量，用油另計' : ref.name_zh
     byId.set(id, {
       ...serving, id, name, exactSearchOnly: food.exactSearchOnly, category: `食材 / ${displayState}`, aliases: kitchenAliases(food, name, ref), tags: [],
       referenceDescription: food.prepared ? `食藥署成品樣本 ${ref.food_id} · 每100克` : undefined,
       referenceUrl: food.prepared ? 'https://data.gov.tw/dataset/8543' : undefined,
-      sourceType: 'database_estimate', defaultServing: { amount: serving.normalAmount, unit: 'g' }, servingOptions: buildServingOptions(serving),
+      sourceType: 'database_estimate', defaultServing: { amount: serving.normalAmount, unit: serving.defaultUnit }, servingOptions: buildServingOptions(serving),
       baseAmount: 100, baseUnit: 'g', gramsPerPiece: ref.grams_per_piece, ...(isOil ? { densityGPerMl: LIQUID_OIL_GRAMS_PER_ML } : {}),
       kcalBase: ref.calories_per_100, kcalDefault: ref.calories_per_100 * defaultRatio,
       proteinBase_g: ref.protein_g_per_100, proteinDefault_g: ref.protein_g_per_100 * defaultRatio,
