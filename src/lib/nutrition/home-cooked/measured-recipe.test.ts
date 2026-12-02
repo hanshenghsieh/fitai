@@ -200,3 +200,27 @@ test('a weighed rice recipe keeps its official sodium source alongside the other
   assert.equal(unsourced?.macros.sodium_mg, undefined)
   assert.match(unsourced?.detail ?? '', /部分食材缺鈉資料/)
 })
+
+test('a yogurt bowl retains each weight and asks about each ambiguous ingredient', async () => {
+  const missing = '草莓30g＋無糖優格120g＋燕麥20g＋堅果碎3g'
+  const prompt = measuredRecipeForQuery(missing)?.clarification ?? ''
+  for (const term of ['低脂', '乾燕麥片', '堅果的種類']) assert.ok(prompt.includes(term))
+  const { previewPhotoIngredients } = await import('../photo-ingredient-correction')
+  const { searchPublicFoods } = await import('../../public-food-search')
+  for (const [query, expected] of [
+    ['無糖優格120g', [73, 76]], ['燕麥20g', [76, 14]],
+  ] as const) {
+    assert.deepEqual(searchPublicFoods(query).map(hit => hit.portions[hit.initialIndex].calories), expected)
+    assert.ok('hint' in previewPhotoIngredients(query))
+  }
+  for (const [recipe, calories] of [
+    ['草莓30g＋全脂原味無糖優格120g＋乾燕麥片20g＋生杏仁3g', 176],
+    ['草莓30g＋低脂無糖優格120g＋清水煮燕麥粥20g＋生杏仁3g', 117],
+  ] as const) {
+    assert.equal(measuredRecipeForQuery(recipe)?.recipe?.macros.calories, calories)
+    const photo = previewPhotoIngredients(recipe)
+    assert.ok('candidate' in photo)
+    assert.equal(photo.candidate.macros.calories, calories)
+    assert.equal(searchPublicFoods(recipe)[0]?.portions[0]?.calories, calories)
+  }
+})

@@ -37,6 +37,10 @@ const produceSeedIds: Record<string, number> = { E1500101: 440, E3900101: 404, E
 const curatedKitchenFoods: KitchenFood[] = [
   { ref: 'tfda-matcha-powder-o0901601', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'prepared' },
   { ref: 'ot010', exactSearchOnly: true, aliases: ['實際吃下的乾茶葉'] },
+  { ref: 'st003', exactSearchOnly: true, aliases: ['乾燕麥片', '燕麥片乾重'] },
+  { ref: 'st035', exactSearchOnly: true, aliases: ['清水煮燕麥粥', '熟燕麥粥'] },
+  { ref: 'da004', exactSearchOnly: true, aliases: ['全脂原味無糖優格', '原味全脂無糖優格', '全脂無糖優格', '無糖全脂優格'] },
+  { ref: 'usda-yogurt-plain-lowfat', exactSearchOnly: true, includeReferenceAliases: true },
   { ref: 'usda-white-granulated-sugar', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'prepared' },
   { ref: 'usda-black-olives-canned', exactSearchOnly: true, photoPreparation: 'prepared', includeReferenceAliases: true },
   { ref: 'da010', exactSearchOnly: true, photoPreparation: 'prepared', includeReferenceAliases: true },

@@ -74,6 +74,9 @@ export function kitchenPortionClarification(query: string): string | null {
       + (leafUse === 'unknown' ? '如果茶葉也吃下，請填「實際吃下的乾茶葉 ' + (quantity?.token ?? '5g') + '」。' : '')
   }
   if (leafUse === 'eaten' && (!quantity || quantity.unit !== 'g')) return '請填實際吃下的乾茶葉克數。'
+  if (/^(?:綜合)?(?:堅果碎|碎堅果|堅果)$/u.test(label)) {
+    return '請填堅果的種類與實際克數，例如生杏仁或核桃。混合包裝可依整包的營養標示記錄。'
+  }
   const tea = plainTeaDescription(label)
   if (tea && !tea.unsweetened) {
     const example = '無糖' + tea.name + (quantity?.token ?? ' 300ml')
