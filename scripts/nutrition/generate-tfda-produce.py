@@ -42,9 +42,15 @@ PROCESSED = re.compile("乾|干|熟|汁|漬|醬|粉末|果醬|罐頭|蜜餞|冷�
 
 def raw_sample(row):
     group, code, name = row["食品分類"], row["整合編號"], row["樣品名稱"]
+    # Lotus root is officially grouped under starches. Admit only its peeled raw
+    # sample, not cooked/soaked roots, powders, or other starchy foods.
+    if code == "B0900101":
+        return (group, row["資料類別"], name, row["內容物描述"]) == (
+            "澱粉類", "樣品基本資料", "蓮藕", "樣品狀態:生; 前處理描述:去皮,混合均勻打碎")
     if group not in GROUPS or not re.fullmatch(GROUPS[group] + r"[0-9]{7}", code):
         return False
-    if row["資料類別"] != "樣品基本資料" or not re.fullmatch(r"[\u3400-\u9fff]{2,14}", name):
+    qualified_dragon_fruit = (code, name) in {("D0700101", "紅龍果(白肉)"), ("D0700201", "紅龍果(紅肉)")}
+    if row["資料類別"] != "樣品基本資料" or not (re.fullmatch(r"[\u3400-\u9fff]{2,14}", name) or qualified_dragon_fruit):
         return False
     if name in SEPARATELY_CURATED or PROCESSED.search(name + row["內容物描述"]):
         return False

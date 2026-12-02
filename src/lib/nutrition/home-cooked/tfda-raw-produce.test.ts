@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { searchFoodMenu } from '../../food-search'
 import { previewPhotoIngredients } from '../photo-ingredient-correction'
 import { getP0FoodByNormalizedLabel } from '../p0-common-foods/catalog'
+import { kitchenPortionClarification } from '../p0-common-foods/portion-from-query'
 import { createPhotoV2State } from '../search-v2/photo-pipeline'
 import samples from './data/tfda-raw-produce.json'
 import { tfdaRawProduce } from './tfda-raw-produce'
@@ -81,4 +82,27 @@ test('specific existing sources remain available in text and photos, while super
     assert.equal(corrected.candidate.macros.calories, energy)
   }
   assert.ok('hint' in previewPhotoIngredients('生豆芽100g'))
+})
+
+test('traceable edible parts cover either water bamboo spelling, lotus root and flesh-specific dragon fruit', () => {
+  for (const [name, sample, calories] of [
+    ['筊白筍', 'E1300101', 20], ['茭白筍', 'E1300101', 20], ['蓮藕', 'B0900101', 65],
+    ['紅肉火龍果', 'D0700201', 50], ['紅肉紅龍果', 'D0700201', 50], ['白肉火龍果', 'D0700101', 51],
+  ] as const) {
+    const query = '生' + name + '100g'
+    const result = searchFoodMenu(query, 1)[0]!
+    assert.equal(result.calories, calories, query)
+    assert.ok(result.sourceLabel?.includes(sample), query)
+    const corrected = previewPhotoIngredients(query)
+    assert.ok('candidate' in corrected)
+    assert.equal(corrected.candidate.macros.calories, calories)
+  }
+  for (const q of ['龍鬚菜73g', '生龍鬚菜73g']) {
+    assert.deepEqual(searchFoodMenu(q, 5), [])
+    assert.match(kitchenPortionClarification(q) ?? '', /包裝.*隼人瓜苗或蘆筍/)
+    assert.ok('hint' in previewPhotoIngredients(q))
+  }
+  for (const q of ['蓮藕粉100g', '帶殼筊白筍100g', '紅肉火龍果連皮100g']) {
+    assert.ok('hint' in previewPhotoIngredients(q), q)
+  }
 })

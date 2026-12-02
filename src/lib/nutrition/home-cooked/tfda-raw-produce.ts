@@ -5,9 +5,21 @@ import type { WholeFoodReference } from './types'
 const rawReferences = (ingredientDb as WholeFoodReference[]).filter(food => food.state?.startsWith('生'))
 const retainedReferences = new Map<string, string[]>()
 
+// The MOA traceability label lists「茭白筍--履歷筊白筍」. Its food education
+// portal identifies 火龍果 as 紅龍果; keep flesh color as part of the identity.
+// https://taft.moa.gov.tw/sp-resume-code-9631375-25051202478-1.html
+// https://fae.moa.gov.tw/theme_data.php?id=4657&sub_theme=knowledge&theme=topics
+const sampleLabels: Record<string, string[]> = {
+  E1300101: ['茭白筍', '筊白筍'],
+  D0700101: ['白肉火龍果', '白肉紅龍果', '紅龍果(白肉)'],
+  D0700201: ['紅肉火龍果', '紅肉紅龍果', '紅龍果(紅肉)'],
+}
+
 export const tfdaRawProduce: WholeFoodReference[] = dataset.rows.flatMap(sample => {
+  const names = sampleLabels[sample.id] ?? [sample.name]
+  const name = names[0]!
   const existing = rawReferences.filter(food => food.food_id === sample.id ||
-    [food.name_zh, ...food.aliases].some(name => name.replace(/（生）$/u, '') === sample.name))
+    [food.name_zh, ...food.aliases].some(name => names.includes(name.replace(/（生）$/u, ''))))
   // Keep specifically cited references. An entry explicitly marked "estimate" without
   // a source identifier can be updated from the exact sample, under its original ID.
   const retained = existing.find(food => food.source_url || food.source !== 'USDA FDC / Taiwan FDA / estimate')
@@ -16,8 +28,8 @@ export const tfdaRawProduce: WholeFoodReference[] = dataset.rows.flatMap(sample 
     return []
   }
   const previous = existing[0]
-  const { name, id, description, per100g } = sample
-  const aliases = [name, '生' + name]
+  const { id, description, per100g } = sample
+  const aliases = names.flatMap(label => [label, '生' + label])
   const preparation = description.split('前處理描述:')[1].replace(/,?混合均勻打碎$/u, '')
   if (sample.group === '水果類' && /去皮|取果肉/.test(preparation)) {
     aliases.push(name + '果肉', '去皮' + name)
@@ -30,7 +42,7 @@ export const tfdaRawProduce: WholeFoodReference[] = dataset.rows.flatMap(sample 
     carbs_g_per_100: per100g.carbs, fat_g_per_100: per100g.fat,
     fiber_g_per_100: per100g.fiber, sodium_mg_per_100: per100g.sodium,
     exact_name_only: true, default_unit: 'g', source: '台灣食藥署食品營養成分資料集', source_url: dataset.source,
-    note: `食藥署 ${id} · ${name}每 100 克生重可食部${part}。烹調後請使用相應的熟重資料。`,
+    note: `食藥署 ${id} · ${sample.name}每 100 克生重可食部${part}。烹調後請使用相應的熟重資料。`,
   }]
 })
 

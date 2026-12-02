@@ -66,6 +66,7 @@ export function kitchenPortionClarification(query: string): string | null {
   if (/^(?:原味|無糖)?(?:乳清(?:蛋白(?:粉)?)?|蛋白粉|高蛋白粉|乳清高蛋白)(?:粉末)?$/u.test(label)) {
     return '請填乳清或蛋白粉的品牌、品名和喝了幾份。若依包裝記錄，請區分每份粉末重量與每份蛋白質克數。'
   }
+  if (label.includes('龍鬚菜')) return '請看包裝或確認植物名稱。「龍鬚菜」可能指隼人瓜苗或蘆筍，請填實際食材、生熟與可食重量。'
   if (isCornWithCob(label)) return '這是連玉米芯的重量。請另填吃下的玉米粒重量，或用整段重量減去剩下的芯重，並註明生熟。'
   if (/^(?:甜|黃甜)?玉米粒$/.test(label)) return '請註明生熟與已去芯的玉米粒重量，例如「生甜玉米粒 49g」或「水煮玉米粒 49g」。'
   if (quantity && /(?:起司|乳酪|芝士).*?[披比]薩|[披比]薩.*?(?:起司|乳酪|芝士)/u.test(label) && !getP0FoodByNormalizedLabel(label)) {
