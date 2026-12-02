@@ -66,7 +66,7 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
             依食材試算
           </button>
           {result && <div aria-live="polite" className="space-y-2">
-            {'hint' in result ? <p>{result.hint}</p> : <>
+            {'hint' in result ? <p className="whitespace-pre-line">{result.hint}</p> : <>
               <p>{result.candidate.name}</p>
               <p className="font-semibold">{result.candidate.macros.calories} 大卡 · 蛋白質 {result.candidate.macros.protein} g</p>
               {result.candidate.nutrition_source_url && <p className="text-xs">

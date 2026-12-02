@@ -97,7 +97,7 @@ export default function FoodPreview() {
             </button>
           ))}
         </div>
-        <div aria-live="polite" role="status" className="mt-4 text-sm text-gray-700">
+        <div aria-live="polite" role="status" className="mt-4 whitespace-pre-line text-sm text-gray-700">
           {busy && '正在查詢…'}
           {failed && '暫時無法查詢，請再試一次。'}
           {results?.length === 0 && (clarification ?? '沒有找到可比對份量的品項。可換個名稱，或加上品牌再查。')}
