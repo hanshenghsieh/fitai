@@ -1,11 +1,10 @@
 import { readFoodQuantity } from '../food-quantity'
-import { listWholeFoods } from '../home-cooked/whole-food-registry'
+import { isPlainProducePreparation, listWholeFoods } from '../home-cooked/whole-food-registry'
 import type { WholeFoodReference } from '../home-cooked/types'
 import type { SearchV2Candidate } from './types'
 import { wholeFoodSearchCandidates } from './whole-food-candidates'
 
-const plainPreparation = /^(?:(?:新鮮|去皮|帶皮|去籽|去芯|去核|生|熟|水煮|汆燙|川燙|燙熟|煮熟|蒸熟|清蒸|燙|蒸|切(?:成)?(?:小朵|小塊|大塊|細絲|薄片|塊|段|片|丁|條|絲)|小朵|分朵|[、，,／/]))*$/u
-const cooked = /熟|煮|蒸|燙/u
+const moistPreparation = /熟|煮|蒸|燙|泡發/u
 
 function compact(label: string): string {
   return label.normalize('NFKC').replace(/[()\s]/g, '')
@@ -23,8 +22,11 @@ const produceIds = new Set(produce.map(({ food }) => 'wholefood-' + food.id))
 
 /** Each character must belong to a reference name or a preparation that does not add ingredients. */
 function matchScore(name: string, { food, labels }: typeof produce[number]): number {
-  if (food.state?.startsWith('熟') && !cooked.test(name)) return 0
-  if (food.state?.startsWith('生') && cooked.test(name)) return 0
+  const hydratedOrCooked = moistPreparation.test(name)
+  if (food.state?.startsWith('熟') && !hydratedOrCooked) return 0
+  if (food.state?.startsWith('生') && hydratedOrCooked) return 0
+  if (food.state?.startsWith('乾') && (hydratedOrCooked || !/乾|干/.test(name))) return 0
+  if (Boolean(food.state?.startsWith('冷凍')) !== name.includes('冷凍')) return 0
   if (food.name_zh.includes('去皮') && !name.includes('去皮')) return 0
   if (food.name_zh.includes('帶皮') && !name.includes('帶皮')) return 0
   if (name.includes('帶皮') && !food.name_zh.includes('帶皮')) return 0
@@ -32,7 +34,7 @@ function matchScore(name: string, { food, labels }: typeof produce[number]): num
   for (const label of labels) {
     const at = name.indexOf(label)
     if (label.length < 2 || at < 0) continue
-    if (!plainPreparation.test(name.slice(0, at)) || !plainPreparation.test(name.slice(at + label.length))) continue
+    if (!isPlainProducePreparation(name.slice(0, at)) || !isPlainProducePreparation(name.slice(at + label.length))) continue
     // Prefer a specific edible-preparation record, e.g. peeled apple.
     const specificity = food.name_zh.includes('去皮') && name.includes('去皮') ? 10 : 0
     best = Math.max(best, label.length + specificity)

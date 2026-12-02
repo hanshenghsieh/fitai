@@ -270,6 +270,7 @@ describe('single produce photo references', () => {
       ['紅蘿蔔（切丁）', 'wholefood-vg065', 39],
       ['熟紅蘿蔔（切段）', 'wholefood-vg013', 35],
       ['水煮菠菜', 'wholefood-vg003', 23],
+      ['清燙菠菜（無油）', 'wholefood-vg003', 23],
     ] as const) {
       const state = createPhotoV2State(label)
       assert.equal(state.outcome.action, 'pick_candidate', label)
@@ -277,6 +278,17 @@ describe('single produce photo references', () => {
       assert.equal(state.outcome.official_record?.macros.calories, kcal, label)
       assert.equal(photoV2ReadyForLog(state), false, label)
     }
+  })
+
+  it('uses a rehydrated reference for soaked seaweed and never uses dry mushroom calories for a cooked weight', () => {
+    assert.equal(resolveWholeFoodLabel('泡發海帶芽').food?.id, 'vg102')
+    assert.equal(resolveWholeFoodLabel('冷凍草莓').food?.id, 'fr071')
+    const kelp = createPhotoV2State('泡發海帶芽100g')
+    assert.equal(kelp.outcome.official_record?.id, 'wholefood-vg102')
+    assert.equal(resolveWholeFoodLabel('乾香菇（燙熟）').food, null)
+    const mushroom = createPhotoV2State('乾香菇（燙熟）150g')
+    assert.notEqual(mushroom.outcome.official_record?.id, 'wholefood-vg090')
+    assert.ok(!mushroom.outcome.candidates.some(item => item.id === 'wholefood-vg090'))
   })
 
   it('scales the pineapple reference to the declared edible weight', () => {
@@ -287,7 +299,7 @@ describe('single produce photo references', () => {
   })
 
   it('does not resolve a seasoned ingredient, a gross weight, or an unknown mixed dish to plain produce', () => {
-    for (const label of ['蘋果（糖漬）', '鳳梨（含糖）', '四季豆（淋橄欖油）']) {
+    for (const label of ['蘋果（糖漬）', '鳳梨（含糖）', '蘋果（蜂蜜）', '鳳梨（優格）', '青花菜（起司）', '香蕉（帶皮秤重）', '四季豆（淋橄欖油）']) {
       assert.equal(resolveWholeFoodLabel(label).food, null, label)
       assert.deepEqual(wholeFoodSearchCandidates(label + '100g'), [], label)
     }
