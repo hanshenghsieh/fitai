@@ -725,14 +725,15 @@ function ReviewStep({
         carbs_g: draft.carbs_g ?? null,
         fat_g: draft.fat_g ?? null,
       }
-  const readyForLog = !accuracyMode || draft.accuracy!.ready_for_food_log
+  const unresolvedError = Boolean(draft.recognitionHint && !draft.accuracy && !draft.photo_v2)
+  const readyForLog = !unresolvedError && (!accuracyMode || draft.accuracy!.ready_for_food_log)
   // Build 38 Task C — in accuracyMode, the three CASEs are mutually
   // exclusive: trust PhotoAccuracyState.show_macros as the single source of
   // truth. The old fallback (macroDisplay.calories != null) leaked a
   // "preview" of the top (possibly wrong) candidate's macros during CASE 2,
   // showing a nutrition card alongside the still-unresolved candidate
   // picker — exactly the duplicate-confirmation-UI bug.
-  const showMacros = !draft.loading && !draft.matchingNutrition && !iosLiteMode &&
+  const showMacros = !draft.loading && !draft.matchingNutrition && !unresolvedError && !iosLiteMode &&
     (!accuracyMode || draft.accuracy!.show_macros)
 
   const [calText, setCalText] = useState(draft.calories != null ? String(draft.calories) : '')

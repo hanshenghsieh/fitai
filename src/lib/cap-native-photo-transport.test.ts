@@ -10,6 +10,7 @@ import {
   foodPhotoErrorCodeForStatus,
   foodPhotoTransport,
   nativePhotoPayloadFitsLimits,
+  prepareFoodPhotoFile,
 } from '@/lib/food-capture'
 import {
   buildApiHeaders,
@@ -53,6 +54,37 @@ describe('CAP-001 native photo transport', () => {
     assert.equal(foodPhotoTransport(false), 'multipart')
     assert.equal(resolveApiRequestTransport(false, body), 'fetch')
     assert.match(foodCaptureSource, /const formData = new FormData\(\)/)
+  })
+
+  it('prepares a PNG when the browser is not delivering animation frames', async t => {
+    const file = new File(['photo'], 'plate.png', { type: 'image/png' })
+    const jpeg = new Blob(['jpeg'], { type: 'image/jpeg' })
+    const decode = t.mock.fn(async () => ({ width: 640, height: 480, close() {} }))
+    const canvas = {
+      getContext: () => ({ drawImage() {} }),
+      toBlob: (done: (blob: Blob) => void) => done(jpeg),
+    }
+    const browser = {
+      document: { visibilityState: 'hidden', createElement: () => canvas },
+      requestAnimationFrame: () => 1,
+      createImageBitmap: decode,
+    }
+    for (const [key, value] of Object.entries(browser)) {
+      const original = Object.getOwnPropertyDescriptor(globalThis, key)
+      Object.defineProperty(globalThis, key, { configurable: true, value })
+      t.after(() => {
+        if (original) Object.defineProperty(globalThis, key, original)
+        else Reflect.deleteProperty(globalThis, key)
+      })
+    }
+
+    const pending = prepareFoodPhotoFile(file)
+    await new Promise(resolve => setTimeout(resolve, 20))
+    assert.equal(decode.mock.callCount(), 1)
+    const prepared = await pending
+    t.after(() => URL.revokeObjectURL(prepared.previewUrl))
+    assert.equal(prepared.file.type, 'image/jpeg')
+    assert.ok(prepared.previewUrl)
   })
 
   it('Case 2: native camera selects base64 JSON, CapacitorHttp, and Bearer auth', () => {
@@ -199,7 +231,7 @@ describe('CAP-001 native photo transport', () => {
 
   it('Case 16: successful recognition creates a draft and save still commits the log', () => {
     assert.match(todaySource, /setPhotoDraft\(\{/)
-    assert.match(todaySource, /await parsePhotoDraft\(prepared\.file, prepared\.previewUrl, source\)/)
+    assert.match(todaySource, /await parsePhotoDraft\(request, prepared\.file, prepared\.previewUrl, source\)/)
     assert.match(todaySource, /commitLog\(\{/)
     assert.match(todaySource, /source: 'photo' as const/)
   })
