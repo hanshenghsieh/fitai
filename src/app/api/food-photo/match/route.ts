@@ -1,3 +1,4 @@
+import { normalizePhotoIdentityLabel } from '../identity-label'
 import { NextRequest } from 'next/server'
 import { requireApiUser } from '@/lib/api/auth'
 import { handleCorsOptions, jsonWithCors } from '@/lib/api/cors'
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
     userId = auth.user.id
 
     const { label, store, photo_id, recognition_confidence, visual_portion_context } = await request.json()
-    const trimmed = typeof label === 'string' ? label.trim() : ''
+    const trimmed = typeof label === 'string' ? normalizePhotoIdentityLabel(label.trim()) : ''
     if (!trimmed) return jsonWithCors({ error: 'Missing label' }, request, { status: 400 })
 
     const resolvedStore =

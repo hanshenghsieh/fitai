@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { requireApiUser } from '@/lib/api/auth'
 import { handleCorsOptions, jsonWithCors } from '@/lib/api/cors'
+import { normalizeFoodPhotoResponse } from './identity-label'
 import { parseFoodImage } from '@/lib/claude/client'
 import { captureError } from '@/lib/observability/capture-error'
 import { classifyPipelineFailure } from '@/lib/observability/photo-outcome'
@@ -120,7 +121,7 @@ export async function POST(request: NextRequest) {
     const { imageBase64, mimeType } = await readFoodPhotoRequest(request)
     const { data } = await parseFoodImage(imageBase64, mimeType)
 
-    return jsonWithCors({ success: true, data }, request)
+    return jsonWithCors({ success: true, data: normalizeFoodPhotoResponse(data) }, request)
   } catch (err) {
     console.error(
       'Food photo parse error:',
