@@ -36,6 +36,8 @@ export function verifiedProductForQuery(query: string, storeHint?: string) {
   const text = productKey(query)
   for (const { id, item, store, storeNames, names, brandNames } of products) {
     if (storeHint && !storeNames.includes(productKey(storeHint))) continue
+    // The bento panel includes rice and sides; a side order can use the same menu name.
+    if (item.serving_size?.includes('含飯與原配菜') && /單點/.test(query)) continue
     // Product names shared across chains need an explicit brand or the selected store.
     const identified = store === '麥當勞' || !!storeHint || storeNames.some(name => text.includes(name))
     if (!identified || (!storeHint && query.trim() === store)) continue

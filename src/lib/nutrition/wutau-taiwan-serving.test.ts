@@ -37,7 +37,7 @@ test('whole box, half box, different pork cuts and changed side dishes stay dist
   assert.equal(verifiedProductForQuery('悟饕 黃金豬排飯包')?.calories, 749)
   assert.equal(verifiedProductForQuery('悟饕 飄香排骨飯包半盒')?.calories, 360)
   assert.equal(verifiedProductForQuery('悟饕經典池上飯包')?.calories, 742)
-  for (const query of ['悟饕黃金排骨飯包','悟饕黃金豬排單點','悟饕經典池上飯包飯半碗','悟饕經典池上飯包配菜換高麗菜','單點排骨','經典池上飯包']) {
+  for (const query of ['悟饕黃金排骨飯包','悟饕黃金豬排單點','悟饕經典池上飯包飯半碗','悟饕經典池上飯包配菜換高麗菜','悟饕 黃金豬排飯包 單點','悟饕 單點黃金豬排飯包','單點排骨','經典池上飯包']) {
     assert.equal(verifiedProductForQuery(query), null, query)
   }
 })

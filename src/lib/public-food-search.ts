@@ -1,4 +1,4 @@
-import { tfdaSampleChoices } from './nutrition/tfda-sample-choice'
+import { foodSampleChoices } from './nutrition/food-sample-choice'
 import { isEstimatedFoodQuantity, readFoodQuantity } from './nutrition/food-quantity'
 import { searchFoodMenu, type FoodSearchHit } from './food-search'
 import { getP0FoodById, getP0FoodByNormalizedLabel } from './nutrition/p0-common-foods/catalog'
@@ -18,7 +18,7 @@ function resultFor(hit: FoodSearchHit, query: string): PublicFoodResult | null {
     if (!item) return null
     // Some legacy catalogue names label a family of products. Preserve the
     // selected source sample when the visitor opens this entry in their log.
-    const displayName = tfdaSampleChoices(item.name)?.choices.find(name =>
+    const displayName = foodSampleChoices(item.name)?.choices.find(name =>
       getP0FoodByNormalizedLabel(name)?.id === item.id) ?? item.name
     const base = foodRecordDraftForQuery(item, query)
     const unit = base.unit.split('/')[0]
@@ -55,7 +55,7 @@ function resultFor(hit: FoodSearchHit, query: string): PublicFoodResult | null {
 }
 
 export function searchPublicFoods(query: string): PublicFoodResult[] {
-  const samples = tfdaSampleChoices(query)
+  const samples = foodSampleChoices(query)
   if (samples) {
     const quantity = readFoodQuantity(query)
     if (isEstimatedFoodQuantity(query) || (quantity && quantity.unit !== 'g')) return []

@@ -2,6 +2,8 @@
 
 import { useRef, useState } from 'react'
 import { photoMealPartsFromLabel } from '@/lib/nutrition/photo-meal-components'
+import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
+import { foodSampleChoices } from '@/lib/nutrition/food-sample-choice'
 import { tofuPortionChoices } from '@/lib/nutrition/tofu-portion-choices'
 import { isCornWithCob } from '@/lib/nutrition/home-cooked/kitchen-reference-map'
 import { previewPhotoIngredients } from '@/lib/nutrition/photo-ingredient-correction'
@@ -37,7 +39,9 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
   const reuseWeight = !correctingMixedDish && !enteredCobWeight && !isCornWithCob(detectedLabel) && !isCornWithCob(initialInput)
   const field = useRef<HTMLInputElement>(null)
   const tofuChoices = tofuPortionChoices(input || (correctingMixedDish ? '' : detectedLabel))
-  const choices = tofuChoices.length ? tofuChoices : needsIdentity && !correctingMixedDish ? ingredientChoices(detectedLabel) : []
+  const sampleChoices = foodSampleChoices(input || (correctingMixedDish ? '' : detectedLabel))
+  const inputGrams = readFoodQuantity(input)
+  const choices = sampleChoices?.choices ?? (tofuChoices.length ? tofuChoices : needsIdentity && !correctingMixedDish ? ingredientChoices(detectedLabel) : [])
   const [result, setResult] = useState<ReturnType<typeof previewPhotoIngredients> | null>(null)
 
   return (
@@ -57,7 +61,12 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
           {correctingMixedDish && <p>混合餐請分別填寫主食、配菜和用油，以及自己吃的比例。單一食材請填它自己的重量。</p>}
           {choices.length > 0 && <div className="flex flex-wrap gap-2" role="group" aria-label="選擇實際吃的食物">
             {choices.map(name => <button key={name} type="button" className="min-h-11 rounded-lg border px-3"
-              onClick={() => { setInput(name); setResult(null); field.current?.focus() }}>{name}</button>)}
+              onClick={() => {
+                const grams = sampleChoices && inputGrams?.unit === 'g' ? ' ' + inputGrams.token : ''
+                setInput(name + grams)
+                setResult(null)
+                field.current?.focus()
+              }}>{name}</button>)}
           </div>}
           <label className="block">
             <span className="block pb-1">吃下的食材與份量</span>

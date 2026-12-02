@@ -1,4 +1,4 @@
-import { tfdaSampleChoices } from '../tfda-sample-choice'
+import { foodSampleChoices } from '../food-sample-choice'
 import { isEstimatedFoodQuantity, readFoodQuantity } from '../food-quantity'
 import { kitchenFoods } from '../home-cooked/kitchen-reference-map'
 import { getWholeFoodById } from '../home-cooked/whole-food-registry'
@@ -26,7 +26,7 @@ const steamedEggChoices = ['me-tfda-steamed-rice-cooker', 'me-tfda-steamed-retai
 export function auditedKitchenPhotoOutcome(label: string): SearchV2Outcome | undefined {
   const quantity = readFoodQuantity(label)
   const name = normalizeP0Name(quantity?.name ?? label)
-  const samples = tfdaSampleChoices(label)
+  const samples = foodSampleChoices(label)
   const reference = samples
     ? photoReferences.find(item => item.food.id === samples.ids[0])
     : photoReferences.find(item => item.labels.has(name))

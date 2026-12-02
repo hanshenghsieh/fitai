@@ -25,6 +25,7 @@ export interface WholeFoodReference {
   protein_g_per_100: number
   carbs_g_per_100: number
   fat_g_per_100: number
+  sugar_g_per_100?: number
   fiber_g_per_100?: number
   sodium_mg_per_100?: number
   default_unit: PortionUnit

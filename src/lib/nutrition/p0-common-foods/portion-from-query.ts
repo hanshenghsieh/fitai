@@ -2,7 +2,7 @@ import { cookedEggWeightClarification } from '../home-cooked/cooking-adjustments
 import { isCornWithCob } from '../home-cooked/kitchen-reference-map'
 import { meatWeightClarification } from '../home-cooked/meat-weight'
 import { tofuPortionChoices } from '../tofu-portion-choices'
-import { tfdaSampleChoices } from '../tfda-sample-choice'
+import { foodSampleChoices } from '../food-sample-choice'
 import { isNutritionLabelOnly, readFoodQuantity } from '../food-quantity'
 import { resolveWhiteRicePortion, WHITE_RICE_CANONICAL_ID, WHITE_RICE_PORTIONS } from '../rice-portion-profile'
 import { defaultFoodRecordDraft, inferPresetFromAmount } from './calculate'
@@ -81,7 +81,7 @@ export function kitchenPortionClarification(query: string): string | null {
   if (/^(?:原味|無糖)?(?:乳清(?:蛋白(?:粉)?)?|蛋白粉|高蛋白粉|乳清高蛋白)(?:粉末)?$/u.test(label)) {
     return '請填乳清或蛋白粉的品牌、品名和喝了幾份。若依包裝記錄，請區分每份粉末重量與每份蛋白質克數。'
   }
-  const choice = tfdaSampleChoices(query)
+  const choice = foodSampleChoices(query)
   if (choice) return choice.hint
   if (label.includes('龍鬚菜')) return '請看包裝或確認植物名稱。「龍鬚菜」可能指隼人瓜苗或蘆筍，請填實際食材、生熟與可食重量。'
   if (isCornWithCob(label)) return '這是連玉米芯的重量。請另填吃下的玉米粒重量，或用整段重量減去剩下的芯重，並註明生熟。'

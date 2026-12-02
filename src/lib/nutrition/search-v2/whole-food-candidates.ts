@@ -101,7 +101,7 @@ function scaleMacros(food: WholeFoodReference, grossGrams: number): NutritionMac
     fat: Math.round(food.fat_g_per_100 * factor * 10) / 10,
     carbs: Math.round(food.carbs_g_per_100 * factor * 10) / 10,
     fiber: food.fiber_g_per_100 != null ? Math.round(food.fiber_g_per_100 * factor * 10) / 10 : null,
-    sugar: null,
+    sugar: food.sugar_g_per_100 != null ? Math.round(food.sugar_g_per_100 * factor * 10) / 10 : null,
     sodium: food.sodium_mg_per_100 != null ? Math.round(food.sodium_mg_per_100 * factor) : null,
   }
 }

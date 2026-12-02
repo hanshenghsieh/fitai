@@ -164,3 +164,24 @@ test('ambiguous market mushroom names offer the two documented raw samples, with
   const cookedLotus = searchPublicFoods('熟蓮藕125g')
   assert.deepEqual(cookedLotus.map(item => item.portions[item.initialIndex]?.calories), [63, 91])
 })
+
+test('distinguishes USDA food samples and keeps unrelated products outside the olive and cheese choices', () => {
+  for (const [name, grams, kcal, sodium, fdc] of [
+    ['罐裝熟黑橄欖', 40, 46, 294, '169094'], ['原味全脂茅屋起司', 176, 172, 554, '172179'],
+    ['2%低脂茅屋起司', 176, 143, 542, '172182'],
+  ] as const) {
+    const query = name + grams + 'g'
+    const chosen = previewPhotoIngredients(query)
+    assert.ok('candidate' in chosen, query)
+    assert.deepEqual([chosen.candidate.macros.calories, chosen.candidate.macros.sodium], [kcal, sodium])
+    assert.ok(chosen.candidate.nutrition_source_url?.includes(fdc))
+    const pub = searchPublicFoods(query)[0]!
+    assert.equal(pub.portions[pub.initialIndex].calories, kcal)
+  }
+  assert.deepEqual(searchPublicFoods('茅屋起司176g').map(r => r.portions[r.initialIndex].calories), [172, 143])
+  assert.ok('hint' in previewPhotoIngredients('黑橄欖40g'))
+  assert.ok('hint' in previewPhotoIngredients('茅屋起司176g'))
+  for (const changed of ['黑橄欖披薩40g','黑橄欖油40g','茅屋起司蛋糕176g']) {
+    assert.ok(searchPublicFoods(changed).every(row => !row.sourceUrl?.includes('fdc.nal.usda.gov')))
+  }
+})

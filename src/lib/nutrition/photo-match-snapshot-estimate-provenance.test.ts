@@ -449,3 +449,15 @@ it('reopens historical photos where a visible count had selected a price or pack
   assert.ok(!hydrated.show_macros)
   assert.notEqual(buildPhotoLogCommitFromAccuracy(hydrated, { id: 'count-legacy' }).payload?.calories, 380)
 })
+
+it('keeps the visible number of olives separate from edible weight through final commit', () => {
+  const initial = buildPhotoMatchSnapshot(createPhotoV2State('10顆黑橄欖'))
+  assert.deepEqual(initial.outcome.candidates.map(item => item.name), ['罐裝熟黑橄欖'])
+  const candidate = initial.outcome.candidates[0]!
+  const picked = updatePhotoV2State(initial, { selected_candidate_id: candidate.id, user_confirmed: true })
+  assert.equal(photoV2ReadyForLog(picked), false)
+  const weighed = updatePhotoV2State(picked, { answers: { portion_size: 'measured', consumed_weight_g: '40' } })
+  const payload = buildPhotoLogCommitFromAccuracy(photoAccuracyStateFromV2(weighed), {id: 'olives-40'}).payload!
+  assert.equal(payload.calories, 46)
+  assert.equal(payload.sodium_mg, 294)
+})

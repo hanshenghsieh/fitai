@@ -31,6 +31,9 @@ const produceSeedIds: Record<string, number> = { E1500101: 440, E3900101: 404, E
 
 /** Selected references are per 100 g of the edible ingredient in the stated condition. */
 const curatedKitchenFoods: KitchenFood[] = [
+  { ref: 'usda-black-olives-canned', exactSearchOnly: true, photoPreparation: 'prepared', includeReferenceAliases: true },
+  { ref: 'da010', exactSearchOnly: true, photoPreparation: 'prepared', includeReferenceAliases: true },
+  { ref: 'usda-cottage-2pct', exactSearchOnly: true, photoPreparation: 'prepared', includeReferenceAliases: true },
   { ref: 'st-tfda-electric-rice', exactSearchOnly: true, aliases: ['台灣白飯（白米加水1.1倍）', '白米加1.1倍水煮飯', '台灣電鍋白飯1.1倍水', '白米飯1.1倍水'] },
   { ref: 'st002', p0: 284, aliases: ['熟糙米', '煮熟糙米飯'] },
   { ref: 'st013', aliases: ['煮熟義大利麵', '水煮義大利麵', '熟義大利麵條'] },
