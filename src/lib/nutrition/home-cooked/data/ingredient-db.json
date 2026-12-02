@@ -805,14 +805,14 @@
       "板豆腐",
       "豆腐"
     ],
-    "calories_per_100": 76,
-    "protein_g_per_100": 8.1,
+    "calories_per_100": 96,
+    "protein_g_per_100": 9.6,
     "carbs_g_per_100": 1.9,
-    "fat_g_per_100": 4.8,
+    "fat_g_per_100": 5.5,
     "sodium_mg_per_100": 7,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA nutrition DB",
-    "note": "滷豆腐需另加鈉/醬汁"
+    "source": "TFDA R4700902 傳統豆腐（2022 年取樣，俗稱板豆腐）；每100克可食部，採熱量欄 https://data.gov.tw/dataset/8543",
+    "note": "依食藥署傳統豆腐（2022 年取樣，俗稱板豆腐）樣品。已知品牌可依包裝營養標示。"
   },
   {
     "id": "so002",
@@ -824,13 +824,14 @@
     "aliases": [
       "嫩豆腐"
     ],
-    "calories_per_100": 55,
-    "protein_g_per_100": 4.8,
-    "carbs_g_per_100": 1.2,
-    "fat_g_per_100": 2.7,
-    "sodium_mg_per_100": 7,
+    "calories_per_100": 53,
+    "protein_g_per_100": 4.9,
+    "carbs_g_per_100": 1.6,
+    "fat_g_per_100": 3,
+    "sodium_mg_per_100": 32,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA nutrition DB"
+    "source": "TFDA R4701201 嫩豆腐；每100克可食部，採熱量欄 https://data.gov.tw/dataset/8543",
+    "note": "依食藥署嫩豆腐樣品。已知品牌可依包裝營養標示。"
   },
   {
     "id": "so003",
@@ -10084,5 +10085,29 @@
     "default_unit": "g",
     "source": "TFDA I0100101 去骨牛小排（生，牛肋脊部位，冷凍樣品） https://data.gov.tw/dataset/8543",
     "note": "生肉可食部每 100 克，牛肉油花及修脂程度會影響估算。"
+  },
+  {
+    "id": "sf-clam-tw-raw",
+    "food_id": "J3101001",
+    "name_zh": "去殼文蛤肉（生）",
+    "category": "protein",
+    "state": "生/可食部",
+    "aliases": [
+      "去殼蛤蜊肉",
+      "去殼蛤蠣肉",
+      "生文蛤肉",
+      "生蛤蜊肉",
+      "生蛤蠣肉",
+      "生去殼蛤蜊肉",
+      "生去殼蛤蠣肉"
+    ],
+    "calories_per_100": 37,
+    "protein_g_per_100": 7.6,
+    "carbs_g_per_100": 2.7,
+    "fat_g_per_100": 0.5,
+    "sodium_mg_per_100": 446,
+    "default_unit": "g",
+    "source": "TFDA J3101001 文蛤（生，去殼） https://data.gov.tw/dataset/8543",
+    "note": "僅計去殼生肉實重；熟重另選熟食參考。"
   }
 ]
