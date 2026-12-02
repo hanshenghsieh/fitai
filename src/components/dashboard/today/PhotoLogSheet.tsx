@@ -784,7 +784,10 @@ function ReviewStep({
   onRetryUpload?: () => void
   onReviewedProduct?: (product: VerifiedMenuProduct) => void
 }) {
-  const iosLiteMode = isNativeIOS() && accuracyEnabled === true && !draft.accuracy
+  const nativeIOS = isNativeIOS()
+  const iosLiteMode = nativeIOS && accuracyEnabled === true && !draft.accuracy
+  const [expandedPreview, setExpandedPreview] = useState<string | null>(null)
+  const photoExpanded = Boolean(draft.previewUrl && expandedPreview === draft.previewUrl)
   const accuracyMode = accuracyEnabled && !!draft.accuracy
   const macroDisplay = draft.accuracy
     ? photoAccuracyDisplayMacros(draft.accuracy)
@@ -837,19 +840,38 @@ function ReviewStep({
         <div
           className="relative w-full overflow-hidden"
           style={{
-            height: isNativeIOS() ? 120 : 360,
+            height: nativeIOS ? (photoExpanded ? 320 : 120) : 360,
             borderRadius: BB_V2.radius.sheet,
             backgroundColor: BB_V2.bg.pill,
           }}
         >
-          {draft.previewUrl && !isNativeIOS() ? (
+          {draft.previewUrl && nativeIOS ? (
+            <button
+              type="button"
+              aria-label={photoExpanded ? '縮小餐點照片' : '放大餐點照片'}
+              aria-expanded={photoExpanded}
+              onClick={() => setExpandedPreview(photoExpanded ? null : draft.previewUrl)}
+              className="relative flex h-full w-full items-center gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+            >
+              <img src={draft.previewUrl} alt="本次選取的餐點照片" decoding="async"
+                className={`h-full object-contain ${photoExpanded ? 'w-full' : 'w-2/5'}`} />
+              {photoExpanded ? (
+                <span className="absolute bottom-2 right-2 rounded-full bg-white px-3 py-1 text-[13px]" style={{ color: TODAY.mocha }}>縮小照片</span>
+              ) : (
+                <span className="min-w-0 flex-1 space-y-1 pr-4">
+                  {draft.name && <span className="block line-clamp-2 text-[14px] font-semibold" style={{ color: TODAY.text }}>{draft.name}</span>}
+                  <span className="block text-[13px] underline" style={{ color: TODAY.mocha }}>放大照片</span>
+                </span>
+              )}
+            </button>
+          ) : draft.previewUrl ? (
             <img
               src={draft.previewUrl}
               alt={draft.name || '食物照片'}
               decoding="async"
               className="absolute inset-0 h-full w-full object-cover"
             />
-          ) : !draft.loading && draft.name && isNativeIOS() ? (
+          ) : !draft.loading && draft.name && nativeIOS ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 py-3 text-center">
               <Camera className="h-7 w-7 shrink-0" strokeWidth={ICON_STROKE} style={{ color: TODAY.mocha }} />
               <p className="text-[14px] leading-snug line-clamp-3" style={{ color: TODAY.text, fontWeight: 600 }}>
@@ -869,7 +891,7 @@ function ReviewStep({
               </p>
             </div>
           )}
-          {!draft.loading && draft.name && !accuracyMode && !isNativeIOS() ? (
+          {!draft.loading && draft.name && !accuracyMode && !nativeIOS ? (
             <div className="absolute inset-0 p-4 flex flex-wrap content-start gap-2 pointer-events-none">
               {guessFoodTags(draft.name).map((tag, i) => (
                 <FoodTag

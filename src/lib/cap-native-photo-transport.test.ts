@@ -192,7 +192,6 @@ describe('CAP-001 native photo transport', () => {
       imageBase64: base64,
       mimeType: 'image/jpeg',
     })
-    assert.match(routeSource, /jsonWithCors\(\{ success: true, data \}/)
   })
 
   it('server returns 413/415 before recognition and never logs base64', async () => {

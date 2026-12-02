@@ -216,16 +216,21 @@ async function downscaleFileToJpegBlob(
   }
 }
 
-/** Re-encode a small preview without the original photo's metadata for the private diary. */
-export async function buildDeferredPhotoThumbnail(file: File): Promise<string> {
+/** Re-encode a bounded preview without the original photo's metadata. */
+async function buildPhotoThumbnailBlob(file: File): Promise<Blob> {
   const limit = 24 * 1024
   let blob = await downscaleFileToJpegBlob(file, 320, 0.68)
   if (blob.size > limit) blob = await downscaleFileToJpegBlob(file, 160, 0.52)
   if (blob.size > limit) throw new Error('無法建立照片縮圖，請重新選擇照片。')
-  return fileToDataUrl(new File([blob], 'diary-preview.jpg', { type: 'image/jpeg' }))
+  return blob
 }
 
-/** Compress large gallery photos before upload — single-pass resize only. */
+export async function buildDeferredPhotoThumbnail(file: File): Promise<string> {
+  const thumbnail = await buildPhotoThumbnailBlob(file)
+  return fileToDataUrl(new File([thumbnail], 'diary-preview.jpg', { type: 'image/jpeg' }))
+}
+
+/** Keep recognition resolution separate from the iOS WebView's display image. */
 export async function prepareFoodPhotoFile(file: File): Promise<{
   file: File
   previewUrl: string
@@ -248,6 +253,12 @@ export async function prepareFoodPhotoFile(file: File): Promise<{
   await yieldToMain()
   const uploadBlob = await downscaleFileToJpegBlob(file)
   const outFile = new File([uploadBlob], `food-${Date.now()}.jpg`, { type: 'image/jpeg' })
+  if (isNativeIOS()) {
+    // Decode the already resized JPEG for the thumbnail, never the camera original.
+    // A preview failure must still allow recognition, manual correction, and retry.
+    const thumbnail = await buildPhotoThumbnailBlob(outFile).catch(() => null)
+    return { file: outFile, previewUrl: thumbnail ? URL.createObjectURL(thumbnail) : '' }
+  }
   return { file: outFile, previewUrl: URL.createObjectURL(uploadBlob) }
 }
 
@@ -524,7 +535,11 @@ export async function parseFoodPhotoFile(
   source: FoodPhotoSource = 'library'
 ): Promise<PhotoParseResult> {
   const prepared = await prepareFoodPhotoFile(file)
-  return uploadFoodPhotoFile(prepared.file, source)
+  try {
+    return await uploadFoodPhotoFile(prepared.file, source)
+  } finally {
+    if (prepared.previewUrl) URL.revokeObjectURL(prepared.previewUrl)
+  }
 }
 
 export function lookupVerifiedFood(name: string, dna: FoodDna | undefined): FrequentFood | null {
