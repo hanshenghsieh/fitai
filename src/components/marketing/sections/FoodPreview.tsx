@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
+import { fetchPublicFoodPreview } from '@/lib/api/client'
 import { PUBLIC_FOOD_QUERY_MAX_LENGTH, rememberPublicFood, type PublicFoodResult } from '@/lib/public-food-preview'
 
 const examples = [
@@ -55,8 +56,7 @@ export default function FoodPreview() {
     activeRequest.current = controller
     setBusy(true)
     try {
-      const response = await fetch('/api/food-preview', { method: 'POST', credentials: 'omit', signal: controller.signal,
-        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: value.trim() }) })
+      const response = await fetchPublicFoodPreview(value.trim(), controller.signal)
       if (!response.ok) throw new Error('Food search unavailable')
       const data = await response.json() as { results: PublicFoodResult[]; clarification?: string; choices?: { name: string; query: string }[] }
       if (!controller.signal.aborted) {

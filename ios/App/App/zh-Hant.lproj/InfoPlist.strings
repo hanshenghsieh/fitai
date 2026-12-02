@@ -1,4 +1,5 @@
 "CFBundleDisplayName" = "BetterBit";
-"NSCameraUsageDescription" = "拍攝餐點或掃描商品條碼時，BetterBit 會使用相機。";
-"NSPhotoLibraryUsageDescription" = "從相簿選擇餐點照片時，BetterBit 會讀取你選擇的照片。";
-"NSPhotoLibraryAddUsageDescription" = "將照片儲存到相簿時，BetterBit 需要你的允許。";
+"NSCameraUsageDescription" = "用相機拍攝餐點以估算飲食內容，或掃描商品條碼查找包裝食品。";
+"NSPhotoLibraryUsageDescription" = "選擇已拍好的餐點照片，讓 BetterBit 辨識食物並建立飲食紀錄。";
+"NSPhotoLibraryAddUsageDescription" = "將你選擇儲存的餐點照片加入相簿。";
+"NSHealthShareUsageDescription" = "經你授權後，BetterBit 會讀取「健康」中的身高、體重、體脂、步數、活動熱量和運動紀錄，用來顯示身體與活動進度。";

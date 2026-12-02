@@ -5,7 +5,7 @@
     <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>zh-Hant</string>
 	<key>CFBundleDisplayName</key>
 	<string>Betterbit</string>
 	<key>CFBundleExecutable</key>
@@ -64,18 +64,15 @@
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>zh-Hant</string>
-		<string>en</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>BetterBit 需要使用相機拍攝餐點或掃描商品條碼，以協助您建立飲食紀錄。</string>
+	<string>用相機拍攝餐點以估算飲食內容，或掃描商品條碼查找包裝食品。</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>從相簿選擇食物照片時需要存取相簿。</string>
+	<string>選擇已拍好的餐點照片，讓 BetterBit 辨識食物並建立飲食紀錄。</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>儲存食物照片時需要寫入相簿。</string>
+	<string>將你選擇儲存的餐點照片加入相簿。</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>BetterBit 會讀取 Apple Health 的運動與健康資料，協助計算熱量消耗、追蹤進度並提供更精準的健康分析。</string>
-	<key>NSHealthUpdateUsageDescription</key>
-	<string>BetterBit 會在你同意後將運動與健康紀錄寫入 Apple Health，方便你在 Apple Health 中集中管理健康資料。</string>
+	<string>經你授權後，BetterBit 會讀取「健康」中的身高、體重、體脂、步數、活動熱量和運動紀錄，用來顯示身體與活動進度。</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UISupportedInterfaceOrientations</key>

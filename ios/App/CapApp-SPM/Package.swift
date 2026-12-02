@@ -12,13 +12,13 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", exact: "8.4.1"),
-        .package(name: "CapacitorApp", path: "../../../node_modules/@capacitor/app"),
-        .package(name: "CapacitorBarcodeScanner", path: "../../../node_modules/@capacitor/barcode-scanner"),
-        .package(name: "CapacitorCamera", path: "../../../node_modules/@capacitor/camera"),
-        .package(name: "CapacitorLocalNotifications", path: "../../../node_modules/@capacitor/local-notifications"),
-        .package(name: "CapacitorSplashScreen", path: "../../../node_modules/@capacitor/splash-screen"),
-        .package(name: "CapacitorStatusBar", path: "../../../node_modules/@capacitor/status-bar"),
-        .package(name: "RevenuecatPurchasesCapacitor", path: "../../../node_modules/@revenuecat/purchases-capacitor")
+        .package(name: "CapacitorApp", path: "../NativePlugins/CapacitorApp"),
+        .package(name: "CapacitorBarcodeScanner", path: "../NativePlugins/CapacitorBarcodeScanner"),
+        .package(name: "CapacitorCamera", path: "../NativePlugins/CapacitorCamera"),
+        .package(name: "CapacitorLocalNotifications", path: "../NativePlugins/CapacitorLocalNotifications"),
+        .package(name: "CapacitorSplashScreen", path: "../NativePlugins/CapacitorSplashScreen"),
+        .package(name: "CapacitorStatusBar", path: "../NativePlugins/CapacitorStatusBar"),
+        .package(name: "RevenuecatPurchasesCapacitor", path: "../NativePlugins/RevenuecatPurchasesCapacitor")
     ],
     targets: [
         .target(
