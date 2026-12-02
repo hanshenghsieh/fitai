@@ -14,7 +14,7 @@ import {
   isCapacitorCameraUsable,
   pickFoodPhotoFromGallery,
 } from '@/lib/native-camera'
-import { consumedPhotoGrams, resolvePhotoV2Outcome } from '@/lib/nutrition/search-v2/photo-pipeline'
+import { isPhotoSoupRecipe, consumedPhotoGrams, resolvePhotoV2Outcome } from '@/lib/nutrition/search-v2/photo-pipeline'
 import type { PhotoAccuracyState } from '@/lib/nutrition/photo-log-accuracy'
 import { createPhotoAccuracyState, photoAccuracyStateFromV2, photoAccuracyDisplayMacros } from '@/lib/nutrition/photo-log-accuracy'
 import type { PhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
@@ -426,8 +426,10 @@ function IosLiteConfirmSection({
 export function AccuracyConfirmSection({
   accuracy,
   onAccuracyChange,
+  onCorrectIdentity,
 }: {
   accuracy: PhotoAccuracyState
+  onCorrectIdentity?: () => void
   onAccuracyChange: NonNullable<Props['onAccuracyChange']>
 }) {
   const mustChoose = accuracy.v2.outcome.action === 'pick_candidate' && !accuracy.v2.outcome.official_record
@@ -442,6 +444,18 @@ export function AccuracyConfirmSection({
   const recipe = accuracy.recipe_review
   if (recipe && accuracy.answers.confirmed_recipe_id !== recipe.id) {
     const eggs = recipe.id === 'wholefood-egg-scrambled-usda'
+    if (!eggs && !isPhotoSoupRecipe(accuracy.label, recipe.name)) {
+      return (
+        <section className="space-y-2 rounded-2xl p-4" style={{ backgroundColor: TODAY.surface }}>
+          <h3 className="font-semibold">照片裡是「{recipe.name}」嗎？</h3>
+          <p className="text-sm">這個品項是 AI 看圖推測的。認對了，再填你吃的份量。</p>
+          <button type="button" className="min-h-11 rounded-xl border px-4 text-sm font-semibold"
+            onClick={() => onAccuracyChange({ confirmed_recipe_id: recipe.id })}>是這個食物</button>
+          {onCorrectIdentity && <button type="button" className="min-h-11 rounded-xl border px-4 text-sm font-semibold"
+            onClick={onCorrectIdentity}>換成我吃的食物</button>}
+        </section>
+      )
+    }
     return (
       <section className="space-y-2 rounded-2xl p-4" style={{ backgroundColor: TODAY.surface }}>
         <h3 className="font-semibold">{eggs ? '要用炒蛋成品的參考值嗎？' : '這一碗是「' + recipe.name + '」嗎？'}</h3>
@@ -503,7 +517,7 @@ export function AccuracyConfirmSection({
             : isWeighableIngredient ? '依所選食材的營養資料計算，可調整實際食用份量。'
             : '營養資料來自官方資料庫，確認後點下方「加入今日紀錄」。'}
         </p>
-        {reviewPortion && !accuracy.show_macros && <p className="text-[15px] font-semibold">{accuracy.label}</p>}
+        {reviewPortion && !accuracy.show_macros && <p className="text-[15px] font-semibold">{accuracy.recipe_review?.name ?? accuracy.label}</p>}
         {(reference || accuracy.estimate_provenance || isWeighableIngredient || reviewPortion) && (
           <fieldset className="space-y-1">
             <legend className="text-[13px] font-semibold">實際吃了多少？</legend>
@@ -923,7 +937,7 @@ function ReviewStep({
             </p>
           </div>
         ) : accuracyMode && draft.accuracy && onAccuracyChange ? (
-          <AccuracyConfirmSection accuracy={draft.accuracy} onAccuracyChange={onAccuracyChange} />
+          <AccuracyConfirmSection accuracy={draft.accuracy} onAccuracyChange={onAccuracyChange} onCorrectIdentity={onOpenManualCorrection} />
         ) : (
           <p className="text-[13px] leading-relaxed" style={{ color: TODAY.textSecondary, fontWeight: 400 }}>
             這餐看起來像這樣，你可以微調一下。

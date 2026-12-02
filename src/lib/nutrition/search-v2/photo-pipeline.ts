@@ -243,7 +243,11 @@ export function updatePhotoV2State(
   }
 
   const answers = { ...state.answers }
-  if (patch.selected_candidate_id && patch.selected_candidate_id !== state.selected_candidate_id) {
+  const newIdentity = patch.answers?.confirmed_recipe_id
+  const discardPreviousPortion = Boolean(newIdentity && newIdentity !== answers.confirmed_recipe_id &&
+    state.outcome.official_record?.estimate_provenance === 'ai_estimate' &&
+    !isPhotoSoupRecipe(state.detected_label, state.outcome.official_record.name))
+  if (discardPreviousPortion || (patch.selected_candidate_id && patch.selected_candidate_id !== state.selected_candidate_id)) {
     delete answers.confirmed_recipe_id
     delete answers.portion_size
     delete answers.consumed_weight_g
@@ -258,7 +262,7 @@ export function updatePhotoV2State(
     ...state,
     clarification,
     answers,
-    user_confirmed: patch.user_confirmed ?? state.user_confirmed,
+    user_confirmed: discardPreviousPortion ? false : patch.user_confirmed ?? state.user_confirmed,
     selected_candidate_id: patch.selected_candidate_id ?? state.selected_candidate_id,
   }
 }
@@ -314,13 +318,17 @@ export function photoRequiresPortionChoice(label: string, candidate: SearchV2Can
   return !(stated && stated.unit === 'g' && stated.value === candidate.estimated_weight_g)
 }
 
-// The weight of a bowl does not establish what went into its broth or thickener.
+// A weight sizes the meal. An AI-only identity or recipe needs its own confirmation.
 export function photoRecipeToReview(label: string, candidate: SearchV2Candidate | undefined) {
   if (!candidate || candidate.reference_serving || !candidate.estimate_provenance) return undefined
   if (candidate.estimate_provenance === 'compound_db_estimate' && candidate.portion_basis === 'declared') return undefined
   if (candidate.id === 'wholefood-egg-scrambled-usda') return candidate
-  const name = label + ' ' + candidate.name
-  return /湯(?!匙)|羹|燴|火鍋|鍋物|鍋燒|豆漿麵/u.test(name) ? candidate : undefined
+  if (candidate.estimate_provenance === 'ai_estimate') return candidate
+  return isPhotoSoupRecipe(label, candidate.name) ? candidate : undefined
+}
+
+export function isPhotoSoupRecipe(label: string, candidateName: string): boolean {
+  return /湯(?!匙)|羹|燴|火鍋|鍋物|鍋燒|豆漿麵/u.test(label + ' ' + candidateName)
 }
 
 export function photoPortionChosen(answers: Record<string, string>, candidate: SearchV2Candidate | undefined): boolean {

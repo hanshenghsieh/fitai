@@ -29,7 +29,7 @@ function mountDocument(t: TestContext) {
 
 test('photo review previews and saves the selected fraction of the original AI serving', async t => {
   const dom = mountDocument(t)
-  const label = '奶油菠菜番茄醬汁煎鮭魚'
+  const label = '烤鮭魚'
   const candidate: SearchV2Candidate = {
     id: 'fixture-salmon', name: label, match_score: 75, source_tier: 'official',
     estimated_weight_g: 300,
@@ -44,6 +44,7 @@ test('photo review previews and saves the selected fraction of the original AI s
       candidates: [candidate], official_record: candidate,
     },
   })
+  let corrections = 0
   const saved: Array<ReturnType<typeof buildPhotoLogCommitFromAccuracy>['payload']> = []
   const file = new File([], 'fixture.jpg', { type: 'image/jpeg' })
   const noop = () => {}
@@ -51,7 +52,7 @@ test('photo review previews and saves the selected fraction of the original AI s
     const [state, setState] = useState(() => photoAccuracyStateFromV2(snapshot))
     return <PhotoLogSheet open targetDate="2026-12-01" accuracyEnabled
       draft={{ file, source: 'library', previewUrl: '', name: label, calories: 480, protein_g: 32, loading: false, accuracy: state }}
-      onClose={noop} onPickFile={noop} onDraftChange={noop}
+      onClose={noop} onPickFile={noop} onDraftChange={noop} onOpenManualCorrection={() => { corrections++ }}
       onAccuracyChange={patch => setState(previous => updatePhotoAccuracyState(previous, patch))}
       onSave={() => saved.push(buildPhotoLogCommitFromAccuracy(state, { id: 'fixture-log' }).payload)} />
   }
@@ -64,6 +65,12 @@ test('photo review previews and saves the selected fraction of the original AI s
   }
   try {
     await act(async () => { root.render(<Screen />) })
+    assert.equal(body.querySelector('input[type=radio]'), null)
+    assert.ok(button('加入今日紀錄').disabled)
+    await act(async () => button('換成我吃的食物').click())
+    assert.equal(corrections, 1)
+    assert.deepEqual(saved, [])
+    await act(async () => button('是這個食物').click())
     assert.match(body.textContent ?? '', /這張照片無法確認重量/)
     assert.doesNotMatch(body.textContent ?? '', /480kcal/)
     assert.equal(body.querySelector('input:checked'), null)
