@@ -1,11 +1,13 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { waitForSession } from '@/lib/supabase/wait-for-session'
 import AppAuthLoadingShell, { AppAuthRetry } from '@/features/auth/AppAuthLoadingShell'
 import { isE2EAuthBypass } from '@/lib/e2e-auth-bypass'
+
+export const GuardedUserIdContext = createContext<string | null>(null)
 
 interface Props {
   children: ReactNode
@@ -13,7 +15,7 @@ interface Props {
 
 export default function AppAuthGuard({ children }: Props) {
   const router = useRouter()
-  const [ready, setReady] = useState(false)
+  const [guardedUserId, setGuardedUserId] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const mountedRef = useRef(true)
 
@@ -27,7 +29,7 @@ export default function AppAuthGuard({ children }: Props) {
       // Playwright / QA Gate v2 only — never set in production App.
       if (isE2EAuthBypass()) {
         console.log('[GUARD] decision = e2e bypass')
-        if (mountedRef.current) setReady(true)
+        if (mountedRef.current) setGuardedUserId('')
         return
       }
 
@@ -69,7 +71,7 @@ export default function AppAuthGuard({ children }: Props) {
         }
 
         console.log('[GUARD] decision = render app')
-        setReady(true)
+        setGuardedUserId(session.user.id)
       } catch {
         if (!mountedRef.current) return
         setFailed(true)
@@ -84,9 +86,9 @@ export default function AppAuthGuard({ children }: Props) {
   }, [router])
 
   if (failed) return <AppAuthRetry />
-  if (!ready) {
+  if (guardedUserId === null) {
     return <AppAuthLoadingShell />
   }
 
-  return <>{children}</>
+  return <GuardedUserIdContext.Provider value={guardedUserId}>{children}</GuardedUserIdContext.Provider>
 }

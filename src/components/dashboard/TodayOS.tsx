@@ -1,7 +1,9 @@
 'use client'
 
-import { takePublicFoodReview } from '@/lib/public-food-preview'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { claimPublicFoodReview, clearPublicFoodReview, type PublicFoodReview } from '@/lib/public-food-preview'
+import { PhotoDraftSession } from './today/photo-draft-session'
+import { GuardedUserIdContext } from '@/features/auth/AppAuthGuard'
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { format, subDays, parseISO } from 'date-fns'
 import { searchFoodMenu, type FoodSearchHit } from '@/lib/food-search'
@@ -35,7 +37,7 @@ import {
   type FoodPhotoSource,
 } from '@/lib/food-capture'
 import { storesInText } from '@/lib/dice-store-names'
-import { isCapacitorNative, isNativeIOS } from '@/lib/capacitor-native'
+import { isCapacitorNative } from '@/lib/capacitor-native'
 import { isNutritionAccuracyV1 } from '@/lib/nutrition-accuracy-flag'
 import {
   buildPhotoLogCommitFromAccuracy,
@@ -694,7 +696,8 @@ export default function TodayOS({
   const loggingRef = useRef(false)
   const autoRollKeyRef = useRef('')
   const lastPostureLineRef = useRef('')
-  const photoPreviewUrlRef = useRef<string | null>(null)
+  const [photoSession] = useState(() => new PhotoDraftSession())
+  useLayoutEffect(() => () => photoSession.discard(), [photoSession])
   const [dicePreviewByMeal, setDicePreviewByMeal] = useState<Partial<Record<MealType, MealSuggestion>>>({})
   const [dishVariantByMeal, setDishVariantByMeal] = useState<Partial<Record<MealType, string | null>>>({})
   const [diceRollHint, setDiceRollHint] = useState<string | null>(null)
@@ -737,17 +740,22 @@ export default function TodayOS({
   const [photoSaving, setPhotoSaving] = useState(false)
   const [manualPhotoOpen, setManualPhotoOpen] = useState(false)
 
-  const [query, setQuery] = useState('')
-  const [publicReviewId, setPublicReviewId] = useState<string>()
+  const [searchQuery, setQuery] = useState('')
+  const [claimedReview, setClaimedReview] = useState<PublicFoodReview | null>(null)
+  const guardedUserId = useContext(GuardedUserIdContext)
+  const reviewOwner = onDashboard && guardedUserId === profile?.id ? guardedUserId : null
+  const publicReview = claimedReview?.ownerId === reviewOwner ? claimedReview : null
+  const query = publicReview?.query ?? searchQuery
+
   useEffect(() => {
-    if (!onDashboard) return
-    const review = takePublicFoodReview()
-    if (review) {
-      setQuery(review.query)
-      setPublicReviewId(review.id)
-      setMoreOpen(true)
-    }
-  }, [onDashboard])
+    if (reviewOwner) setClaimedReview(claimPublicFoodReview(reviewOwner))
+  }, [reviewOwner])
+
+  const finishPublicReview = useCallback(() => {
+    if (!publicReview) return
+    clearPublicFoodReview(publicReview)
+    setClaimedReview(null)
+  }, [publicReview])
   const foodLogsRef = useRef(foodLogs)
   const activeSlotRef = useRef(activeSlot)
   const dayStateRef = useRef(dayState)
@@ -925,6 +933,7 @@ export default function TodayOS({
         ? (userMemory.food_dna ?? foodDna)
         : learnFromLog(userMemory.food_dna ?? foodDna, full)
       const nextMemory = { ...userMemory, food_logs_today: nextLogs, food_dna: nextDna }
+      finishPublicReview()
       setQuery('')
       setMoreOpen(false)
       traceRecordDate('food-log-commit', {
@@ -970,6 +979,7 @@ export default function TodayOS({
       schedulePostureLine,
       onLogFood,
       captureContext.source,
+      finishPublicReview,
       clearCaptureContext,
     ]
   )
@@ -1020,6 +1030,7 @@ export default function TodayOS({
   }, [registerDeleteLog, removeLogById])
 
   const parsePhotoDraft = useCallback(async (
+    request: AbortSignal,
     file: File,
     previewUrl: string,
     source: FoodPhotoSource
@@ -1027,6 +1038,7 @@ export default function TodayOS({
     let parsedName = ''
     try {
       const parsed = await uploadFoodPhotoFile(file, source)
+      if (request.aborted) return
       parsedName = parsed.name.trim() || '未知食物'
       const photoId = `photo-parse-${Date.now()}`
 
@@ -1036,7 +1048,7 @@ export default function TodayOS({
       // first save always landed as an unknown/pending placeholder until the
       // user re-ran a real match via Manual Correction.
       setPhotoDraft(prev =>
-        prev
+        prev && !request.aborted
           ? {
               ...prev,
               previewUrl,
@@ -1057,8 +1069,10 @@ export default function TodayOS({
           recognition_confidence: parsed.confidence,
           visual_portion_context: parsed.visual_portion_context,
         })
+        if (request.aborted) return
         accuracy = photoAccuracyStateFromV2(photo_v2)
       } catch (matchErr) {
+        if (request.aborted) return
         console.warn('Photo match API failed, using client fallback', matchErr)
         accuracy = createPhotoAccuracyState(parsedName, { store, photo_id: photoId, recognition_confidence: parsed.confidence })
       }
@@ -1067,7 +1081,7 @@ export default function TodayOS({
       const display = photoAccuracyDisplayMacros(accuracy)
 
       setPhotoDraft(prev =>
-        prev
+        prev && !request.aborted
           ? {
               ...prev,
               previewUrl,
@@ -1085,6 +1099,7 @@ export default function TodayOS({
           : prev
       )
     } catch (err) {
+      if (request.aborted) return
       const photoError =
         err instanceof FoodPhotoError
           ? err
@@ -1100,7 +1115,7 @@ export default function TodayOS({
         })
       }
       setPhotoDraft(prev =>
-        prev
+        prev && !request.aborted
           ? {
               ...prev,
               name: parsedName || '這餐',
@@ -1109,6 +1124,7 @@ export default function TodayOS({
               carbs_g: null,
               fat_g: null,
               loading: false,
+              matchingNutrition: false,
               accuracy: undefined,
               recognitionHint: photoError.message,
             }
@@ -1117,12 +1133,19 @@ export default function TodayOS({
     }
   }, [])
 
+  const resetPhotoCapture = useCallback(() => {
+    photoSession.discard()
+    setPhotoDraft(null)
+    setPhotoProcessing(false)
+    setPhotoSaving(false)
+    setManualPhotoOpen(false)
+  }, [photoSession])
+
   const handlePhotoPick = useCallback(
     (file: File, source: FoodPhotoSource) => {
-      if (photoPreviewUrlRef.current) URL.revokeObjectURL(photoPreviewUrlRef.current)
-      photoPreviewUrlRef.current = null
+      resetPhotoCapture()
+      const request = photoSession.start()
       setPhotoOpen(true)
-      setPhotoDraft(null)
       setPhotoProcessing(true)
       mealLogStartRef.current = Date.now()
       trackClient({ name: 'meal_log_started', properties: { source: 'photo' } })
@@ -1130,8 +1153,7 @@ export default function TodayOS({
       void (async () => {
         try {
           const prepared = await prepareFoodPhotoFile(file)
-          if (photoPreviewUrlRef.current) URL.revokeObjectURL(photoPreviewUrlRef.current)
-          photoPreviewUrlRef.current = prepared.previewUrl
+          if (!photoSession.adoptPreview(request, prepared.previewUrl)) return
           setPhotoProcessing(false)
           setPhotoDraft({
             file: prepared.file,
@@ -1144,8 +1166,9 @@ export default function TodayOS({
             fat_g: null,
             loading: true,
           })
-          await parsePhotoDraft(prepared.file, prepared.previewUrl, source)
+          await parsePhotoDraft(request, prepared.file, prepared.previewUrl, source)
         } catch (err) {
+          if (request.aborted) return
           setPhotoProcessing(false)
           const message = err instanceof Error ? err.message : '無法處理照片'
           toast.error('照片無法使用', { description: message })
@@ -1157,12 +1180,13 @@ export default function TodayOS({
         }
       })()
     },
-    [parsePhotoDraft]
+    [parsePhotoDraft, photoSession, resetPhotoCapture]
   )
 
   const retryPhotoUpload = useCallback(() => {
     if (!photoDraft || photoDraft.loading) return
     const current = photoDraft
+    const request = photoSession.start()
     setPhotoDraft(prev =>
       prev
         ? {
@@ -1172,22 +1196,22 @@ export default function TodayOS({
           }
         : prev
     )
-    void parsePhotoDraft(current.file, current.previewUrl, current.source)
-  }, [photoDraft, parsePhotoDraft])
+    void parsePhotoDraft(request, current.file, current.previewUrl, current.source)
+  }, [photoDraft, parsePhotoDraft, photoSession])
 
   const closePhotoSheet = useCallback(() => {
+    resetPhotoCapture()
     setPhotoOpen(false)
-    setPhotoDraft(null)
-    setPhotoProcessing(false)
-    setPhotoSaving(false)
     clearCaptureContext()
-    if (photoPreviewUrlRef.current) {
-      URL.revokeObjectURL(photoPreviewUrlRef.current)
-      photoPreviewUrlRef.current = null
-    }
-  }, [clearCaptureContext])
+  }, [clearCaptureContext, resetPhotoCapture])
+
+  const beginPhotoEdit = useCallback(() => {
+    photoSession.start()
+    setPhotoSaving(false)
+  }, [photoSession])
 
   const handleAccuracyChange = useCallback((patch: Partial<UserConfirmationAnswers>) => {
+    beginPhotoEdit()
     setPhotoDraft(prev => {
       if (!prev?.accuracy) return prev
       const accuracy = updatePhotoAccuracyState(prev.accuracy, patch)
@@ -1203,13 +1227,15 @@ export default function TodayOS({
         accuracy,
       }
     })
-  }, [])
+  }, [beginPhotoEdit])
 
   const handleReviewedPhotoProduct = useCallback((product: VerifiedMenuProduct) => {
+    beginPhotoEdit()
     setPhotoDraft(previous => previous ? applyReviewedProductToDraft(previous, product) : previous)
-  }, [])
+  }, [beginPhotoEdit])
 
   const handlePhotoV2Select = useCallback((candidateId: string) => {
+    beginPhotoEdit()
     setPhotoDraft(prev => {
       if (!prev?.photo_v2) return prev
       const v2 = updatePhotoV2State(prev.photo_v2, {
@@ -1223,15 +1249,17 @@ export default function TodayOS({
         name: picked?.name ?? prev.name,
       }
     })
-  }, [])
+  }, [beginPhotoEdit])
 
   const savePhotoOnly = useCallback(() => {
     if (!photoDraft || photoSaving || photoDraft.loading) return
     const label = photoDraft.name.trim()
     if (!label) return
     setPhotoSaving(true)
+    const request = photoSession.start()
     const logId = `photo-${Date.now()}`
     const finish = (url: string) => {
+      if (request.aborted) return
       const visual = buildPhotoVisualParse(label)
       const entry = buildFoodLogFromManualPhotoCorrection(
         {
@@ -1269,10 +1297,11 @@ export default function TodayOS({
     void fileToDataUrl(photoDraft.file)
       .then(finish)
       .catch(err => {
+        if (request.aborted) return
         setPhotoSaving(false)
         toast.error(err instanceof Error ? err.message : '照片處理失敗，請重試')
       })
-  }, [photoDraft, photoSaving, commitLog, closePhotoSheet, activeSlot])
+  }, [photoSession, photoDraft, photoSaving, commitLog, closePhotoSheet, activeSlot])
 
   const savePhotoDraft = useCallback(() => {
     if (!photoDraft || photoSaving || photoDraft.loading || photoDraft.matchingNutrition) return
@@ -1289,8 +1318,10 @@ export default function TodayOS({
       return
     }
     setPhotoSaving(true)
+    const request = photoSession.start()
     const logId = `photo-${Date.now()}`
     const finish = (url: string) => {
+      if (request.aborted) return
       const { payload, meta } = buildPhotoLogCommitFromAccuracy(accuracy, {
         id: logId,
         photo_data_url: url,
@@ -1377,6 +1408,7 @@ export default function TodayOS({
     void fileToDataUrl(photoDraft.file)
       .then(finish)
       .catch(err => {
+        if (request.aborted) return
         setPhotoSaving(false)
         toast.error(err instanceof Error ? err.message : '照片處理失敗，請重試')
         trackClient({
@@ -1384,14 +1416,16 @@ export default function TodayOS({
           properties: { source: 'photo', failure_type: classifyPipelineFailure(err), stage: 'save' },
         })
       })
-  }, [photoDraft, photoSaving, commitLog, closePhotoSheet, activeSlot, captureTargetDate, photoSettings, onOpenNutritionConfirmation])
+  }, [photoSession, photoDraft, photoSaving, commitLog, closePhotoSheet, activeSlot, captureTargetDate, photoSettings, onOpenNutritionConfirmation])
 
   const handleManualPhotoCorrection = useCallback(
     (result: ManualPhotoCorrectionResult) => {
       if (!photoDraft) return
       setPhotoSaving(true)
+      const request = photoSession.start()
       const logId = `photo-${Date.now()}`
       const finish = (url: string) => {
+        if (request.aborted) return
         const entry = buildFoodLogFromManualPhotoCorrection(result, {
           id: logId,
           photo_data_url: url,
@@ -1441,11 +1475,12 @@ export default function TodayOS({
       void fileToDataUrl(photoDraft.file)
         .then(finish)
         .catch(err => {
+          if (request.aborted) return
           setPhotoSaving(false)
           toast.error(err instanceof Error ? err.message : '照片處理失敗，請重試')
         })
     },
-    [photoDraft, commitLog, activeSlot, captureTargetDate, closePhotoSheet, onOpenNutritionConfirmation, photoSettings]
+    [photoSession, photoDraft, commitLog, activeSlot, captureTargetDate, closePhotoSheet, onOpenNutritionConfirmation, photoSettings]
   )
 
   const rollDice = useCallback(() => {
@@ -1811,27 +1846,22 @@ export default function TodayOS({
   }, [dayState.overTargetProtection])
 
   const closeMore = useCallback(() => {
-    setPublicReviewId(undefined)
+    finishPublicReview()
     setMoreOpen(false)
     clearCaptureContext()
-  }, [clearCaptureContext])
+  }, [clearCaptureContext, finishPublicReview])
   const closeAllOverlays = useCallback(() => {
     setMoreOpen(false)
     setBarcodeOpen(false)
     setPhotoOpen(false)
-    setManualPhotoOpen(false)
-    setPhotoDraft(null)
-    setPhotoSaving(false)
-    if (photoPreviewUrlRef.current) {
-      URL.revokeObjectURL(photoPreviewUrlRef.current)
-      photoPreviewUrlRef.current = null
-    }
-  }, [])
+    resetPhotoCapture()
+  }, [resetPhotoCapture])
   const handleDraftChange = useCallback(
     (patch: Partial<Pick<PhotoLogDraft, 'name' | 'calories' | 'protein_g'>>) => {
-      setPhotoDraft(prev => (prev ? { ...prev, ...patch } : prev))
+      beginPhotoEdit()
+      setPhotoDraft(prev => (prev ? { ...prev, loading: false, matchingNutrition: false, ...patch } : prev))
     },
-    []
+    [beginPhotoEdit]
   )
   const handlePickSearch = useCallback(
     (item: FoodSearchHit) => {
@@ -2287,13 +2317,17 @@ export default function TodayOS({
       </BBCard>
 
       <TodayFoodMore
-        open={moreOpen}
+        open={moreOpen || Boolean(publicReview && !p0PortionFood && !pendingEstimate)}
         targetDate={captureTargetDate}
         onClose={closeMore}
         activeSlot={activeSlot}
         query={query}
-        preselectedId={publicReviewId}
-        onQueryChange={value => { setPublicReviewId(undefined); setQuery(value) }}
+        preselectedId={publicReview?.id}
+        onQueryChange={value => {
+          finishPublicReview()
+          setMoreOpen(true)
+          setQuery(value)
+        }}
         searchResults={results}
         onPickSearch={handlePickSearch}
         frequentList={frequentList}
@@ -2306,6 +2340,7 @@ export default function TodayOS({
           setMoreOpen(false)
         }}
         onOpenBarcode={() => {
+          finishPublicReview()
           setMoreOpen(false)
           setBarcodeOpen(true)
         }}
@@ -2338,6 +2373,7 @@ export default function TodayOS({
           }
           initialDraft={p0InitialDraft}
           onClose={() => {
+            finishPublicReview()
             setP0PortionFood(null)
             setP0InitialDraft(undefined)
             clearCaptureContext()
@@ -2353,6 +2389,7 @@ export default function TodayOS({
         query={pendingEstimate?.query ?? ''}
         selectedHit={pendingEstimate?.selectedHit}
         onClose={() => {
+          finishPublicReview()
           setPendingEstimate(null)
           clearCaptureContext()
         }}
@@ -2371,15 +2408,18 @@ export default function TodayOS({
         onAccuracyChange={handleAccuracyChange}
         onReviewedProduct={handleReviewedPhotoProduct}
         onSave={savePhotoDraft}
-        onBackToCapture={() => setPhotoDraft(null)}
-        onOpenManualCorrection={() => setManualPhotoOpen(true)}
+        onBackToCapture={resetPhotoCapture}
+        onOpenManualCorrection={() => {
+          beginPhotoEdit()
+          setManualPhotoOpen(true)
+        }}
         onPhotoV2Select={handlePhotoV2Select}
         onSavePhotoOnly={savePhotoOnly}
         onRetryUpload={retryPhotoUpload}
         saving={photoSaving}
       />
 
-      {photoDraft && (photoDraft.accuracy || photoDraft.photo_v2 || (isNativeIOS() && photoDraft.name)) && (
+      {photoDraft && (photoDraft.accuracy || photoDraft.photo_v2 || photoDraft.name) && (
         <ManualPhotoCorrectionSheet
           open={manualPhotoOpen}
           initialLabel={photoDraft.accuracy?.label ?? photoDraft.photo_v2?.detected_label ?? photoDraft.name}

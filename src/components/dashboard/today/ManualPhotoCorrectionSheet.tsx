@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { X, ChevronDown, ChevronUp, Search } from 'lucide-react'
+import { X, ChevronDown, ChevronUp } from 'lucide-react'
 import { BB_V2 } from '@/lib/betterbit-v2'
 import { searchNutritionV2Client } from '@/lib/nutrition/search-v2/search-client'
 import { PHOTO_MANUAL_SEARCH_LIMIT } from '@/lib/nutrition/photo-display-limits'
@@ -12,7 +12,6 @@ import {
 } from '@/lib/nutrition/food-category-guard'
 import type { PhotoVisualParse } from '@/lib/nutrition/photo-visual-parse'
 import type { ManualNutritionInput } from '@/lib/nutrition/unknown-food-flow'
-import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 import type { ManualPhotoCorrectionResult } from '@/lib/nutrition/photo-manual-correction'
 import { buildPhotoAiMeta } from '@/lib/nutrition/photo-manual-correction'
 import {
@@ -108,8 +107,7 @@ export default function ManualPhotoCorrectionSheet({
   const [label, setLabel] = useState(initialLabel)
   const [restaurant, setRestaurant] = useState(initialRestaurant ?? '')
   const [category, setCategory] = useState<FoodCategory>(visualParse.visual_category)
-  const [searchQuery, setSearchQuery] = useState(initialLabel)
-  const [selectedCandidate, setSelectedCandidate] = useState<SearchV2Candidate | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const [calories, setCalories] = useState('')
   const [protein, setProtein] = useState('')
   const [fat, setFat] = useState('')
@@ -142,8 +140,7 @@ export default function ManualPhotoCorrectionSheet({
     setLabel(initialLabel)
     setRestaurant(initialRestaurant ?? '')
     setCategory(visualCategory)
-    setSearchQuery(initialLabel)
-    setSelectedCandidate(null)
+    setSelectedId(null)
     setCalories('')
     setProtein('')
     setFat('')
@@ -191,32 +188,19 @@ export default function ManualPhotoCorrectionSheet({
   }
 
   const searchCandidates = useMemo(() => {
-    const queries = [...new Set([searchQuery.trim(), label.trim()].filter(Boolean))]
-    const seen = new Set<string>()
-    const merged: SearchV2Candidate[] = []
-    for (const q of queries) {
-      const outcome = searchNutritionV2Client(q, {
-        visual_category: category,
-        photo_mode: true,
-      })
-      for (const c of outcome.candidates.filter(c => c.source_tier !== 'unknown')) {
-        if (seen.has(c.id)) continue
-        seen.add(c.id)
-        merged.push(c)
-      }
-    }
-    return merged.slice(0, PHOTO_MANUAL_SEARCH_LIMIT)
-  }, [searchQuery, label, category])
+    const name = label.trim()
+    if (!name) return []
+    const brand = restaurant.trim()
+    const query = brand && !name.includes(brand) ? `${brand} ${name}` : name
+    const outcome = searchNutritionV2Client(query, {
+      visual_category: category,
+      photo_mode: true,
+    })
+    return outcome.candidates.filter(c => c.source_tier !== 'unknown').slice(0, PHOTO_MANUAL_SEARCH_LIMIT)
+  }, [label, restaurant, category])
 
-  const templateCandidates = useMemo(
-    () => searchCandidates.filter(c => c.source_tier === 'food_dna'),
-    [searchCandidates]
-  )
-
-  useEffect(() => {
-    if (!open || selectedCandidate || templateCandidates.length !== 1) return
-    setSelectedCandidate(templateCandidates[0]!)
-  }, [open, selectedCandidate, templateCandidates])
+  const selectedCandidate = searchCandidates.find(candidate => candidate.id === selectedId)
+  const hasTemplate = searchCandidates.some(candidate => candidate.source_tier === 'food_dna')
 
   const photoAi = buildPhotoAiMeta(visualParse, originalCandidates)
 
@@ -345,7 +329,7 @@ export default function ManualPhotoCorrectionSheet({
               微調這餐
             </h2>
             <p className="text-[13px] mt-1 leading-relaxed" style={{ color: BB_V2.text.secondary }}>
-              這餐看起來像這樣，你可以微調一下。修正後會讓 Betterbit 算得更準。
+              輸入正確的食物和份量，例如「糙米飯 112 克」，再選擇相符品項。
             </p>
           </div>
           <button type="button" onClick={onClose} className="p-1.5" aria-label="關閉">
@@ -361,7 +345,8 @@ export default function ManualPhotoCorrectionSheet({
               value={label}
               onChange={e => {
                 setLabel(e.target.value)
-                setSearchQuery(e.target.value)
+                setSelectedId(null)
+                setCategory(inferCategoryFromText(e.target.value))
               }}
               className="w-full px-4 py-3 text-base outline-none rounded-2xl"
               style={{ backgroundColor: BB_V2.bg.canvas, color: BB_V2.text.primary }}
@@ -373,7 +358,10 @@ export default function ManualPhotoCorrectionSheet({
             <input
               type="text"
               value={restaurant}
-              onChange={e => setRestaurant(e.target.value)}
+              onChange={e => {
+                setRestaurant(e.target.value)
+                setSelectedId(null)
+              }}
               className="w-full px-4 py-3 text-base outline-none rounded-2xl"
               style={{ backgroundColor: BB_V2.bg.canvas, color: BB_V2.text.primary }}
               placeholder="選填"
@@ -384,7 +372,10 @@ export default function ManualPhotoCorrectionSheet({
             <span className="text-[13px]" style={{ color: BB_V2.text.secondary, fontWeight: 500 }}>食物類型</span>
             <select
               value={category}
-              onChange={e => setCategory(e.target.value as FoodCategory)}
+              onChange={e => {
+                setCategory(e.target.value as FoodCategory)
+                setSelectedId(null)
+              }}
               className="w-full px-4 py-3 text-base outline-none rounded-2xl"
               style={{ backgroundColor: BB_V2.bg.canvas, color: BB_V2.text.primary }}
             >
@@ -419,26 +410,12 @@ export default function ManualPhotoCorrectionSheet({
 
           {mode === 'search' && (
             <div className="space-y-3">
-              <div
-                className="flex items-center gap-2 px-4 py-3 rounded-2xl"
-                style={{ backgroundColor: BB_V2.bg.canvas }}
-              >
-                <Search className="h-4 w-4 shrink-0" strokeWidth={ICON_STROKE} style={{ color: BB_V2.text.secondary }} />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  className="flex-1 bg-transparent text-base outline-none"
-                  style={{ color: BB_V2.text.primary }}
-                  placeholder="重新搜尋 ONR / 官方資料"
-                />
-              </div>
-              {searchCandidates.length === 0 && searchQuery.trim() && (
+              {searchCandidates.length === 0 && label.trim() && (
                 <p className="text-[13px]" style={{ color: BB_V2.text.secondary }}>
-                  找不到品牌官方資料。可改用手動輸入營養，或先保存照片紀錄。
+                  找不到相符的品項。可以換個食物名稱、手動輸入營養或先保存照片。
                 </p>
               )}
-              {templateCandidates.length > 0 && (
+              {hasTemplate && (
                 <p className="text-[13px]" style={{ color: BB_V2.accent.orange, fontWeight: 500 }}>
                   找到相近的餐型參考，選一個後可加入今日紀錄
                 </p>
@@ -449,7 +426,7 @@ export default function ManualPhotoCorrectionSheet({
                   <button
                     key={c.id}
                     type="button"
-                    onClick={() => setSelectedCandidate(c)}
+                    onClick={() => setSelectedId(c.id)}
                     className="w-full text-left px-4 py-3 rounded-2xl active:opacity-90"
                     style={{
                       backgroundColor: active ? 'rgba(232, 120, 60, 0.12)' : BB_V2.bg.canvas,

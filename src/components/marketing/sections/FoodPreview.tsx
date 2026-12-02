@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import { rememberPublicFood, type PublicFoodResult } from '@/lib/public-food-preview'
 
 const exampleQueries = ['半碗白飯', '水煮蛋 2 顆', '摩斯熱狗堡']
@@ -16,6 +16,19 @@ export default function FoodPreview() {
   const activeRequest = useRef<AbortController | null>(null)
   const portion = selected?.portions[portionIndex]
   useEffect(() => () => activeRequest.current?.abort(), [])
+
+  async function continueToLogin(event: MouseEvent<HTMLAnchorElement>) {
+    if (!selected || !portion || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    let ownerId: string | undefined
+    try {
+      const { createClient } = await import('@/lib/supabase/client')
+      const { data } = await createClient().auth.getSession()
+      ownerId = data.session?.user.id
+    } catch { /* The login page handles an unavailable session. */ }
+    rememberPublicFood(portion.query, selected.id, ownerId)
+    window.location.assign('/login')
+  }
 
   function edit(value: string) {
     activeRequest.current?.abort()
@@ -88,7 +101,7 @@ export default function FoodPreview() {
               <p className="text-3xl font-bold tabular-nums text-[#315843]">{portion.calories} <span className="text-base">kcal</span></p>
               <p className="mt-2 text-sm leading-6 text-gray-700">蛋白質 {portion.protein_g} g{portion.carbs_g != null && ` · 碳水 ${portion.carbs_g} g`}{portion.fat_g != null && ` · 脂肪 ${portion.fat_g} g`}</p>
             </div>
-            <a href="/login" onClick={() => rememberPublicFood(portion.query, selected.id)} className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#315843] underline underline-offset-4">登入後確認這一餐</a>
+            <a href="/login" onClick={continueToLogin} className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#315843] underline underline-offset-4">登入後確認這一餐</a>
           </div>
         )}
       </div>

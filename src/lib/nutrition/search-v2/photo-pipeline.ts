@@ -167,7 +167,14 @@ function resolveOutcomeWithCompoundGuard(
   if (normalOutcome.level === 'A') return normalOutcome
 
   const compoundCandidate = compoundMealCandidateFromLabel(label)
-  if (!compoundCandidate) return normalOutcome
+  if (!compoundCandidate) {
+    // Explicitly joined dishes describe food eaten together. A single component
+    // cannot answer what the whole plate contains. Let the server estimate it.
+    if (/[+＋]/.test(label) && normalOutcome.action !== 'create_unknown') {
+      return buildPhotoUnknownOutcome(label, [])
+    }
+    return normalOutcome
+  }
 
   return {
     level: 'C',

@@ -4,6 +4,7 @@ import { App } from '@capacitor/app'
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 import type { Session, User } from '@supabase/supabase-js'
 import { configureAppleIap } from '@/lib/apple-iap-client'
+import { clearPublicFoodReview } from '@/lib/public-food-preview'
 import { clearUserLocalState } from '@/lib/clear-user-local-state'
 import { createClient, isCapacitorNative } from '@/lib/supabase/client'
 import { trackClient, detectAnalyticsPlatform } from '@/lib/analytics/track-client'
@@ -426,6 +427,7 @@ export async function listenForAppleCredentialRevocation(
 }
 
 export async function signOut(): Promise<void> {
+  clearPublicFoodReview()
   const supabase = createClient()
   clearUserLocalState()
   if (isCapacitorNative() && Capacitor.isPluginAvailable('GoogleAuth')) {

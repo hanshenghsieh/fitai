@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { JSDOM } from 'jsdom'
+import { act } from 'react'
+import type { ManualPhotoCorrectionResult } from '@/lib/nutrition/photo-manual-correction'
+
+test('a corrected food, weight or brand cannot save an earlier search selection', async t => {
+  const dom = new JSDOM('<main></main>', { url: 'http://localhost/' })
+  for (const [key, value] of Object.entries({
+    window: dom.window, document: dom.window.document,
+    HTMLElement: dom.window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true,
+  })) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, key)
+    Object.defineProperty(globalThis, key, { configurable: true, value })
+    t.after(() => previous ? Object.defineProperty(globalThis, key, previous) : Reflect.deleteProperty(globalThis, key))
+  }
+  const { createRoot } = await import('react-dom/client')
+  const { default: Sheet } = await import('./ManualPhotoCorrectionSheet')
+  const { buildPhotoVisualParse } = await import('@/lib/nutrition/photo-visual-parse')
+  const root = createRoot(dom.window.document.querySelector('main')!)
+  const body = dom.window.document.body
+  const commits: ManualPhotoCorrectionResult[] = []
+  const button = (text: string) => {
+    const b = [...body.querySelectorAll('button')].find(el => el.textContent.includes(text))
+    assert.ok(b, text)
+    return b
+  }
+  const change = async (label: string, value: string) => {
+    const input = [...body.querySelectorAll('label')].find(el => el.textContent.includes(label))?.querySelector('input')
+    assert.ok(input, label)
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')!.set!.call(input, value)
+      input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+    })
+  }
+  try {
+    await act(async () => root.render(<Sheet open initialLabel="米飯糰" visualParse={buildPhotoVisualParse('米飯糰')}
+      originalCandidates={['飯糰']} onClose={() => {}} onCommit={result => commits.push(result)} />))
+    await change('餐點名稱', '糙米飯 112g')
+    await act(async () => button('138 kcal').click())
+    assert.equal(button('加入今日紀錄').disabled, false)
+    await change('餐點名稱', '白飯 200g')
+    assert.equal(button('加入今日紀錄').disabled, true, 'old 112 g selection must not be saveable')
+    await act(async () => button('260 kcal').click())
+    await act(async () => button('加入今日紀錄').click())
+    assert.equal(commits.length, 1)
+    assert.equal(commits[0].mode, 'verified')
+    if (commits[0].mode === 'verified') {
+      assert.equal(commits[0].candidate.macros.calories, 260)
+      assert.equal(commits[0].label, '白飯 200g')
+      assert.deepEqual(commits[0].photoAi.photo_ai_original_candidates, ['飯糰'])
+    }
+    await change('餐點名稱', '熱狗堡')
+    await change('餐廳 / 品牌', '摩斯漢堡')
+    const mos = button('摩斯')
+    assert.match(mos.textContent, /熱狗堡/)
+    await act(async () => mos.click())
+    assert.equal(button('加入今日紀錄').disabled, false)
+    await change('餐廳 / 品牌', '其他餐廳')
+    assert.equal(button('加入今日紀錄').disabled, true)
+  } finally {
+    await act(async () => root.unmount())
+    dom.window.close()
+  }
+})
