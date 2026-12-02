@@ -121,7 +121,7 @@ export function parseMealLabelToDraft(mealLabel: string): HomeCookedMealDraft {
 
   const oilSpecified = parts.some(part => isMeasuredCookingOil(part) || NO_ADDED_OIL.test(part))
   const ingredients = parts.filter(part => !NO_ADDED_OIL.test(part)).flatMap(raw => {
-    const base = oilSpecified ? ingredientBeforeAddingOil(raw) ?? raw : raw
+    const base = oilSpecified ? ingredientBeforeAddingOil(raw, true) ?? raw : raw
     const name = readFoodQuantity(base)?.name ?? base
     const { food, confidence } = resolveWholeFoodLabel(name)
     if (confidence !== 'high' && !packagedFoodForm(name)) {

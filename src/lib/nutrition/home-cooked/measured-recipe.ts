@@ -76,8 +76,8 @@ export function measuredRecipeForQuery(query: string): RecipeResult | null {
   const references: string[] = []
   for (const label of ingredientLabels) {
     if (isMeasuredCookingOil(label) && readFoodQuantity(label)?.value === 0 && !/[-−]/u.test(label)) continue
-    const input = ingredientBeforeAddingOil(label)
-    if (input !== label && !oilSpecified) return { clarification: missingOil }
+    const input = ingredientBeforeAddingOil(label, oilSpecified)
+    if (/(?:炒|煎|荷包蛋)/u.test(label) && !oilSpecified) return { clarification: missingOil }
     if (!input) return { clarification: `請把「${label}」改填為未加油的食材名稱和用量，並另列用油。` }
     const clarification = kitchenPortionClarification(input)
     if (clarification) return { clarification }
