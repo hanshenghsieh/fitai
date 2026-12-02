@@ -15,6 +15,7 @@ import {
   isCompositeMealLabel,
   splitMealLabel,
 } from '@/lib/nutrition/home-cooked/parse-meal-label'
+import { ingredientBeforeAddingOil, isMeasuredCookingOil, isZeroCookingOil, NO_ADDED_OIL } from '../home-cooked/cooking-adjustments'
 import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-candidates'
 import type { NutritionMacros, SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 
@@ -39,13 +40,18 @@ export function compoundMealCandidateFromLabel(label: string): SearchV2Candidate
   if (!isCompositeMealLabel(label)) return null
   const segments = splitMealLabel(label)
   if (segments.length < 2) return null
+  const oilSpecified = segments.some(part => isMeasuredCookingOil(part) || NO_ADDED_OIL.test(part))
 
   const matched: SearchV2Candidate[] = []
   for (const segment of segments) {
-    const candidate = wholeFoodSearchCandidates(segment)[0]
+    if (NO_ADDED_OIL.test(segment) || isZeroCookingOil(segment)) continue
+    const ingredient = oilSpecified ? ingredientBeforeAddingOil(segment, true) : segment
+    if (!ingredient) return null
+    const candidate = wholeFoodSearchCandidates(ingredient)[0]
     if (!candidate) return null
     matched.push(candidate)
   }
+  if (!matched.length) return null
   const macros = sumMacros(matched.map(candidate => candidate.macros))
   const matchedNames = matched.map(candidate => candidate.name).join('、')
   // A mixed plate can be scaled by *edible* grams only when all component

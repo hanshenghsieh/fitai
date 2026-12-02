@@ -3,7 +3,8 @@ import { test } from 'node:test'
 import { searchFoodMenu } from '@/lib/food-search'
 import { POST } from '@/app/api/food-preview/route'
 import { deriveNutritionProvenanceFromHit } from '../ai-fallback-search-hit'
-import { calculateHomeCookedMeal } from './portion-calculator'
+import { createPhotoV2State } from '../search-v2/photo-pipeline'
+import { calculateHomeCookedMeal, isHomeCookedDraftComplete } from './portion-calculator'
 import { buildPhotoEstimatedMealDraft } from './meal-quick-adjust'
 import { measuredRecipeForQuery } from './measured-recipe'
 
@@ -21,6 +22,10 @@ for (const [query, calories] of [
   ['番茄炒蛋：番茄150g、雞蛋2顆、橄欖油5g', 216],
   ['雞蛋2顆加橄欖油5g', 187],
   ['煎蛋2顆＋橄欖油5g', 187],
+  ['炒雞蛋2顆＋油3g', 170],
+  ['荷包蛋2個＋無油', 143],
+  ['生雞蛋100g＋油3g', 170],
+  ['雞蛋2顆＋牛奶20ml＋油3g', 182],
   ['炒高麗菜150g＋橄欖油5g', 79],
   ['生雞蛋2顆＋番茄150g＋橄欖油5g', 216],
   ['全蛋液100g＋番茄150g＋橄欖油5g', 216],
@@ -52,7 +57,8 @@ for (const [query, calories] of [
 
 for (const query of ['白飯150g＋雞胸肉', '白飯150g＋神秘密醬10g', '炒高麗菜150g＋白飯150g',
   '白飯150g+雞蛋2顆，共0份', '白飯150g+雞蛋2顆，分2份我吃3份', '白飯150g＋橄欖油-5g',
-  '炒高麗菜一盤', '板豆腐半盒', '煎鮭魚一片', '番茄炒蛋：番茄150g、雞蛋2顆', '帶殼蛤蜊300g＋白飯150g', '蘋果50公克＋豆漿240毫升']) {
+  '炒蛋147g＋無油', '炒蛋147g＋油3g', '煎雞蛋147g＋油3g', '荷包蛋147g＋油3g',
+  '番茄炒蛋147g＋牛奶20ml＋油3g', '炒蛋2份＋油3g', '炒高麗菜一盤', '板豆腐半盒', '煎鮭魚一片', '番茄炒蛋：番茄150g、雞蛋2顆', '帶殼蛤蜊300g＋白飯150g', '蘋果50公克＋豆漿240毫升']) {
   test(`missing quantities or unknown ingredients request clarification: ${query}`, async () => {
     assert.deepEqual(searchFoodMenu(query), [])
     const data = await (await POST(new Request('https://www.betterbit.app/api/food-preview', {
@@ -105,5 +111,22 @@ test('rejects impossible cooked serving ratios', () => {
     const query = '白飯400g＋橄欖油10g，' + ending
     assert.ok(measuredRecipeForQuery(query)?.clarification, query)
     assert.deepEqual(searchFoodMenu(query), [], query)
+  }
+})
+
+test('photo meal components never infer raw egg weight from a cooked dish and use the declared count when known', () => {
+  for (const label of ['炒蛋147g＋油3g', '荷包蛋147g＋油3g']) {
+    assert.equal(createPhotoV2State(label).outcome.official_record, undefined)
+    const draft = buildPhotoEstimatedMealDraft(label)
+    assert.equal(isHomeCookedDraftComplete(draft), false)
+    assert.ok(draft.ingredients.some(item => item.food_id == null))
+  }
+  for (const [label, kcal] of [
+    ['荷包蛋2顆＋油3g', 170], ['炒雞蛋2顆＋油3g', 170], ['生雞蛋100g＋油3g', 170],
+    ['炒蛋2顆＋油0g', 143], ['炒蛋2顆＋無油', 143],
+  ] as const) {
+    assert.equal(createPhotoV2State(label).outcome.official_record?.macros.calories, kcal, label)
+    assert.equal(measuredRecipeForQuery(label)?.recipe?.macros.calories, kcal, label)
+    assert.equal(calculateHomeCookedMeal(buildPhotoEstimatedMealDraft(label))?.calories, kcal, label)
   }
 })

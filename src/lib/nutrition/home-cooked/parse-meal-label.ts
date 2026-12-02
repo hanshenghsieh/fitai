@@ -1,4 +1,4 @@
-import { ingredientBeforeAddingOil, isMeasuredCookingOil, NO_ADDED_OIL } from './cooking-adjustments'
+import { cookedEggWeightClarification, ingredientBeforeAddingOil, isMeasuredCookingOil, isZeroCookingOil, NO_ADDED_OIL } from './cooking-adjustments'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { isPlainProducePreparation, listWholeFoods, packagedFoodForm, resolveWholeFoodLabel } from '@/lib/nutrition/home-cooked/whole-food-registry'
 import type {
@@ -123,7 +123,8 @@ export function parseMealLabelToDraft(mealLabel: string): HomeCookedMealDraft {
   const parts = splitMealLabel(mealLabel)
 
   const oilSpecified = parts.some(part => isMeasuredCookingOil(part) || NO_ADDED_OIL.test(part))
-  const ingredients = parts.filter(part => !NO_ADDED_OIL.test(part)).flatMap(raw => {
+  const ingredients = parts.filter(part => !NO_ADDED_OIL.test(part) && !isZeroCookingOil(part)).flatMap(raw => {
+    if (oilSpecified && cookedEggWeightClarification(raw)) return [toIngredientLine(raw, null)]
     const base = oilSpecified ? ingredientBeforeAddingOil(raw, true) ?? raw : raw
     const name = readFoodQuantity(base)?.name ?? base
     const { food, confidence } = resolveWholeFoodLabel(name)

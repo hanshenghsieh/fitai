@@ -3,7 +3,7 @@ import { calculateFoodRecordNutrition } from '../p0-common-foods/calculate'
 import { foodRecordDraftForQuery, kitchenPortionClarification, portionFromQuery } from '../p0-common-foods/portion-from-query'
 import { getP0FoodByNormalizedLabel } from '../p0-common-foods/catalog'
 import { parseFoodQuantityGrams } from '../search-v2/whole-food-candidates'
-import { ingredientBeforeAddingOil, isMeasuredCookingOil, NO_ADDED_OIL } from './cooking-adjustments'
+import { cookedEggWeightClarification, ingredientBeforeAddingOil, isMeasuredCookingOil, isZeroCookingOil, NO_ADDED_OIL } from './cooking-adjustments'
 import { calculateIngredientPortion } from './portion-calculator'
 import { resolveWholeFoodLabel } from './whole-food-registry'
 
@@ -102,7 +102,9 @@ export function measuredRecipeForQuery(query: string): RecipeResult | null {
   const totals: Macros = { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 }
   const references: string[] = []
   for (const label of ingredientLabels) {
-    if (isMeasuredCookingOil(label) && readFoodQuantity(label)?.value === 0 && !/[-−]/u.test(label)) continue
+    if (isZeroCookingOil(label)) continue
+    const cookedEggWeight = cookedEggWeightClarification(label)
+    if (cookedEggWeight) return { clarification: cookedEggWeight }
     const input = ingredientBeforeAddingOil(label, oilSpecified)
     if (/(?:炒|煎|荷包蛋)/u.test(label) && !oilSpecified) return { clarification: missingOil }
     if (!input) return { clarification: `請把「${label}」改填為未加油的食材名稱和用量，並另列用油。` }
