@@ -12,13 +12,15 @@
       "米饭"
     ],
     "calories_per_100": 130,
-    "protein_g_per_100": 2.4,
+    "protein_g_per_100": 2.69,
     "carbs_g_per_100": 28.2,
-    "fat_g_per_100": 0.3,
+    "fat_g_per_100": 0.28,
+    "fiber_g_per_100": 0.4,
     "sodium_mg_per_100": 1,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA nutrition DB",
-    "note": "白飯水分差異大，便當飯可用此值"
+    "source": "USDA FoodData Central 169757 · 無鹽長粒熟白飯",
+    "source_url": "https://fdc.nal.usda.gov/food-details/169757/nutrients",
+    "note": "每100克無鹽長粒熟白飯可食部。實際白飯的含水量隨米種和煮法改變。"
   },
   {
     "id": "st002",

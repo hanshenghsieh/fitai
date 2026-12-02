@@ -44,7 +44,7 @@ export function auditedKitchenPhotoOutcome(label: string): SearchV2Outcome | und
 
   if (food.id === plainCookedRice?.id) {
     return { query: label, level: 'B', action: 'pick_candidate', candidates,
-      explanation: '請確認照片中的食物是否為白飯，並核對吃下的熟飯重量。' }
+      explanation: '請確認是否為白飯，並核對吃下的熟重。以無鹽長粒熟白飯為參考，加水量和米種會改變熱量密度。' }
   }
   const missingRawState = reference.raw && !/生|未烹調|未煎|未烘烤/.test(name)
   if (samples || genericSteamedEgg || missingRawState) {

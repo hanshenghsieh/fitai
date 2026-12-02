@@ -9,6 +9,8 @@ import { applyReviewedPhotoProduct, createPhotoV2State, finalizePhotoV2ToFoodLog
 import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-candidates'
 import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
 import { parsePhotoApiResponse } from '@/lib/food-capture'
+import { searchPublicFoods } from '@/lib/public-food-search'
+import { auditedKitchenPhotoOutcome } from '@/lib/nutrition/search-v2/photo-kitchen-reference'
 
 const observedLabel = '拌醬切絲蔬菜沙拉（配料未確認）'
 const reviewLabel = '拌醬切絲蔬菜沙拉（種類待確認）'
@@ -169,6 +171,22 @@ test('correction needs a single identity for each eaten ingredient', () => {
 test('a rice cooking method, seasoning, grain variety or mixed meal is never replaced by plain white rice', () => {
   for (const label of ['生白米', '糙米飯', '糯米飯', '五穀飯', '油飯', '白飯（拌油）', '白飯（淋醬）',
     '炒飯', '醋飯', '壽司飯', '白粥', '白飯配滷肉', '白飯＋雞肉', '電鍋白飯（白米加水1.1倍）']) {
+    assert.equal(auditedKitchenPhotoOutcome(label), undefined, label)
     assert.notEqual(createPhotoV2State(label).outcome.official_record?.id, 'wholefood-st001', label)
   }
+})
+
+test('weighed rice uses the same traceable unsalted cooked reference for the public preview and a confirmed photo', () => {
+  const source = 'https://fdc.nal.usda.gov/food-details/169757/nutrients'
+  for (const weight of [54, 137, 150]) {
+    const q = '白飯 ' + weight + 'g'
+    const [record] = searchPublicFoods(q)
+    const nutrition = record.portions[record.initialIndex]!
+    const rice = auditedKitchenPhotoOutcome(q)?.candidates[0]!
+    assert.equal(record.sourceUrl, source)
+    assert.equal(rice.nutrition_source_url, source)
+    assert.deepEqual([nutrition.calories, nutrition.protein_g, nutrition.carbs_g, nutrition.fat_g],
+      [rice.macros.calories, rice.macros.protein, rice.macros.carbs, rice.macros.fat], q)
+  }
+  assert.equal(auditedKitchenPhotoOutcome('白飯約54g')?.candidates[0]?.portion_basis, 'reference')
 })

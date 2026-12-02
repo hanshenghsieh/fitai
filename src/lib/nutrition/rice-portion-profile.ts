@@ -7,13 +7,14 @@ export const WHITE_RICE_DEPRECATED_VARIANT_IDS = new Set([
   'bb_p0_0510',
 ])
 
+// USDA FoodData Central 169757, cooked unsalted long-grain white rice.
 export const WHITE_RICE_BASE = {
   amount: 100,
   unit: 'g',
   calories: 130,
-  protein_g: 2.7,
-  carbs_g: 28,
-  fat_g: 0.3,
+  protein_g: 2.69,
+  carbs_g: 28.2,
+  fat_g: 0.28,
   sodium_mg: 1,
 } as const
 

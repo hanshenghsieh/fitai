@@ -1,6 +1,7 @@
 import { getWholeFoodById } from '../home-cooked/whole-food-registry'
 import type { CommonFoodItem } from './types'
 import {
+  calculateWhiteRiceNutrition,
   WHITE_RICE_ALIASES,
   WHITE_RICE_BASE,
   WHITE_RICE_PORTIONS,
@@ -20,6 +21,8 @@ export type P0ItemOverride = Partial<
     | 'baseUnit'
     | 'densityGPerMl'
     | 'estimationAssumption'
+    | 'referenceUrl'
+    | 'referenceDescription'
     | 'kcalBase'
     | 'proteinBase_g'
     | 'fatBase_g'
@@ -76,6 +79,9 @@ function soyDrinkProfile(sweetened: boolean): P0ItemOverride {
 }
 
 /** Canonical fixes on top of P0 seed rows (do not edit the 1MB seed JSON). */
+const whiteRice = getWholeFoodById('st001')!
+const bowlOfWhiteRice = calculateWhiteRiceNutrition(WHITE_RICE_PORTIONS.bowl.amount)
+
 export const P0_ITEM_OVERRIDES: Record<string, P0ItemOverride> = {
   bb_p0_0576: {
     aliases: ['無糖可樂', '無糖可口可樂', '可口可樂Zero', 'Coke Zero', 'Coca-Cola Zero Sugar', '零度可樂'],
@@ -128,7 +134,9 @@ export const P0_ITEM_OVERRIDES: Record<string, P0ItemOverride> = {
     foodType: 'staple',
     category: '主食 / 飯類',
     aliases: WHITE_RICE_ALIASES,
-    estimationAssumption: '一般熟白飯採每 100 克 130 大卡。加水量會改變熟飯的熱量密度。若用白米加 1.1 倍水以電鍋煮，可改選「白米加水1.1倍煮的白飯」（食藥署樣品每 100 克 183 大卡）。',
+    referenceUrl: whiteRice.source_url,
+    referenceDescription: whiteRice.source,
+    estimationAssumption: '以 USDA 無鹽長粒熟白飯為每 100 克 130 大卡的參考。加水量會改變熟飯的熱量密度。若用白米加 1.1 倍水以電鍋煮，可改選「白米加水1.1倍煮的白飯」（食藥署樣品每 100 克 183 大卡）。',
     defaultServing: { amount: WHITE_RICE_PORTIONS.bowl.amount, unit: 'g' },
     servingOptions: WHITE_RICE_SERVING_OPTIONS,
     baseAmount: WHITE_RICE_BASE.amount,
@@ -142,11 +150,11 @@ export const P0_ITEM_OVERRIDES: Record<string, P0ItemOverride> = {
     normalAmount: WHITE_RICE_PORTIONS.bowl.amount,
     largeAmount: WHITE_RICE_PORTIONS.large_bowl.amount,
     defaultUnit: 'g',
-    kcalDefault: 195,
-    proteinDefault_g: 4.1,
-    carbsDefault_g: 42,
-    fatDefault_g: 0.5,
-    sodiumDefault_mg: 2,
+    kcalDefault: bowlOfWhiteRice.calories,
+    proteinDefault_g: bowlOfWhiteRice.protein_g,
+    carbsDefault_g: bowlOfWhiteRice.carbs_g,
+    fatDefault_g: bowlOfWhiteRice.fat_g,
+    sodiumDefault_mg: bowlOfWhiteRice.sodium_mg,
     supportsSauce: false,
     supportsRiceAmount: false,
     supportsOilOptions: false,
