@@ -16,6 +16,7 @@ interface Props {
 function ingredientChoices(label: string): string[] {
   // Prompts for a single ambiguous food. None is selected until the person chooses.
   if (/[+＋、]/.test(label)) return []
+  if (/(?:煎|烤|炸).{0,2}豆腐[塊丁]|(?:金黃|褐色|切塊)食材/u.test(label)) return ['板豆腐', '地瓜（蒸）', '烤馬鈴薯']
   if (/根莖|塊莖|薯塊/.test(label)) return ['水煮馬鈴薯', '烤馬鈴薯', '地瓜（蒸）']
   if (/米飯|穀物|炒飯/.test(label) && !/飲|粥|漿/.test(label)) return ['熟白飯', '熟糙米飯']
   if (/豆腐|豆製品/.test(label)) return ['板豆腐', '嫩豆腐', '豆干']

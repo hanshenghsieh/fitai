@@ -390,3 +390,19 @@ it('uses the published cooked-egg reference only after the user chooses it and s
   }
   assert.notEqual(createPhotoV2State('蝦仁番茄炒蛋').outcome.official_record?.id, 'wholefood-egg-scrambled-usda')
 })
+
+it('resolves a fresh cut of fruit and reviews indistinguishable browned cubes before nutrition', () => {
+  for (const label of ['西瓜塊（去皮）', '鳳梨丁', '西瓜（去籽）']) {
+    const start = photoAccuracyStateFromV2(createPhotoV2State(label))
+    assert.match(start.v2.outcome.official_record?.id ?? '', /^wholefood-fr/)
+    assert.equal(photoAccuracyDisplayMacros(start).calories, null)
+  }
+  for (const name of ['鳳梨塊（糖漬）', '香蕉片', '西瓜塊（優格）']) {
+    assert.doesNotMatch(createPhotoV2State(name).outcome.official_record?.id ?? '', /^wholefood-fr/)
+  }
+  for (const name of ['煎豆腐塊', '香煎豆腐丁']) {
+    const start = photoAccuracyStateFromV2(createPhotoV2State(name))
+    assert.equal(start.v2.outcome.action, 'create_unknown')
+    assert.equal(photoAccuracyDisplayMacros(updatePhotoAccuracyState(start, {portion_size: 'one', user_confirmed: true})).calories, null)
+  }
+})
