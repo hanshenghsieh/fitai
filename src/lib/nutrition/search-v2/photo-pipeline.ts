@@ -1,3 +1,4 @@
+import { photoIdentityNeedsReview } from '../photo-identity'
 /**
  * Photo Nutrition Pipeline — same rules as Nutrition Search V2.
  * AI photo label is candidate source only; never final nutrition.
@@ -83,7 +84,7 @@ const UNRECOGNIZED_LABELS = /^(?:未知食物|無法辨識(?:食物)?|辨識不�
 
 export function isUnrecognizablePhotoLabel(label: string): boolean {
   const t = label.trim()
-  return !t || UNRECOGNIZED_LABELS.test(t)
+  return !t || UNRECOGNIZED_LABELS.test(t) || photoIdentityNeedsReview(t)
 }
 
 export function createPhotoV2State(
@@ -115,7 +116,7 @@ export function createPhotoV2State(
     ? buildPhotoUnknownOutcome(label, [])
     : resolveOutcomeWithCompoundGuard(label, searchCtx, allCandidates)
 
-  outcome = photoMenuOutcome(label, opts?.store, outcome)
+  if (!unrecognized) outcome = photoMenuOutcome(label, opts?.store, outcome)
   if (opts?.recognition_confidence === 'low' && outcome.level === 'A' && outcome.official_record) {
     // The catalogue can match a label exactly even when the photo model guessed the wrong label.
     outcome = {

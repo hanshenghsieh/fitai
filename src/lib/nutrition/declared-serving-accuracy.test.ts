@@ -6,7 +6,7 @@ import { applyUserQuickAdjust, buildPhotoEstimatedMealDraft } from '@/lib/nutrit
 import { DEFAULT_MEAL_QUICK_ADJUST } from '@/lib/nutrition/home-cooked/meal-portion-presets'
 import { calculateHomeCookedMeal, isHomeCookedDraftComplete } from '@/lib/nutrition/home-cooked/portion-calculator'
 import { compoundMealCandidateFromLabel } from '@/lib/nutrition/search-v2/compound-meal-candidate'
-import { createPhotoV2State, photoV2ReadyForLog, updatePhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
+import { createPhotoV2State, isUnrecognizablePhotoLabel, photoV2ReadyForLog, updatePhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
 import { buildPhotoMatchSnapshot } from '@/lib/nutrition/photo-match-snapshot'
 import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-candidates'
 
@@ -125,4 +125,18 @@ describe('Declared portions from Taiwanese food descriptions', () => {
     assert.equal(photoV2ReadyForLog(updatePhotoV2State(snap, { user_confirmed: true })), true)
     assert.equal(parsePhotoApiResponse({ data: { items: [] } }).confidence, 'low')
   })
+})
+
+it('keeps an uncertain food in review until the photographed ingredient is identified', () => {
+  const photo = parsePhotoApiResponse({ data: { is_composite_dish: true, dish_name: '水果飲品', items: [
+    { name: '白色飲品（種類待確認）', confidence: 'low' },
+  ] } })
+  assert.equal(photo.name, '水果飲品（種類待確認）')
+  for (const label of [photo.name, '黃肉根莖塊(種類待確認)', '蘋果 + 白色飲品（種類待確認）']) {
+    assert.equal(isUnrecognizablePhotoLabel(label), true)
+    const state = createPhotoV2State(label)
+    assert.equal(state.outcome.action, 'create_unknown')
+    assert.equal(state.outcome.candidates.length, 0)
+  }
+  assert.equal(isUnrecognizablePhotoLabel('無糖豆漿400ml'), false)
 })

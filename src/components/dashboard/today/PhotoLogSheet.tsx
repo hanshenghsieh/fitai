@@ -16,7 +16,7 @@ import { consumedPhotoGrams } from '@/lib/nutrition/search-v2/photo-pipeline'
 import type { PhotoAccuracyState } from '@/lib/nutrition/photo-log-accuracy'
 import { createPhotoAccuracyState, photoAccuracyStateFromV2, photoAccuracyDisplayMacros } from '@/lib/nutrition/photo-log-accuracy'
 import type { PhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
-import { applyReviewedPhotoProduct, photoV2UiMessage } from '@/lib/nutrition/search-v2/photo-pipeline'
+import { applyReviewedPhotoProduct } from '@/lib/nutrition/search-v2/photo-pipeline'
 import type { ConfirmationQuestion, UserConfirmationAnswers } from '@/lib/nutrition/types'
 import { isNativeIOS } from '@/lib/capacitor-native'
 import type { FoodPhotoSource } from '@/lib/food-capture'
@@ -370,10 +370,10 @@ function IosLiteConfirmSection({
     return (
       <div className="space-y-3 p-4" style={{ backgroundColor: TODAY.surface, borderRadius: 24 }}>
         <p className="text-[14px]" style={{ color: TODAY.text, fontWeight: 600 }}>
-          這餐我先幫你記下來
+          請確認照片裡的食物
         </p>
         <p className="text-[13px] leading-relaxed" style={{ color: TODAY.textSecondary, fontWeight: 400 }}>
-          {photoV2UiMessage(photoV2)}不確定的項目會先標成估算，之後可以再微調。
+          點「手動修正」選食物，或輸入實際用的食材和份量。
         </p>
       </div>
     )
@@ -434,10 +434,10 @@ export function AccuracyConfirmSection({
     return (
       <div className="space-y-3 p-4" style={{ backgroundColor: TODAY.surface, borderRadius: 24 }}>
         <p className="text-[14px]" style={{ color: TODAY.text, fontWeight: 600 }}>
-          這餐我先幫你記下來
+          請確認照片裡的食物
         </p>
         <p className="text-[13px] leading-relaxed" style={{ color: TODAY.textSecondary, fontWeight: 400 }}>
-          {accuracy.ui_message}不確定的項目會先標成估算，修正後 Betterbit 會算得更準。
+          點「手動修正」選食物，或輸入實際用的食材和份量。
         </p>
       </div>
     )
