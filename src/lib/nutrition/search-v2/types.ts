@@ -69,6 +69,8 @@ export interface SearchV2Candidate {
   serving_size?: string
   /** Weight of the entire serving whose nutrition the AI returned. */
   estimated_weight_g?: number
+  /** Unrounded nutrition for 100 g of this exact edible ingredient and preparation. */
+  macros_per_100g?: NutritionMacros
   /** Whether ingredient quantities were supplied or taken from default reference portions. */
   home_cooked_meta?: import('../home-cooked/types').HomeCookedMeta
   portion_basis?: 'declared' | 'reference'
