@@ -43,8 +43,11 @@ export function applyReviewedPhotoProduct(state: PhotoV2State, product: Reviewed
       query: state.detected_label, level: 'A', action: 'create_official',
       explanation: record.explanation, candidates: [record], official_record: record,
     },
-    answers: product.portionLabel ? { reviewed_product_portion: product.portionLabel } :
-      previousChoice ? { portion_size: previousChoice } : {},
+    answers: {
+      reviewed_product_identity: record.id,
+      ...(product.portionLabel ? { reviewed_product_portion: product.portionLabel } :
+        previousChoice ? { portion_size: previousChoice } : {}),
+    },
     clarification: null,
     selected_candidate_id: record.id,
     user_confirmed: true,

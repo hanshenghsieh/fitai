@@ -18,7 +18,6 @@ import {
   updatePhotoV2State,
   type PhotoV2State,
 } from '@/lib/nutrition/search-v2/photo-pipeline'
-import { photoMenuOutcome } from './search-v2/photo-menu-reference'
 import { PHOTO_UI_CANDIDATE_LIMIT } from '@/lib/nutrition/photo-display-limits'
 
 export type { PhotoV2State }
@@ -154,7 +153,10 @@ export function createPhotoAccuracyState(
 
 /** Hydrate UI state from server-built PhotoV2State (avoids heavy client-side search on iOS). */
 export function photoAccuracyStateFromV2(v2: PhotoV2State): PhotoAccuracyState {
-  const outcome = photoMenuOutcome(v2.detected_label, v2.store, v2.outcome)
+  const outcome = resolvePhotoV2Outcome(v2)
+  if (outcome.action === 'create_unknown' && v2.outcome.action !== 'create_unknown') {
+    return buildPhotoAccuracyStateFromV2({ ...v2, outcome, answers: {}, user_confirmed: false, selected_candidate_id: undefined, clarification: null })
+  }
   return buildPhotoAccuracyStateFromV2(outcome === v2.outcome ? v2 : { ...v2, outcome })
 }
 

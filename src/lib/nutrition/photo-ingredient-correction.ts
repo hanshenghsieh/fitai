@@ -1,3 +1,4 @@
+import { photoLabelExpressesUncertainty } from './photo-identity'
 import { readFoodQuantity } from './food-quantity'
 import { measuredRecipeForQuery } from './home-cooked/measured-recipe'
 import { kitchenPortionClarification } from './p0-common-foods/portion-from-query'
@@ -12,6 +13,7 @@ type CorrectionPreview = { query: string; candidate: SearchV2Candidate } | { hin
 export function previewPhotoIngredients(input: string, measuredGrams?: number): CorrectionPreview {
   let query = input.trim()
   if (!query) return { hint: '請填食材名稱和吃下的份量。' }
+  if (photoLabelExpressesUncertainty(query)) return { hint: '請填你實際吃到的食材。若吃了兩種，可用「＋」分開填寫各自的份量。' }
   if (/目測|大約|大概|約莫|估重|估計|估算|粗估|左右|約\s*(?=[\d半一二三四五六七八九十])/u.test(query)) {
     return { hint: '這是預估份量。要依實秤重量換算，請填實際吃下的重量。' }
   }

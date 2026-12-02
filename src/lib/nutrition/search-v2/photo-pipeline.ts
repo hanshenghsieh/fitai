@@ -261,6 +261,17 @@ export function updatePhotoV2State(
 }
 
 export function resolvePhotoV2Outcome(state: PhotoV2State): SearchV2Outcome {
+  const outcome = state.outcome
+  const record = outcome.candidates.find(item => item.id === state.selected_candidate_id) ?? outcome.official_record
+  const reviewedProduct = record && state.user_confirmed && record.id === state.selected_candidate_id &&
+    (record.id === state.answers.reviewed_product_identity || (record.nutrition_status === 'official' &&
+      record.reference_serving && record.nutrition_source_url && record.store && record.store === state.store))
+  // Re-check legacy server snapshots and names returned by the nutrition fallback.
+  // A gram entry can size a food; it cannot choose between two identities.
+  if (outcome.action !== 'create_unknown' && !reviewedProduct &&
+      (photoIdentityNeedsReview(state.detected_label) || (record && photoIdentityNeedsReview(record.name)))) {
+    return buildPhotoUnknownOutcome(state.detected_label, [])
+  }
   const selectedTemplate = state.user_confirmed && state.outcome.candidates.find(candidate =>
     candidate.id === state.selected_candidate_id && candidate.source_tier === 'food_dna')
   if (selectedTemplate) {
@@ -364,6 +375,7 @@ export function resolvePhotoOfficialRecord(state: PhotoV2State): SearchV2Candida
 /** Photo cannot be looser than text search — Level A only without confirm */
 export function photoV2ReadyForLog(state: PhotoV2State): boolean {
   const resolved = resolvePhotoV2Outcome(state)
+  if (resolved.action === 'create_unknown') return true
   const picked = resolvePhotoOfficialRecord(state)
 
   const soup = photoSoupRecipe(state.detected_label, picked)
@@ -386,10 +398,6 @@ export function photoV2ReadyForLog(state: PhotoV2State): boolean {
     // Level C = AI nutrition fallback (Build 37 LEVEL 2/3) — same "must
     // confirm" gate as Level B. Never auto-applies an AI estimate.
     return state.user_confirmed && Boolean(resolved.official_record)
-  }
-
-  if (resolved.action === 'create_unknown') {
-    return true
   }
 
   if (resolved.action === 'clarify') {

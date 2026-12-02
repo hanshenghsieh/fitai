@@ -2,6 +2,12 @@ import assert from 'node:assert/strict'
 import { mock, test } from 'node:test'
 import { NextRequest } from 'next/server'
 import { normalizeFoodPhotoResponse, normalizePhotoIdentityLabel } from './identity-label'
+import { photoIdentityNeedsReview } from '@/lib/nutrition/photo-identity'
+import { previewPhotoIngredients } from '@/lib/nutrition/photo-ingredient-correction'
+import { photoAccuracyStateFromV2, updatePhotoAccuracyState, buildPhotoLogCommitFromAccuracy } from '@/lib/nutrition/photo-log-accuracy'
+import { applyReviewedPhotoProduct, createPhotoV2State, finalizePhotoV2ToFoodLogPayload } from '@/lib/nutrition/search-v2/photo-pipeline'
+import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-candidates'
+import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
 import { parsePhotoApiResponse } from '@/lib/food-capture'
 
 const observedLabel = '拌醬切絲蔬菜沙拉（配料未確認）'
@@ -60,6 +66,25 @@ test('the observed production label reaches review through both API routes witho
     assert.equal(result.outcome.unknown_record.macros.calories, null)
     assert.deepEqual(result.outcome.candidates, [])
   }
+  for (const observed of ['熟青蔥段（或韭菜段）', '熟青蔥段（或細青蔬莖段，種類待確認）', '韭菜或青蔥', '青蔥段（也可能是韭菜莖）', 'green onion or chives']) {
+    data.dish_name = observed
+    data.items[0]!.name = observed
+    const recognition = await recognize(post('', { imageBase64: '/9j/2Q==', mimeType: 'image/jpeg' }))
+    const recognized = await recognition.json()
+    assert.equal(recognized.data.items[0].confidence, 'low', observed)
+    const parsed = parsePhotoApiResponse(recognized)
+    for (const label of [observed, parsed.name]) {
+      const response = await match(post('/match', { label, recognition_confidence: 'high' }))
+      const { photo_v2: snapshot } = await response.json()
+      assert.equal(snapshot.outcome.action, 'create_unknown', label)
+      assert.deepEqual(snapshot.outcome.candidates, [])
+      const draft = photoAccuracyStateFromV2(snapshot)
+      assert.equal(draft.show_macros, false)
+      assert.equal(draft.requires_portion_choice, false)
+      const confirmed = updatePhotoAccuracyState(draft, { portion_size: 'measured', consumed_weight_g: '34', user_confirmed: true })
+      assert.equal(buildPhotoLogCommitFromAccuracy(confirmed, { id: 'photo-only' }).payload?.calories, null)
+    }
+  }
   const control = await match(post('/match', { label: '水煮蛋', visual_portion_context: '可選醬料的種類不明。' }))
   assert.equal(control.status, 200)
   const { photo_v2: clear } = await control.json()
@@ -78,4 +103,43 @@ test('the observed production label reaches review through both API routes witho
     assert.equal(result.outcome.official_record.macros.calories, kcal, label)
   }
   assert.equal(estimate.mock.callCount(), 0)
+})
+
+
+test('old estimated snapshots and newly ambiguous fallback names remain photo-only after a weight is provided', () => {
+  const guessed = '熟青蔥段（或韭菜段）'
+  for (const [detected, matched] of [[guessed, '青蔥'], ['切段青蔬', guessed]]) {
+    const state = createPhotoV2State(detected!)
+    const [candidate] = wholeFoodSearchCandidates('青蔥')
+    assert.ok(candidate)
+    const record = { ...candidate, name: matched!, nutrition_status: 'estimated' as const, estimate_provenance: 'ai_estimate' as const }
+    const previous = { ...state, selected_candidate_id: record.id, user_confirmed: true,
+      answers: { portion_size: 'measured', consumed_weight_g: '34' },
+      outcome: { query: detected!, action: 'create_official' as const, level: 'C' as const,
+        explanation: '', official_record: record, candidates: [record] } }
+    const restored = photoAccuracyStateFromV2(previous)
+    assert.equal(restored.v2.outcome.action, 'create_unknown')
+    assert.equal(restored.show_macros, false)
+    assert.equal(finalizePhotoV2ToFoodLogPayload(previous, { id: 'old-snapshot' })?.calories, null)
+    const selected = verifiedProductForQuery('摩斯熱狗堡')!
+    assert.equal(finalizePhotoV2ToFoodLogPayload(applyReviewedPhotoProduct(previous, selected), { id: 'reviewed' })?.calories, 278.4)
+  }
+})
+
+test('correction needs a single identity for each eaten ingredient', () => {
+  for (const ambiguous of ['青蔥或韭菜 34g', '細青蔬莖段，種類待確認', '洋蔥（品項待確認）']) {
+    assert.ok('hint' in previewPhotoIngredients(ambiguous, 34))
+  }
+  for (const generic of ['豆腐', '142g 豆腐塊', '豆腐（切塊）100克']) {
+    assert.equal(photoIdentityNeedsReview(generic), true, generic)
+    assert.equal(createPhotoV2State(generic).outcome.action, 'create_unknown')
+  }
+  for (const known of ['豆腐炒蘑菇小番茄', '板豆腐 142g', '嫩豆腐', '番茄炒蛋', '番茄＋水煮蛋', '清炒四季豆', '四季豆（油量待確認）', '水煮蛋（可加鹽或胡椒）']) {
+    assert.equal(photoIdentityNeedsReview(known), false, known)
+  }
+  const identified = previewPhotoIngredients('水煮蛋 34g')
+  assert.ok('candidate' in identified)
+  assert.ok(identified.candidate.macros.calories! > 0)
+  const mixed = previewPhotoIngredients('番茄 100g＋水煮蛋 50g')
+  assert.ok('candidate' in mixed)
 })
