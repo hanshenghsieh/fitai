@@ -54,7 +54,7 @@ export interface ParsedFoodQuantity {
  */
 export function parseFoodQuantityGrams(
   query: string,
-  food: Partial<Pick<WholeFoodReference, 'grams_per_piece' | 'id' | 'reference_serving_g' | 'category' | 'state'>>
+  food: Partial<Pick<WholeFoodReference, 'grams_per_piece' | 'id' | 'reference_serving_g' | 'category' | 'state' | 'density_g_per_ml'>>
 ): ParsedFoodQuantity {
   const portion = readFoodQuantity(query)
   if (portion) {
@@ -62,6 +62,7 @@ export function parseFoodQuantityGrams(
     let grams: number | undefined
     const perMl = /100\s*ml/i.test(food.state ?? '')
     if (portion.unit === (perMl ? 'ml' : 'g')) grams = portion.value
+    else if (portion.unit === 'ml' && food.density_g_per_ml) grams = portion.value * food.density_g_per_ml
     else if (liquidKitchenOil(food.id) && (portion.unit === 'ml' || portion.unit === '茶匙' || portion.unit === '大匙')) {
       const milliliters = portion.value * (portion.unit === '茶匙' ? 5 : portion.unit === '大匙' ? 15 : 1)
       grams = milliliters * LIQUID_OIL_GRAMS_PER_ML

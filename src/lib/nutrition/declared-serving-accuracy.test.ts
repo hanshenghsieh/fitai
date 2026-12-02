@@ -67,12 +67,16 @@ describe('Declared portions from Taiwanese food descriptions', () => {
   it('honors explicitly cooked or raw weight and uses the catalogue volume basis for soy milk', () => {
     const [raw] = wholeFoodSearchCandidates('雞胸肉（生去皮）200g')
     const [cooked] = wholeFoodSearchCandidates('雞胸肉（熟去皮）200g')
-    assert.equal(raw?.macros.calories, 240)
+    assert.equal(raw?.macros.calories, 238) // TFDA I04024, 119 kcal per 100 g
     assert.equal(cooked?.macros.calories, 330)
-    const soy = buildPhotoEstimatedMealDraft('無糖豆漿400ml')
-    assert.equal(soy.ingredients[0]?.unit, 'ml')
-    assert.equal(calculateHomeCookedMeal(soy)?.calories, 132)
-    assert.equal(wholeFoodSearchCandidates('無糖豆漿400ml')[0]?.macros.calories, 132)
+    for (const [query, kcal] of [['無糖豆漿400ml', 151], ['無糖豆漿200克', 70], ['有糖豆漿200ml', 126]] as const) {
+      const soy = buildPhotoEstimatedMealDraft(query)
+      assert.equal(calculateHomeCookedMeal(soy)?.calories, kcal, query)
+      assert.equal(wholeFoodSearchCandidates(query)[0]?.macros.calories, kcal, query)
+    }
+    const existing = buildPhotoEstimatedMealDraft('無糖豆漿400ml')
+    existing.ingredients[0] = { ...existing.ingredients[0]!, amount: 400, unit: 'ml' }
+    assert.equal(calculateHomeCookedMeal(existing)?.calories, 151)
   })
 
   for (const name of ['乳清蛋白', '蛋白粉 28g', '高麗菜水餃', '蘋果汁', '雞蛋布丁']) {

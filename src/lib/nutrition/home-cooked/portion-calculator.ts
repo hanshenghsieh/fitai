@@ -14,7 +14,8 @@ import type {
 } from '@/lib/nutrition/home-cooked/types'
 
 function amountToGrams(amount: number, unit: PortionUnit, food: WholeFoodReference): number {
-  if (unit === 'g' || unit === 'ml') return amount
+  if (unit === 'ml') return amount * (food.density_g_per_ml ?? 1)
+  if (unit === 'g') return amount
   if (unit === 'piece') {
     const g = food.grams_per_piece ?? 50
     return amount * g

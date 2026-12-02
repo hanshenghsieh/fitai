@@ -57,6 +57,10 @@ export function resolveWholeFoodLabel(rawLabel: string): {
   confidence: 'high' | 'medium' | 'low' | 'unmatched'
 } {
   const exact = exactLabel(rawLabel)
+  const drink = exact.replace(/[()]/g, '')
+  if (/^(?:原味)?豆[漿奶]$/.test(drink)) return { food: null, confidence: 'unmatched' }
+  if (/^(?:無糖豆[漿奶]|豆[漿奶]無糖)$/.test(drink)) return { food: getWholeFoodById('so006'), confidence: 'high' }
+  if (/^(?:(?:有糖|含糖)豆[漿奶]|豆[漿奶](?:有糖|含糖))$/.test(drink)) return { food: getWholeFoodById('so040'), confidence: 'high' }
   const form = packagedFoodForm(exact)
   if (/(帶殼|含殼|連殼)/.test(exact) && /蛤[蜊蠣]|文蛤|蜆/.test(exact)) {
     return { food: null, confidence: 'unmatched' }
