@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
+import { test, type TestContext } from 'node:test'
 import { JSDOM } from 'jsdom'
 import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -11,7 +11,7 @@ import {
 } from '@/lib/nutrition/photo-log-accuracy'
 import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 
-test('photo review previews and saves the selected fraction of the original AI serving', async t => {
+function mountDocument(t: TestContext) {
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/' })
   for (const [key, value] of Object.entries({
     window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement,
@@ -24,6 +24,11 @@ test('photo review previews and saves the selected fraction of the original AI s
       else Reflect.deleteProperty(globalThis, key)
     })
   }
+  return dom
+}
+
+test('photo review previews and saves the selected fraction of the original AI serving', async t => {
+  const dom = mountDocument(t)
   const label = '奶油菠菜番茄醬汁煎鮭魚'
   const candidate: SearchV2Candidate = {
     id: 'fixture-salmon', name: label, match_score: 75, source_tier: 'official',
@@ -78,6 +83,45 @@ test('photo review previews and saves the selected fraction of the original AI s
       assert.equal(entry.nutrition_status, 'estimated')
       assert.equal(entry.display_label, serving === '1 份' ? label : label + '（' + serving + '）')
     }
+  } finally {
+    await act(async () => root.unmount())
+    dom.window.close()
+  }
+})
+
+
+test('an unidentified photo offers correction or a photo-only log with nutrition pending', async t => {
+  const dom = mountDocument(t)
+  const root = createRoot(dom.window.document.getElementById('root')!)
+  const label = '根莖切塊（種類待確認）'
+  const accuracy = photoAccuracyStateFromV2(createPhotoV2State(label, { recognition_confidence: 'low' }))
+  const image = 'data:image/jpeg;base64,/9j/2Q=='
+  const draft = { file: new File([], 'photo.jpg'), source: 'library' as const, name: label,
+    dataUrl: image, previewUrl: '', calories: null, protein_g: null, loading: false, accuracy }
+  const saves: Array<ReturnType<typeof buildPhotoLogCommitFromAccuracy>['payload']> = []
+  let corrected = false
+  const noop = () => {}
+  try {
+    await act(async () => root.render(<PhotoLogSheet open accuracyEnabled targetDate="2026-12-01" draft={draft}
+      onClose={noop} onPickFile={noop} onDraftChange={noop} onAccuracyChange={noop}
+      onOpenManualCorrection={() => { corrected = true }}
+      onSave={() => saves.push(buildPhotoLogCommitFromAccuracy(accuracy, { id: 'pending', photo_data_url: image }).payload)} />))
+    const body = dom.window.document.body
+    assert.doesNotMatch(body.textContent ?? '', /加入今日紀錄|0 ?kcal/)
+    const buttons = [...body.querySelectorAll('button')]
+    const correct = buttons.find(b => b.textContent === '手動修正食物與份量')
+    const save = buttons.find(b => b.textContent === '只存照片（營養待補）')
+    assert.ok(correct && save && !save.disabled)
+    await act(async () => correct.click())
+    assert.ok(corrected)
+    assert.equal(saves.length, 0)
+    await act(async () => save.click())
+    const entry = saves[0]
+    assert.ok(entry)
+    assert.equal(entry.photo_data_url, image)
+    assert.equal(entry.capture_status, 'photo_only')
+    assert.equal(entry.nutrition_status, 'unknown')
+    assert.deepEqual([entry.calories, entry.protein_g, entry.carbs_g, entry.fat_g], [null, null, null, null])
   } finally {
     await act(async () => root.unmount())
     dom.window.close()

@@ -12,7 +12,7 @@ import {
   isCapacitorCameraUsable,
   pickFoodPhotoFromGallery,
 } from '@/lib/native-camera'
-import { consumedPhotoGrams } from '@/lib/nutrition/search-v2/photo-pipeline'
+import { consumedPhotoGrams, resolvePhotoV2Outcome } from '@/lib/nutrition/search-v2/photo-pipeline'
 import type { PhotoAccuracyState } from '@/lib/nutrition/photo-log-accuracy'
 import { createPhotoAccuracyState, photoAccuracyStateFromV2, photoAccuracyDisplayMacros } from '@/lib/nutrition/photo-log-accuracy'
 import type { PhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
@@ -255,13 +255,13 @@ function FoodTag({ label, style }: { label: string; style?: React.CSSProperties 
   )
 }
 
-function PhotoFlowStepHint({ current }: { current: 1 | 2 | 3 }) {
+function PhotoFlowStepHint({ current, photoOnly }: { current: 1 | 2 | 3; photoOnly: boolean }) {
   const label =
     current === 1
       ? '步驟 1/3 · AI 幫你估算'
       : current === 2
         ? '步驟 2/3 · 你確認或修正'
-        : '步驟 3/3 · 加入今日紀錄'
+        : photoOnly ? '步驟 3/3 · 儲存照片，營養待補' : '步驟 3/3 · 加入今日紀錄'
   return (
     <p className="text-[12px] text-center" style={{ color: TODAY.textSecondary, fontWeight: 500 }}>
       {label}
@@ -299,14 +299,17 @@ function PhotoReviewFooter({
     hasSavePhotoOnly: !!onSavePhotoOnly,
     readyForLog,
   })
+  const photoOnly = iosLiteMode || (draft.accuracy
+    ? draft.accuracy.nutrition_status === 'unknown'
+    : !!draft.photo_v2 && resolvePhotoV2Outcome(draft.photo_v2).action === 'create_unknown')
   const handlePrimary = iosLiteMode && onSavePhotoOnly ? onSavePhotoOnly : onSave
 
   return (
     <div className="ios-bottom-sheet__footer shrink-0 px-5 pt-2 pb-3 space-y-2">
-      <PhotoFlowStepHint current={step} />
+      <PhotoFlowStepHint current={step} photoOnly={photoOnly} />
       <p className="text-[11px] text-center leading-relaxed" style={{ color: TODAY.textSecondary, fontWeight: 400, opacity: 0.85 }}>
-        {awaitingNutrition ? '完成後即可確認食物和份量。' : iosLiteMode
-          ? '可先保存照片；營養確認後才會計入今日總量。'
+        {awaitingNutrition ? '完成後即可確認食物和份量。' : photoOnly
+          ? '補上食物與份量後，熱量和營養才會計入每日總量。'
           : readyForLog
             ? '確認沒問題就加入今日紀錄。'
             : '選好最接近的品項，或用手動修正微調。'}
@@ -324,7 +327,7 @@ function PhotoReviewFooter({
           fontWeight: 600,
         }}
       >
-        {saving ? '加入中…' : '加入今日紀錄'}
+        {photoOnly ? (saving ? '儲存照片中…' : '只存照片（營養待補）') : (saving ? '加入中…' : '加入今日紀錄')}
       </button>
       {onOpenManualCorrection ? (
         <button
@@ -339,7 +342,7 @@ function PhotoReviewFooter({
             fontWeight: 600,
           }}
         >
-          手動修正
+          {photoOnly ? '手動修正食物與份量' : '手動修正'}
         </button>
       ) : null}
       <button
