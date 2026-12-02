@@ -237,6 +237,22 @@ async function nativeHttpFetch(url: string, options: RequestInit, headers: Heade
   })
 }
 
+/** The public catalog requires no account. Keep web previews on their own host. */
+export function fetchPublicFoodPreview(query: string, signal: AbortSignal): Promise<Response> {
+  const path = '/api/food-preview'
+  const options: RequestInit = {
+    method: 'POST',
+    credentials: 'omit',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query }),
+    signal,
+  }
+  if (isCapacitorNative()) {
+    return nativeHttpFetch(apiUrl(path), options, buildApiHeaders(options, null))
+  }
+  return fetch(path, options)
+}
+
 /** Authenticated API fetch — Bearer JWT only (no cookie credentials). */
 export async function apiFetch(path: string, options: RequestInit = {}): Promise<Response> {
   const token = await getSupabaseAccessToken()

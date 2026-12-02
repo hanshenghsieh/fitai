@@ -15,7 +15,7 @@
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
-import { basename, join, relative } from 'node:path'
+import { basename, dirname, join, relative } from 'node:path'
 import { BUILD_MANIFEST, assetHashes, canonicalApiOrigin, readProductPolicy, validateBuildManifest, validateIapEnvironment, verifyAssetHashes } from './lib/ios-release-policy.mjs'
 
 const root = join(import.meta.dirname, '..')
@@ -227,9 +227,13 @@ function checkRevenueCatIap() {
 
   const spmPath = join(root, 'ios/App/CapApp-SPM/Package.swift')
   const spm = existsSync(spmPath) ? readText(spmPath) : ''
+  const purchasesPackage = spm.match(/\.package\(\s*name:\s*"RevenuecatPurchasesCapacitor",\s*path:\s*"([^"]+)"\s*\)/)
+  const purchasesRoot = purchasesPackage && join(dirname(spmPath), purchasesPackage[1])
+  const linksPurchases = /\.product\(\s*name:\s*"RevenuecatPurchasesCapacitor",\s*package:\s*"RevenuecatPurchasesCapacitor"\s*\)/.test(spm)
   if (
-    spm.includes('@revenuecat') &&
-    spm.includes('RevenuecatPurchasesCapacitor')
+    linksPurchases && purchasesRoot &&
+    existsSync(join(purchasesRoot, 'Package.swift')) &&
+    existsSync(join(purchasesRoot, 'ios/Sources/RevenuecatPurchasesCapacitor/PurchasesPlugin.swift'))
   ) {
     pass('iap.spm', 'RevenueCat PurchasesPlugin is linked through SPM')
   } else {
