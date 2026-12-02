@@ -392,12 +392,12 @@ it('uses the published cooked-egg reference only after the user chooses it and s
 })
 
 it('resolves a fresh cut of fruit and reviews indistinguishable browned cubes before nutrition', () => {
-  for (const label of ['西瓜塊（去皮）', '鳳梨丁', '西瓜（去籽）']) {
+  for (const label of ['西瓜塊（去皮）', '鳳梨丁', '西瓜（去籽）', '新鮮香蕉片', '蘋果（去皮切片）']) {
     const start = photoAccuracyStateFromV2(createPhotoV2State(label))
     assert.match(start.v2.outcome.official_record?.id ?? '', /^wholefood-fr/)
     assert.equal(photoAccuracyDisplayMacros(start).calories, null)
   }
-  for (const name of ['鳳梨塊（糖漬）', '香蕉片', '西瓜塊（優格）']) {
+  for (const name of ['鳳梨塊（糖漬）', '香蕉片', '蘋果片', '香蕉脆片', '西瓜塊（優格）']) {
     assert.doesNotMatch(createPhotoV2State(name).outcome.official_record?.id ?? '', /^wholefood-fr/)
   }
   for (const name of ['煎豆腐塊', '香煎豆腐丁']) {
