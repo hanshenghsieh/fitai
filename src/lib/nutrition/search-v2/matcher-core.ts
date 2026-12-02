@@ -31,7 +31,7 @@ function hitToMacros(hit: MenuLookupHit): NutritionMacros {
     carbs: hit.carbs_g ?? null,
     fiber: null,
     sugar: null,
-    sodium: null,
+    sodium: hit.sodium_mg ?? null,
   }
 }
 

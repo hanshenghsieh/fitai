@@ -103,6 +103,7 @@ function officialToHit(hit: {
   protein_g: number
   carbs_g: number
   fat_g: number
+  sodium_mg?: number | null
 }): FoodSearchHit {
   return {
     id: hit.id,
@@ -112,6 +113,7 @@ function officialToHit(hit: {
     protein_g: hit.protein_g,
     carbs_g: hit.carbs_g,
     fat_g: hit.fat_g,
+    sodium_mg: hit.sodium_mg ?? undefined,
     sourceType: 'official',
     searchSource: 'official',
     sourceLabel: '官方資料',
@@ -191,14 +193,15 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
       if (!exactFood) return
       if (quantity.unit === '份' && (hit.searchSource === 'official' || hit.searchSource === 'runtime')) {
         const servings = quantity.value
-        const scaleMacro = (grams: number) => Math.round(grams * servings * 10) / 10
+        const scaleAmount = (amount: number) => Math.round(amount * servings * 10) / 10
         hit = {
           ...hit,
           portionLabel: quantity.token,
           calories: Math.round(hit.calories * servings),
-          protein_g: scaleMacro(hit.protein_g),
-          carbs_g: hit.carbs_g == null ? undefined : scaleMacro(hit.carbs_g),
-          fat_g: hit.fat_g == null ? undefined : scaleMacro(hit.fat_g),
+          protein_g: scaleAmount(hit.protein_g),
+          carbs_g: hit.carbs_g == null ? undefined : scaleAmount(hit.carbs_g),
+          fat_g: hit.fat_g == null ? undefined : scaleAmount(hit.fat_g),
+          sodium_mg: hit.sodium_mg == null ? undefined : scaleAmount(hit.sodium_mg),
         }
       } else {
         const samePortion = menuPortion

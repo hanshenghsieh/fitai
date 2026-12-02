@@ -2056,6 +2056,7 @@ export default function TodayOS({
         protein_g: est.protein_g,
         carbs_g: est.carbs_g ?? undefined,
         fat_g: est.fat_g ?? undefined,
+        sodium_mg: est.sodium_mg,
         source: est.source,
         nutrition_status: est.nutrition_status,
         nutrition_confidence: est.nutrition_confidence,

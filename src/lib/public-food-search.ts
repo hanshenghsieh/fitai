@@ -40,8 +40,8 @@ function resultFor(hit: FoodSearchHit, query: string): PublicFoodResult | null {
     const reviewQuery = `${product.store} ${product.name} ${count}份`
     const choice = verifiedProductForQuery(reviewQuery)
     if (choice?.id !== product.id) continue
-    const { calories, protein_g, carbs_g, fat_g } = choice
-    portions.push({ label: `${count} 份`, query: reviewQuery, calories, protein_g, carbs_g, fat_g })
+    const { calories, protein_g, carbs_g, fat_g, sodium_mg } = choice
+    portions.push({ label: `${count} 份`, query: reviewQuery, calories, protein_g, carbs_g, fat_g, sodium_mg: sodium_mg ?? undefined })
   }
   if (!portions.length) return null
   return { id: hit.id, name: product.name, detail: `${product.store} · ${product.serving_size || '每份'} · 官方標示`,

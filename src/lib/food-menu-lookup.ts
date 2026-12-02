@@ -14,6 +14,7 @@ export interface MenuLookupHit {
   protein_g: number
   carbs_g: number
   fat_g: number
+  sodium_mg?: number | null
   source: 'runtime_menu' | 'food_kb'
   confidence: number
 }
