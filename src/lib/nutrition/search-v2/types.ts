@@ -70,6 +70,7 @@ export interface SearchV2Candidate {
   /** Weight of the entire serving whose nutrition the AI returned. */
   estimated_weight_g?: number
   /** Whether ingredient quantities were supplied or taken from default reference portions. */
+  home_cooked_meta?: import('../home-cooked/types').HomeCookedMeta
   portion_basis?: 'declared' | 'reference'
   reference_serving?: { macros: NutritionMacros; servings: number }
   source_tier: SearchSourceTier

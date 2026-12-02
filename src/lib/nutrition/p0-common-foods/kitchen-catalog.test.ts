@@ -253,3 +253,35 @@ it('retains reference-based or explicitly entered sodium when saving a single we
   assert.equal(applyFoodRecordToLog(salt, { ...draft, sauceLevel: 'normal' }).sodium_mg, undefined)
   assert.equal(applyFoodRecordToLog(salt, { ...draft, manualOverride: { sodium_mg: 187 } }).sodium_mg, 187)
 })
+
+it('does not replace a pan-cooked egg white with a whole egg', () => {
+  for (const q of ['炒蛋白96g', '煎雞蛋白96克＋橄欖油2g', '炒蛋清48g']) {
+    const photo = previewPhotoIngredients(q)
+    assert.deepEqual(searchFoodMenu(q), [], q)
+    assert.match('hint' in photo ? photo.hint : '', /生蛋白克數及實際用油/, q)
+  }
+  assert.equal(searchFoodMenu('生蛋白100g＋油3g')[0]?.calories, 77)
+})
+
+it('asks for the dry weight in rice cups and retains an explicitly measured mass and cooked bowl size', () => {
+  for (const query of ['乾白米2米杯＋水360ml，分4份', '乾白米2杯', '生白米2量米杯', '糙米一電鍋米杯', '乾白米360ml']) {
+    assert.deepEqual(searchFoodMenu(query), [], query)
+    const photo = previewPhotoIngredients(query)
+    assert.match('hint' in photo ? photo.hint : '', /下鍋前乾米的實秤克數/, query)
+  }
+  for (const query of ['白飯2米杯', '熟白飯一杯', '熟糙米飯1量米杯']) {
+    assert.deepEqual(searchFoodMenu(query), [], query)
+    const photo = previewPhotoIngredients(query)
+    assert.match('hint' in photo ? photo.hint : '', /實際吃下的熟飯克數/, query)
+  }
+  for (const [query, kcal] of [
+    ['乾白米2米杯（實秤310g）＋水360ml，分4份', 283],
+    ['熟白飯2米杯（實秤200g）', 260], ['熟糙米飯1量米杯（實秤200g）', 246],
+    ['乾白米2杯（實秤310g）', 1132], ['乾白米310g＋水360ml，分4份', 283], ['熟白飯2碗', 390],
+  ] as const) {
+    const hit = searchFoodMenu(query)[0]!
+    assert.equal(hit.calories, kcal, query)
+    const result = previewPhotoIngredients(query)
+    assert.equal('candidate' in result && result.candidate.macros.calories, kcal, query)
+  }
+})

@@ -9,6 +9,8 @@ import { applyReviewedPhotoProduct, createPhotoV2State, finalizePhotoV2ToFoodLog
 import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-candidates'
 import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
 import { parsePhotoApiResponse } from '@/lib/food-capture'
+import { searchPublicFoods } from '@/lib/public-food-search'
+import { auditedKitchenPhotoOutcome } from '@/lib/nutrition/search-v2/photo-kitchen-reference'
 
 const observedLabel = '拌醬切絲蔬菜沙拉（配料未確認）'
 const reviewLabel = '拌醬切絲蔬菜沙拉（種類待確認）'
@@ -102,6 +104,28 @@ test('the observed production label reaches review through both API routes witho
     assert.equal(result.outcome.official_record.id, id, label)
     assert.equal(result.outcome.official_record.macros.calories, kcal, label)
   }
+  // Weighed photo y20 is plain white rice; yy10 is cottage cheese with the same model label.
+  for (const label of ['白飯', '白米飯', '熟白飯', '白飯（熟）', '白米飯（熟）']) {
+    const response = await match(post('/match', { label, recognition_confidence: 'high' }))
+    const { photo_v2: snapshot } = await response.json()
+    assert.equal(snapshot.outcome.action, 'pick_candidate', label)
+    assert.equal(snapshot.outcome.official_record, undefined, label)
+    const rice = snapshot.outcome.candidates[0]
+    assert.equal(rice.id, 'wholefood-st001', label)
+    assert.equal(rice.portion_basis, 'reference')
+    const review = photoAccuracyStateFromV2(snapshot)
+    assert.equal(review.show_candidate_picker, true)
+    assert.equal(review.show_macros, false)
+    const sizeAlone = updatePhotoAccuracyState(review, { portion_size: 'measured', consumed_weight_g: '54', user_confirmed: true })
+    assert.equal(sizeAlone.ready_for_food_log, false)
+    const identified = updatePhotoAccuracyState(review, { selected_candidate_id: rice.id, user_confirmed: true })
+    assert.equal(identified.ready_for_food_log, false)
+    for (const [grams, kcal] of [[54, 70], [137, 178]]) {
+      const weighed = updatePhotoAccuracyState(identified, { portion_size: 'measured', consumed_weight_g: String(grams), user_confirmed: true })
+      const confirmed = updatePhotoAccuracyState(weighed, { user_confirmed: true })
+      assert.equal(buildPhotoLogCommitFromAccuracy(confirmed, { id: 'y20' }).payload?.calories, kcal)
+    }
+  }
   assert.equal(estimate.mock.callCount(), 0)
 })
 
@@ -142,4 +166,34 @@ test('correction needs a single identity for each eaten ingredient', () => {
   assert.ok(identified.candidate.macros.calories! > 0)
   const mixed = previewPhotoIngredients('番茄 100g＋水煮蛋 50g')
   assert.ok('candidate' in mixed)
+})
+
+test('a rice cooking method, seasoning, grain variety or mixed meal is never replaced by plain white rice', () => {
+  for (const label of ['生白米', '糙米飯', '糯米飯', '五穀飯', '油飯', '白飯（拌油）', '白飯（淋醬）',
+    '炒飯', '醋飯', '壽司飯', '白粥', '白飯配滷肉', '白飯＋雞肉', '電鍋白飯（白米加水1.1倍）']) {
+    assert.equal(auditedKitchenPhotoOutcome(label), undefined, label)
+    assert.notEqual(createPhotoV2State(label).outcome.official_record?.id, 'wholefood-st001', label)
+  }
+})
+
+test('weighed rice uses the same traceable unsalted cooked reference for the public preview and a confirmed photo', () => {
+  const source = 'https://fdc.nal.usda.gov/food-details/169757/nutrients'
+  for (const weight of [54, 137, 150]) {
+    const q = '白飯 ' + weight + 'g'
+    const [record] = searchPublicFoods(q)
+    const nutrition = record.portions[record.initialIndex]!
+    const rice = auditedKitchenPhotoOutcome(q)?.candidates[0]!
+    assert.equal(record.sourceUrl, source)
+    assert.equal(rice.nutrition_source_url, source)
+    assert.deepEqual([nutrition.calories, nutrition.protein_g, nutrition.carbs_g, nutrition.fat_g],
+      [rice.macros.calories, rice.macros.protein, rice.macros.carbs, rice.macros.fat], q)
+  }
+  assert.equal(auditedKitchenPhotoOutcome('白飯約54g')?.candidates[0]?.portion_basis, 'reference')
+  const typed = previewPhotoIngredients('熟白飯54g')
+  assert.ok('candidate' in typed)
+  assert.equal(typed.candidate.macros.calories, 70)
+  assert.equal(typed.candidate.nutrition_source_url, source)
+  assert.ok('hint' in previewPhotoIngredients('熟白飯約54g'))
+  assert.ok('hint' in previewPhotoIngredients('白飯或茅屋起司54g'))
+  assert.equal(auditedKitchenPhotoOutcome('熟白飯54g')?.official_record, undefined)
 })

@@ -42,9 +42,16 @@ PROCESSED = re.compile("乾|干|熟|汁|漬|醬|粉末|果醬|罐頭|蜜餞|冷�
 
 def raw_sample(row):
     group, code, name = row["食品分類"], row["整合編號"], row["樣品名稱"]
+    # Lotus root is officially grouped under starches. Admit only its peeled raw
+    # sample, not cooked/soaked roots, powders, or other starchy foods.
+    if code == "B0900101":
+        return (group, row["資料類別"], name, row["內容物描述"]) == (
+            "澱粉類", "樣品基本資料", "蓮藕", "樣品狀態:生; 前處理描述:去皮,混合均勻打碎")
     if group not in GROUPS or not re.fullmatch(GROUPS[group] + r"[0-9]{7}", code):
         return False
-    if row["資料類別"] != "樣品基本資料" or not re.fullmatch(r"[\u3400-\u9fff]{2,14}", name):
+    qualified_sample = (code, name) in {("D0700101", "紅龍果(白肉)"), ("D0700201", "紅龍果(紅肉)"),
+                                        ("G0600101", "雪白菇(長)")}
+    if row["資料類別"] != "樣品基本資料" or not (re.fullmatch(r"[\u3400-\u9fff]{2,14}", name) or qualified_sample):
         return False
     if name in SEPARATELY_CURATED or PROCESSED.search(name + row["內容物描述"]):
         return False
@@ -56,7 +63,20 @@ def raw_sample(row):
     if group == "水果類":
         cultivar = re.fullmatch(r"(?:本地|西洋|東洋|南洋|雜交|開英|紅肉|黃肉|白肉|綠肉|粉紅色)種", state)
         return (state in FRUIT_STATES or bool(cultivar)) and prep in FRUIT_PREP
-    return state in {"生", "生,長茄", "生,圓茄"} and prep in VEG_PREP
+    return state in {"生", "生,長茄", "生,圓茄", "生,鴻喜菇的白變種"} and prep in VEG_PREP
+
+
+# Two separate cooked references are compared with the peeled raw lotus sample.
+# Keep the packaged ingredients in the identity instead of calling every slice plain.
+COOKED_LOTUS = {
+    "B0900201": ("熟蓮藕", "樣品狀態:熟(已去皮); 前處理描述:浸泡水中,去藕節,混合均勻打碎"),
+    "B0900202": ("熟蓮藕切片(水煮)", "樣品狀態:熟(蓮藕,檸檬酸等); 前處理描述:混合均勻打碎"),
+}
+
+
+def cooked_lotus_sample(row):
+    return (row["食品分類"] == "澱粉類" and row["資料類別"] == "樣品基本資料" and
+            COOKED_LOTUS.get(row["整合編號"]) == (row["樣品名稱"], row["內容物描述"]))
 
 
 def collect(path):
@@ -64,7 +84,7 @@ def collect(path):
     with ZipFile(path) as archive, archive.open("20_2.csv") as data:
         for row in csv.DictReader(io.TextIOWrapper(data, encoding="utf-8-sig")):
             nutrient = NUTRIENTS.get(row["分析項"])
-            if not nutrient or not raw_sample(row):
+            if not nutrient or not (raw_sample(row) or cooked_lotus_sample(row)):
                 continue
             code = row["整合編號"]
             key, unit = nutrient
@@ -94,6 +114,10 @@ if __name__ == "__main__":
     records = collect(args.archive)
     meta = {"source": "https://data.gov.tw/dataset/8543",
             "download": "https://data.fda.gov.tw/data/opendata/export/20/csv",
-            "sha256": hashlib.sha256(args.archive.read_bytes()).hexdigest(), "rows": records}
+            "sha256": hashlib.sha256(args.archive.read_bytes()).hexdigest(),
+            "rows": [r for r in records if r["id"] not in COOKED_LOTUS],
+            "cookedLotus": [r for r in records if r["id"] in COOKED_LOTUS]}
+    if {r["id"] for r in meta["cookedLotus"]} != COOKED_LOTUS.keys():
+        raise ValueError("Check the cooked lotus root sample or preparation before regenerating")
     args.output.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(records)} complete unique samples")

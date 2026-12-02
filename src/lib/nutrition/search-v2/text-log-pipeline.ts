@@ -20,6 +20,7 @@ export interface TextFoodLogPayload {
   protein_g: number | null
   carbs_g?: number | null
   fat_g?: number | null
+  sodium_mg?: number
   nutrition_status: 'official' | 'unknown'
   nutrition_confidence: 'A' | 'B' | 'Unknown'
   capture_status: 'resolved' | 'photo_only'
@@ -49,6 +50,7 @@ function officialPayload(candidate: SearchV2Candidate, clarified: boolean): Text
     protein_g: candidate.macros.protein,
     carbs_g: candidate.macros.carbs,
     fat_g: candidate.macros.fat,
+    sodium_mg: candidate.macros.sodium ?? undefined,
     nutrition_status: 'official',
     nutrition_confidence: confidence === 'C' ? 'B' : confidence,
     capture_status: 'resolved',
@@ -123,6 +125,7 @@ export function candidateToSearchHit(candidate: SearchV2Candidate) {
     protein_g: candidate.macros.protein ?? 0,
     carbs_g: candidate.macros.carbs ?? undefined,
     fat_g: candidate.macros.fat ?? undefined,
+    sodium_mg: candidate.macros.sodium ?? undefined,
     nutrition_confidence: candidate.nutrition_confidence,
     nutrition_status: candidate.nutrition_status,
     explanation: candidate.explanation,

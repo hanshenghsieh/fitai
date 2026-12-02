@@ -18,7 +18,11 @@ const panCookedEgg = /煎(?:雞)?蛋|炒(?:雞)?蛋|荷包蛋/u
 
 export function cookedEggWeightClarification(label: string): string | null {
   const quantity = readFoodQuantity(label)
-  if (quantity?.unit !== 'g' || !panCookedEgg.test(quantity.name)) return null
+  if (quantity?.unit !== 'g') return null
+  if (/(?:炒|煎)(?:雞)?蛋(?:白|清)/u.test(quantity.name)) {
+    return '煎炒蛋白的成品克數包含烹調影響。請另填下鍋前的生蛋白克數及實際用油，例如「生蛋白 100g＋油 3g」。'
+  }
+  if (!panCookedEgg.test(quantity.name)) return null
   return '煎蛋或炒蛋的成品重量無法換算成生蛋重量。請填下鍋前的雞蛋顆數或蛋液克數，並另列油、奶或其他配料，例如「生雞蛋 2 顆＋油 3g」。'
 }
 

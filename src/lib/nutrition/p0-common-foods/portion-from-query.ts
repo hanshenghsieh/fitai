@@ -1,6 +1,8 @@
+import { cookedEggWeightClarification } from '../home-cooked/cooking-adjustments'
 import { isCornWithCob } from '../home-cooked/kitchen-reference-map'
 import { meatWeightClarification } from '../home-cooked/meat-weight'
 import { tofuPortionChoices } from '../tofu-portion-choices'
+import { foodSampleChoices } from '../food-sample-choice'
 import { isNutritionLabelOnly, readFoodQuantity } from '../food-quantity'
 import { resolveWhiteRicePortion, WHITE_RICE_CANONICAL_ID, WHITE_RICE_PORTIONS } from '../rice-portion-profile'
 import { defaultFoodRecordDraft, inferPresetFromAmount } from './calculate'
@@ -61,11 +63,26 @@ export function kitchenPortionClarification(query: string): string | null {
   if (isNutritionLabelOnly(query)) return '這是營養標示。請補上食物或產品名稱，以及實際吃了幾份或幾克。'
   const quantity = readFoodQuantity(query)
   const label = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/g, '')
+  if (quantity && ['米杯', '杯', 'ml'].includes(quantity.unit)) {
+    if (/^(?:乾|生|未煮)?(?:白米|糙米|蓬萊米|在來米|米)(?:乾重|生重)?$/.test(label)) {
+      return '量米杯和一般杯量的是體積。請補下鍋前乾米的實秤克數，杯數可保留，例如「乾白米 2 米杯（實秤 310g）」。水量與分幾份另列。'
+    }
+    if (/^(?:熟|煮熟)?(?:白飯|白米飯|糙米飯|米飯)(?:熟重)?$/.test(label)) {
+      return '量杯量的是體積。請補實際吃下的熟飯克數，例如「熟白飯 2 米杯（實秤 200g）」。'
+    }
+  }
+  if (/蛋白|蛋清/.test(label)) {
+    const eggWhite = cookedEggWeightClarification(query)
+    if (eggWhite) return eggWhite
+  }
   if (/^(?:生|熟)?娃娃菜(?:[（(](?:生|熟)[）)])?$/.test(label)) return '「娃娃菜」也可能指兩種不同蔬菜。葉片包成小白菜形可填「白菜芽」，一顆顆芽球可填「抱子芥菜」，並保留原克數和生熟。'
   if (!quantity && /^(?:鹽|一般食鹽|食鹽|精鹽)$/.test(label)) return '請填實際加入的食鹽克數，例如「食鹽 0.5克」。'
   if (/^(?:原味|無糖)?(?:乳清(?:蛋白(?:粉)?)?|蛋白粉|高蛋白粉|乳清高蛋白)(?:粉末)?$/u.test(label)) {
     return '請填乳清或蛋白粉的品牌、品名和喝了幾份。若依包裝記錄，請區分每份粉末重量與每份蛋白質克數。'
   }
+  const choice = foodSampleChoices(query)
+  if (choice) return choice.hint
+  if (label.includes('龍鬚菜')) return '請看包裝或確認植物名稱。「龍鬚菜」可能指隼人瓜苗或蘆筍，請填實際食材、生熟與可食重量。'
   if (isCornWithCob(label)) return '這是連玉米芯的重量。請另填吃下的玉米粒重量，或用整段重量減去剩下的芯重，並註明生熟。'
   if (/^(?:甜|黃甜)?玉米粒$/.test(label)) return '請註明生熟與已去芯的玉米粒重量，例如「生甜玉米粒 49g」或「水煮玉米粒 49g」。'
   if (quantity && /(?:起司|乳酪|芝士).*?[披比]薩|[披比]薩.*?(?:起司|乳酪|芝士)/u.test(label) && !getP0FoodByNormalizedLabel(label)) {

@@ -4,7 +4,7 @@ import { resolveAliasQuery, expandQueryWithAliases } from '@/lib/nutrition/alias
 import { passesMenuAccessGate } from '@/lib/nutrition/menu-confidence-runtime'
 import kbIndex from '../../data/food-kb/menu-lookup-index.json'
 import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
-import { restaurantQuery, sameRestaurantServing } from '@/lib/nutrition/restaurant-query'
+import { canonicalRestaurantName, restaurantQuery, sameRestaurantServing } from '@/lib/nutrition/restaurant-query'
 
 export interface MenuLookupHit {
   id: string
@@ -14,6 +14,7 @@ export interface MenuLookupHit {
   protein_g: number
   carbs_g: number
   fat_g: number
+  sodium_mg?: number | null
   source: 'runtime_menu' | 'food_kb'
   confidence: number
 }
@@ -78,7 +79,7 @@ function normalizedMenuName(name: string): string {
 }
 
 function scoreNormalizedName(queryNorm: string, nameNorm: string, officialAlias?: string): number {
-  if (!queryNorm || !nameNorm) return 0
+  if (!queryNorm || !nameNorm || /^(?:(?:NT|售價|價格)?\d+(?:元|圓)|(?:營養標示|熱?量|每份|每)?\d+(?:kg|g|mg|ml|cc|kcal|公克|克|毫升|大卡))$/iu.test(nameNorm)) return 0
   if (officialAlias === nameNorm) return 98
   if (nameNorm === queryNorm) return 100
   if (nameNorm.includes(queryNorm) || queryNorm.includes(nameNorm)) {
@@ -126,8 +127,10 @@ function scoreNormalizedName(queryNorm: string, nameNorm: string, officialAlias?
   }
   const qTokens = [...new Set(queryNorm.match(/[\u4e00-\u9fff]{2,}|[a-z0-9]{2,}/gi) ?? [])]
   if (!qTokens.length) return 0
-  const hits = qTokens.filter(t => nameNorm.includes(t)).length
-  if (hits === 0) return 0
+  // A serving count or a package weight cannot establish a food-name match.
+  const matchingTokens = qTokens.filter(token => nameNorm.includes(token))
+  if (!matchingTokens.some(token => !/^\d+(?:kg|mg|g|ml|cc|kcal)?$/i.test(token))) return 0
+  const hits = matchingTokens.length
   const hitRatio = hits / qTokens.length
   // Build 38 BUG 3 \u2014 a compound/multi-ingredient query (qTokens.length > 1,
   // e.g. a "+"-joined photo label "\u87ba\u65cb\u9eb5\u6c99\u62c9 + \u5c0f\u9ec3\u74dc + \u706b\u817f + \u7f8e\u4e43\u6ecb\u91ac")
@@ -167,6 +170,14 @@ function rowToHit(
   }
 }
 
+/** A restaurant/place listing is not in itself a nutrition source for a serving. */
+export function restaurantServingHasReference(item: ConvenienceItem): boolean {
+  const trace = (item as ConvenienceItem & { nutrition_trace?: { source_type?: string; nutrition_conflict_status?: string } }).nutrition_trace
+  if (trace) return trace.source_type === 'official' && trace.nutrition_conflict_status !== 'unresolved'
+  // Legacy restaurant menus recorded their source on named, single-serving orders.
+  return item.description === '官方營養參考' && (item.role === 'combo' || /杯|份|顆|個|碗|盒/u.test(item.name))
+}
+
 function searchRuntimeMenu(query: string, storeHint?: string, limit = 8): MenuLookupHit[] {
   const restaurant = restaurantQuery(query, storeHint)
   const { store: parsedStore, foodName } = parseStorePrefix(query)
@@ -176,7 +187,7 @@ function searchRuntimeMenu(query: string, storeHint?: string, limit = 8): MenuLo
 
   return eatOutMenu
     .map(item => {
-      if (restaurant && (normalizeBrandName(item.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, item.name))) return null
+      if (restaurant && (!restaurantServingHasReference(item) || canonicalRestaurantName(item.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, item.name))) return null
       let score = scoreNormalizedName(qNorm, normalizedMenuName(item.name), officialAlias)
       if (score === 0) return null
       if (store) {
@@ -219,7 +230,7 @@ function searchFoodKb(query: string, storeHint?: string, limit = 8): MenuLookupH
 
   return (kbIndex.items as KbRow[])
     .map(row => {
-      if (restaurant && (normalizeBrandName(row.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, row.name))) return null
+      if (restaurant && (canonicalRestaurantName(row.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, row.name))) return null
       const nameScore = scoreNormalizedName(qNorm, normalizedMenuName(row.name), officialAlias)
       if (nameScore === 0) return null
       let score = nameScore

@@ -1,6 +1,6 @@
-// 外食菜單庫 — 便利店 + 連鎖餐廳 + 外送平台（6407 項）
-// 早餐 845 · 午餐 4950 · 晚餐 612
-// 便利店 140 · 連鎖 6221 · 外送 46
+// 外食菜單庫 — 便利店 + 連鎖餐廳 + 外送平台（6408 項）
+// 早餐 845 · 午餐 4951 · 晚餐 612
+// 便利店 140 · 連鎖 6222 · 外送 46
 // 更新：npm run sync-menu
 
 export type EatOutSource = 'convenience' | 'chain' | 'delivery'
@@ -1369,6 +1369,36 @@ export const eatOutMenu: ConvenienceItem[] = [
       "last_reviewed": "2026-12-01T20:19:00.000Z",
       "nutrition_conflict_status": "none"
     }
+  },
+  {
+    "role": "main",
+    "portionable": true,
+    "tags": [],
+    "id": "mos-rice-m000851",
+    "name": "超級大麥燒肉珍珠堡",
+    "store": "摩斯漢堡",
+    "source": "chain",
+    "category": "lunch",
+    "calories": 436.3,
+    "protein_g": 13.5,
+    "carbs_g": 55.4,
+    "fat_g": 17.9,
+    "price": 80,
+    "photo_url": "",
+    "description": "台灣摩斯漢堡 · 超級大麥燒肉珍珠堡 · 官方單點營養標示",
+    "nutrition_trace": {
+      "source_type": "official",
+      "source_name": "台灣摩斯漢堡 單份商品營養標示",
+      "source_url": "https://www.mos.com.tw/menu/set_detail.aspx?id=M000851",
+      "verified_at": "2026-12-02T14:14:50.623Z",
+      "verification_count": 1,
+      "confidence": "A",
+      "last_reviewed": "2026-12-02T14:14:50.623Z",
+      "nutrition_conflict_status": "none"
+    },
+    "aliases": [
+      "大麥燒肉珍珠堡"
+    ]
   },
   {
     "role": "combo",

@@ -87,3 +87,14 @@ describe('scoreNameMatch — proves the pre-fix behavior would have failed this 
     assert.ok(newScore < oldScore, 'the fix must strictly reduce this specific false-positive case')
   })
 })
+
+it('a package size, price or visible piece count cannot identify an unrelated store product', () => {
+  for (const query of ['10顆黑橄欖','10顆綠橄欖','100g鬼頭刀','橄欖10顆','10塊雞塊']) {
+    for (const product of ['109元','熱量100g','台畜煙燻豬肝100g','President unt 100 grame']) {
+      assert.equal(scoreNameMatch(query, product), 0, query + ' / ' + product)
+    }
+  }
+  assert.equal(scoreNameMatch('109元', '109元'), 0)
+  assert.equal(scoreNameMatch('熱量100g', '熱量100g'), 0)
+  assert.ok(scoreNameMatch('原味愛玉', '原味愛玉') >= 95)
+})

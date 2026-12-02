@@ -63,7 +63,7 @@ export function enqueueUnknownFromLog(log: FoodLogEntry): void {
 
 export function hitToFoodLogPatch(hit: MenuLookupHit): Pick<
   FoodLogEntry,
-  'name' | 'store' | 'calories' | 'protein_g' | 'carbs_g' | 'fat_g' | 'nutrition_status' | 'nutrition_confidence' | 'capture_status'
+  'name' | 'store' | 'calories' | 'protein_g' | 'carbs_g' | 'fat_g' | 'sodium_mg' | 'nutrition_status' | 'nutrition_confidence' | 'capture_status'
 > {
   return {
     name: hit.name,
@@ -72,6 +72,7 @@ export function hitToFoodLogPatch(hit: MenuLookupHit): Pick<
     protein_g: hit.protein_g,
     carbs_g: hit.carbs_g,
     fat_g: hit.fat_g,
+    sodium_mg: hit.sodium_mg ?? undefined,
     nutrition_status: 'official',
     nutrition_confidence: hit.confidence >= 0.85 ? 'A' : 'B',
     capture_status: 'resolved',
@@ -164,6 +165,7 @@ export function finalizeUnknownClarification(session: ClarificationSession): Cla
         protein_g: best.macros.protein ?? null,
         carbs_g: best.macros.carbs ?? undefined,
         fat_g: best.macros.fat ?? undefined,
+        sodium_mg: best.macros.sodium ?? undefined,
         nutrition_status: 'official',
         nutrition_confidence: best.nutrition_confidence,
         capture_status: 'resolved',

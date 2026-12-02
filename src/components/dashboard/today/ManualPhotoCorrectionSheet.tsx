@@ -5,7 +5,7 @@ import { X, ChevronDown, ChevronUp } from 'lucide-react'
 import { BB_V2 } from '@/lib/betterbit-v2'
 import { isCornWithCob } from '@/lib/nutrition/home-cooked/kitchen-reference-map'
 import { kitchenPortionClarification } from '@/lib/nutrition/p0-common-foods/portion-from-query'
-import { tofuPortionChoices } from '@/lib/nutrition/tofu-portion-choices'
+import { ingredientPreparationChoices } from '@/lib/nutrition/ingredient-preparation-choices'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-candidates'
 import { measuredRecipeForQuery } from '@/lib/nutrition/home-cooked/measured-recipe'
@@ -214,7 +214,7 @@ export default function ManualPhotoCorrectionSheet({
         source_tier: 'official', match_score: 95, explanation: detail, estimate_provenance: 'compound_db_estimate' }]
     }
     const brand = restaurant.trim()
-    if (!brand && tofuPortionChoices(name).length) return []
+    if (!brand && ingredientPreparationChoices(name).length) return []
     const amount = labelEdited && !brand ? readFoodQuantity(name) : null
     if (amount?.unit === 'g' || amount?.unit === 'ml') {
       const weighedFoods = wholeFoodSearchCandidates(name).filter(candidate => candidate.nutrition_confidence === 'A')
@@ -440,13 +440,13 @@ export default function ManualPhotoCorrectionSheet({
 
           {mode === 'search' && (
             <div className="space-y-3">
-              {!restaurant.trim() && tofuPortionChoices(label).map(choice => <button key={choice} type="button"
+              {!restaurant.trim() && ingredientPreparationChoices(label).map(choice => <button key={choice} type="button"
                 className="mr-2 min-h-11 rounded-lg border px-3" onClick={() => {
                   setLabelEdited(true); setLabel(choice); setSelectedId(null)
                 }}>{choice}</button>)}
               {searchCandidates.length === 0 && label.trim() && (
                 <p className="text-[13px]" style={{ color: BB_V2.text.secondary }}>
-                  {!restaurant.trim() && tofuPortionChoices(label).length ? '請選實際使用的豆腐種類。' : portionHint ?? '找不到相符的品項。可以換個食物名稱、手動輸入營養或先保存照片。'}
+                  {!restaurant.trim() && ingredientPreparationChoices(label).length ? portionHint ?? '請選實際食用的種類。' : portionHint ?? '找不到相符的品項。可以換個食物名稱、手動輸入營養或先保存照片。'}
                 </p>
               )}
               {hasTemplate && (

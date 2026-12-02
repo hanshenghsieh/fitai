@@ -1,45 +1,53 @@
+import stores from '../../../data/food-kb/top300-allowlist.json'
 import { normalizeBrandName } from '../food-kb/normalize'
 
-const chainPrefix = /^(麥當勞|mcdonald['’]?s|摩斯漢堡|摩斯|肯德基|kfc|漢堡王|burger\s*king|星巴克|starbucks)\s*/i
-const brands: Record<string, string> = { mcdonalds: '麥當勞', burgerking: '漢堡王' }
+const restaurantTypes = new Set(['chain_restaurant', 'local_restaurant', 'cafe', 'drink_shop', 'street_food', 'delivery_only'])
+const storeKey = (name: string) => name.normalize('NFKC').toLowerCase().replace(/[’']/g, '').replace(/\s+/g, '')
+const names = new Map<string, string>()
+for (const entry of stores.entries) {
+  if (!restaurantTypes.has(entry.source_type)) continue
+  const canonical = normalizeBrandName(entry.canonical_name)
+  for (const name of [entry.canonical_name, entry.input_name, ...entry.search_aliases]) {
+    // Discovery aliases may be food categories (e.g. 咖哩). Only a brand spelling may claim a query.
+    const key = storeKey(name)
+    const overlapsBrand = [entry.canonical_name, entry.input_name].some(brand =>
+      storeKey(brand).includes(key) || key.includes(storeKey(brand)) || storeKey(brand).startsWith(key.slice(0, 2)))
+    if (key.length >= 2 && (overlapsBrand || /[a-z]/i.test(name))) names.set(key, canonical)
+  }
+}
+for (const short of ['摩斯', '肯德基', 'KFC', '星巴克', 'Starbucks']) names.set(storeKey(short), normalizeBrandName(short))
+names.set('麥當勞', '麥當勞')
+names.set('漢堡王', '漢堡王')
+
+function prefixPattern(key: string) {
+  return Array.from(key, char => char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join("[\\s’']*") + (/[a-z]$/i.test(key) ? '(?![a-z])' : '')
+}
+const chainPrefix = new RegExp('^(' + [...names.keys()].sort((a, b) => b.length - a.length).map(prefixPattern).join('|') + ')', 'iu')
+
+export function canonicalRestaurantName(name?: string) {
+  return name && (names.get(storeKey(name)) ?? normalizeBrandName(name))
+}
 
 export function restaurantQuery(query: string, storeHint?: string) {
-  const trimmed = query.trim()
+  const trimmed = query.normalize('NFKC').trim()
   const match = trimmed.match(chainPrefix)
   if (!match) {
-    const hint = storeHint?.trim().match(chainPrefix)
-    if (!hint || hint[0] !== storeHint?.trim() || !trimmed) return null
-    const token = hint[1]!.toLowerCase().replace(/[\s’']/g, '')
-    return { store: brands[token] ?? normalizeBrandName(token), foodName: trimmed }
+    const hint = storeHint && names.get(storeKey(storeHint))
+    return hint && trimmed ? { store: hint, foodName: trimmed } : null
   }
-  const remainder = trimmed.slice(match[0].length).trim()
+  const remainder = trimmed.slice(match[0].length).replace(/^[\s·:：-]+/u, '')
   if (!remainder) return null
-  const token = match[1]!.toLowerCase().replace(/[\s’']/g, '')
-  return {
-    store: brands[token] ?? normalizeBrandName(token),
-    // In 摩斯漢堡套餐, 漢堡 names both the chain and the food.
-    foodName: /^(套餐|單點)$/.test(remainder) ? trimmed : remainder,
-  }
+  const store = names.get(storeKey(match[1]!))!
+  return { store, foodName: /^(套餐|單點)$/.test(remainder) ? trimmed : remainder }
 }
 
-function declaredSize(label: string): string | undefined {
-  return label.match(/(特大|超大|大|中|小)(?:杯|份|薯)|[（(](特大|超大|大|中|小)[）)]/)?.slice(1).find(Boolean)
+/** Compare what the customer ordered, retaining ingredients, package, sides and customizations. */
+function servingKey(name: string) {
+  const food = (restaurantQuery(name)?.foodName ?? name).normalize('NFKC').toLowerCase().replace(/\s+/g, '')
+  const size = food.match(/^(特大|超大|大|中|小)杯(.+)$/u)
+  return size ? size[2] + '(' + size[1] + ')' : food
 }
 
-/** These words change the serving. Category similarity cannot establish an equivalent value. */
 export function sameRestaurantServing(request: string, candidate: string) {
-  const key = (name: string) => name.normalize('NFKC').replace(/\s+/g, '').toLowerCase()
-  const requestedName = key(request)
-  const candidateName = key(restaurantQuery(candidate)?.foodName ?? candidate)
-  // A shared trailing category (雞腿堡) cannot identify a recipe (咔啦脆雞腿堡), in either direction.
-  if (candidateName !== requestedName && (candidateName.endsWith(requestedName) || requestedName.endsWith(candidateName))) {
-    return false
-  }
-  const requestedSize = declaredSize(request)
-  if (requestedSize && requestedSize !== declaredSize(candidate)) return false
-  const combo = /套餐|組合餐|(?:[+＋]|搭配)\s*(?:[大中小]?薯|飲料|飲品|可樂|沙拉)/
-  if (combo.test(request) !== combo.test(candidate)) return false
-  return ['雙層', '三層', '藜麥', '無糖', '燕麥奶'].every(label =>
-    !request.includes(label) || candidate.includes(label)
-  )
+  return servingKey(request) === servingKey(candidate)
 }

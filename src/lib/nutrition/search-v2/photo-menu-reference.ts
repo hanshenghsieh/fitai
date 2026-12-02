@@ -135,6 +135,12 @@ export function photoMenuOutcome(label: string, store: string | undefined, outco
   if (record?.nutrition_status === 'official' && record.store &&
       ((record.reference_serving && record.nutrition_source_url) ||
         (namedStore && normalizeBrandName(record.store) === normalizeBrandName(namedStore)))) return result
+  // A store name does not establish the source or preparation of a retail product.
+  if (namedStore && record && !record.store && (record.id === 'wholefood-st001' ||
+      /\/food-details\/(?:169757|170567|170158|168277|168322)\//.test(record.nutrition_source_url ?? ''))) {
+    return { query: label, level: 'C', action: 'create_unknown', candidates: [],
+      explanation: '請確認品牌與商品，或依包裝營養標示及實際吃下的份量填寫。' }
+  }
   const reason = photoDishNeedsIngredients(label, result)
   if (!reason) return result
   return { query: label, action: 'create_unknown', level: 'C', candidates: [], photo_review_reason: reason,

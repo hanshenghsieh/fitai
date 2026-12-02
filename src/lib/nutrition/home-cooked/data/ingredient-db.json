@@ -12,13 +12,15 @@
       "米饭"
     ],
     "calories_per_100": 130,
-    "protein_g_per_100": 2.4,
+    "protein_g_per_100": 2.69,
     "carbs_g_per_100": 28.2,
-    "fat_g_per_100": 0.3,
+    "fat_g_per_100": 0.28,
+    "fiber_g_per_100": 0.4,
     "sodium_mg_per_100": 1,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA nutrition DB",
-    "note": "白飯水分差異大，便當飯可用此值"
+    "source": "USDA FoodData Central 169757 · 無鹽長粒熟白飯",
+    "source_url": "https://fdc.nal.usda.gov/food-details/169757/nutrients",
+    "note": "每100克無鹽長粒熟白飯可食部。實際白飯的含水量隨米種和煮法改變。"
   },
   {
     "id": "st002",
@@ -1767,21 +1769,103 @@
   {
     "id": "ns001",
     "food_id": "NS001",
-    "name_zh": "杏仁",
+    "name_zh": "生杏仁（未烘烤）",
     "category": "fat",
-    "excel_category": "堅果/種子",
-    "state": "乾/可食部",
+    "state": "生/可食部",
     "aliases": [
-      "杏仁"
+      "生杏仁",
+      "生扁桃仁",
+      "無調味生杏仁",
+      "未烘烤杏仁"
     ],
     "calories_per_100": 579,
     "protein_g_per_100": 21.2,
     "carbs_g_per_100": 21.6,
     "fat_g_per_100": 49.9,
+    "fiber_g_per_100": 12.5,
     "sodium_mg_per_100": 1,
     "default_unit": "g",
-    "source": "USDA FDC",
-    "note": "無調味"
+    "exact_name_only": true,
+    "source": "USDA SR Legacy NDB 12061 (FDC 170567) Nuts, almonds",
+    "source_url": "https://fdc.nal.usda.gov/food-details/170567/nutrients",
+    "note": "原味、未烘烤的扁桃仁，以去殼可食重量計算。",
+    "excel_category": "堅果/種子"
+  },
+  {
+    "id": "usda-almond-dry-roasted",
+    "food_id": "FDC170158",
+    "name_zh": "無鹽乾烤杏仁",
+    "category": "fat",
+    "state": "乾烤/可食部",
+    "aliases": [
+      "無鹽烘烤杏仁",
+      "無調味乾烤杏仁",
+      "無鹽乾烤扁桃仁",
+      "無鹽烘烤扁桃仁"
+    ],
+    "calories_per_100": 598,
+    "protein_g_per_100": 21,
+    "carbs_g_per_100": 21,
+    "fat_g_per_100": 52.5,
+    "fiber_g_per_100": 10.9,
+    "sodium_mg_per_100": 3,
+    "default_unit": "g",
+    "exact_name_only": true,
+    "source": "USDA SR Legacy NDB 12063 (FDC 170158) Nuts, almonds, dry roasted, without salt added",
+    "source_url": "https://fdc.nal.usda.gov/food-details/170158/nutrients",
+    "note": "乾烤、未加鹽的扁桃仁，以去殼可食重量計算。"
+  },
+  {
+    "id": "usda-bacon-pan-fried",
+    "food_id": "FDC168322",
+    "name_zh": "平底鍋煎豬培根",
+    "category": "protein",
+    "state": "煎熟/可食部",
+    "aliases": [
+      "煎培根",
+      "香煎培根",
+      "乾煎培根",
+      "煎豬培根",
+      "平底鍋煎培根",
+      "豬培根（煎熟）",
+      "煎培根片"
+    ],
+    "calories_per_100": 468,
+    "protein_g_per_100": 33.9,
+    "carbs_g_per_100": 1.7,
+    "fat_g_per_100": 35.1,
+    "fiber_g_per_100": 0,
+    "sodium_mg_per_100": 1680,
+    "default_unit": "g",
+    "exact_name_only": true,
+    "source": "USDA SR Legacy NDB 10862 (FDC 168322) Pork, cured, bacon, pre-sliced, cooked, pan-fried",
+    "source_url": "https://fdc.nal.usda.gov/food-details/168322/nutrients",
+    "note": "一般切片豬培根，以平底鍋煎熟後吃下的重量計算。肥瘦、醃製與煎出油量會影響結果。"
+  },
+  {
+    "id": "usda-bacon-uncooked",
+    "food_id": "FDC168277",
+    "name_zh": "生豬培根",
+    "category": "protein",
+    "state": "生/可食部",
+    "aliases": [
+      "生培根",
+      "未煎豬培根",
+      "未烹調培根",
+      "培根生重",
+      "生切片豬培根"
+    ],
+    "calories_per_100": 393,
+    "protein_g_per_100": 13.7,
+    "carbs_g_per_100": 0,
+    "fat_g_per_100": 37.1,
+    "fiber_g_per_100": 0,
+    "sodium_mg_per_100": 751,
+    "default_unit": "g",
+    "exact_name_only": true,
+    "source": "USDA SR Legacy NDB 10123 (FDC 168277) Pork, cured, bacon, unprepared",
+    "source_url": "https://fdc.nal.usda.gov/food-details/168277/nutrients",
+    "note": "一般醃製豬培根，以烹調前秤得的重量計算。"
   },
   {
     "id": "ns002",
@@ -6087,21 +6171,28 @@
   {
     "id": "da010",
     "food_id": "DA010",
-    "name_zh": "茅屋起司",
+    "name_zh": "原味全脂茅屋起司",
     "category": "protein",
-    "excel_category": "乳品",
-    "state": "可食部",
+    "state": "原味乳品/可食部",
     "aliases": [
-      "茅屋起司"
+      "原味全脂茅屋起司",
+      "全脂茅屋起司",
+      "4%茅屋起司",
+      "茅屋起司4%",
+      "全脂鄉村乳酪"
     ],
     "calories_per_100": 98,
     "protein_g_per_100": 11.1,
-    "carbs_g_per_100": 3.4,
+    "carbs_g_per_100": 3.38,
     "fat_g_per_100": 4.3,
-    "sodium_mg_per_100": 364,
+    "fiber_g_per_100": 0,
+    "sugar_g_per_100": 2.67,
+    "sodium_mg_per_100": 315,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate",
-    "note": "鈉通常偏高"
+    "source": "USDA FoodData Central FDC 172179",
+    "source_url": "https://fdc.nal.usda.gov/food-details/172179/nutrients",
+    "note": "USDA 原味加乳脂的茅屋起司，大小凝乳均可。",
+    "exact_name_only": true
   },
   {
     "id": "da011",
@@ -11121,5 +11212,55 @@
     "source": "TFDA K01061 雞蛋白平均值 https://data.gov.tw/dataset/8543",
     "source_url": "https://data.gov.tw/dataset/8543",
     "note": "食藥署 K01061，去殼與蛋黃，只秤生雞蛋白。"
+  },
+  {
+    "id": "usda-black-olives-canned",
+    "food_id": "FDC169094",
+    "name_zh": "罐裝熟黑橄欖",
+    "category": "fat",
+    "state": "熟/可食部",
+    "aliases": [
+      "罐裝熟黑橄欖",
+      "罐裝黑橄欖",
+      "黑橄欖罐頭",
+      "去核罐裝黑橄欖"
+    ],
+    "calories_per_100": 116,
+    "protein_g_per_100": 0.84,
+    "carbs_g_per_100": 6.04,
+    "fat_g_per_100": 10.9,
+    "fiber_g_per_100": 1.6,
+    "sugar_g_per_100": 0,
+    "sodium_mg_per_100": 735,
+    "default_unit": "g",
+    "source": "USDA FoodData Central FDC 169094",
+    "source_url": "https://fdc.nal.usda.gov/food-details/169094/nutrients",
+    "note": "普通大小至特大顆的成熟罐裝橄欖，以實際吃下的可食部重量換算。",
+    "exact_name_only": true
+  },
+  {
+    "id": "usda-cottage-2pct",
+    "food_id": "FDC172182",
+    "name_zh": "2%低脂茅屋起司",
+    "category": "protein",
+    "state": "原味乳品/可食部",
+    "aliases": [
+      "2%低脂茅屋起司",
+      "2%茅屋起司",
+      "茅屋起司2%",
+      "2%低脂鄉村乳酪"
+    ],
+    "calories_per_100": 81,
+    "protein_g_per_100": 10.4,
+    "carbs_g_per_100": 4.76,
+    "fat_g_per_100": 2.27,
+    "fiber_g_per_100": 0,
+    "sugar_g_per_100": 4,
+    "sodium_mg_per_100": 308,
+    "default_unit": "g",
+    "source": "USDA FoodData Central FDC 172182",
+    "source_url": "https://fdc.nal.usda.gov/food-details/172182/nutrients",
+    "note": "USDA 2% 乳脂的低脂茅屋起司。",
+    "exact_name_only": true
   }
 ]

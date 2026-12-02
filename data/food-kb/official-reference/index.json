@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "generated_at": "2026-06-27T15:32:36.443Z",
   "policy": "official_nutrition_reference",
-  "brand_count": 20,
+  "brand_count": 21,
   "brands": [
     {
       "brand_id": "7eleven",
@@ -74,7 +74,7 @@
       "brand_id": "mos",
       "canonical_name": "摩斯漢堡",
       "file": "mos.json",
-      "menu_count": 6
+      "menu_count": 7
     },
     {
       "brand_id": "mrbrown",
@@ -117,6 +117,12 @@
       "canonical_name": "三商巧福",
       "file": "sunright.json",
       "menu_count": 12
+    },
+    {
+      "brand_id": "wutau",
+      "canonical_name": "悟饕池上飯包",
+      "file": "wutau.json",
+      "menu_count": 15
     },
     {
       "brand_id": "yoshinoya",

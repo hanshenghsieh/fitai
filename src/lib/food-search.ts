@@ -1,6 +1,6 @@
 import { measuredRecipeForQuery } from '@/lib/nutrition/home-cooked/measured-recipe'
 import { eatOutMenu, type ConvenienceItem } from '@/lib/convenience-store-menu'
-import { searchFoodMenuExtended } from '@/lib/food-menu-lookup'
+import { restaurantServingHasReference, searchFoodMenuExtended } from '@/lib/food-menu-lookup'
 import { passesMenuAccessGate } from '@/lib/nutrition/menu-confidence-runtime'
 import type { FoodSourceType, FoodType } from '@/lib/nutrition/p0-common-foods/types'
 import { searchP0CommonFoods } from '@/lib/nutrition/p0-common-foods/search'
@@ -8,7 +8,7 @@ import { searchDishCatalog } from '@/lib/recommendation/dish-first/search'
 import { normalizeBrandName, normalizeFoodName } from '@/lib/food-kb/normalize'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
-import { restaurantQuery, sameRestaurantServing } from '@/lib/nutrition/restaurant-query'
+import { canonicalRestaurantName, restaurantQuery, sameRestaurantServing } from '@/lib/nutrition/restaurant-query'
 import { calculateFoodRecordNutrition } from '@/lib/nutrition/p0-common-foods/calculate'
 import { foodRecordDraftForQuery, kitchenPortionClarification, portionFromQuery } from '@/lib/nutrition/p0-common-foods/portion-from-query'
 
@@ -103,6 +103,7 @@ function officialToHit(hit: {
   protein_g: number
   carbs_g: number
   fat_g: number
+  sodium_mg?: number | null
 }): FoodSearchHit {
   return {
     id: hit.id,
@@ -112,6 +113,7 @@ function officialToHit(hit: {
     protein_g: hit.protein_g,
     carbs_g: hit.carbs_g,
     fat_g: hit.fat_g,
+    sodium_mg: hit.sodium_mg ?? undefined,
     sourceType: 'official',
     searchSource: 'official',
     sourceLabel: '官方資料',
@@ -181,7 +183,7 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
   const out: FoodSearchHit[] = []
 
   const addHit = (hit: FoodSearchHit) => {
-    if (restaurant && (normalizeBrandName(hit.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, hit.name))) return
+    if (restaurant && (hit.searchSource === 'dish' || canonicalRestaurantName(hit.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, hit.name))) return
     if (quantity && !hit.p0FoodId) {
       const menuPortion = readFoodQuantity(hit.name)
       const name = menuPortion?.name ?? hit.name
@@ -191,14 +193,15 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
       if (!exactFood) return
       if (quantity.unit === '份' && (hit.searchSource === 'official' || hit.searchSource === 'runtime')) {
         const servings = quantity.value
-        const scaleMacro = (grams: number) => Math.round(grams * servings * 10) / 10
+        const scaleAmount = (amount: number) => Math.round(amount * servings * 10) / 10
         hit = {
           ...hit,
           portionLabel: quantity.token,
           calories: Math.round(hit.calories * servings),
-          protein_g: scaleMacro(hit.protein_g),
-          carbs_g: hit.carbs_g == null ? undefined : scaleMacro(hit.carbs_g),
-          fat_g: hit.fat_g == null ? undefined : scaleMacro(hit.fat_g),
+          protein_g: scaleAmount(hit.protein_g),
+          carbs_g: hit.carbs_g == null ? undefined : scaleAmount(hit.carbs_g),
+          fat_g: hit.fat_g == null ? undefined : scaleAmount(hit.fat_g),
+          sodium_mg: hit.sodium_mg == null ? undefined : scaleAmount(hit.sodium_mg),
         }
       } else {
         const samePortion = menuPortion
@@ -282,7 +285,7 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
   if (out.length < limit) {
     const scored = eatOutMenu
       .map(item => {
-        if (restaurant && (normalizeBrandName(item.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, item.name))) return null
+        if (restaurant && (!restaurantServingHasReference(item) || canonicalRestaurantName(item.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, item.name))) return null
         const name = item.name.toLowerCase()
         const store = item.store.toLowerCase()
         const aliases = (item.aliases ?? []).map(a => a.toLowerCase())

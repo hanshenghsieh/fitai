@@ -3632,6 +3632,40 @@
       }
     },
     {
+      "id": "off-mos-超級大麥燒肉珍珠堡",
+      "brand": "摩斯漢堡",
+      "name": "超級大麥燒肉珍珠堡",
+      "item_type": "single",
+      "calories": 436.3,
+      "protein": 13.5,
+      "fat": 17.9,
+      "carbs": 55.4,
+      "meal_role": "main_meal",
+      "portion_type": "single_main",
+      "meal_time": [
+        "lunch",
+        "dinner"
+      ],
+      "venue_type": "chain_restaurant",
+      "is_recommendable": true,
+      "confidence_level": "official",
+      "source_type": "official",
+      "source_url": "https://www.mos.com.tw/menu/set_detail.aspx?id=M000851",
+      "source_note": "摩斯漢堡 官方營養標示",
+      "tags": [
+        "連鎖",
+        "official",
+        "balanced"
+      ],
+      "recommendation_copy": {
+        "short_reason": "官方營養資料，適合直接對照今天剩餘熱量",
+        "benefit_points": [
+          "來源可驗證",
+          "比亂猜安全"
+        ]
+      }
+    },
+    {
       "id": "off-mrbrown-拿鐵-中",
       "brand": "伯朗咖啡",
       "name": "拿鐵（中）",

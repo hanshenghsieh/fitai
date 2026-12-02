@@ -19,6 +19,7 @@ export interface FreeTextMealResult {
   protein_g: number | null
   carbs_g?: number | null
   fat_g?: number | null
+  sodium_mg?: number
   source: 'search' | 'free_text'
   /** @deprecated use nutrition_status — true when blocked from commit (Level B clarify) */
   estimated: boolean
@@ -45,6 +46,7 @@ function mapPayloadToResult(p: import('@/lib/nutrition/search-v2/text-log-pipeli
     protein_g: p.protein_g,
     carbs_g: p.carbs_g,
     fat_g: p.fat_g,
+    sodium_mg: p.sodium_mg,
     source: p.source,
     estimated,
     nutrition_status: p.nutrition_status,
@@ -119,6 +121,7 @@ export function resolveOrEstimateFreeTextMeal(
       protein_g: verified.protein_g,
       carbs_g: verified.carbs_g,
       fat_g: verified.fat_g,
+      sodium_mg: verified.sodium_mg ?? undefined,
       source: 'search',
       estimated: false,
       nutrition_status: 'official',

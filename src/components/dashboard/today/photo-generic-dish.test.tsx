@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { JSDOM } from 'jsdom'
 import { act } from 'react'
+import { resolvePortionContextFromLog } from '@/lib/nutrition/p0-common-foods/portion-context'
+import { calculateHomeCookedMeal } from '@/lib/nutrition/home-cooked'
+import { buildFoodLogFromManualPhotoCorrection } from '@/lib/nutrition/photo-manual-correction'
 import { photoVegetables, photoVegetableContext } from '@/lib/nutrition/photo-generic-dish'
 import { initialVegetablePortion, vegetablePortionPreview } from '@/lib/nutrition/photo-vegetable-portion'
 import { buildDeferredPhotoLog, completePendingPhoto } from '@/lib/nutrition/pending-photo-log'
@@ -101,6 +104,32 @@ test('save the actual vegetable and pending oil, reopen, enter the oil and updat
   await act(async()=>button('更新這筆紀錄').click())
   assert.equal(saved.calories,63);assert.equal(saved.id,'meal-old');assert.equal(saved.slot,'meal2');assert.equal(saved.logged_at,date)
   assert.equal(saved.photo_thumbnail_data_url,thumbnail);assert.equal(saved.photo_vegetable_portion,undefined)
+  const reopen = resolvePortionContextFromLog(saved)
+  assert.ok(reopen.kind === 'home_cooked')
+  assert.deepEqual(reopen.draft.ingredients.map(row => row.amount), [179.51, 4.49])
+  assert.equal(calculateHomeCookedMeal(reopen.draft)?.calories, 63)
+
+  const valid = vegetablePortionPreview({ ...draft, oil: 'weighed', oilId: 'oi001', oilGrams: '4.49' })
+  assert.ok('candidate' in valid)
+  let writes = 0
+  const render = async () => act(async () => root.render(<PhotoLogSheet open targetDate="2026-12-02" accuracyEnabled
+    draft={{file:new File([],'meal.jpg'),source:'library',previewUrl:'',name:label,calories:null,protein_g:null,loading:false,
+      accuracy:state,reviewedIngredients:valid}}
+    onClose={noop} onPickFile={noop} onDraftChange={noop} onSave={() => {
+      writes++
+      const entry = buildFoodLogFromManualPhotoCorrection({ mode:'verified', label:valid.query, category:'unknown',
+        candidate:valid.candidate, photoAi:original.photo_ai_meta! }, {id:'meal-direct', logged_at:date})
+      const fromDisk = resolvePortionContextFromLog(JSON.parse(JSON.stringify(entry)))
+      assert.ok(fromDisk.kind === 'home_cooked')
+      assert.equal(entry.calories,63)
+      assert.deepEqual(fromDisk.draft.ingredients.map(row => row.amount), [179.51,4.49])
+      assert.equal(calculateHomeCookedMeal(fromDisk.draft)?.calories,63)
+    }} />))
+  await render()
+  assert.match(dom.window.document.body.textContent!, /確認食材與份量.*63 kcal/)
+  assert.equal(writes,0)
+  await act(async()=>button('加入今日紀錄').click())
+  assert.equal(writes,1)
 })
 
 test('the match API returns the pending ingredient decision without invoking the nutrition model again', async t => {

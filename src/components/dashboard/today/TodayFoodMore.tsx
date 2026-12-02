@@ -11,7 +11,8 @@ import AppOverlay from '@/components/ui/AppOverlay'
 
 import { foodSearchHitForP0, type FoodSearchHit } from '@/lib/food-search'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
-import { tofuPortionChoices } from '@/lib/nutrition/tofu-portion-choices'
+import { ingredientPreparationChoices } from '@/lib/nutrition/ingredient-preparation-choices'
+import { restaurantItemReview } from '@/lib/nutrition/restaurant-item-review'
 import { kitchenPortionClarification } from '@/lib/nutrition/p0-common-foods/portion-from-query'
 import { measuredRecipeForQuery } from '@/lib/nutrition/home-cooked/measured-recipe'
 import { findP0FoodCandidates } from '@/lib/nutrition/p0-common-foods/resolve-p0-food'
@@ -139,9 +140,10 @@ export default function TodayFoodMore({
   const firstHit = searchResults[0]
   const exactPortionHit = firstHit?.categoryServingEstimate ? null : firstHit?.searchSource === 'p0' && (firstHit.p0MatchScore ?? 0) >= 95
     ? firstHit : firstHit?.portionLabel ? firstHit : null
+  const restaurantReview = useMemo(() => noSearchHits ? restaurantItemReview(trimmed) : null, [noSearchHits, trimmed])
   const portionClarification = useMemo(() => noSearchHits
-    ? measuredRecipeForQuery(trimmed)?.clarification ?? kitchenPortionClarification(trimmed)
-    : null, [noSearchHits, trimmed])
+    ? restaurantReview?.message ?? measuredRecipeForQuery(trimmed)?.clarification ?? kitchenPortionClarification(trimmed)
+    : null, [noSearchHits, trimmed, restaurantReview])
   const nearCandidates = useMemo(() => {
     if (!noSearchHits || portionClarification) return []
     return findP0FoodCandidates(trimmed, 5)
@@ -370,7 +372,11 @@ export default function TodayFoodMore({
             <button type="button" className="mb-3 min-h-11 rounded-lg border px-3"
               onClick={() => onQueryChange(('炒蛋成品參考 ' + (readFoodQuantity(trimmed)?.token ?? '')).trim())}>用炒蛋成品參考值</button>
           )}
-          {portionClarification && tofuPortionChoices(trimmed).map(choice => (
+          {restaurantReview?.choices.map(choice => <button type="button" key={choice.query} className="mr-2 mb-3 min-h-11 rounded-lg border px-3"
+            onClick={() => { setSelectedSearchHit(null); onQueryChange(choice.query) }}>{choice.name}</button>)}
+          {restaurantReview && onCreateFreeText && <button type="button" className="mb-3 min-h-11 rounded-lg border px-3"
+            onClick={() => onCreateFreeText(trimmed, { forceUnknown: true })}>先記品名，營養待補</button>}
+          {portionClarification && ingredientPreparationChoices(trimmed).map(choice => (
             <button type="button" key={choice} className="mr-2 mb-3 min-h-11 rounded-lg border px-3"
               onClick={() => { setSelectedSearchHit(null); onQueryChange(choice) }}>{choice}</button>
           ))}

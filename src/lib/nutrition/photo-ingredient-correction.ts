@@ -34,7 +34,7 @@ export function previewPhotoIngredients(input: string, measuredGrams?: number): 
   if (!quantity) return { hint: '請在食材後面加上吃下的份量，例如「水煮蛋 2 顆」或「半碗白飯」。' }
   if (!(quantity.value > 0) || /[-−]\s*\d/u.test(query)) return { hint: '請填大於零的食用份量。' }
   if (!recipe && quantity.unit === 'g' && !isCompositeMealLabel(query)) {
-    const kitchen = auditedKitchenPhotoOutcome(query)
+    const kitchen = auditedKitchenPhotoOutcome(query, 'user_correction')
     if (kitchen && !kitchen.official_record) return { hint: kitchen.explanation }
     const food = kitchen?.official_record ?? photoProduceReferences(query, []).selected
     if (food) {

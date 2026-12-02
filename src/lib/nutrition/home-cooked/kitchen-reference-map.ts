@@ -1,4 +1,4 @@
-import { tfdaRawProduce } from './tfda-raw-produce'
+import { cookedLotusSamples, tfdaRawProduce } from './tfda-raw-produce'
 
 // Liquid cooking oil: USDA common measures, 4.5 g per teaspoon and 13.5 g per tablespoon.
 export const LIQUID_OIL_GRAMS_PER_ML = 0.9
@@ -31,6 +31,9 @@ const produceSeedIds: Record<string, number> = { E1500101: 440, E3900101: 404, E
 
 /** Selected references are per 100 g of the edible ingredient in the stated condition. */
 const curatedKitchenFoods: KitchenFood[] = [
+  { ref: 'usda-black-olives-canned', exactSearchOnly: true, photoPreparation: 'prepared', includeReferenceAliases: true },
+  { ref: 'da010', exactSearchOnly: true, photoPreparation: 'prepared', includeReferenceAliases: true },
+  { ref: 'usda-cottage-2pct', exactSearchOnly: true, photoPreparation: 'prepared', includeReferenceAliases: true },
   { ref: 'st-tfda-electric-rice', exactSearchOnly: true, aliases: ['台灣白飯（白米加水1.1倍）', '白米加1.1倍水煮飯', '台灣電鍋白飯1.1倍水', '白米飯1.1倍水'] },
   { ref: 'st002', p0: 284, aliases: ['熟糙米', '煮熟糙米飯'] },
   { ref: 'st013', aliases: ['煮熟義大利麵', '水煮義大利麵', '熟義大利麵條'] },
@@ -43,6 +46,10 @@ const curatedKitchenFoods: KitchenFood[] = [
   { ref: 'st008', aliases: ['蒸南瓜'] }, { ref: 'vg060', p0: 421 },
   { ref: 'st006', p0: 420, aliases: ['熟玉米粒', '水煮玉米粒', '熟甜玉米粒', '水煮甜玉米粒', '去芯熟玉米', '去心熟玉米'] },
   { ref: 'st-tfda-sweet-corn-raw', exactSearchOnly: true, photoPreparation: 'raw', aliases: ['生黃甜玉米粒'] },
+  { ref: 'ns001', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'raw' },
+  { ref: 'usda-almond-dry-roasted', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'prepared' },
+  { ref: 'usda-bacon-pan-fried', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'prepared' },
+  { ref: 'usda-bacon-uncooked', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'raw' },
   { ref: 'usda-pizza-21299', exactSearchOnly: true, includeReferenceAliases: true },
   { ref: 'usda-pizza-21300', exactSearchOnly: true, includeReferenceAliases: true },
   { ref: 'usda-pizza-21301', exactSearchOnly: true, includeReferenceAliases: true },
@@ -137,8 +144,8 @@ const curatedKitchenFoods: KitchenFood[] = [
   { ref: 'vg108', exactSearchOnly: true, aliases: ['本地芹菜', '台灣芹菜'] },
   { ref: 'vg-baby-napa', exactSearchOnly: true, aliases: ['白菜芽', '白菜芽娃娃菜'] },
   { ref: 'vg-baby-mustard', exactSearchOnly: true, aliases: ['抱子芥菜', '抱子芥菜娃娃菜', '兒菜'] },
-  { ref: 'me-tfda-cooked-white', exactSearchOnly: true, aliases: ['熟蛋白', '熟雞蛋白', '水煮蛋白', '水煮雞蛋白', '熟蛋清'] },
-  { ref: 'me-tfda-raw-white', exactSearchOnly: true, aliases: ['生蛋白', '生雞蛋白', '生蛋清'] },
+  { ref: 'me-tfda-cooked-white', photoPreparation: 'prepared', exactSearchOnly: true, aliases: ['熟蛋白', '熟雞蛋白', '水煮蛋白', '水煮雞蛋白', '熟蛋清'] },
+  { ref: 'me-tfda-raw-white', photoPreparation: 'raw', replacesSearchId: 240, exactSearchOnly: true, aliases: ['生蛋白', '生雞蛋白', '生蛋清'] },
   { ref: 'ot013', exactSearchOnly: true, aliases: ['食鹽', '精鹽', '一般食鹽'] },
   { ref: 'vg011', p0: 418, aliases: ['蕃茄', '生蕃茄'] }, { ref: 'vg052', aliases: ['熟蕃茄'] },
   { ref: 'vg071', aliases: ['熟玉米筍', '燙玉米筍'] }, { ref: 'vg115', p0: 419, aliases: ['玉米筍', '番麥筍', '珍珠筍'] },
@@ -158,6 +165,9 @@ const exactRawSample = { exactSearchOnly: true, photoPreparation: 'raw' as const
 
 export const kitchenFoods: KitchenFood[] = [
   ...curatedKitchenFoods.map(food => produceIds.has(food.ref) ? { ...food, ...exactRawSample } : food),
+  ...cookedLotusSamples.map(food => ({
+    ref: food.id, exactSearchOnly: true, photoPreparation: 'prepared' as const, includeReferenceAliases: true,
+  })),
   ...tfdaRawProduce.filter(food => !configuredIds.has(food.id)).map(food => ({
     ref: food.id, p0: produceSeedIds[food.food_id], ...exactRawSample,
   })),

@@ -433,3 +433,31 @@ it('resolves a fresh cut of fruit and reviews indistinguishable browned cubes be
     assert.equal(photoAccuracyDisplayMacros(updatePhotoAccuracyState(start, {portion_size: 'one', user_confirmed: true})).calories, null)
   }
 })
+
+it('reopens historical photos where a visible count had selected a price or package weight', () => {
+  const base = createPhotoV2State('10顆黑橄欖')
+  const bad = {
+    ...wholeFoodSearchCandidates('白飯100g')[0]!,
+    id: 'kb-old-price', store: '7-11', name: '109元', source_tier: 'official' as const,
+    nutrition_source: 'Runtime Menu', macros: { calories: 380, protein: 30, carbs: 40, fat: 10, fiber: null, sugar: null, sodium: null },
+  }
+  const old: PhotoV2State = { ...base, selected_candidate_id: bad.id, user_confirmed: true,
+    outcome: { query: '10顆黑橄欖', explanation: '舊選項', level: 'B', action: 'pick_candidate', candidates: [bad], official_record: bad },
+  }
+  const hydrated = photoAccuracyStateFromV2(JSON.parse(JSON.stringify(buildPhotoMatchSnapshot(old))))
+  assert.ok(!hydrated.candidates.some(item => item.display_name === '109元'))
+  assert.ok(!hydrated.show_macros)
+  assert.notEqual(buildPhotoLogCommitFromAccuracy(hydrated, { id: 'count-legacy' }).payload?.calories, 380)
+})
+
+it('keeps the visible number of olives separate from edible weight through final commit', () => {
+  const initial = buildPhotoMatchSnapshot(createPhotoV2State('10顆黑橄欖'))
+  assert.deepEqual(initial.outcome.candidates.map(item => item.name), ['罐裝熟黑橄欖'])
+  const candidate = initial.outcome.candidates[0]!
+  const picked = updatePhotoV2State(initial, { selected_candidate_id: candidate.id, user_confirmed: true })
+  assert.equal(photoV2ReadyForLog(picked), false)
+  const weighed = updatePhotoV2State(picked, { answers: { portion_size: 'measured', consumed_weight_g: '40' } })
+  const payload = buildPhotoLogCommitFromAccuracy(photoAccuracyStateFromV2(weighed), {id: 'olives-40'}).payload!
+  assert.equal(payload.calories, 46)
+  assert.equal(payload.sodium_mg, 294)
+})

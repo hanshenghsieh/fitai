@@ -1,4 +1,4 @@
-import { kitchenAliases, kitchenFoods, LIQUID_OIL_GRAMS_PER_ML } from '../home-cooked/kitchen-reference-map'
+import { kitchenAliases, kitchenFoods, liquidKitchenOil, LIQUID_OIL_GRAMS_PER_ML } from '../home-cooked/kitchen-reference-map'
 import { retainedProduceForText } from '../home-cooked/tfda-raw-produce'
 import { getWholeFoodById } from '../home-cooked/whole-food-registry'
 import { buildServingOptions } from './normalize'
@@ -18,8 +18,8 @@ export function applyKitchenCatalog(byId: Map<string, CommonFoodItem>): void {
     const id = food.p0 ? `bb_p0_${String(food.p0).padStart(4, '0')}` : `ingredient_${ref.id}`
     const existing = byId.get(id)
     const name = existing?.name ?? ref.name_zh
-    const foodType: FoodType = ref.category === 'carb' ? 'staple' : ref.category === 'fat' ? 'sauce' : 'ingredient'
-    const isOil = ref.category === 'fat'
+    const isOil = liquidKitchenOil(ref.id)
+    const foodType: FoodType = ref.category === 'carb' ? 'staple' : isOil ? 'sauce' : 'ingredient'
     const countBased = existing?.defaultUnit === '顆' && ref.grams_per_piece != null
     const serving = countBased
       ? { foodType, defaultUnit: '顆', smallAmount: existing.smallAmount, normalAmount: existing.normalAmount, largeAmount: existing.largeAmount }
