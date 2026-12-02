@@ -1,6 +1,7 @@
 import taiwanMcDonalds from '../../../data/food-kb/official-reference/mcdonald.json'
 import taiwanKfc from '../../../data/food-kb/official-reference/kfc.json'
 import taiwanMos from '../../../data/food-kb/official-reference/mos.json'
+import taiwanWutau from '../../../data/food-kb/official-reference/wutau.json'
 import { readFoodQuantity } from './food-quantity'
 
 // Keep meaningful modifiers such as 套餐, 雙層, and the number of nuggets.
@@ -11,14 +12,15 @@ function productKey(label: string) {
 const brands = [
   { idPrefix: 'mcd-tw-', reference: taiwanMcDonalds, storeNames: ['麥當勞'], productUrl: 'https://www.mcdonalds.com/tw/zh-tw/product/' },
   { idPrefix: 'mos-tw-', reference: taiwanMos, storeNames: ['摩斯漢堡', '摩斯'], productUrl: 'https://www.mos.com.tw/menu/set_detail.aspx?id=' },
-  { idPrefix: 'kfc-tw-', reference: taiwanKfc, storeNames: ['肯德基', 'kfc'], productUrl: 'https://blog.kfcclub.com.tw/25NnLInfor' },
+  { idPrefix: 'kfc-tw-', reference: taiwanKfc, sharedPage: true, storeNames: ['肯德基', 'kfc'], productUrl: 'https://blog.kfcclub.com.tw/25NnLInfor' },
+  { idPrefix: 'wutau-tw-', reference: taiwanWutau, sharedPage: true, storeNames: ['悟饕池上飯包', '悟饕'], productUrl: 'https://wu-tau.tw/product.php' },
 ]
-const products = brands.flatMap(({ idPrefix, reference, storeNames, productUrl }) =>
+const products = brands.flatMap(({ idPrefix, reference, storeNames, productUrl, sharedPage }) =>
   reference.menu.filter(item => item.source_url.startsWith(productUrl)).map(item => {
     const names = [item.name, ...(item.aliases ?? [])].map(productKey)
     const brandNames = names.flatMap(name => storeNames.map(storeName => productKey(storeName) + name))
-    // KFC publishes several products on one sheet. Its full product name identifies the SKU.
-    const id = idPrefix + (reference === taiwanKfc ? item.name : item.source_url.split(/[/=]/).pop()!.replace(/\.html$/, ''))
+    // Multiple products can share a single nutrition sheet. Their names identify individual entries.
+    const id = idPrefix + (sharedPage ? item.name : item.source_url.split(/[/=]/).pop()!.replace(/\.html$/, ''))
     return { id, item, store: reference.metadata.canonical_name, storeNames, names, brandNames }
   })
 )
@@ -45,7 +47,8 @@ export function verifiedProductForQuery(query: string, storeHint?: string) {
       if (remainder) {
         if (!portion || portion.token !== remainder) continue
         const individual = portion.unit === '個' && /1\s*個/.test(item.serving_size ?? '')
-        if (portion.unit !== '份' && !individual) continue
+        const box = portion.unit === '盒' && /1\s*盒/.test(item.serving_size ?? '')
+        if (portion.unit !== '份' && !individual && !box) continue
       }
       const count = portion?.value ?? 1
       if (count <= 0) continue

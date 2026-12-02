@@ -76,6 +76,12 @@ function loadBrandConfigs(): BrandSeedConfig[] {
   }
   const extra: BrandSeedConfig[] = [
     {
+      brand_id: 'wutau',
+      canonical_name: '悟饕池上飯包',
+      store_aliases: ['悟饕池上飯包', '悟饕'],
+      nutrition_source_url: 'https://wu-tau.tw/product.php',
+    },
+    {
       brand_id: 'dandan',
       canonical_name: '丹丹漢堡',
       store_aliases: ['丹丹漢堡'],
