@@ -1,3 +1,4 @@
+import { tofuPortionChoices } from '../tofu-portion-choices'
 import { readFoodQuantity } from '../food-quantity'
 import { resolveWhiteRicePortion, WHITE_RICE_CANONICAL_ID, WHITE_RICE_PORTIONS } from '../rice-portion-profile'
 import { defaultFoodRecordDraft, inferPresetFromAmount } from './calculate'
@@ -57,6 +58,7 @@ export function foodRecordDraftForQuery(item: CommonFoodItem, query: string, por
 export function kitchenPortionClarification(query: string): string | null {
   const quantity = readFoodQuantity(query)
   const label = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/g, '')
+  if (tofuPortionChoices(query).length) return '請選豆腐種類，例如板豆腐、嫩豆腐或油豆腐。'
   if (/炊飯$/.test(label) || /^(?:一鍋|整鍋)?[0-9一二兩三四五六七八九十]+人份.+/.test(label)) {
     return '請填整鍋的食材用量，並註明吃了幾份。例如「乾白米 300g＋熟雞胸肉 150g＋水 450ml，分 4 份」。有用雞油、雞汁或醬料也請列出。'
   }
@@ -69,11 +71,11 @@ export function kitchenPortionClarification(query: string): string | null {
   if (/^(?:原味)?豆[漿奶]$/.test(label)) {
     return '請註明是無糖或含糖豆漿，例如「無糖豆漿 250ml」。若有品牌包裝，可依營養標示填寫。'
   }
+  if (/^(?:炒蛋|炒雞蛋)$/.test(label)) {
+    return '請填生雞蛋的用量與用油量，例如「生雞蛋 2顆＋油 5g」。只知道成品重量，也可選「炒蛋成品參考」。'
+  }
   if (!quantity) return null
   if (quantity.unit === '匙') return '一匙的容量不一定相同。請註明茶匙、大匙或實秤克數。'
-  if (/^(?:炒蛋|炒雞蛋)$/.test(quantity.name)) {
-    return '炒蛋的熱量取決於用油。請填生雞蛋的顆數或重量與用油量，例如「生雞蛋 100g＋橄欖油 5g」。'
-  }
   if (/^(?:烤雞肉|香烤雞肉)$/.test(quantity.name)) {
     return '請填實際吃下的雞肉部位與是否帶皮，例如「烤雞胸肉（熟）150g」。'
   }

@@ -5803,7 +5803,9 @@
     "state": "熟/可食部",
     "aliases": [
       "四季豆（熟）",
-      "四季豆"
+      "四季豆",
+      "敏豆（熟）",
+      "敏豆"
     ],
     "calories_per_100": 35,
     "protein_g_per_100": 1.9,
@@ -7167,7 +7169,9 @@
     "state": "生/可食部",
     "aliases": [
       "四季豆（生）",
-      "四季豆"
+      "四季豆",
+      "敏豆（生）",
+      "敏豆"
     ],
     "calories_per_100": 31,
     "protein_g_per_100": 1.8,
@@ -10205,5 +10209,25 @@
     "default_unit": "g",
     "source": "TFDA A0550601 白飯，白米加1.1倍水用電鍋烹煮（熱量欄） https://data.gov.tw/dataset/8543",
     "note": "樣品狀態:熟,白米加1.1倍的去離子水,用電鍋烹煮; 前處理描述:混合均勻打碎"
+  },
+  {
+    "id": "egg-scrambled-usda",
+    "food_id": "01132",
+    "name_zh": "炒蛋成品參考",
+    "category": "protein",
+    "state": "熟/成品",
+    "aliases": [
+      "炒蛋成品參考",
+      "參考炒蛋"
+    ],
+    "calories_per_100": 149,
+    "protein_g_per_100": 9.99,
+    "fat_g_per_100": 10.98,
+    "carbs_g_per_100": 1.61,
+    "fiber_g_per_100": 0,
+    "sodium_mg_per_100": 145,
+    "default_unit": "g",
+    "source": "USDA SR Legacy 01132, Egg, whole, cooked, scrambled. https://fdc.nal.usda.gov/food-details/172187/nutrients",
+    "note": "炒蛋成品的參考營養，實際用油、奶與加料會改變成品熱量。"
   }
 ]

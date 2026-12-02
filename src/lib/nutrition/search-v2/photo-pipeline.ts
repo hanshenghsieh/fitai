@@ -116,7 +116,7 @@ export function createPhotoV2State(
 
   let outcome = unrecognized
     ? buildPhotoUnknownOutcome(label, [])
-    : resolveOutcomeWithCompoundGuard(label, searchCtx, allCandidates)
+    : resolveOutcomeWithCompoundGuard(label, searchCtx, allCandidates, opts?.store)
 
   if (!unrecognized) outcome = photoMenuOutcome(label, opts?.store, outcome)
   if (opts?.recognition_confidence === 'low' && outcome.level === 'A' && outcome.official_record) {
@@ -165,13 +165,16 @@ export function createPhotoV2State(
  * intervenes when the normal flow itself wasn't confident.
  */
 function resolveOutcomeWithCompoundGuard(
-  label: string, ctx: SearchV2Context, candidates: SearchV2Candidate[]
+  label: string, ctx: SearchV2Context, candidates: SearchV2Candidate[], store?: string
 ): SearchV2Outcome {
   const { eligible, selected } = isCompositeMealLabel(label)
     ? { eligible: candidates, selected: undefined }
     : photoProduceReferences(label, candidates)
-  const normalOutcome = searchNutritionV2(label, ctx, eligible)
-  if (normalOutcome.level === 'A') return normalOutcome
+  // A merchant may sell a whole dish under an ingredient name (e.g. 高麗菜, 380 kcal).
+  // Without a merchant identity, use the exact food and its preparation/weight.
+  const normalOutcome = searchNutritionV2(label, ctx, selected && !store ? [selected] : eligible)
+  const portionIsUnresolved = selected && selected.nutrition_confidence !== 'A' && normalOutcome.official_record?.id === selected.id
+  if (normalOutcome.level === 'A' && !portionIsUnresolved) return normalOutcome
   // Food identity can be known even when the eaten quantity still needs review.
   if (selected) {
     return {
@@ -238,6 +241,7 @@ export function updatePhotoV2State(
 
   const answers = { ...state.answers }
   if (patch.selected_candidate_id && patch.selected_candidate_id !== state.selected_candidate_id) {
+    delete answers.confirmed_recipe_id
     delete answers.portion_size
     delete answers.consumed_weight_g
     delete answers.user_estimated_weight_g
@@ -257,6 +261,17 @@ export function updatePhotoV2State(
 }
 
 export function resolvePhotoV2Outcome(state: PhotoV2State): SearchV2Outcome {
+  const outcome = state.outcome
+  const record = outcome.candidates.find(item => item.id === state.selected_candidate_id) ?? outcome.official_record
+  const reviewedProduct = record && state.user_confirmed && record.id === state.selected_candidate_id &&
+    (record.id === state.answers.reviewed_product_identity || (record.nutrition_status === 'official' &&
+      record.reference_serving && record.nutrition_source_url && record.store && record.store === state.store))
+  // Re-check legacy server snapshots and names returned by the nutrition fallback.
+  // A gram entry can size a food; it cannot choose between two identities.
+  if (outcome.action !== 'create_unknown' && !reviewedProduct &&
+      (photoIdentityNeedsReview(state.detected_label) || (record && photoIdentityNeedsReview(record.name)))) {
+    return buildPhotoUnknownOutcome(state.detected_label, [])
+  }
   const selectedTemplate = state.user_confirmed && state.outcome.candidates.find(candidate =>
     candidate.id === state.selected_candidate_id && candidate.source_tier === 'food_dna')
   if (selectedTemplate) {
@@ -287,12 +302,22 @@ export function photoReferenceWeight(candidate: SearchV2Candidate | undefined): 
 export function photoRequiresPortionChoice(label: string, candidate: SearchV2Candidate | undefined): boolean {
   if (!candidate || candidate.reference_serving) return false
   if (candidate.portion_basis) return candidate.portion_basis === 'reference'
+  if (candidate.estimate_provenance === 'generic_menu_estimate') return true
   // Older snapshots did not carry portion_basis. Preserve declared quantities.
   if (candidate.id.startsWith('wholefood-')) return !readFoodQuantity(label)
   if (candidate.estimate_provenance === 'compound_db_estimate') return splitMealLabel(label).some(part => !readFoodQuantity(part))
   if (candidate.estimate_provenance !== 'ai_estimate') return false
   const stated = !isCompositeMealLabel(label) && readFoodQuantity(label)
   return !(stated && stated.unit === 'g' && stated.value === candidate.estimated_weight_g)
+}
+
+// The weight of a bowl does not establish what went into its broth or thickener.
+export function photoRecipeToReview(label: string, candidate: SearchV2Candidate | undefined) {
+  if (!candidate || candidate.reference_serving || !candidate.estimate_provenance) return undefined
+  if (candidate.estimate_provenance === 'compound_db_estimate' && candidate.portion_basis === 'declared') return undefined
+  if (candidate.id === 'wholefood-egg-scrambled-usda') return candidate
+  const name = label + ' ' + candidate.name
+  return /湯(?!匙)|羹|燴|火鍋|鍋物|鍋燒|豆漿麵/u.test(name) ? candidate : undefined
 }
 
 export function photoPortionChosen(answers: Record<string, string>, candidate: SearchV2Candidate | undefined): boolean {
@@ -351,8 +376,11 @@ export function resolvePhotoOfficialRecord(state: PhotoV2State): SearchV2Candida
 /** Photo cannot be looser than text search — Level A only without confirm */
 export function photoV2ReadyForLog(state: PhotoV2State): boolean {
   const resolved = resolvePhotoV2Outcome(state)
+  if (resolved.action === 'create_unknown') return true
   const picked = resolvePhotoOfficialRecord(state)
 
+  const recipe = photoRecipeToReview(state.detected_label, picked)
+  if (recipe && state.answers.confirmed_recipe_id !== recipe.id) return false
   if (photoRequiresPortionChoice(state.detected_label, picked) && (!state.user_confirmed || !photoPortionChosen(state.answers, picked))) return false
   if (['measured', 'estimated'].includes(state.answers.portion_size ?? '') && !photoPortionChosen(state.answers, picked)) return false
 
@@ -371,10 +399,6 @@ export function photoV2ReadyForLog(state: PhotoV2State): boolean {
     // Level C = AI nutrition fallback (Build 37 LEVEL 2/3) — same "must
     // confirm" gate as Level B. Never auto-applies an AI estimate.
     return state.user_confirmed && Boolean(resolved.official_record)
-  }
-
-  if (resolved.action === 'create_unknown') {
-    return true
   }
 
   if (resolved.action === 'clarify') {

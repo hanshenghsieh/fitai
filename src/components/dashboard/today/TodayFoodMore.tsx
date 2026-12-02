@@ -10,6 +10,8 @@ import { isNativeIOS } from '@/lib/capacitor-native'
 import AppOverlay from '@/components/ui/AppOverlay'
 
 import { foodSearchHitForP0, type FoodSearchHit } from '@/lib/food-search'
+import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
+import { tofuPortionChoices } from '@/lib/nutrition/tofu-portion-choices'
 import { kitchenPortionClarification } from '@/lib/nutrition/p0-common-foods/portion-from-query'
 import { measuredRecipeForQuery } from '@/lib/nutrition/home-cooked/measured-recipe'
 import { findP0FoodCandidates } from '@/lib/nutrition/p0-common-foods/resolve-p0-food'
@@ -363,6 +365,15 @@ export default function TodayFoodMore({
           )}
 
           {portionClarification && <p role="status" className="mb-4 text-[14px]" style={{ color: DS.text }}>{portionClarification}</p>}
+
+          {portionClarification && /^(?:炒蛋|炒雞蛋)$/.test((readFoodQuantity(trimmed)?.name ?? trimmed).trim()) && (
+            <button type="button" className="mb-3 min-h-11 rounded-lg border px-3"
+              onClick={() => onQueryChange(('炒蛋成品參考 ' + (readFoodQuantity(trimmed)?.token ?? '')).trim())}>用炒蛋成品參考值</button>
+          )}
+          {portionClarification && tofuPortionChoices(trimmed).map(choice => (
+            <button type="button" key={choice} className="mr-2 mb-3 min-h-11 rounded-lg border px-3"
+              onClick={() => { setSelectedSearchHit(null); onQueryChange(choice) }}>{choice}</button>
+          ))}
 
           {noSearchHits && !portionClarification && nearCandidates.length === 0 && (onCreateEstimate || onCreateFreeText) && (
             <div

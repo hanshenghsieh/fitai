@@ -1,6 +1,6 @@
-import { ingredientBeforeAddingOil, isMeasuredCookingOil, NO_ADDED_OIL } from './cooking-adjustments'
+import { cookedEggWeightClarification, ingredientBeforeAddingOil, isMeasuredCookingOil, isZeroCookingOil, NO_ADDED_OIL } from './cooking-adjustments'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
-import { listWholeFoods, packagedFoodForm, resolveWholeFoodLabel } from '@/lib/nutrition/home-cooked/whole-food-registry'
+import { isPlainProducePreparation, listWholeFoods, packagedFoodForm, resolveWholeFoodLabel } from '@/lib/nutrition/home-cooked/whole-food-registry'
 import type {
   DetectedIngredientLine,
   HomeCookedMealDraft,
@@ -12,7 +12,10 @@ import type {
 
 export function splitMealLabel(label: string): string[] {
   // A slash between digits is part of a fraction (1/2碗), elsewhere it separates ingredients.
-  return label.replace(/([0-9０-９])\s*[/／]\s*(?=[0-9０-９])/g, '$1⁄')
+  // “水煮／蒸” describes alternative plain preparations of the same ingredient.
+  const text = label.replace(/[（(]([^()（）]*)[)）]/gu, (original, note: string) =>
+    isPlainProducePreparation(note.normalize('NFKC').replace(/\s/g, '')) ? original.replace(/[、，,／/]/gu, '') : original)
+  return text.replace(/([0-9０-９])\s*[/／]\s*(?=[0-9０-９])/g, '$1⁄')
     .split(/[+＋、,，/／|｜\n]+/)
     .map(part => part.trim())
     .filter(Boolean)
@@ -120,7 +123,8 @@ export function parseMealLabelToDraft(mealLabel: string): HomeCookedMealDraft {
   const parts = splitMealLabel(mealLabel)
 
   const oilSpecified = parts.some(part => isMeasuredCookingOil(part) || NO_ADDED_OIL.test(part))
-  const ingredients = parts.filter(part => !NO_ADDED_OIL.test(part)).flatMap(raw => {
+  const ingredients = parts.filter(part => !NO_ADDED_OIL.test(part) && !isZeroCookingOil(part)).flatMap(raw => {
+    if (oilSpecified && cookedEggWeightClarification(raw)) return [toIngredientLine(raw, null)]
     const base = oilSpecified ? ingredientBeforeAddingOil(raw, true) ?? raw : raw
     const name = readFoodQuantity(base)?.name ?? base
     const { food, confidence } = resolveWholeFoodLabel(name)

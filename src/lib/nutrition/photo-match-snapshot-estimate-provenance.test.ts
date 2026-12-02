@@ -357,3 +357,36 @@ describe('unweighed photographed meals', () => {
     }
   })
 })
+
+it('requires the soup recipe to be checked independently of the amount eaten', () => {
+  const snapshot = realWorldAiFallbackSnapshot('白菜雞絲湯', {
+    canonical_name: '白菜雞絲湯', estimated_weight_g: 350, calories: 85, protein_g: 6, carbs_g: 4, fat_g: 5,
+    confidence: 0.7, reason: '推測清湯', source_type: 'ai_estimate',
+  })
+  let accuracy = photoAccuracyStateFromV2(snapshot)
+  assert.ok(accuracy.recipe_review)
+  assert.match(renderToStaticMarkup(React.createElement(AccuracyConfirmSection, { accuracy, onAccuracyChange: () => {} })), /核對主料和湯底/)
+  accuracy = updatePhotoAccuracyState(accuracy, { portion_size: 'one', user_confirmed: true })
+  assert.equal(photoAccuracyDisplayMacros(accuracy).calories, null)
+  assert.equal(photoV2ReadyForLog(accuracy.v2), false)
+  accuracy = updatePhotoAccuracyState(accuracy, { confirmed_recipe_id: 'a-different-recipe' })
+  assert.equal(accuracy.ready_for_food_log, false)
+  accuracy = updatePhotoAccuracyState(accuracy, { confirmed_recipe_id: accuracy.recipe_review!.id })
+  assert.equal(photoAccuracyDisplayMacros(accuracy).calories, 85)
+  assert.equal(accuracy.ready_for_food_log, true)
+})
+
+it('uses the published cooked-egg reference only after the user chooses it and supplies a portion', () => {
+  for (const [grams, kcal] of [[132, 197], [147, 219]]) {
+    let state = photoAccuracyStateFromV2(createPhotoV2State('炒蛋'))
+    assert.equal(state.recipe_review?.id, 'wholefood-egg-scrambled-usda')
+    assert.equal(photoAccuracyDisplayMacros(state).calories, null)
+    state = updatePhotoAccuracyState(state, { confirmed_recipe_id: state.recipe_review!.id })
+    assert.equal(photoAccuracyDisplayMacros(state).calories, null)
+    state = updatePhotoAccuracyState(state, { portion_size: 'measured', consumed_weight_g: String(grams) })
+    state = updatePhotoAccuracyState(state, { user_confirmed: true })
+    assert.equal(state.ready_for_food_log, true)
+    assert.equal(photoAccuracyDisplayMacros(state).calories, kcal)
+  }
+  assert.notEqual(createPhotoV2State('蝦仁番茄炒蛋').outcome.official_record?.id, 'wholefood-egg-scrambled-usda')
+})

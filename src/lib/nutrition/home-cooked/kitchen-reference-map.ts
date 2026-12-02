@@ -42,6 +42,7 @@ export const kitchenFoods: KitchenFood[] = [
   { ref: 'me-short-ribs-tw-raw', aliases: ['生去骨牛小排', '生無骨牛小排', '生去骨牛小排燒烤片', '生無骨牛小排燒烤片'] },
   { ref: 'me078', aliases: ['生豬五花', '生五花肉', '生豬五花肉', '生去皮五花肉', '生去皮豬五花肉'] },
   { ref: 'me-pork-belly-skin', aliases: ['生帶皮豬五花肉', '生帶皮五花肉'] },
+  { ref: 'egg-scrambled-usda', exactSearchOnly: true, aliases: ['參考炒蛋'] },
   { ref: 'me012', aliases: ['全蛋液', '生全蛋液', '生蛋', '生蛋液', '生全蛋', '生雞蛋', '生雞蛋液'] },
   { ref: 'me013', p0: 240, aliases: ['生蛋白', '生雞蛋白'] },
   { ref: 'sf011', aliases: ['生鮭魚片', '生三文魚'] },

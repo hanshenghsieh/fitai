@@ -3,7 +3,7 @@ import { calculateFoodRecordNutrition } from '../p0-common-foods/calculate'
 import { foodRecordDraftForQuery, kitchenPortionClarification, portionFromQuery } from '../p0-common-foods/portion-from-query'
 import { getP0FoodByNormalizedLabel } from '../p0-common-foods/catalog'
 import { parseFoodQuantityGrams } from '../search-v2/whole-food-candidates'
-import { ingredientBeforeAddingOil, isMeasuredCookingOil, NO_ADDED_OIL } from './cooking-adjustments'
+import { cookedEggWeightClarification, ingredientBeforeAddingOil, isMeasuredCookingOil, isZeroCookingOil, NO_ADDED_OIL } from './cooking-adjustments'
 import { calculateIngredientPortion } from './portion-calculator'
 import { resolveWholeFoodLabel } from './whole-food-registry'
 
@@ -13,9 +13,29 @@ type RecipeResult = { recipe: MeasuredRecipe; clarification?: undefined } | { cl
 
 const countPattern = '[0-9零〇一二兩三四五六七八九十百]+(?:[.]\\d+)?|半'
 const servingsPattern = new RegExp('(?:整鍋|整盤|全鍋|全盤|總共|一共)?\\s*(?:平均分成|平均分|分成|分為|分作|分|共)\\s*(' + countPattern + ')\\s*(?:人份|份|等份)(?:[，,、\\s]*(?:我)?(?:只)?(?:吃了|吃|食用)\\s*(' + countPattern + ')\\s*份)?$', 'u')
-const consumedPattern = /(?:我)?(?:只)?(?:吃了|吃|食用)\s*(一半|半份|全部|[0-9]+\s*[/⁄]\s*[0-9]+)$/u
+const massToken = '(?:\\d+(?:\\.\\d+)?|半)\\s*(?:公斤|公克|克|kg|g)'
+const cookedSharePattern = new RegExp('(?:整鍋(?:煮好後)?(?:淨重|總重|重)|成品(?:淨重|總重|重)|總重)\\s*(' + massToken + ')[,、\\s]*(?:我)?(?:只)?(?:吃了?|食用|取)\\s*(' + massToken + ')$', 'iu')
+const consumedPattern = new RegExp('(?:我)?(?:只)?(?:吃了?|食用)\\s*(?:其中(?:的)?)?(一半|半份|全部|\\d+\\s*[/⁄]\\s*\\d+|(?:' + countPattern + ')分之(?:' + countPattern + ')|\\d+(?:[.]\\d+)?\\s*%)$', 'u')
+
+function consumedFraction(raw: string) {
+  if (raw === '全部') return 1
+  if (raw === '一半' || raw === '半份') return 0.5
+  if (raw.endsWith('%')) return Number.parseFloat(raw) / 100
+  if (raw.includes('分之')) {
+    const [denominator, numerator] = raw.split('分之')
+    return (readFoodQuantity(numerator + '份')?.value ?? 0) / (readFoodQuantity(denominator + '份')?.value ?? 0)
+  }
+  return readFoodQuantity(raw + '份')?.value ?? 0
+}
 
 function readShare(text: string) {
+  const weights = text.match(cookedSharePattern)
+  if (weights) {
+    const total = readFoodQuantity(weights[1]!)?.value ?? 0
+    const eaten = readFoodQuantity(weights[2]!)?.value ?? 0
+    return { body: text.slice(0, weights.index), fraction: eaten / total, label: `食用 ${eaten}／成品 ${total} 克`,
+      valid: total > 0 && eaten > 0 && eaten <= total }
+  }
   const servings = text.match(servingsPattern)
   if (servings) {
     const whole = readFoodQuantity(servings[1] + '份')?.value ?? 0
@@ -26,7 +46,7 @@ function readShare(text: string) {
   const consumed = text.match(consumedPattern)
   if (consumed) {
     const raw = consumed[1]!
-    const fraction = raw === '全部' ? 1 : /半/.test(raw) ? 0.5 : readFoodQuantity(raw + '份')?.value ?? 0
+    const fraction = consumedFraction(raw)
     return { body: text.slice(0, consumed.index), fraction, label: `食用${raw}`, valid: fraction > 0 && fraction <= 1 }
   }
   return { body: text, fraction: 1, label: '全部所列食材', valid: true }
@@ -74,7 +94,7 @@ export function measuredRecipeForQuery(query: string): RecipeResult | null {
   const lines = list.map(part => part.trim()).filter(Boolean)
   const hasSharing = share.body !== text
   if ((!hasSharing && lines.length < 2) || !lines.some(part => readFoodQuantity(part))) return null
-  if (!share.valid) return { clarification: '請確認這鍋分幾份，以及實際吃了幾份。' }
+  if (!share.valid) return { clarification: '請確認整鍋份量與實際吃下的份量，食用量須大於零且不超過整鍋。' }
   const oilSpecified = lines.some(line => NO_ADDED_OIL.test(line) || isMeasuredCookingOil(line))
   const missingOil = '請補上烹調用油的種類和用量，例如「＋橄欖油 5g」。無油料理可填「＋無油」。'
   if (title && /炒|煎|炸/.test(title[1]!) && !oilSpecified) return { clarification: missingOil }
@@ -82,7 +102,9 @@ export function measuredRecipeForQuery(query: string): RecipeResult | null {
   const totals: Macros = { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 }
   const references: string[] = []
   for (const label of ingredientLabels) {
-    if (isMeasuredCookingOil(label) && readFoodQuantity(label)?.value === 0 && !/[-−]/u.test(label)) continue
+    if (isZeroCookingOil(label)) continue
+    const cookedEggWeight = cookedEggWeightClarification(label)
+    if (cookedEggWeight) return { clarification: cookedEggWeight }
     const input = ingredientBeforeAddingOil(label, oilSpecified)
     if (/(?:炒|煎|荷包蛋)/u.test(label) && !oilSpecified) return { clarification: missingOil }
     if (!input) return { clarification: `請把「${label}」改填為未加油的食材名稱和用量，並另列用油。` }

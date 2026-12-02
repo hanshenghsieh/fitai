@@ -121,3 +121,12 @@ it('only transfers model-reported grams or volume to a meal if a corresponding v
     assert.equal(response.items[0]?.portion, expected)
   }
 })
+
+it('also checks weight embedded in a recognized item or dish name', () => {
+  const item = { name: '鳳梨（180g）', confidence: 'high' }
+  for (const [evidence, expectedLabel] of [['none', '鳳梨'], ['scale_readout', '180g鳳梨']] as const) {
+    const data = FoodPhotoParseSchema.parse({ is_composite_dish: true, dish_name: item.name,
+      items: [{ ...item, portion_evidence: evidence }] })
+    assert.equal(parsePhotoApiResponse({ data }).name, expectedLabel)
+  }
+})

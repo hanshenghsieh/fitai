@@ -1,3 +1,4 @@
+import { wholeFoodSearchCandidates } from './whole-food-candidates'
 import { normalizeBrandName } from '@/lib/food-kb/normalize'
 import { parseStorePrefix } from '@/lib/food-menu-lookup'
 import { isCompositeMealLabel } from '@/lib/nutrition/home-cooked/parse-meal-label'
@@ -43,8 +44,11 @@ export function applyReviewedPhotoProduct(state: PhotoV2State, product: Reviewed
       query: state.detected_label, level: 'A', action: 'create_official',
       explanation: record.explanation, candidates: [record], official_record: record,
     },
-    answers: product.portionLabel ? { reviewed_product_portion: product.portionLabel } :
-      previousChoice ? { portion_size: previousChoice } : {},
+    answers: {
+      reviewed_product_identity: record.id,
+      ...(product.portionLabel ? { reviewed_product_portion: product.portionLabel } :
+        previousChoice ? { portion_size: previousChoice } : {}),
+    },
     clarification: null,
     selected_candidate_id: record.id,
     user_confirmed: true,
@@ -52,6 +56,17 @@ export function applyReviewedPhotoProduct(state: PhotoV2State, product: Reviewed
 }
 
 export function photoMenuOutcome(label: string, store: string | undefined, outcome: SearchV2Outcome): SearchV2Outcome {
+  // A cooked, weighed reference is available for plain scrambled egg even when the visual model guessed a recipe.
+  if (!store && /^(?:(?:美式|原味|嫩|家常|香嫩)\s*)?炒(?:雞)?蛋(?:[（(](?:熟|炒熟)[）)])?$/u.test(label.trim())) {
+    const base = wholeFoodSearchCandidates('炒蛋成品參考 100g')[0]
+    if (base) {
+      const record: SearchV2Candidate = { ...base, name: '炒蛋成品參考', portion_basis: 'reference',
+        nutrition_status: 'estimated', nutrition_confidence: 'C', estimate_provenance: 'generic_menu_estimate',
+        explanation: '依 USDA 炒蛋成品每 100 克營養估算，實際用油、奶與加料會改變結果。' }
+      return { query: label, action: 'create_official', level: 'C', candidates: [record], official_record: record,
+        explanation: record.explanation }
+    }
+  }
   const match = outcome.official_record
   if (!match || match.nutrition_status !== 'official') return outcome
   // Whole-food records describe an ingredient. A restaurant recipe or package also needs a product identity.

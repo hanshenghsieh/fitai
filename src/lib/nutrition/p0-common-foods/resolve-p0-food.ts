@@ -14,7 +14,6 @@ export function cleanLabelForP0Resolve(label: string): string {
     .trim()
     .replace(/^(7-11|711|全家|萊爾富)\s*/i, '')
     .replace(/\s*·.*$/, '')
-    .replace(/\s*[（(].*?[）)]\s*/g, '')
     .trim()
 }
 
@@ -33,7 +32,7 @@ export function resolveP0FoodByLabel(
   if (exact) return quantity && !portionFromQuery(exact, trimmed) ? null : exact
 
   // Store prefix aliases (711竹筍湯) must not fuzzy-resolve after stripping the prefix.
-  if (hadStorePrefix || quantity || restaurantQuery(trimmed) || /^(?:生|熟|乾).+(?:肉|米|麥片)/.test(cleaned)) return null
+  if (/[（(]/u.test(cleaned) || hadStorePrefix || quantity || restaurantQuery(trimmed) || /^(?:生|熟|乾).+(?:肉|米|麥片)/.test(cleaned)) return null
 
   const minScore = options?.minScore ?? RESOLVE_MIN_SCORE
   const hits = searchP0CommonFoods(cleaned, 5)

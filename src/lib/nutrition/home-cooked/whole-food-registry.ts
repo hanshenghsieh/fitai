@@ -51,6 +51,15 @@ function exactLabel(label: string): string {
   return label.normalize('NFKC').replace(/\s+/g, '').toLowerCase()
 }
 
+// Only accept cutting/handling terms that cover the entire description.
+export function isPlainProducePreparation(text: string): boolean {
+  const tokens = /不含額外油|不加油|不加醬|無調味|無油|無醬|清燙|新鮮|去皮|帶皮|去籽|去芯|去核|水煮|汆燙|川燙|燙熟|煮熟|蒸熟|清蒸|泡發|冷凍|生|熟|燙|蒸|切(?:成)?(?:兩半|二半|小朵|小塊|大塊|細絲|薄片|塊|段|片|丁|條|絲)|小朵|分朵|分瓣|[、，,／/]/gyu
+  while (tokens.lastIndex < text.length) {
+    if (!tokens.exec(text)) return false
+  }
+  return true
+}
+
 /** Match AI-detected label to IngredientDB row */
 export function resolveWholeFoodLabel(rawLabel: string): {
   food: WholeFoodReference | null
@@ -64,10 +73,23 @@ export function resolveWholeFoodLabel(rawLabel: string): {
   // Keep stated preparation even when stripping parentheses or matching a substring
   // would otherwise turn a dressed, sweetened or breaded dish into a single raw food.
   const seasoned = /糖漬|蜜漬|糖醋|糖浸|糖煮|糖霜|糖衣|加糖|加油|淋(?:橄欖|沙拉|芝麻)油|拌(?:橄欖|沙拉|芝麻)油|油漬|油浸|油炒|油炸|乾煸|干煸|淋油|拌油|淋醬|拌醬|醬拌|裹粉|奶油炒|[（(][^()]*?(?:含糖|有糖|醬|沙拉油|橄欖油|奶油)/u
-  if (seasoned.test(exact.replace(/不加油|無油|不加糖|無糖/g, ''))) {
-    const known = [...REGISTRY.values(), ...Object.values(SYNTHETIC_WHOLE_FOODS)].find(food =>
-      [food.name_zh, ...food.aliases].some(alias => exactLabel(alias) === exact))
+  const qualifiers = [...exact.matchAll(/\(([^()]*)\)/gu)].map(match => match[1]!)
+  const unknownQualifier = qualifiers.some(value =>
+    value.includes('帶皮') || (!isPlainProducePreparation(value) && !/^(?:生|熟|乾)重$/.test(value)))
+  const hydratedDryFood = /乾|干/.test(exact) && /泡發|煮熟|燙熟|水煮|熟重/.test(exact)
+  if (unknownQualifier || hydratedDryFood || seasoned.test(exact.replace(/不加油|無油|不加糖|無糖/g, ''))) {
+    const base = exact.replace(/\([^()]*\)/g, '')
+    const known = [...REGISTRY.values(), ...Object.values(SYNTHETIC_WHOLE_FOODS)].find(food => {
+      const names = [food.name_zh, ...food.aliases].map(exactLabel)
+      // A parenthetical can also be an exact synonym of the same food, e.g. 溏心蛋（半熟水煮蛋）.
+      return names.includes(exact) || (qualifiers.length > 0 && names.includes(base) && qualifiers.every(q => names.includes(q)))
+    })
     return { food: known ?? null, confidence: known ? 'high' : 'unmatched' }
+  }
+  const statePrefix = exact.match(/^(泡發|冷凍)(.+)$/u)
+  if (statePrefix) {
+    const reference = [...REGISTRY.values()].find(food => exactLabel(food.name_zh) === statePrefix[2] + '(' + statePrefix[1] + ')')
+    return { food: reference ?? null, confidence: reference ? 'high' : 'unmatched' }
   }
   const form = packagedFoodForm(exact)
   if (/(帶殼|含殼|連殼)/.test(exact) && /蛤[蜊蠣]|文蛤|蜆/.test(exact)) {

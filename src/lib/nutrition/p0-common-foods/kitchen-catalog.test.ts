@@ -1,3 +1,4 @@
+import { tofuPortionChoices } from '../tofu-portion-choices'
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { searchFoodMenu } from '../../food-search'
@@ -58,4 +59,14 @@ describe('weighed home ingredients through search, saved portions, and public pr
     }
     assert.equal(wholeFoodSearchCandidates('帶殼蛤蜊200g').length, 0)
   })
+})
+
+it('retains grams while the person chooses a tofu type', () => {
+  assert.deepEqual(tofuPortionChoices('豆腐 122克'), ['板豆腐 122克', '嫩豆腐 122克', '油豆腐 122克'])
+  assert.deepEqual(searchFoodMenu('豆腐 122克'), [])
+  assert.deepEqual(searchFoodMenu('豆腐 122克＋橄欖油3克'), [])
+  assert.deepEqual(tofuPortionChoices('麻婆豆腐'), [])
+  assert.deepEqual(tofuPortionChoices('122克嫩豆腐'), [])
+  assert.equal(searchFoodMenu('板豆腐 122克')[0]?.calories, 117)
+  assert.equal(searchFoodMenu('嫩豆腐 122克')[0]?.calories, 65)
 })

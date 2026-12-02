@@ -14,6 +14,14 @@ const cookingOil = /^(?:(?:食用|植物|橄欖|芥花|沙拉|大豆|花生|葵�
 
 export const NO_ADDED_OIL = /^(?:無油|不加油|沒(?:有)?加油|零油|不放油|不另外加油)$/u
 
+const panCookedEgg = /煎(?:雞)?蛋|炒(?:雞)?蛋|荷包蛋/u
+
+export function cookedEggWeightClarification(label: string): string | null {
+  const quantity = readFoodQuantity(label)
+  if (quantity?.unit !== 'g' || !panCookedEgg.test(quantity.name)) return null
+  return '煎蛋或炒蛋的成品重量無法換算成生蛋重量。請填下鍋前的雞蛋顆數或蛋液克數，並另列油、奶或其他配料，例如「生雞蛋 2 顆＋油 3g」。'
+}
+
 /** A recipe listing the oil separately needs the plain edible food as its base. */
 export function ingredientBeforeAddingOil(label: string, rawEggIngredients = false): string | null {
   const quantity = readFoodQuantity(label)
@@ -21,7 +29,10 @@ export function ingredientBeforeAddingOil(label: string, rawEggIngredients = fal
     return `生雞蛋 ${quantity.token}`
   }
   if (!/(?:炒|煎|荷包蛋)/u.test(label)) return label
-  if (/(?:煎蛋|炒蛋|荷包蛋)/u.test(label)) return label.replace(/煎蛋|炒蛋|荷包蛋/u, '生雞蛋')
+  if (panCookedEgg.test(label)) {
+    const wholeEggCount = quantity && /^(?:顆|個|粒)$/u.test(quantity.unit) && /^(?:煎(?:雞)?蛋|炒(?:雞)?蛋|荷包蛋)$/u.test(quantity.name)
+    return wholeEggCount ? '生雞蛋 ' + quantity.token : null
+  }
   const vegetable = label.match(/(?:清炒|炒)(高麗菜|青江菜|菠菜|綠花椰菜|花椰菜)/u)
   return vegetable ? label.replace(vegetable[0], vegetable[1] + '（熟）') : null
 }
@@ -29,6 +40,11 @@ export function ingredientBeforeAddingOil(label: string, rawEggIngredients = fal
 export function isMeasuredCookingOil(text: string) {
   const amount = readFoodQuantity(text)
   return !!amount && cookingOil.test(amount.name.trim())
+}
+
+export function isZeroCookingOil(text: string): boolean {
+  const amount = readFoodQuantity(text)
+  return amount?.value === 0 && cookingOil.test(amount.name.trim()) && !/[-−]/u.test(text)
 }
 
 export interface MacroSnapshot {
