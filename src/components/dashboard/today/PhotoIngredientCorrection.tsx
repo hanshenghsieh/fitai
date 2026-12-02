@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { sesameOilReview } from '@/lib/nutrition/home-cooked/sesame-oil'
 import { photoMealPartsFromLabel } from '@/lib/nutrition/photo-meal-components'
 import { isEstimatedFoodQuantity, readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { COOKED_SCRAMBLED_EGG, foodSampleChoices } from '@/lib/nutrition/food-sample-choice'
@@ -42,8 +43,9 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
   const choiceQuery = input || (correctingMixedDish ? '' : detectedLabel)
   const tofuChoices = tofuPortionChoices(choiceQuery)
   const sampleChoices = foodSampleChoices(choiceQuery)
+  const sesame = sesameOilReview(choiceQuery)
   const inputGrams = isEstimatedFoodQuantity(choiceQuery) ? null : readFoodQuantity(choiceQuery)
-  const choices = sampleChoices?.choices ?? (tofuChoices.length ? tofuChoices : needsIdentity && !correctingMixedDish ? ingredientChoices(detectedLabel) : [])
+  const choices = sesame?.choices.map(choice => choice.query) ?? sampleChoices?.choices ?? (tofuChoices.length ? tofuChoices : needsIdentity && !correctingMixedDish ? ingredientChoices(detectedLabel) : [])
   const [result, setResult] = useState<ReturnType<typeof previewPhotoIngredients> | null>(null)
   const [otherThanCorn, setOtherThanCorn] = useState(false)
   if (!otherThanCorn && isPlainCornWithCob(detectedLabel) && !correctingMixedDish) {
@@ -66,6 +68,7 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
           }
         }}>
           {correctingMixedDish && <p>混合餐請分別填寫主食、配菜和用油，以及自己吃的比例。單一食材請填它自己的重量。</p>}
+          {sesame && <p>{sesame.message}</p>}
           {sampleChoices?.choices.includes(COOKED_SCRAMBLED_EGG) && <p>{sampleChoices.hint}</p>}
           {choices.length > 0 && <div className="flex flex-wrap gap-2" role="group" aria-label="選擇實際吃的食物">
             {choices.map(name => <button key={name} type="button" className="min-h-11 rounded-lg border px-3"

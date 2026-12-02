@@ -1,3 +1,4 @@
+import { sesameOilReview } from '../home-cooked/sesame-oil'
 import { dryTeaLeafUse, plainTeaDescription } from '../plain-tea'
 import { cookedEggWeightClarification } from '../home-cooked/cooking-adjustments'
 import { isCornWithCob } from '../home-cooked/kitchen-reference-map'
@@ -71,6 +72,8 @@ export function kitchenPortionClarification(query: string): string | null {
     if (!quantity) return '請補上「' + label + '」的實際克數，並註明是乾重或泡發後重量。'
     if (/^枸杞(?:子)?$/u.test(label)) return '已收到「' + query + '」的用量，請註明是乾重或泡發後重量。乾貨請填「乾枸杞 ' + quantity.token + '」。'
   }
+  const sesame = sesameOilReview(query)
+  if (sesame) return sesame.message
   const leafUse = dryTeaLeafUse(label)
   if (leafUse === 'unknown' || leafUse === 'discarded') {
     const prompt = leafUse === 'unknown' ? '請確認茶葉是否吃下。' : '茶葉已濾掉，請改填喝下的茶湯與容量。'

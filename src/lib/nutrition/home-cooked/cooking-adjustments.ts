@@ -1,3 +1,4 @@
+import { pureSesameOilNames, sesameOilReview } from './sesame-oil'
 import { readFoodQuantity } from '../food-quantity'
 import oilRulesJson from '@/lib/nutrition/home-cooked/data/oil-rules.json'
 import sauceRulesJson from '@/lib/nutrition/home-cooked/data/sauce-rules.json'
@@ -43,12 +44,12 @@ export function ingredientBeforeAddingOil(label: string, rawEggIngredients = fal
 
 export function isMeasuredCookingOil(text: string) {
   const amount = readFoodQuantity(text)
-  return !!amount && cookingOil.test(amount.name.trim())
+  return !!amount && (cookingOil.test(amount.name.trim()) || pureSesameOilNames.includes(amount.name.trim()) || !!sesameOilReview(text))
 }
 
 export function isZeroCookingOil(text: string): boolean {
   const amount = readFoodQuantity(text)
-  return amount?.value === 0 && cookingOil.test(amount.name.trim()) && !/[-−]/u.test(text)
+  return amount?.value === 0 && isMeasuredCookingOil(text) && !/[-−]/u.test(text)
 }
 
 export interface MacroSnapshot {
