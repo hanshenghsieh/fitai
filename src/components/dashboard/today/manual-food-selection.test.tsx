@@ -40,7 +40,7 @@ test('a corrected food, weight or brand cannot save an earlier search selection'
     assert.match(button('99 kcal').textContent, /地瓜（蒸）/)
     assert.doesNotMatch(body.textContent ?? '', /地瓜葉|冰心地瓜|380 kcal/)
     await change('餐點名稱', '豆腐122克')
-    assert.match(body.textContent ?? '', /請選實際使用的豆腐種類/)
+    assert.match(body.textContent ?? '', /請選豆腐種類/)
     assert.doesNotMatch(body.textContent ?? '', /117 kcal|65 kcal/)
     await act(async () => button('板豆腐').click())
     assert.match(button('117 kcal').textContent, /板豆腐/)
