@@ -1,10 +1,14 @@
 import { kitchenAliases, kitchenFoods, LIQUID_OIL_GRAMS_PER_ML } from '../home-cooked/kitchen-reference-map'
+import { retainedProduceForText } from '../home-cooked/tfda-raw-produce'
 import { getWholeFoodById } from '../home-cooked/whole-food-registry'
 import { buildServingOptions } from './normalize'
 import type { CommonFoodItem, FoodType } from './types'
 
 export function applyKitchenCatalog(byId: Map<string, CommonFoodItem>): void {
-  for (const food of kitchenFoods) {
+  const configured = new Set(kitchenFoods.map(food => food.ref))
+  const additional = retainedProduceForText.filter(food => !configured.has(food.ref))
+  const foods: typeof kitchenFoods = [...kitchenFoods, ...additional]
+  for (const food of foods) {
     const ref = getWholeFoodById(food.ref)
     if (!ref) throw new Error(`Missing kitchen reference: ${food.ref}`)
     const id = food.p0 ? `bb_p0_${String(food.p0).padStart(4, '0')}` : `ingredient_${ref.id}`

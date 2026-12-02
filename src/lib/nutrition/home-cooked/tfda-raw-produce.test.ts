@@ -67,3 +67,18 @@ test('weight, cooking state, fruit skin and other ingredients cannot be silently
     assert.equal(item?.referenceUrl, samples.source)
   }
 })
+
+test('specific existing sources remain available in text and photos, while superseded estimates retain their IDs', () => {
+  for (const [query, sourceId, energy] of [
+    ['生奇異果100g', 'fr004', 61], ['生草莓100g', 'fr011', 32],
+    ['生柳橙100g', 'fr005', 47], ['生菠菜100g', 'vg078', 18],
+    ['生青蒜100g', 'vg085', 33], ['生黃豆芽100g', 'so036', 47], ['生綠豆芽100g', 'so037', 24],
+  ] as const) {
+    assert.equal(searchFoodMenu(query, 1)[0]?.calories, energy, query)
+    const corrected = previewPhotoIngredients(query)
+    assert.ok('candidate' in corrected, query)
+    assert.equal(corrected.candidate.id, 'wholefood-' + sourceId)
+    assert.equal(corrected.candidate.macros.calories, energy)
+  }
+  assert.ok('hint' in previewPhotoIngredients('生豆芽100g'))
+})

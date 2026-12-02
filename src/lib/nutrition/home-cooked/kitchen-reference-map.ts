@@ -30,7 +30,7 @@ export interface KitchenFood {
 const produceSeedIds: Record<string, number> = { E1500101: 440, E3900101: 404, E6800101: 416 }
 
 /** Selected references are per 100 g of the edible ingredient in the stated condition. */
-export const kitchenFoods: KitchenFood[] = [
+const curatedKitchenFoods: KitchenFood[] = [
   { ref: 'st-tfda-electric-rice', exactSearchOnly: true, aliases: ['台灣白飯（白米加水1.1倍）', '白米加1.1倍水煮飯', '台灣電鍋白飯1.1倍水', '白米飯1.1倍水'] },
   { ref: 'st002', p0: 284, aliases: ['熟糙米', '煮熟糙米飯'] },
   { ref: 'st013', aliases: ['煮熟義大利麵', '水煮義大利麵', '熟義大利麵條'] },
@@ -150,9 +150,16 @@ export const kitchenFoods: KitchenFood[] = [
   { ref: 'oi003', p0: 616, aliases: ['食用油', '植物油', '油'] }, { ref: 'oi001', p0: 617 },
   { ref: 'oi005', p0: 618 }, { ref: 'oi003', p0: 619 }, { ref: 'oi004', p0: 620, aliases: ['麻油'] },
   { ref: 'oi002' }, { ref: 'oi006' }, { ref: 'oi007' },
-  ...tfdaRawProduce.map(food => ({
-    ref: food.id, p0: produceSeedIds[food.food_id], exactSearchOnly: true,
-    photoPreparation: 'raw' as const, includeReferenceAliases: true,
+]
+
+const configuredIds = new Set(curatedKitchenFoods.map(food => food.ref))
+const produceIds = new Set(tfdaRawProduce.map(food => food.id))
+const exactRawSample = { exactSearchOnly: true, photoPreparation: 'raw' as const, includeReferenceAliases: true }
+
+export const kitchenFoods: KitchenFood[] = [
+  ...curatedKitchenFoods.map(food => produceIds.has(food.ref) ? { ...food, ...exactRawSample } : food),
+  ...tfdaRawProduce.filter(food => !configuredIds.has(food.id)).map(food => ({
+    ref: food.id, p0: produceSeedIds[food.food_id], ...exactRawSample,
   })),
 ]
 
