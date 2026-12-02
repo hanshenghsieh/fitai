@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { tofuPortionChoices } from '@/lib/nutrition/tofu-portion-choices'
 import { previewPhotoIngredients } from '@/lib/nutrition/photo-ingredient-correction'
 import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 
@@ -25,7 +26,8 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
   const [expanded, setExpanded] = useState(needsIdentity)
   const [input, setInput] = useState('')
   const field = useRef<HTMLInputElement>(null)
-  const choices = needsIdentity ? ingredientChoices(detectedLabel) : []
+  const tofuChoices = tofuPortionChoices(input || detectedLabel)
+  const choices = tofuChoices.length ? tofuChoices : needsIdentity ? ingredientChoices(detectedLabel) : []
   const [result, setResult] = useState<ReturnType<typeof previewPhotoIngredients> | null>(null)
 
   return (

@@ -1,3 +1,4 @@
+import { tofuPortionChoices } from '../tofu-portion-choices'
 import { readFoodQuantity } from '../food-quantity'
 import { resolveWhiteRicePortion, WHITE_RICE_CANONICAL_ID, WHITE_RICE_PORTIONS } from '../rice-portion-profile'
 import { defaultFoodRecordDraft, inferPresetFromAmount } from './calculate'
@@ -57,6 +58,7 @@ export function foodRecordDraftForQuery(item: CommonFoodItem, query: string, por
 export function kitchenPortionClarification(query: string): string | null {
   const quantity = readFoodQuantity(query)
   const label = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/g, '')
+  if (tofuPortionChoices(query).length) return '請選豆腐種類，例如板豆腐、嫩豆腐或油豆腐。'
   if (/炊飯$/.test(label) || /^(?:一鍋|整鍋)?[0-9一二兩三四五六七八九十]+人份.+/.test(label)) {
     return '請填整鍋的食材用量，並註明吃了幾份。例如「乾白米 300g＋熟雞胸肉 150g＋水 450ml，分 4 份」。有用雞油、雞汁或醬料也請列出。'
   }
