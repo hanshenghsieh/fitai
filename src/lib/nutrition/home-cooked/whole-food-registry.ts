@@ -88,7 +88,10 @@ export function resolveWholeFoodLabel(rawLabel: string): {
   }
   const statePrefix = exact.match(/^(泡發|冷凍)(.+)$/u)
   if (statePrefix) {
-    const reference = [...REGISTRY.values()].find(food => exactLabel(food.name_zh) === statePrefix[2] + '(' + statePrefix[1] + ')')
+    const reference = [...REGISTRY.values()].find(food => {
+      const name = exactLabel(food.name_zh)
+      return name === exact || name === statePrefix[2] + '(' + statePrefix[1] + ')'
+    })
     return { food: reference ?? null, confidence: reference ? 'high' : 'unmatched' }
   }
   const form = packagedFoodForm(exact)

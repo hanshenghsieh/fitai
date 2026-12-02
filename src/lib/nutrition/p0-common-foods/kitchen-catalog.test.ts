@@ -81,6 +81,7 @@ it('uses food-specific TFDA nutrients rather than category serving estimates for
     const hit = searchFoodMenu(query)[0]!
     const pub = searchPublicFoods(query)[0]!
     assert.equal(hit.calories, kcal, query)
+    assert.equal(wholeFoodSearchCandidates(query)[0]?.macros.calories, kcal, query)
     assert.match(hit.sourceLabel!, new RegExp(sample))
     assert.equal(pub.portions[pub.initialIndex].calories, kcal)
     assert.equal(pub.sourceUrl, 'https://data.gov.tw/dataset/8543')
