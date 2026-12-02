@@ -17,11 +17,9 @@ import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-
 import { applyVisualCategoryGuard } from '@/lib/nutrition/food-category-guard'
 import {
   compoundMealCandidateFromLabel,
-  requiredCompoundMatchCount,
 } from '@/lib/nutrition/search-v2/compound-meal-candidate'
 import {
   createPhotoV2State,
-  updatePhotoV2State,
   photoV2ReadyForLog,
 } from '@/lib/nutrition/search-v2/photo-pipeline'
 import { searchNutritionV2Client } from '@/lib/nutrition/search-v2/search-client'
@@ -43,23 +41,12 @@ describe('Build 38 BUG 3 — compound meal / generic-ingredient guard', () => {
       'branded croissant product must not appear as a candidate at all'
     )
 
-    // Must not be stuck on an unresolved clarify session with only wrong
-    // candidates — FIX 1 routes a non-Level-A compound label to the
-    // ingredient-sum estimate instead.
-    assert.equal(state.outcome.action, 'create_official')
-    assert.equal(state.outcome.level, 'C')
-    assert.ok(state.outcome.official_record)
-    assert.equal(state.outcome.official_record?.nutrition_status, 'estimated')
-    assert.ok((state.outcome.official_record?.macros.calories ?? 0) > 0)
+    // The pasta was not matched. A cucumber, ham and mayonnaise subtotal
+    // cannot represent this whole dish; keep the whole-dish fallback available.
+    assert.equal(state.outcome.action, 'create_unknown')
+    assert.equal(state.outcome.official_record, undefined)
+    assert.equal(photoV2ReadyForLog(state), true)
 
-    // A safe path to "加入今日紀錄" must exist: not ready before confirmation...
-    assert.equal(photoV2ReadyForLog(state), false)
-    // ...but ready once the user confirms the estimate.
-    const confirmed = updatePhotoV2State(state, {
-      user_confirmed: true,
-      selected_candidate_id: state.outcome.official_record!.id,
-    })
-    assert.equal(photoV2ReadyForLog(confirmed), true)
   })
 
   it('CASE 2: bare "火腿" query does not trust branded composite items as ingredient matches', () => {
@@ -144,16 +131,6 @@ describe('Build 38 BUG 3 — compound meal / generic-ingredient guard', () => {
  * 6/6b above, which is about the visual-category guard, not coverage).
  */
 describe('Build 38 BUG 4 — compound coverage gate', () => {
-  it('requiredCompoundMatchCount locks the exact systemic rule', () => {
-    assert.equal(requiredCompoundMatchCount(1), 1)
-    assert.equal(requiredCompoundMatchCount(2), 2)
-    assert.equal(requiredCompoundMatchCount(3), 2)
-    assert.equal(requiredCompoundMatchCount(4), 2)
-    assert.equal(requiredCompoundMatchCount(5), 3)
-    assert.equal(requiredCompoundMatchCount(6), 3)
-    assert.equal(requiredCompoundMatchCount(7), 4)
-  })
-
   it('CASE 5: 2-segment label with only 1 of 2 matched must NOT produce a partial aggregate', () => {
     // "小黃瓜" resolves via the whole-food DB; the other segment is nonsense.
     const result = compoundMealCandidateFromLabel('小黃瓜 + 未知神秘配料XYZ')
@@ -180,11 +157,11 @@ describe('Build 38 BUG 4 — compound coverage gate', () => {
     )
   })
 
-  it('CASE 6b: sufficient coverage for a 4-segment label (>= half) still produces an aggregate', () => {
-    // 螺旋麵沙拉 unmatched, 小黃瓜/火腿/美乃滋醬 matched — 3 of 4 clears the
-    // required-2-of-4 threshold from requiredCompoundMatchCount(4).
-    const result = compoundMealCandidateFromLabel('螺旋麵沙拉 + 小黃瓜 + 火腿 + 美乃滋醬')
-    assert.ok(result, 'expected the previously-fixed 3/4 coverage case to still produce an aggregate')
+  it('keeps a missing main ingredient or sauce out of whole-meal totals', () => {
+    for (const label of [PASTA_SALAD_LABEL, '白飯 + 水煮蛋 + 自製金沙醬', '菠菜、雞蛋、自製肉醬']) {
+      assert.equal(compoundMealCandidateFromLabel(label), null)
+      assert.equal(createPhotoV2State(label).outcome.action, 'create_unknown')
+    }
   })
 
   it('CASE 7: insufficient coverage restores create_unknown so the real AI fallback condition is reachable', () => {

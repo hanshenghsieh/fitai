@@ -91,8 +91,9 @@ export function buildFoodLogFromManualPhotoCorrection(
   if (result.mode === 'verified') {
     const c = result.candidate
     const isTemplate = c.source_tier === 'food_dna'
+    const measuredRecipe = c.estimate_provenance === 'compound_db_estimate'
     // User explicitly picked this item in manual correction — nutrition is confirmed, not pending.
-    const nutrition_status = isTemplate
+    const nutrition_status = isTemplate || measuredRecipe
       ? 'estimated'
       : c.nutrition_status === 'verified'
         ? 'verified'
@@ -104,7 +105,7 @@ export function buildFoodLogFromManualPhotoCorrection(
       user_input_label: result.label.trim(),
       matched_item_label: c.name,
       matched_restaurant: c.store,
-      match_type: 'user_selected_verified_item',
+      match_type: measuredRecipe ? 'measured_ingredient_recipe' : 'user_selected_verified_item',
       store: c.store ?? result.restaurant,
       calories: c.macros.calories,
       protein_g: c.macros.protein,

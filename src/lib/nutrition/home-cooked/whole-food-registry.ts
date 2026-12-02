@@ -1,3 +1,5 @@
+import { kitchenAliases, kitchenFoods } from './kitchen-reference-map'
+import { normalizeP0Name } from '../p0-common-foods/normalize'
 import ingredientDb from '@/lib/nutrition/home-cooked/data/ingredient-db.json'
 import { SYNTHETIC_WHOLE_FOODS, getSyntheticWholeFood } from '@/lib/nutrition/home-cooked/synthetic-foods'
 import type { WholeFoodReference } from '@/lib/nutrition/home-cooked/types'
@@ -5,6 +7,21 @@ import type { WholeFoodReference } from '@/lib/nutrition/home-cooked/types'
 const REGISTRY = new Map<string, WholeFoodReference>(
   (ingredientDb as WholeFoodReference[]).map(f => [f.id, f])
 )
+
+// Use the same preparation-qualified names in photo correction and typed food lookup.
+const kitchenByLabel = new Map<string, WholeFoodReference>()
+for (const food of kitchenFoods) {
+  const ref = REGISTRY.get(food.ref)
+  if (!ref || food.friedVegetable) continue
+  for (const label of kitchenAliases(food, ref.name_zh, ref)) {
+    const key = normalizeP0Name(label)
+    if (!kitchenByLabel.has(key)) kitchenByLabel.set(key, ref)
+  }
+  // The unqualified name of common produce describes a raw ingredient by default.
+  if (food.p0 && ref.category === 'veg' && ref.state?.startsWith('生')) {
+    kitchenByLabel.set(normalizeP0Name(ref.name_zh.split('（')[0]!), ref)
+  }
+}
 
 export function listWholeFoods(): WholeFoodReference[] {
   return [...REGISTRY.values()]
@@ -40,11 +57,23 @@ export function resolveWholeFoodLabel(rawLabel: string): {
   confidence: 'high' | 'medium' | 'low' | 'unmatched'
 } {
   const exact = exactLabel(rawLabel)
+  const drink = exact.replace(/[()]/g, '')
+  if (/^(?:原味)?豆[漿奶]$/.test(drink)) return { food: null, confidence: 'unmatched' }
+  if (/^(?:無糖豆[漿奶]|豆[漿奶]無糖)$/.test(drink)) return { food: getWholeFoodById('so006'), confidence: 'high' }
+  if (/^(?:(?:有糖|含糖)豆[漿奶]|豆[漿奶](?:有糖|含糖))$/.test(drink)) return { food: getWholeFoodById('so040'), confidence: 'high' }
   const form = packagedFoodForm(exact)
+  if (/(帶殼|含殼|連殼)/.test(exact) && /蛤[蜊蠣]|文蛤|蜆/.test(exact)) {
+    return { food: null, confidence: 'unmatched' }
+  }
   const rawWeight = /生重|生肉|生魚片|^生(?=[鮭雞豬牛魚])|[（(]生(?:重|去皮|帶皮)?[）)]/.test(exact)
   const cookedWeight = /熟重|^熟(?=[白糙鮭雞豬牛魚])|[（(]熟(?:重|去皮|帶皮)?[）)]/.test(exact)
   const label = rawLabel.replace(/(?:生重|熟重)/g, '').replace(/^[熟生](?=[白糙鮭雞豬牛魚])/, '')
   const norm = normLabel(label)
+  // Unlike the fuzzy fallback, do not strip unknown parentheticals or assembly words from a dish.
+  const kitchen = kitchenByLabel.get(normalizeP0Name(rawLabel))
+  if (kitchen && !form && (!/[（(]/.test(rawLabel) || /[（(](?:生|熟|乾|水煮|清蒸|蒸|烤|生去皮|熟去皮|生帶皮|熟帶皮|水煮去皮)(?:重)?[)）]/.test(rawLabel))) {
+    return { food: kitchen, confidence: 'high' }
+  }
   if (!norm) return { food: null, confidence: 'unmatched' }
 
   for (const food of Object.values(SYNTHETIC_WHOLE_FOODS)) {

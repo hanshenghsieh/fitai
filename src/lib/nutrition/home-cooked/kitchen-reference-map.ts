@@ -1,0 +1,99 @@
+// Liquid cooking oil: USDA common measures, 4.5 g per teaspoon and 13.5 g per tablespoon.
+export const LIQUID_OIL_GRAMS_PER_ML = 0.9
+export function liquidKitchenOil(id?: string) {
+  return id != null && /^oi00[1-7]$/.test(id)
+}
+
+export interface KitchenFood {
+  ref: string
+  /** Retain existing P0 identifiers so saved meals can still be opened for editing. */
+  p0?: number
+  aliases?: string[]
+  exactSearchOnly?: boolean
+  friedVegetable?: boolean
+}
+
+/** Selected references are per 100 g of the edible ingredient in the stated condition. */
+export const kitchenFoods: KitchenFood[] = [
+  { ref: 'st-tfda-electric-rice', exactSearchOnly: true, aliases: ['台灣白飯（白米加水1.1倍）', '白米加1.1倍水煮飯', '台灣電鍋白飯1.1倍水', '白米飯1.1倍水'] },
+  { ref: 'st002', p0: 284, aliases: ['熟糙米', '煮熟糙米飯'] },
+  { ref: 'st013', aliases: ['煮熟義大利麵', '水煮義大利麵', '熟義大利麵條'] },
+  { ref: 'st050', aliases: ['乾義大利麵條', '義大利乾麵', '義大利麵乾重'] },
+  { ref: 'vg070', aliases: ['蘆筍', '生蘆筍'] }, { ref: 'vg023', aliases: ['熟蘆筍', '水煮蘆筍', '燙蘆筍'] },
+  { ref: 'fr005', p0: 445, aliases: ['柳橙', '柳橙果肉', '柳丁果肉'] },
+  { ref: 'st061', aliases: ['烤馬鈴薯', '烤洋芋'] },
+  { ref: 'st005', aliases: ['蒸馬鈴薯'] },
+  { ref: 'st-boiled-potato', aliases: ['水煮洋芋', '水煮馬鈴薯'] },
+  { ref: 'st008', aliases: ['蒸南瓜'] }, { ref: 'vg060', p0: 421 },
+  { ref: 'st006', p0: 420, aliases: ['熟玉米粒', '水煮玉米粒', '甜玉米粒'] },
+  { ref: 'vg090', aliases: ['乾香菇', '香菇乾重'] },
+  { ref: 'st004', aliases: ['蒸地瓜', '蒸番薯'] },
+  { ref: 'st063', p0: 541, aliases: ['烤番薯'] },
+  { ref: 'st-boiled-sweet-potato', aliases: ['水煮地瓜', '水煮番薯', '去皮水煮地瓜', '煮地瓜'] },
+  { ref: 'me001', p0: 85, aliases: ['雞胸', '去皮雞胸', '去皮雞胸肉', '烤雞胸', '烤雞胸肉', '烤去皮雞胸肉', '無皮雞胸肉'] },
+  { ref: 'me-boiled-chicken-breast', aliases: ['水煮雞胸', '水煮雞胸肉', '水煮去皮雞胸肉'] },
+  { ref: 'me015', aliases: ['生去皮雞胸肉', '生無皮雞胸肉', '生去皮雞胸', '去皮生雞胸肉'] },
+  { ref: 'me017', aliases: ['生去皮雞腿肉', '去皮生雞腿肉', '生去皮去骨雞腿肉'] },
+  { ref: 'me002', aliases: ['熟去皮雞腿肉', '去皮烤雞腿肉', '烤去皮雞腿肉'] },
+  { ref: 'me016', aliases: ['熟帶皮雞胸肉'] },
+  { ref: 'me018', aliases: ['熟帶皮雞腿肉'] },
+  { ref: 'me026', aliases: ['生瘦豬里肌肉', '生豬里肌肉', '生豬大里肌'] },
+  { ref: 'me004', p0: 41, aliases: ['熟豬里肌肉'] },
+  { ref: 'me-short-ribs-tw-raw', aliases: ['生去骨牛小排', '生無骨牛小排', '生去骨牛小排燒烤片', '生無骨牛小排燒烤片'] },
+  { ref: 'me078', aliases: ['生豬五花', '生五花肉', '生豬五花肉', '生去皮五花肉', '生去皮豬五花肉'] },
+  { ref: 'me-pork-belly-skin', aliases: ['生帶皮豬五花肉', '生帶皮五花肉'] },
+  { ref: 'me012', aliases: ['全蛋液', '生全蛋液', '生蛋', '生蛋液', '生全蛋', '生雞蛋', '生雞蛋液'] },
+  { ref: 'me013', p0: 240, aliases: ['生蛋白', '生雞蛋白'] },
+  { ref: 'sf011', aliases: ['生鮭魚片', '生三文魚'] },
+  { ref: 'sf001', aliases: ['清蒸鮭魚', '蒸鮭魚', '烤鮭魚肉', '烤三文魚'] },
+  { ref: 'sf024', aliases: ['生台灣鯛魚片', '生臺灣鯛魚片', '生台灣鯛', '生吳郭魚片'] },
+  { ref: 'sf-steamed-tilapia', aliases: ['清蒸台灣鯛', '清蒸台灣鯛魚片', '清蒸鯛魚片', '蒸台灣鯛魚片'] },
+  { ref: 'sf-boiled-tilapia', aliases: ['水煮台灣鯛', '水煮台灣鯛魚片', '水煮鯛魚片'] },
+  { ref: 'sf025', aliases: ['熟台灣鯛魚片', '熟臺灣鯛魚片'] },
+  { ref: 'sf-clam-tw-raw', aliases: ['蛤蜊肉', '蛤蠣肉', '去殼蛤蜊肉', '去殼蛤蠣肉', '生蛤蜊肉', '生蛤蠣肉', '生去殼蛤蜊肉', '生去殼蛤蠣肉', '生文蛤肉'] },
+  { ref: 'sf008', aliases: ['熟蛤蜊肉', '熟蛤蠣肉', '熟去殼蛤蜊肉', '熟去殼蛤蠣肉'] },
+  { ref: 'sf007', p0: 198, aliases: ['水煮蝦仁'] },
+  { ref: 'sf032', aliases: ['生白蝦仁'] },
+  { ref: 'so-fried-triangle', p0: 257, aliases: ['油豆腐', '三角油豆腐'] },
+  { ref: 'so001', p0: 252, aliases: ['傳統豆腐'] },
+  { ref: 'so002', p0: 253 },
+  { ref: 'so003', p0: 273, aliases: ['熟毛豆仁', '水煮毛豆仁', '水煮毛豆'] },
+  { ref: 'vg114', aliases: ['毛豆仁', '生毛豆仁'] },
+  { ref: 'vg004', p0: 390, aliases: ['甘藍', '生甘藍'] },
+  { ref: 'vg025', p0: 392, aliases: ['水煮高麗菜', '蒸高麗菜'] },
+  { ref: 'vg025', p0: 391, friedVegetable: true },
+  { ref: 'vg079', p0: 396 }, { ref: 'vg006', p0: 397, friedVegetable: true },
+  { ref: 'vg-bok-choy-raw', p0: 393, aliases: ['青江白菜', '青梗白菜', '上海青'] },
+  { ref: 'vg029', aliases: ['燙青江菜', '水煮青江菜', '熟青江菜'] },
+  { ref: 'vg081', p0: 394 }, { ref: 'vg008', aliases: ['燙小白菜'] },
+  { ref: 'vg080', p0: 398 }, { ref: 'vg007', p0: 399 },
+  { ref: 'vg082', p0: 403 }, { ref: 'vg009', aliases: ['燙油菜'] },
+  { ref: 'vg076', p0: 406, aliases: ['綠花椰菜', '青花菜', '生綠花椰菜', '綠花菜'] },
+  { ref: 'vg001', aliases: ['熟綠花椰菜', '水煮綠花椰菜', '燙青花菜', '燙綠花椰菜'] },
+  { ref: 'vg077', p0: 407 }, { ref: 'vg002', aliases: ['燙白花椰菜'] },
+  { ref: 'vg065', p0: 411, aliases: ['胡蘿蔔', '生胡蘿蔔'] }, { ref: 'vg013', aliases: ['熟紅蘿蔔', '水煮紅蘿蔔'] },
+  { ref: 'vg053', aliases: ['牛番茄'] },
+  { ref: 'vg011', p0: 418, aliases: ['蕃茄', '生蕃茄'] }, { ref: 'vg052', aliases: ['熟蕃茄'] },
+  { ref: 'vg071', aliases: ['熟玉米筍', '燙玉米筍'] }, { ref: 'vg115', p0: 419 },
+  { ref: 'vg078', p0: 400 }, { ref: 'vg003', aliases: ['燙菠菜'] }, { ref: 'vg015', p0: 408 },
+  { ref: 'vg043', p0: 410 }, { ref: 'vg063', p0: 412 }, { ref: 'vg012', p0: 413 },
+  { ref: 'vg062', p0: 417 }, { ref: 'vg045', p0: 430 }, { ref: 'vg089', p0: 431 },
+  { ref: 'vg092', p0: 432 }, { ref: 'vg091', p0: 433 }, { ref: 'vg093', p0: 434 }, { ref: 'vg094', p0: 435 },
+  { ref: 'oi003', p0: 616, aliases: ['食用油', '植物油', '油'] }, { ref: 'oi001', p0: 617 },
+  { ref: 'oi005', p0: 618 }, { ref: 'oi003', p0: 619 }, { ref: 'oi004', p0: 620, aliases: ['麻油'] },
+  { ref: 'oi002' }, { ref: 'oi006' }, { ref: 'oi007' },
+]
+
+export function kitchenAliases(food: KitchenFood, name: string, reference: { name_zh: string; state?: string }): string[] {
+  const aliases = new Set([name, ...(food.aliases ?? [])])
+  if (food.friedVegetable) return [...aliases]
+  aliases.add(reference.name_zh)
+  const state = reference.state?.split('/')[0]
+  if (state === '生' || state === '熟' || state === '乾') {
+    const bare = reference.name_zh.split('（')[0]!
+    for (const label of [name, bare, ...(food.aliases ?? [])]) {
+      if (!/^[生熟乾]/.test(label)) aliases.add(`${state}${label}`)
+    }
+  }
+  return [...aliases]
+}

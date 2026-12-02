@@ -13,6 +13,7 @@ export default function FoodPreview() {
   const [portionIndex, setPortionIndex] = useState(0)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [clarification, setClarification] = useState<string | undefined>()
   const activeRequest = useRef<AbortController | null>(null)
   const portion = selected?.portions[portionIndex]
   useEffect(() => () => activeRequest.current?.abort(), [])
@@ -35,6 +36,7 @@ export default function FoodPreview() {
     setQuery(value)
     setBusy(false)
     setFailed(false)
+    setClarification(undefined)
     setResults(null)
     setSelected(null)
   }
@@ -49,8 +51,11 @@ export default function FoodPreview() {
       const response = await fetch('/api/food-preview', { method: 'POST', credentials: 'omit', signal: controller.signal,
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: value.trim() }) })
       if (!response.ok) throw new Error('Food search unavailable')
-      const data = await response.json() as { results: PublicFoodResult[] }
-      if (!controller.signal.aborted) setResults(data.results)
+      const data = await response.json() as { results: PublicFoodResult[]; clarification?: string }
+      if (!controller.signal.aborted) {
+        setResults(data.results)
+        setClarification(data.clarification)
+      }
     } catch {
       if (!controller.signal.aborted) setFailed(true)
     } finally {
@@ -80,7 +85,7 @@ export default function FoodPreview() {
         <div aria-live="polite" role="status" className="mt-4 text-sm text-gray-700">
           {busy && '正在查詢…'}
           {failed && '暫時無法查詢，請再試一次。'}
-          {results?.length === 0 && '沒有找到可比對份量的品項。可換個名稱，或加上品牌再查。'}
+          {results?.length === 0 && (clarification ?? '沒有找到可比對份量的品項。可換個名稱，或加上品牌再查。')}
           {!!results?.length && `找到 ${results.length} 個品項，請選你吃的那一種。`}
         </div>
         {!!results?.length && <div className="mt-2 flex flex-wrap gap-2">

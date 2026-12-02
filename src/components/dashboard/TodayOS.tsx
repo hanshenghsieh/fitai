@@ -1903,7 +1903,8 @@ export default function TodayOS({
         user_input_label: trimmedQuery || item.name,
         matched_item_label: item.name,
         matched_restaurant: item.store,
-        match_type: item.searchSource === 'ai_estimate' ? 'ai_nutrition_fallback' : 'user_selected_verified_item',
+        match_type: item.searchSource === 'recipe' ? 'measured_ingredient_recipe' :
+          item.searchSource === 'ai_estimate' ? 'ai_nutrition_fallback' : 'user_selected_verified_item',
         store: item.store,
         calories: item.calories,
         protein_g: item.protein_g,

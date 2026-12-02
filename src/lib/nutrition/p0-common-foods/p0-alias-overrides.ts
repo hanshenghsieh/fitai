@@ -1,3 +1,4 @@
+import { getWholeFoodById } from '../home-cooked/whole-food-registry'
 import type { CommonFoodItem } from './types'
 import {
   WHITE_RICE_ALIASES,
@@ -45,6 +46,7 @@ export type P0ItemOverride = Partial<
 // TFDA R5000101 and H1150201, per 100 g: https://data.gov.tw/dataset/8543
 // FAO/INFOODS Density Database v2, beverages: soy drink 1.08 g/ml, soya + sugar 1.05 g/ml.
 function soyDrinkProfile(sweetened: boolean): P0ItemOverride {
+  const sample = getWholeFoodById(sweetened ? 'so040' : 'so006')!
   return {
     foodType: 'drink',
     category: '飲料 / 豆漿',
@@ -52,7 +54,7 @@ function soyDrinkProfile(sweetened: boolean): P0ItemOverride {
     defaultUnit: 'ml',
     baseAmount: 100,
     baseUnit: 'g',
-    densityGPerMl: sweetened ? 1.05 : 1.08,
+    densityGPerMl: sample.density_g_per_ml,
     smallAmount: 200,
     normalAmount: 250,
     largeAmount: 400,
@@ -62,11 +64,11 @@ function soyDrinkProfile(sweetened: boolean): P0ItemOverride {
       { label: '大杯', amount: 400, unit: 'ml' },
       { label: '自訂', amount: null, unit: 'ml' },
     ],
-    kcalBase: sweetened ? 60 : 35,
-    proteinBase_g: sweetened ? 3.2 : 3.6,
-    fatBase_g: sweetened ? 1.3 : 1.9,
-    carbsBase_g: sweetened ? 9 : 0.7,
-    sodiumBase_mg: sweetened ? 36 : 2,
+    kcalBase: sample.calories_per_100,
+    proteinBase_g: sample.protein_g_per_100,
+    fatBase_g: sample.fat_g_per_100,
+    carbsBase_g: sample.carbs_g_per_100,
+    sodiumBase_mg: sample.sodium_mg_per_100,
     estimationAssumption: sweetened
       ? '依食藥署含糖豆漿樣品估算，每 100 毫升約 105 公克。'
       : '依食藥署無糖豆漿樣品估算，每 100 毫升約 108 公克。',
@@ -126,6 +128,7 @@ export const P0_ITEM_OVERRIDES: Record<string, P0ItemOverride> = {
     foodType: 'staple',
     category: '主食 / 飯類',
     aliases: WHITE_RICE_ALIASES,
+    estimationAssumption: '一般熟白飯採每 100 克 130 大卡。加水量會改變熟飯的熱量密度。若用白米加 1.1 倍水以電鍋煮，可改選「白米加水1.1倍煮的白飯」（食藥署樣品每 100 克 183 大卡）。',
     defaultServing: { amount: WHITE_RICE_PORTIONS.bowl.amount, unit: 'g' },
     servingOptions: WHITE_RICE_SERVING_OPTIONS,
     baseAmount: WHITE_RICE_BASE.amount,

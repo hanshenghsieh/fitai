@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Noto_Sans_TC } from 'next/font/google'
+import './fonts.css'
 import './globals.css'
 import '@/styles/betterbit-v2.css'
 import '@/styles/capacitor-ios-shell.css'
@@ -12,19 +12,6 @@ import NativeAuthCallbackListener from '@/components/auth/NativeAuthCallbackList
 import { colors } from '@/lib/design-system'
 import { MARKETING_SITE_URL } from '@/lib/app-url'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from '@/lib/site-metadata'
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-})
-
-const notoSansTC = Noto_Sans_TC({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
-  variable: '--font-noto-tc',
-  display: 'swap',
-})
 
 const appUrl = MARKETING_SITE_URL
 
@@ -84,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body
-        className={`${inter.variable} ${notoSansTC.variable} h-full antialiased`}
+        className="h-full antialiased"
         style={{
           backgroundColor: colors.bg.canvas,
           fontFamily: 'var(--font-noto-tc), var(--font-inter), system-ui, sans-serif',

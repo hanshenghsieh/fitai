@@ -16,7 +16,7 @@ import { consumedPhotoGrams } from '@/lib/nutrition/search-v2/photo-pipeline'
 import type { PhotoAccuracyState } from '@/lib/nutrition/photo-log-accuracy'
 import { createPhotoAccuracyState, photoAccuracyStateFromV2, photoAccuracyDisplayMacros } from '@/lib/nutrition/photo-log-accuracy'
 import type { PhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
-import { applyReviewedPhotoProduct, photoV2UiMessage } from '@/lib/nutrition/search-v2/photo-pipeline'
+import { applyReviewedPhotoProduct } from '@/lib/nutrition/search-v2/photo-pipeline'
 import type { ConfirmationQuestion, UserConfirmationAnswers } from '@/lib/nutrition/types'
 import { isNativeIOS } from '@/lib/capacitor-native'
 import type { FoodPhotoSource } from '@/lib/food-capture'
@@ -370,10 +370,10 @@ function IosLiteConfirmSection({
     return (
       <div className="space-y-3 p-4" style={{ backgroundColor: TODAY.surface, borderRadius: 24 }}>
         <p className="text-[14px]" style={{ color: TODAY.text, fontWeight: 600 }}>
-          這餐我先幫你記下來
+          請確認照片裡的食物
         </p>
         <p className="text-[13px] leading-relaxed" style={{ color: TODAY.textSecondary, fontWeight: 400 }}>
-          {photoV2UiMessage(photoV2)}不確定的項目會先標成估算，之後可以再微調。
+          點「手動修正」選食物，或輸入實際用的食材和份量。
         </p>
       </div>
     )
@@ -434,10 +434,10 @@ export function AccuracyConfirmSection({
     return (
       <div className="space-y-3 p-4" style={{ backgroundColor: TODAY.surface, borderRadius: 24 }}>
         <p className="text-[14px]" style={{ color: TODAY.text, fontWeight: 600 }}>
-          這餐我先幫你記下來
+          請確認照片裡的食物
         </p>
         <p className="text-[13px] leading-relaxed" style={{ color: TODAY.textSecondary, fontWeight: 400 }}>
-          {accuracy.ui_message}不確定的項目會先標成估算，修正後 Betterbit 會算得更準。
+          點「手動修正」選食物，或輸入實際用的食材和份量。
         </p>
       </div>
     )
@@ -457,7 +457,9 @@ export function AccuracyConfirmSection({
     // below, just gated on is_ai_estimate instead of a selected candidate.
     const isAiEstimate = accuracy.estimate_provenance === 'ai_estimate'
     const isGenericMenu = accuracy.estimate_provenance === 'generic_menu_estimate'
-    const estimatedGrams = accuracy.ai_reference_weight_g
+    const isIngredientSum = accuracy.estimate_provenance === 'compound_db_estimate'
+    const estimatedGrams = accuracy.reference_weight_g
+    const isWeighableIngredient = Boolean(estimatedGrams && !accuracy.estimate_provenance && !accuracy.reviewed_serving)
     const measuring = accuracy.answers.portion_size === 'measured'
     const validWeight = consumedPhotoGrams(accuracy.answers.consumed_weight_g) != null
     const reference = accuracy.reviewed_serving
@@ -472,14 +474,18 @@ export function AccuracyConfirmSection({
             ? isAiEstimate
               ? '資料庫查無資料，以下為 AI 估算僅供參考，請確認或手動修正。'
               : isGenericMenu ? '這是同類餐點的估算，實際食譜與份量可能不同。' : accuracy.ui_message || '請依實際食用份量確認食材估算。'
+            : isWeighableIngredient ? '依所選食材的營養資料計算，可調整實際食用份量。'
             : '營養資料來自官方資料庫，確認後點下方「加入今日紀錄」。'}
         </p>
-        {(reference || isAiEstimate || isGenericMenu) && (
+        {(reference || accuracy.estimate_provenance || isWeighableIngredient) && (
           <fieldset className="space-y-1">
             <legend className="text-[13px] font-semibold">實際吃了多少？</legend>
             <p className="text-[12px]" style={{ color: TODAY.textSecondary }}>
               {reference
                 ? `每份官方標示（${reference.size}）· ${reference.macros.calories} kcal · 蛋白質 ${reference.macros.protein}g · 碳水 ${reference.macros.carbs}g · 脂肪 ${reference.macros.fat}g`
+                : isWeighableIngredient ? `目前以可食部分 ${estimatedGrams} g 計算。輸入去殼、去骨後的重量可重新換算。`
+                : isIngredientSum && estimatedGrams ? `食材參考份量合計 ${estimatedGrams} g。輸入食用重量會依原食材比例換算。`
+                : isIngredientSum ? '1 份為畫面所列食材合計的參考份量。'
                 : estimatedGrams ? `AI 估計這一份約 ${estimatedGrams} g。輸入實際吃下的重量，可按比例重算營養。`
                 : isAiEstimate ? '1 份是 AI 依餐點名稱估算的份量。' : '1 份是同類餐點資料庫的參考份量。'}
             </p>

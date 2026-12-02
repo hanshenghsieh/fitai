@@ -10,6 +10,7 @@ import { describe, it } from 'node:test'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { FoodPhotoParseSchema } from '@/lib/claude/schemas'
+import { parsePhotoApiResponse } from '@/lib/food-capture'
 
 const CLIENT_SOURCE = readFileSync(
   path.join(process.cwd(), 'src/lib/claude/client.ts'),
@@ -32,6 +33,35 @@ describe('Build 38 BUG 4 — CASE 1: dish-first vision prompt', () => {
   it('prompt does not hardcode any specific food name from the incident', () => {
     for (const banned of ['馬鈴薯沙拉', '洋芋片', '小黃瓜', '萊姆', '青檸']) {
       assert.equal(CLIENT_SOURCE.includes(banned), false, `prompt must not hardcode "${banned}"`)
+    }
+  })
+})
+
+describe('photographed ingredients and uncertain food identities', () => {
+  it('requires serving evidence before counting food beside a finished dish', () => {
+    assert.match(CLIENT_SOURCE, /只列已盛裝的成品/)
+    assert.match(CLIENT_SOURCE, /不把旁物列入 items/)
+    assert.match(CLIENT_SOURCE, /不由旁物推論已加進成品的食材或用量/)
+  })
+
+  it('retains a question about an unlabelled drink or visually similar cut food', () => {
+    assert.match(CLIENT_SOURCE, /名稱以「（種類待確認）」結尾，該項 confidence 填 low/)
+    assert.match(CLIENT_SOURCE, /脂肪比例、甜度和配方均須有各自的標示/)
+    assert.match(CLIENT_SOURCE, /杯、碗的容量未知時，portion 留空/)
+    assert.match(CLIENT_SOURCE, /殘留表皮、切面紋理或可對應的標示/)
+
+    for (const [name, observation] of [
+      ['乳白色飲品（種類待確認）', '杯中飲品基底不明，旁邊整顆水果是否食用待確認。'],
+      ['根莖切塊（種類待確認）', '數塊去皮根莖，品種待確認。'],
+    ]) {
+      const data = FoodPhotoParseSchema.parse({
+        items: [{ name, confidence: 'low' }],
+        visual_portion_context: observation,
+      })
+      const result = parsePhotoApiResponse({ data })
+      assert.equal(result.name, name)
+      assert.equal(result.confidence, 'low')
+      assert.equal(result.visual_portion_context, observation)
     }
   })
 })

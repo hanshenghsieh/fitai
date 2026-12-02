@@ -88,10 +88,8 @@ export function photoMenuOutcome(label: string, store: string | undefined, outco
       return { query: label, level: 'C', action: 'create_official', explanation: ingredients.explanation,
         candidates: [ingredients], official_record: ingredients }
     }
-    if (singleIngredient) {
-      return { query: label, level: 'C', action: 'create_unknown', candidates: [],
-        explanation: '辨識到部分食材，請確認整餐內容與份量。' }
-    }
+    return { query: label, level: 'C', action: 'create_unknown', candidates: [],
+      explanation: '部分食材缺少營養資料，請確認整餐內容與份量。' }
   }
 
   const estimate: SearchV2Candidate = {

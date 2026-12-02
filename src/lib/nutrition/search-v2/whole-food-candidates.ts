@@ -13,6 +13,7 @@
  * query is converted to grams before scaling from the per-100g reference —
  * never treating "1 顆" as if it were "100g".
  */
+import { LIQUID_OIL_GRAMS_PER_ML, liquidKitchenOil } from '../home-cooked/kitchen-reference-map'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { CATEGORY_PORTION_GRAMS } from '@/lib/nutrition/home-cooked/meal-portion-presets'
 import { WHITE_RICE_PORTIONS } from '@/lib/nutrition/rice-portion-profile'
@@ -53,7 +54,7 @@ export interface ParsedFoodQuantity {
  */
 export function parseFoodQuantityGrams(
   query: string,
-  food: Partial<Pick<WholeFoodReference, 'grams_per_piece' | 'id' | 'reference_serving_g' | 'category' | 'state'>>
+  food: Partial<Pick<WholeFoodReference, 'grams_per_piece' | 'id' | 'reference_serving_g' | 'category' | 'state' | 'density_g_per_ml'>>
 ): ParsedFoodQuantity {
   const portion = readFoodQuantity(query)
   if (portion) {
@@ -61,6 +62,11 @@ export function parseFoodQuantityGrams(
     let grams: number | undefined
     const perMl = /100\s*ml/i.test(food.state ?? '')
     if (portion.unit === (perMl ? 'ml' : 'g')) grams = portion.value
+    else if (portion.unit === 'ml' && food.density_g_per_ml) grams = portion.value * food.density_g_per_ml
+    else if (liquidKitchenOil(food.id) && (portion.unit === 'ml' || portion.unit === '茶匙' || portion.unit === '大匙')) {
+      const milliliters = portion.value * (portion.unit === '茶匙' ? 5 : portion.unit === '大匙' ? 15 : 1)
+      grams = milliliters * LIQUID_OIL_GRAMS_PER_ML
+    }
     else if (pieceUnit && food.grams_per_piece != null) grams = portion.value * food.grams_per_piece
     else if (portion.unit === '碗' && food.id === 'st001') {
       grams = portion.value * WHITE_RICE_PORTIONS.bowl.amount
@@ -134,6 +140,7 @@ export function wholeFoodSearchCandidates(query: string): SearchV2Candidate[] {
   return [
     {
       id: `wholefood-${food.id}`,
+      estimated_weight_g: unit === 'g' && !food.edible_fraction && !quantity.clamped ? quantity.grams : undefined,
       name: food.name_zh,
       macros,
       nutrition_status: 'official',

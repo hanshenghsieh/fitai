@@ -1,3 +1,4 @@
+import { PHOTO_IDENTITY_REVIEW, photoIdentityNeedsReview } from '@/lib/nutrition/photo-identity'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import type { FoodDna, FrequentFood } from '@/lib/food-memory'
 import { isOffline } from '@/lib/offline-pending-sync'
@@ -284,12 +285,16 @@ export function parsePhotoApiResponse(json: PhotoApiJson): PhotoParseResult {
   // one component (e.g. 120g salmon in a bento) cannot size the whole meal.
   const wholeDishPortion = items.length === 1 && items[0]?.name.trim() === dishName
     ? items[0].portion : undefined
-  const name =
+  const selectedLabel =
     items.length > 0 && isCompositeDish && dishName
       ? buildQuantifiedLabel(dishName, wholeDishPortion)
       : names.length > 1
         ? names.join(' + ')
         : names[0] ?? ''
+
+  const name = selectedLabel && !photoIdentityNeedsReview(selectedLabel) && names.some(photoIdentityNeedsReview)
+    ? selectedLabel + PHOTO_IDENTITY_REVIEW
+    : selectedLabel
 
   const worst = items.reduce<'high' | 'medium' | 'low'>(
     (worstConf, item) => {

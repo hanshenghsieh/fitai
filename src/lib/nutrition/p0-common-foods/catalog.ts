@@ -3,6 +3,7 @@ import { P0_ITEM_OVERRIDES, applyStapleCategoryHeuristic } from './p0-alias-over
 import { buildServingOptions, dedupeKey, normalizeP0Name, seedRowToCommonFood } from './normalize'
 import type { CommonFoodItem, P0SeedRow } from './types'
 import { WHITE_RICE_CANONICAL_ID, WHITE_RICE_DEPRECATED_VARIANT_IDS } from '@/lib/nutrition/rice-portion-profile'
+import { applyKitchenCatalog } from './kitchen-catalog'
 import { getWholeFoodById } from '../home-cooked/whole-food-registry'
 
 function applyItemOverrides(item: CommonFoodItem): CommonFoodItem {
@@ -56,7 +57,7 @@ function buildCatalog(): {
 
   // Use the same dry-weight references as photo and recipe logging.
   const dryStaples = [
-    { id: 'st010', aliases: ['生米', '生白米', '白米生重'] },
+    { id: 'st010', aliases: ['生米', '生白米', '白米生重', '乾白米', '白米乾重', '未煮白米', '未煮白飯', '乾米'] },
     { id: 'st011', aliases: ['生糙米', '糙米生重'] },
     { id: 'st003', aliases: ['乾燕麥片', '燕麥片乾重'] },
   ]
@@ -79,6 +80,8 @@ function buildCatalog(): {
     }
     byId.set(item.id, item)
   }
+
+  applyKitchenCatalog(byId)
 
   const byNormalizedLabel = new Map<string, CommonFoodItem>()
   for (const item of byId.values()) {

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { X, ChevronDown, ChevronUp } from 'lucide-react'
 import { BB_V2 } from '@/lib/betterbit-v2'
+import { measuredRecipeForQuery } from '@/lib/nutrition/home-cooked/measured-recipe'
+import { NULL_MACROS, type SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 import { searchNutritionV2Client } from '@/lib/nutrition/search-v2/search-client'
 import { PHOTO_MANUAL_SEARCH_LIMIT } from '@/lib/nutrition/photo-display-limits'
 import {
@@ -105,6 +107,7 @@ export default function ManualPhotoCorrectionSheet({
 }: Props) {
   const [mode, setMode] = useState<Mode>('search')
   const [label, setLabel] = useState(initialLabel)
+  const [labelEdited, setLabelEdited] = useState(false)
   const [restaurant, setRestaurant] = useState(initialRestaurant ?? '')
   const [category, setCategory] = useState<FoodCategory>(visualParse.visual_category)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -138,6 +141,7 @@ export default function ManualPhotoCorrectionSheet({
 
     setMode('search')
     setLabel(initialLabel)
+    setLabelEdited(false)
     setRestaurant(initialRestaurant ?? '')
     setCategory(visualCategory)
     setSelectedId(null)
@@ -156,15 +160,18 @@ export default function ManualPhotoCorrectionSheet({
     setGramsOpen(false)
   }, [open, initialLabel, initialRestaurant, visualCategory, detectedLabel])
 
+  // Only a person entering ingredient quantities can declare them as measured.
+  const measured = useMemo(() => labelEdited && !restaurant.trim() ? measuredRecipeForQuery(label) : null, [labelEdited, restaurant, label])
+
   useEffect(() => {
-    if (!isCompositeMealLabel(label.trim())) {
+    if (measured || !isCompositeMealLabel(label.trim())) {
       setHomeDraft(null)
       return
     }
     const next = withSuggestedDefaults(parseMealLabelToDraft(label.trim()))
     setHomeDraft(next)
     setQuickAdjust(next.quick_adjust ?? DEFAULT_MEAL_QUICK_ADJUST)
-  }, [label])
+  }, [label, measured])
 
   const homeFields = useMemo(() => (homeDraft ? getHomeCookedFieldVisibility(homeDraft) : null), [homeDraft])
   const homeWeightLines = useMemo(
@@ -187,9 +194,17 @@ export default function ManualPhotoCorrectionSheet({
     setHomeDraft(prev => prev ? setIngredientAmount(prev, index, amount) : prev)
   }
 
-  const searchCandidates = useMemo(() => {
+  const searchCandidates = useMemo<SearchV2Candidate[]>(() => {
     const name = label.trim()
     if (!name) return []
+    if (measured) {
+      if (!measured.recipe) return []
+      const { name: recipeName, portionLabel, macros, detail } = measured.recipe
+      return [{ id: `recipe-${name}`, name: `${recipeName}（${portionLabel}）`,
+        macros: { ...NULL_MACROS, calories: macros.calories, protein: macros.protein_g, carbs: macros.carbs_g, fat: macros.fat_g },
+        nutrition_status: 'estimated', nutrition_confidence: 'B', nutrition_source: '依所列食材換算',
+        source_tier: 'official', match_score: 95, explanation: detail, estimate_provenance: 'compound_db_estimate' }]
+    }
     const brand = restaurant.trim()
     const query = brand && !name.includes(brand) ? `${brand} ${name}` : name
     const outcome = searchNutritionV2Client(query, {
@@ -197,7 +212,7 @@ export default function ManualPhotoCorrectionSheet({
       photo_mode: true,
     })
     return outcome.candidates.filter(c => c.source_tier !== 'unknown').slice(0, PHOTO_MANUAL_SEARCH_LIMIT)
-  }, [label, restaurant, category])
+  }, [label, restaurant, category, measured])
 
   const selectedCandidate = searchCandidates.find(candidate => candidate.id === selectedId)
   const hasTemplate = searchCandidates.some(candidate => candidate.source_tier === 'food_dna')
@@ -345,6 +360,7 @@ export default function ManualPhotoCorrectionSheet({
               value={label}
               onChange={e => {
                 setLabel(e.target.value)
+                setLabelEdited(true)
                 setSelectedId(null)
                 setCategory(inferCategoryFromText(e.target.value))
               }}
@@ -412,7 +428,7 @@ export default function ManualPhotoCorrectionSheet({
             <div className="space-y-3">
               {searchCandidates.length === 0 && label.trim() && (
                 <p className="text-[13px]" style={{ color: BB_V2.text.secondary }}>
-                  找不到相符的品項。可以換個食物名稱、手動輸入營養或先保存照片。
+                  {measured?.clarification ?? '找不到相符的品項。可以換個食物名稱、手動輸入營養或先保存照片。'}
                 </p>
               )}
               {hasTemplate && (
@@ -440,6 +456,9 @@ export default function ManualPhotoCorrectionSheet({
                       {c.source_tier === 'food_dna' ? '餐型參考 · ' : ''}
                       {c.macros.calories ?? '—'} kcal · 蛋白質 {c.macros.protein ?? '—'}g
                     </p>
+                    {c.estimate_provenance === 'compound_db_estimate' && (
+                      <p className="text-[12px] mt-1" style={{ color: BB_V2.text.secondary }}>{c.explanation}</p>
+                    )}
                   </button>
                 )
               })}

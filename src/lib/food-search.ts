@@ -1,3 +1,4 @@
+import { measuredRecipeForQuery } from '@/lib/nutrition/home-cooked/measured-recipe'
 import { eatOutMenu, type ConvenienceItem } from '@/lib/convenience-store-menu'
 import { searchFoodMenuExtended } from '@/lib/food-menu-lookup'
 import { passesMenuAccessGate } from '@/lib/nutrition/menu-confidence-runtime'
@@ -9,7 +10,7 @@ import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
 import { restaurantQuery, sameRestaurantServing } from '@/lib/nutrition/restaurant-query'
 import { calculateFoodRecordNutrition } from '@/lib/nutrition/p0-common-foods/calculate'
-import { foodRecordDraftForQuery, portionFromQuery } from '@/lib/nutrition/p0-common-foods/portion-from-query'
+import { foodRecordDraftForQuery, kitchenPortionClarification, portionFromQuery } from '@/lib/nutrition/p0-common-foods/portion-from-query'
 
 export interface FoodSearchHit {
   id: string
@@ -33,7 +34,7 @@ export interface FoodSearchHit {
   initialPortionAmount?: number
   initialPortionUnit?: string
   portionLabel?: string
-  searchSource: 'official' | 'p0' | 'runtime' | 'dish' | 'ai_estimate'
+  searchSource: 'official' | 'p0' | 'runtime' | 'dish' | 'ai_estimate' | 'recipe'
   sourceLabel?: string
 }
 
@@ -156,8 +157,16 @@ function hitDedupeKey(hit: FoodSearchHit): string {
 /** Client-safe search — merges dish, official menu, P0, then re-ranks by match quality. */
 export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
   if (limit <= 0) return []
+  const measured = measuredRecipeForQuery(query)
+  if (measured) {
+    if (!measured.recipe) return []
+    const { name, macros, portionLabel, detail } = measured.recipe
+    return [{ id: `recipe-${query.trim()}`, name, ...macros, portionLabel, searchSource: 'recipe',
+      sourceType: 'database_estimate', sourceLabel: detail }]
+  }
   const verified = verifiedProductForQuery(query)
   if (verified) return [{ ...officialToHit(verified), portionLabel: verified.portionLabel }]
+  if (kitchenPortionClarification(query)) return []
   const quantity = readFoodQuantity(query)
   const foodName = quantity?.name ?? query
   const restaurant = restaurantQuery(foodName)

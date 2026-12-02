@@ -34,62 +34,31 @@ function sumMacros(list: NutritionMacros[]): NutritionMacros {
   )
 }
 
-/**
- * Build 38 BUG 4 — how many of a compound label's segments must resolve to a
- * known whole-food ingredient before the sum is trustworthy enough to
- * short-circuit the normal search flow. A single matched segment out of many
- * (e.g. 1 of 4) previously produced a confident-looking "estimated" total
- * built almost entirely from unmatched-segment zeros — silently discarding
- * the rest of the dish and, worse, pre-empting create_unknown so the *real*
- * AI nutrition fallback (runAiNutritionFallback, a genuine whole-dish
- * estimate) never got a chance to run. Rule (deliberately not "at least 1
- * match"):
- *   - 1 segment: not reached here — isCompositeMealLabel/segments.length<2
- *     already routes a single segment through the normal single-food path.
- *   - 2 segments: both must resolve (no partial-of-2 credit — too little
- *     signal to trust a 50%-guessed sum).
- *   - 3+ segments: at least half, rounded up (matches the majority-coverage
- *     principle already used for the generic-ingredient matcher guard in
- *     food-menu-lookup.ts's scoreNameMatch).
- * Locked by tests in photo-compound-meal-guard.test.ts (CASE 5/6).
- */
-export function requiredCompoundMatchCount(segmentCount: number): number {
-  if (segmentCount <= 2) return segmentCount
-  return Math.ceil(segmentCount / 2)
-}
-
-/**
- * Builds a Level C ("estimated", must be confirmed before it can be saved —
- * same semantics as aiEstimateToCandidate) candidate for a compound label by
- * summing per-segment whole-food matches. Returns null when the label isn't
- * compound, or when too few of its segments resolve to a known ingredient
- * (see requiredCompoundMatchCount) — callers keep using the normal
- * single-product search / AI fallback in that case, so a label with only
- * sparse ingredient-DB coverage degrades gracefully to a real whole-dish AI
- * estimate instead of a confident-looking partial sum standing in for it.
- */
+/** A whole-plate total needs a nutrient reference for each visible component. */
 export function compoundMealCandidateFromLabel(label: string): SearchV2Candidate | null {
   if (!isCompositeMealLabel(label)) return null
   const segments = splitMealLabel(label)
   if (segments.length < 2) return null
 
-  const resolvedSegments = segments.map(seg => ({
-    seg,
-    candidate: wholeFoodSearchCandidates(seg)[0] ?? null,
-  }))
-  const matched = resolvedSegments.filter(
-    (r): r is { seg: string; candidate: SearchV2Candidate } => r.candidate !== null
-  )
-  if (matched.length < requiredCompoundMatchCount(segments.length)) return null
-
-  const macros = sumMacros(matched.map(r => r.candidate.macros))
-  const matchedNames = matched.map(r => r.candidate.name).join('、')
-  const unmatched = resolvedSegments.filter(r => !r.candidate).map(r => r.seg)
-  const partial = unmatched.length > 0
+  const matched: SearchV2Candidate[] = []
+  for (const segment of segments) {
+    const candidate = wholeFoodSearchCandidates(segment)[0]
+    if (!candidate) return null
+    matched.push(candidate)
+  }
+  const macros = sumMacros(matched.map(candidate => candidate.macros))
+  const matchedNames = matched.map(candidate => candidate.name).join('、')
+  // A mixed plate can be scaled by *edible* grams only when all component
+  // references are in that same unit. Bone-in gross weights and mL are excluded.
+  const edibleWeights = matched.map(candidate => candidate.estimated_weight_g)
+  const referenceWeight = edibleWeights.every((g): g is number => g != null && g > 0)
+    ? edibleWeights.reduce((sum, g) => sum + g, 0)
+    : undefined
 
   return {
-    id: `compound-${matched.map(r => r.candidate.id).join('-')}`,
+    id: `compound-${matched.map(candidate => candidate.id).join('-')}`,
     name: label,
+    estimated_weight_g: referenceWeight,
     macros,
     // Same LEVEL 3 semantics as an AI nutrition estimate — a sum built from
     // per-ingredient reference portions is never treated as exact/official,
@@ -98,11 +67,9 @@ export function compoundMealCandidateFromLabel(label: string): SearchV2Candidate
     nutrition_confidence: 'C',
     nutrition_source: '複合餐點：依食材資料庫估算',
     source_tier: 'official',
-    match_score: partial ? 50 : 60,
-    explanation: partial
-      ? `以下僅包含${matchedNames}。尚未計入${unmatched.join('、')}，可手動補上整餐營養。`
-      : `複合餐點依食材估算：${matchedNames}，實際營養請確認`,
-    // Build 38 BUG 4 — this is a DB-derived partial sum, not a real AI call.
+    match_score: 60,
+    explanation: `依食材資料庫的參考份量加總：${matchedNames}。請核對實際食用份量。`,
+    // Build 38 BUG 4 — this is a DB-derived ingredient sum, not a real AI call.
     // See EstimateProvenance in search-v2/types.ts: only aiEstimateToCandidate
     // (ai-nutrition-fallback.ts) may claim 'ai_estimate'.
     estimate_provenance: 'compound_db_estimate',

@@ -29,6 +29,8 @@ export interface WholeFoodReference {
   sodium_mg_per_100?: number
   default_unit: PortionUnit
   grams_per_piece?: number
+  /** Convert a measured volume to grams for a per-100g nutrient reference. */
+  density_g_per_ml?: number
   /** Editable reference serving when no amount is visible or stated. */
   reference_serving_g?: number
   vegan?: boolean

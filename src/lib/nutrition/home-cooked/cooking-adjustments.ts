@@ -1,3 +1,4 @@
+import { readFoodQuantity } from '../food-quantity'
 import oilRulesJson from '@/lib/nutrition/home-cooked/data/oil-rules.json'
 import sauceRulesJson from '@/lib/nutrition/home-cooked/data/sauce-rules.json'
 import type {
@@ -8,6 +9,27 @@ import type {
   SauceRule,
   WholeFoodCategory,
 } from '@/lib/nutrition/home-cooked/types'
+
+const cookingOil = /^(?:(?:食用|植物|橄欖|芥花|沙拉|大豆|花生|葵花(?:籽)?|酪梨|椰子|芝麻|苦茶|葡萄籽)?油|麻油|豬油|奶油)$/u
+
+export const NO_ADDED_OIL = /^(?:無油|不加油|沒(?:有)?加油|零油|不放油|不另外加油)$/u
+
+/** A recipe listing the oil separately needs the plain edible food as its base. */
+export function ingredientBeforeAddingOil(label: string, rawEggIngredients = false): string | null {
+  const quantity = readFoodQuantity(label)
+  if (rawEggIngredients && quantity && /^(?:蛋|雞蛋|全蛋)$/.test(quantity.name.trim())) {
+    return `生雞蛋 ${quantity.token}`
+  }
+  if (!/(?:炒|煎|荷包蛋)/u.test(label)) return label
+  if (/(?:煎蛋|炒蛋|荷包蛋)/u.test(label)) return label.replace(/煎蛋|炒蛋|荷包蛋/u, '生雞蛋')
+  const vegetable = label.match(/(?:清炒|炒)(高麗菜|青江菜|菠菜|綠花椰菜|花椰菜)/u)
+  return vegetable ? label.replace(vegetable[0], vegetable[1] + '（熟）') : null
+}
+
+export function isMeasuredCookingOil(text: string) {
+  const amount = readFoodQuantity(text)
+  return !!amount && cookingOil.test(amount.name.trim())
+}
 
 export interface MacroSnapshot {
   calories: number

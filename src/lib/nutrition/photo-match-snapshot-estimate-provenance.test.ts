@@ -115,10 +115,51 @@ function levelCAiFallbackAccuracy() {
   return photoAccuracyStateFromV2(photo_v2)
 }
 
+describe('weighed home-cooked photo portions', () => {
+  it('previews and saves the same edible weight for a complete ingredient plate', () => {
+    const snapshot = buildPhotoMatchSnapshot(createPhotoV2State('100g白飯 + 2顆水煮蛋'))
+    const original = photoAccuracyStateFromV2(JSON.parse(JSON.stringify(snapshot)))
+    assert.equal(original.estimate_provenance, 'compound_db_estimate')
+    assert.equal(original.reference_weight_g, 200)
+    const html = renderToStaticMarkup(React.createElement(AccuracyConfirmSection, { accuracy: original, onAccuracyChange: () => {} }))
+    assert.match(html, /食材參考份量合計 200 g/)
+    assert.doesNotMatch(html, /AI 估計這一份/)
+    const weighed = updatePhotoAccuracyState(original, { portion_size: 'measured', consumed_weight_g: '80' })
+    const preview = photoAccuracyDisplayMacros(weighed)
+    assert.equal(preview.calories, Math.round(photoAccuracyDisplayMacros(original).calories! * 0.4))
+    const confirmed = updatePhotoAccuracyState(weighed, { user_confirmed: true })
+    const saved = buildPhotoLogCommitFromAccuracy(confirmed, { id: 'weighed-plate' }).payload!
+    assert.equal(saved.calories, preview.calories)
+    assert.deepEqual(saved.measured_portion, { estimated_weight_g: 200, consumed_weight_g: 80 })
+    assert.equal(saved.match_type, 'compound_db_estimate')
+  })
+
+  it('lets the user weigh a counted whole food and keeps official product portions separate', () => {
+    const original = photoAccuracyStateFromV2(buildPhotoMatchSnapshot(createPhotoV2State('2顆水煮蛋')))
+    assert.equal(original.reference_weight_g, 100)
+    const html = renderToStaticMarkup(React.createElement(AccuracyConfirmSection, { accuracy: original, onAccuracyChange: () => {} }))
+    assert.match(html, /可食部分 100 g/)
+    const weighed = updatePhotoAccuracyState(original, { portion_size: 'measured', consumed_weight_g: '80' })
+    const payload = buildPhotoLogCommitFromAccuracy(weighed, { id: 'weighed-eggs' }).payload!
+    assert.equal(payload.calories, photoAccuracyDisplayMacros(weighed).calories)
+    assert.equal(payload.calories, 124)
+    assert.deepEqual(payload.measured_portion, { estimated_weight_g: 100, consumed_weight_g: 80 })
+  })
+
+  it('keeps the fractional serving option without treating bone-in weight as edible grams', () => {
+    const original = photoAccuracyStateFromV2(createPhotoV2State('100g白飯 + 150g排骨'))
+    assert.equal(original.estimate_provenance, 'compound_db_estimate')
+    assert.equal(original.reference_weight_g, undefined)
+    const half = updatePhotoAccuracyState(original, { portion_size: 'half' })
+    assert.equal(photoAccuracyDisplayMacros(half).calories, Math.round(photoAccuracyDisplayMacros(original).calories! / 2))
+    assert.equal(updatePhotoAccuracyState(half, { portion_size: 'measured' }).answers.portion_size, 'half')
+  })
+})
+
 describe('user-weighed AI photo servings', () => {
   it('carries the model weight over the wire and saves the previewed macros at the consumed weight', () => {
     const original = levelCAiFallbackAccuracy()
-    assert.equal(original.ai_reference_weight_g, 120)
+    assert.equal(original.reference_weight_g, 120)
     const ui = renderToStaticMarkup(React.createElement(AccuracyConfirmSection, { accuracy: original, onAccuracyChange: () => {} }))
     assert.match(ui, /AI 估計這一份約 120 g/)
     assert.match(ui, /輸入實秤重量/)
@@ -149,7 +190,7 @@ describe('user-weighed AI photo servings', () => {
     const product = verifiedProductForQuery('摩斯熱狗堡')
     assert.ok(product)
     const branded = photoAccuracyStateFromV2(applyReviewedPhotoProduct(weighed.v2, product))
-    assert.equal(branded.ai_reference_weight_g, undefined)
+    assert.equal(branded.reference_weight_g, undefined)
     assert.equal(branded.answers.consumed_weight_g, undefined)
     assert.equal(branded.ready_for_food_log, true)
     assert.equal(buildPhotoLogCommitFromAccuracy(branded, { id: 'fixture' }).payload?.calories, 278.4)

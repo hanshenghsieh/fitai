@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { searchFoodMenu } from '@/lib/food-search'
+import { POST } from '@/app/api/food-preview/route'
+import { deriveNutritionProvenanceFromHit } from '../ai-fallback-search-hit'
+import { calculateHomeCookedMeal } from './portion-calculator'
+import { buildPhotoEstimatedMealDraft } from './meal-quick-adjust'
+import { measuredRecipeForQuery } from './measured-recipe'
+
+for (const [query, calories] of [
+  ['白飯150g＋水煮蛋2顆＋橄欖油5g', 394],
+  ['白飯150g＋水煮蛋2顆＋橄欖油5g，分成2份', 197],
+  ['白飯150g＋水煮蛋2顆＋橄欖油5g，整鍋分3份，我吃2份', 263],
+  ['白飯150g＋水煮蛋2顆＋橄欖油5g，我只吃一半', 197],
+  ['白飯200g，分成兩份', 130],
+  ['白飯200g分成兩份', 130],
+  ['番茄炒蛋：番茄150g、雞蛋2顆、橄欖油5g', 216],
+  ['雞蛋2顆加橄欖油5g', 187],
+  ['煎蛋2顆＋橄欖油5g', 187],
+  ['炒高麗菜150g＋橄欖油5g', 79],
+  ['生雞蛋2顆＋番茄150g＋橄欖油5g', 216],
+  ['全蛋液100g＋番茄150g＋橄欖油5g', 216],
+  ['水煮蛋2顆＋番茄150g＋橄欖油5g', 228],
+  ['炒高麗菜150g＋無油', 35],
+  ['炒高麗菜150g＋油0g', 35],
+  ['白飯100g、熟雞胸肉100g、橄欖油1茶匙', 335],
+  ['白飯100g、熟雞胸肉100g、橄欖油1大匙', 414],
+  ['生雞胸肉200g＋生番茄150g＋橄欖油5g，整鍋分成兩份', 156],
+  ['雞蛋2顆＋醬油5g', 158],
+  ['熟白飯150g 雞蛋2顆', 350],
+] as const) {
+  test(`recipe public selection resolves to the same signed serving: ${query}`, async () => {
+    const data = await (await POST(new Request('https://www.betterbit.app/api/food-preview', {
+      method: 'POST', body: JSON.stringify({ query }),
+    }))).json()
+    assert.equal(data.results.length, 1)
+    const preview = data.results[0]
+    const portion = preview.portions[preview.initialIndex]
+    const signed = searchFoodMenu(portion.query, 6)
+    assert.equal(signed.length, 1)
+    assert.equal(signed[0]!.id, preview.id)
+    assert.equal(portion.calories, calories)
+    assert.equal(signed[0]!.calories, calories)
+    for (const macro of ['protein_g','carbs_g','fat_g'] as const) assert.equal(portion[macro], signed[0]![macro])
+    assert.deepEqual(deriveNutritionProvenanceFromHit(signed[0]!), { nutrition_status: 'estimated', nutrition_confidence: 'B' })
+  })
+}
+
+for (const query of ['白飯150g＋雞胸肉', '白飯150g＋神秘密醬10g', '炒高麗菜150g＋白飯150g',
+  '白飯150g+雞蛋2顆，共0份', '白飯150g+雞蛋2顆，分2份我吃3份', '白飯150g＋橄欖油-5g',
+  '炒高麗菜一盤', '板豆腐半盒', '煎鮭魚一片', '番茄炒蛋：番茄150g、雞蛋2顆', '帶殼蛤蜊300g＋白飯150g', '蘋果50公克＋豆漿240毫升']) {
+  test(`missing quantities or unknown ingredients request clarification: ${query}`, async () => {
+    assert.deepEqual(searchFoodMenu(query), [])
+    const data = await (await POST(new Request('https://www.betterbit.app/api/food-preview', {
+      method: 'POST', body: JSON.stringify({ query }),
+    }))).json()
+    assert.deepEqual(data.results, [])
+    assert.match(data.clarification, /請|克/)
+  })
+}
+
+test('household prefaces preserve stated raw weights and show the default state when omitted', () => {
+  for (const prefix of ['自己煮的','自己做的','我煮的','我自己煮的','自煮：']) {
+    const cooked = searchFoodMenu(`${prefix}雞胸肉150克和青花菜100克`)[0]!
+    assert.equal(cooked.calories, 282)
+    assert.match(cooked.sourceLabel!, /雞胸肉（熟去皮） 150克/)
+    assert.match(cooked.sourceLabel!, /青花菜（生） 100克/)
+    const raw = searchFoodMenu(`${prefix}生雞胸肉150克和青花菜100克`)[0]!
+    assert.equal(raw.calories, 213)
+    assert.match(raw.sourceLabel!, /雞胸肉（生去皮） 150克/)
+  }
+})
+
+test('an ordinary single food with spaces keeps its existing portion picker', () => {
+  for (const query of ['150g 白飯','熟白飯 150 克','雞胸肉 100g 熟重','摩斯熱狗堡 0.5份']) assert.equal(measuredRecipeForQuery(query), null)
+})
+
+test('an ingredient shown in the photo correction draft can supply oil without adding a stir-fry allowance', () => {
+  const draft = buildPhotoEstimatedMealDraft('炒高麗菜150g＋橄欖油5g')
+  const totals = calculateHomeCookedMeal(draft)!
+  assert.equal(draft.meal_oil_level, 'none')
+  assert.equal(totals.meal_oil_g, 0)
+  assert.equal(totals.calories, 79)
+  assert.equal(totals.calories, totals.items.reduce((sum, item) => sum + item.calories, 0))
+  assert.ok(totals.items.some(item => item.name_zh === '橄欖油' && item.amount === 5))
+})
+
+test('distinguishes a family pot from one bowl and accounts for juices and whole eggs', () => {
+  for (const query of ['好市多烤雞炊飯', '好市多烤雞炊飯1碗', '一鍋四人份炒飯', '蛤蜊湯一大碗', '一碗蛤蠣湯']) {
+    assert.deepEqual(searchFoodMenu(query), [], query)
+  }
+  const chickenRice = '烤雞炊飯：乾白米300g＋熟雞胸肉150g＋'
+  assert.match(measuredRecipeForQuery(chickenRice + '雞汁50g，分4份')?.clarification ?? '', /雞油/)
+  assert.equal(searchFoodMenu(chickenRice + '水450ml，分4份')[0]?.calories, 336)
+  assert.equal(searchFoodMenu('雞蛋炒飯：白飯200g＋生蛋2顆＋油5g，分2份')[0]?.calories, 224)
+  assert.equal(searchFoodMenu('白米飯 1.1 倍水 100g')[0]?.calories, 183)
+})

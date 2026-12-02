@@ -11,6 +11,8 @@ export interface ServingOption {
 }
 
 export interface CommonFoodItem {
+  /** A preparation-specific reference should only match its full name or an explicit alias. */
+  exactSearchOnly?: boolean
   id: string
   name: string
   /** Selected canonical search label when the displayed name preserves user wording. */
@@ -27,6 +29,8 @@ export interface CommonFoodItem {
   baseUnit: string
   /** For drinks with a compositional reference per gram and portions in millilitres. */
   densityGPerMl?: number
+  /** Edible portion of one piece, when a reference specifies its weight. */
+  gramsPerPiece?: number
   kcalBase: number
   proteinBase_g: number
   fatBase_g: number

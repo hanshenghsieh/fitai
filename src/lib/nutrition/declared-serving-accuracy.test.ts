@@ -6,7 +6,7 @@ import { applyUserQuickAdjust, buildPhotoEstimatedMealDraft } from '@/lib/nutrit
 import { DEFAULT_MEAL_QUICK_ADJUST } from '@/lib/nutrition/home-cooked/meal-portion-presets'
 import { calculateHomeCookedMeal, isHomeCookedDraftComplete } from '@/lib/nutrition/home-cooked/portion-calculator'
 import { compoundMealCandidateFromLabel } from '@/lib/nutrition/search-v2/compound-meal-candidate'
-import { createPhotoV2State, photoV2ReadyForLog, updatePhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
+import { createPhotoV2State, isUnrecognizablePhotoLabel, photoV2ReadyForLog, updatePhotoV2State } from '@/lib/nutrition/search-v2/photo-pipeline'
 import { buildPhotoMatchSnapshot } from '@/lib/nutrition/photo-match-snapshot'
 import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-candidates'
 
@@ -67,12 +67,16 @@ describe('Declared portions from Taiwanese food descriptions', () => {
   it('honors explicitly cooked or raw weight and uses the catalogue volume basis for soy milk', () => {
     const [raw] = wholeFoodSearchCandidates('雞胸肉（生去皮）200g')
     const [cooked] = wholeFoodSearchCandidates('雞胸肉（熟去皮）200g')
-    assert.equal(raw?.macros.calories, 240)
+    assert.equal(raw?.macros.calories, 238) // TFDA I04024, 119 kcal per 100 g
     assert.equal(cooked?.macros.calories, 330)
-    const soy = buildPhotoEstimatedMealDraft('無糖豆漿400ml')
-    assert.equal(soy.ingredients[0]?.unit, 'ml')
-    assert.equal(calculateHomeCookedMeal(soy)?.calories, 132)
-    assert.equal(wholeFoodSearchCandidates('無糖豆漿400ml')[0]?.macros.calories, 132)
+    for (const [query, kcal] of [['無糖豆漿400ml', 151], ['無糖豆漿200克', 70], ['有糖豆漿200ml', 126]] as const) {
+      const soy = buildPhotoEstimatedMealDraft(query)
+      assert.equal(calculateHomeCookedMeal(soy)?.calories, kcal, query)
+      assert.equal(wholeFoodSearchCandidates(query)[0]?.macros.calories, kcal, query)
+    }
+    const existing = buildPhotoEstimatedMealDraft('無糖豆漿400ml')
+    existing.ingredients[0] = { ...existing.ingredients[0]!, amount: 400, unit: 'ml' }
+    assert.equal(calculateHomeCookedMeal(existing)?.calories, 151)
   })
 
   for (const name of ['乳清蛋白', '蛋白粉 28g', '高麗菜水餃', '蘋果汁', '雞蛋布丁']) {
@@ -87,7 +91,7 @@ describe('Declared portions from Taiwanese food descriptions', () => {
     assert.equal(calculateHomeCookedMeal(portion)?.calories, 165)
     assert.equal(isHomeCookedDraftComplete(portion), false)
     const candidate = compoundMealCandidateFromLabel('100g雞胸肉 + 白飯 + 蛋白粉28g')
-    assert.match(candidate?.explanation ?? '', /尚未計入蛋白粉28g/)
+    assert.equal(candidate, null)
   })
 
   it('retains the portion of an identified whole dish without assigning component weight to the plate', () => {
@@ -121,4 +125,18 @@ describe('Declared portions from Taiwanese food descriptions', () => {
     assert.equal(photoV2ReadyForLog(updatePhotoV2State(snap, { user_confirmed: true })), true)
     assert.equal(parsePhotoApiResponse({ data: { items: [] } }).confidence, 'low')
   })
+})
+
+it('keeps an uncertain food in review until the photographed ingredient is identified', () => {
+  const photo = parsePhotoApiResponse({ data: { is_composite_dish: true, dish_name: '水果飲品', items: [
+    { name: '白色飲品（種類待確認）', confidence: 'low' },
+  ] } })
+  assert.equal(photo.name, '水果飲品（種類待確認）')
+  for (const label of [photo.name, '黃肉根莖塊(種類待確認)', '蘋果 + 白色飲品（種類待確認）']) {
+    assert.equal(isUnrecognizablePhotoLabel(label), true)
+    const state = createPhotoV2State(label)
+    assert.equal(state.outcome.action, 'create_unknown')
+    assert.equal(state.outcome.candidates.length, 0)
+  }
+  assert.equal(isUnrecognizablePhotoLabel('無糖豆漿400ml'), false)
 })
