@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { JSDOM } from 'jsdom'
 import { act } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import PhotoIngredientCorrection from './PhotoIngredientCorrection'
 import { previewPhotoIngredients } from '@/lib/nutrition/photo-ingredient-correction'
 import { buildFoodLogFromManualPhotoCorrection, buildPhotoAiMeta } from '@/lib/nutrition/photo-manual-correction'
 import { buildPhotoVisualParse } from '@/lib/nutrition/photo-visual-parse'
@@ -115,4 +117,15 @@ test('photo correction shows the reference before accepting a pizza and requires
   const pizza = await calculate('起司披薩 35g')
   assert.match(pizza, /一般餅皮參考.*93 大卡.*USDA.*品牌.*實際食譜/)
   assert.match(document.querySelector('a')?.href ?? '', /173292/)
+})
+
+test('correcting a possible mixed meal never offers plain rice as the whole dish or reuses its total weight', () => {
+  for (const label of ['番茄雞肉炒飯（種類待確認）', '雞腿蔬菜炊飯', '糙米飯配青菜與豆腐', '海鮮炒麵']) {
+    const ui = renderToStaticMarkup(<PhotoIngredientCorrection detectedLabel={label} needsIdentity measuredGrams={240} onChoose={() => {}} />)
+    assert.match(ui, /混合餐請分別填寫主食、配菜和用油/)
+    assert.doesNotMatch(ui, /選擇實際吃的食物|沿用剛填的實秤重量/)
+  }
+  const plain = renderToStaticMarkup(<PhotoIngredientCorrection detectedLabel="穀物米飯（種類待確認）" needsIdentity measuredGrams={88} onChoose={() => {}} />)
+  assert.match(plain, /熟糙米飯/)
+  assert.match(plain, /沿用剛填的實秤重量/)
 })
