@@ -174,3 +174,33 @@ it('keeps whole-pot shares and gross weights out of individual edible-weight rec
     assert.equal('candidate' in photo && photo.candidate.macros.calories, kcal, query)
   }
 })
+
+it('separates corn cob weights from raw and cooked edible kernels and matches weighed pizza by crust', () => {
+  for (const query of ['帶心玉米 49g', '帶芯水煮甜玉米49克', '整根玉米100g', '玉米棒49g']) {
+    assert.match(kitchenPortionClarification(query) ?? '', /玉米粒重量/, query)
+    assert.deepEqual(searchFoodMenu(query), [], query)
+    assert.deepEqual(wholeFoodSearchCandidates(query), [], query)
+    assert.ok('hint' in previewPhotoIngredients(query), query)
+  }
+  for (const [query, kcal, protein, carbs, fat, sample] of [
+    ['生甜玉米粒49g', 52, 1.6, 8.7, 1.2, '8543'], ['水煮玉米粒49g', 47, 1.7, 10.3, 0.7, '169999'],
+    ['起司披薩35g', 93, 4, 11.7, 3.4, '173292'], ['一般起司披薩70克', 186, 8, 23.3, 6.8, '173292'],
+    ['厚皮起司披薩35g', 95, 3.8, 11.6, 3.7, '173293'], ['薄皮起司披薩35g', 106, 4.5, 10.9, 4.9, '173294'],
+  ] as const) {
+    const photo = previewPhotoIngredients(query)
+    assert.ok('candidate' in photo, query)
+    const { macros, nutrition_source_url } = photo.candidate
+    assert.deepEqual([macros.calories, macros.protein, macros.carbs, macros.fat], [kcal, protein, carbs, fat], query)
+    const publicResult = searchPublicFoods(query)[0]!
+    assert.equal(publicResult.portions[publicResult.initialIndex]?.calories, kcal, query)
+    assert.ok(nutrition_source_url?.includes(sample), query)
+    assert.ok(publicResult.sourceUrl?.includes(sample), query)
+    if (query.includes('披薩')) assert.match(publicResult.detail, /USDA.*品牌.*包裝.*食譜/)
+  }
+  for (const query of ['芝心起司披薩35g', '好市多起司披薩35g', '玉米起司披薩35g', '培根起司披薩35g']) {
+    assert.deepEqual(searchFoodMenu(query), [], query)
+    assert.deepEqual(wholeFoodSearchCandidates(query), [], query)
+    const photo = previewPhotoIngredients(query)
+    assert.match('hint' in photo ? photo.hint : '', /品牌或包裝/, query)
+  }
+})

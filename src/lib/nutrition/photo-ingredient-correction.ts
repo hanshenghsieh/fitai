@@ -1,6 +1,7 @@
 import { photoLabelExpressesUncertainty } from './photo-identity'
 import { isEstimatedFoodQuantity, readFoodQuantity } from './food-quantity'
 import { measuredRecipeForQuery } from './home-cooked/measured-recipe'
+import { getP0FoodById } from './p0-common-foods/catalog'
 import { kitchenPortionClarification } from './p0-common-foods/portion-from-query'
 import { isUnspecifiedFishPhoto } from './photo-identity'
 import { auditedKitchenPhotoOutcome } from './search-v2/photo-kitchen-reference'
@@ -51,11 +52,13 @@ export function previewPhotoIngredients(input: string, measuredGrams?: number): 
     (!result.categoryServingEstimate && result.p0FoodId && (result.p0MatchScore ?? 0) >= 95 && result.initialPortionAmount != null))
   if (!hit) return { hint: '找不到能按這個份量換算的食材。可補上生熟、烹調方式或更明確的名稱。' }
 
+  const reference = hit.p0FoodId ? getP0FoodById(hit.p0FoodId) : null
   const name = hit.portionLabel ? hit.name + '（' + hit.portionLabel + '）' : hit.name
   return { query, candidate: {
     id: hit.id, name, serving_size: hit.portionLabel,
     macros: { ...NULL_MACROS, calories: hit.calories, protein: hit.protein_g, carbs: hit.carbs_g ?? null, fat: hit.fat_g ?? null },
-    nutrition_status: 'estimated', nutrition_confidence: 'B', nutrition_source: '依所填食材換算',
+    nutrition_status: 'estimated', nutrition_confidence: 'B', nutrition_source: reference?.referenceDescription ?? '依所填食材換算',
+    nutrition_source_url: reference?.referenceUrl,
     source_tier: 'official', match_score: 95, explanation: hit.sourceLabel ?? '依食材與份量換算',
     ...(hit.searchSource === 'recipe' ? { estimate_provenance: 'compound_db_estimate' as const } : {}),
   } }

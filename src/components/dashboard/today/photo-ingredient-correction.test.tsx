@@ -85,3 +85,34 @@ test('recalculate an unresolved photo and explicitly save the selected food with
   assert.equal(logs[0]?.nutrition_status, 'estimated')
   assert.equal(logs[0]?.photo_ai_meta?.photo_ai_detected_label, uncertain)
 })
+
+test('photo correction shows the reference before accepting a pizza and requires a fresh edible corn weight', async t => {
+  const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/' })
+  const restore: Array<() => void> = []
+  for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true })) {
+    const before = Object.getOwnPropertyDescriptor(globalThis, key)
+    Object.defineProperty(globalThis, key, { configurable: true, value })
+    restore.push(() => { if (before) Object.defineProperty(globalThis, key, before); else Reflect.deleteProperty(globalThis, key) })
+  }
+  const { createRoot } = await import('react-dom/client')
+  const { default: Correction } = await import('./PhotoIngredientCorrection')
+  const document = dom.window.document
+  const root = createRoot(document.querySelector('#root')!)
+  t.after(async () => { await act(async () => root.unmount()); dom.window.close(); restore.forEach(fn => fn()) })
+  await act(async () => root.render(<Correction detectedLabel="玉米" needsIdentity measuredGrams={49} onChoose={() => {}} />))
+  const calculate = async (value: string) => {
+    const input = document.querySelector('input')!
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')!.set!.call(input, value)
+      input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+    })
+    await act(async () => document.querySelector<HTMLButtonElement>('button[type=submit]')!.click())
+    return document.querySelector('[aria-live=polite]')?.textContent ?? ''
+  }
+  assert.match(await calculate('帶心玉米 49g'), /玉米粒重量/)
+  assert.match(await calculate('水煮玉米粒'), /加上吃下的份量/)
+  assert.match(await calculate('水煮玉米粒 30g'), /29 大卡/)
+  const pizza = await calculate('起司披薩 35g')
+  assert.match(pizza, /一般餅皮參考.*93 大卡.*USDA.*品牌.*實際食譜/)
+  assert.match(document.querySelector('a')?.href ?? '', /173292/)
+})

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { tofuPortionChoices } from '@/lib/nutrition/tofu-portion-choices'
+import { isCornWithCob } from '@/lib/nutrition/home-cooked/kitchen-reference-map'
 import { previewPhotoIngredients } from '@/lib/nutrition/photo-ingredient-correction'
 import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 
@@ -29,6 +30,8 @@ function ingredientChoices(label: string): string[] {
 export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity, measuredGrams, initiallyExpanded = needsIdentity, initialInput = '', saveLabel = '用這份食材記錄照片', saving, onChoose }: Props) {
   const [expanded, setExpanded] = useState(initiallyExpanded)
   const [input, setInput] = useState(initialInput)
+  const [enteredCobWeight, setEnteredCobWeight] = useState(false)
+  const reuseWeight = !enteredCobWeight && !isCornWithCob(detectedLabel) && !isCornWithCob(initialInput)
   const field = useRef<HTMLInputElement>(null)
   const tofuChoices = tofuPortionChoices(input || detectedLabel)
   const choices = tofuChoices.length ? tofuChoices : needsIdentity ? ingredientChoices(detectedLabel) : []
@@ -43,7 +46,10 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
       {expanded && (
         <form className="space-y-3" onSubmit={event => {
           event.preventDefault()
-          if (!saving) setResult(previewPhotoIngredients(input, measuredGrams))
+          if (!saving) {
+            if (isCornWithCob(input)) setEnteredCobWeight(true)
+            setResult(previewPhotoIngredients(input, reuseWeight ? measuredGrams : undefined))
+          }
         }}>
           {choices.length > 0 && <div className="flex flex-wrap gap-2" role="group" aria-label="選擇實際吃的食物">
             {choices.map(name => <button key={name} type="button" className="min-h-11 rounded-lg border px-3"
@@ -55,7 +61,7 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
               className="min-h-11 w-full rounded-lg border bg-white px-3 text-base"
               onChange={event => { setInput(event.target.value); setResult(null) }} />
           </label>
-          {measuredGrams != null && <p>單一食材可沿用剛填的實秤重量 {measuredGrams} g。</p>}
+          {reuseWeight && measuredGrams != null && <p>單一食材可沿用剛填的實秤重量 {measuredGrams} g。</p>}
           <button type="submit" disabled={saving || !input.trim()} className="min-h-11 rounded-lg border px-4 disabled:opacity-50">
             依食材試算
           </button>
@@ -63,6 +69,9 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
             {'hint' in result ? <p>{result.hint}</p> : <>
               <p>{result.candidate.name}</p>
               <p className="font-semibold">{result.candidate.macros.calories} 大卡 · 蛋白質 {result.candidate.macros.protein} g</p>
+              {result.candidate.nutrition_source_url && <p className="text-xs">
+                {result.candidate.explanation} <a className="underline" href={result.candidate.nutrition_source_url} target="_blank" rel="noreferrer">查看資料來源</a>
+              </p>}
               <button type="button" disabled={saving} className="min-h-11 rounded-lg bg-stone-800 px-4 text-white disabled:opacity-50"
                 onClick={() => onChoose(result.query, result.candidate)}>
                 {saving ? '記錄中…' : saveLabel}

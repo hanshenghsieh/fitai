@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { X, ChevronDown, ChevronUp } from 'lucide-react'
 import { BB_V2 } from '@/lib/betterbit-v2'
+import { isCornWithCob } from '@/lib/nutrition/home-cooked/kitchen-reference-map'
+import { kitchenPortionClarification } from '@/lib/nutrition/p0-common-foods/portion-from-query'
 import { tofuPortionChoices } from '@/lib/nutrition/tofu-portion-choices'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-candidates'
@@ -166,6 +168,9 @@ export default function ManualPhotoCorrectionSheet({
   // Only a person entering ingredient quantities can declare them as measured.
   const measured = useMemo(() => labelEdited && !restaurant.trim() ? measuredRecipeForQuery(label) : null, [labelEdited, restaurant, label])
 
+  const portionHint = (labelEdited || isCornWithCob(label)) && !restaurant.trim() && !measured?.recipe
+    ? measured?.clarification ?? kitchenPortionClarification(label) : null
+
   useEffect(() => {
     if (measured || !isCompositeMealLabel(label.trim())) {
       setHomeDraft(null)
@@ -199,7 +204,7 @@ export default function ManualPhotoCorrectionSheet({
 
   const searchCandidates = useMemo<SearchV2Candidate[]>(() => {
     const name = label.trim()
-    if (!name) return []
+    if (!name || portionHint) return []
     if (measured) {
       if (!measured.recipe) return []
       const { name: recipeName, portionLabel, macros, detail } = measured.recipe
@@ -221,7 +226,7 @@ export default function ManualPhotoCorrectionSheet({
       photo_mode: true,
     })
     return outcome.candidates.filter(c => c.source_tier !== 'unknown').slice(0, PHOTO_MANUAL_SEARCH_LIMIT)
-  }, [label, labelEdited, restaurant, category, measured])
+  }, [label, labelEdited, restaurant, category, measured, portionHint])
 
   const selectedCandidate = searchCandidates.find(candidate => candidate.id === selectedId)
   const hasTemplate = searchCandidates.some(candidate => candidate.source_tier === 'food_dna')
@@ -441,7 +446,7 @@ export default function ManualPhotoCorrectionSheet({
                 }}>{choice}</button>)}
               {searchCandidates.length === 0 && label.trim() && (
                 <p className="text-[13px]" style={{ color: BB_V2.text.secondary }}>
-                  {measured?.clarification ?? (!restaurant.trim() && tofuPortionChoices(label).length ? '請選實際使用的豆腐種類。' : '找不到相符的品項。可以換個食物名稱、手動輸入營養或先保存照片。')}
+                  {!restaurant.trim() && tofuPortionChoices(label).length ? '請選實際使用的豆腐種類。' : portionHint ?? '找不到相符的品項。可以換個食物名稱、手動輸入營養或先保存照片。'}
                 </p>
               )}
               {hasTemplate && (
