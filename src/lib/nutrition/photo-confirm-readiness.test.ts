@@ -62,8 +62,11 @@ describe('6. replacing the photo immediately re-disables Confirm — no stale-re
     const source = readFileSync(path, 'utf8')
     const fnStart = source.indexOf('const handlePhotoPick = useCallback(')
     assert.ok(fnStart >= 0, 'expected to find handlePhotoPick in TodayOS.tsx')
-    const fnBody = source.slice(fnStart, fnStart + 1200)
-    const nullIdx = fnBody.indexOf('setPhotoDraft(null)')
+    const resetStart = source.indexOf('const resetPhotoCapture = useCallback(')
+    const resetBody = source.slice(resetStart, fnStart)
+    assert.ok(resetStart >= 0 && resetBody.includes('setPhotoDraft(null)'))
+    const fnBody = source.slice(fnStart, source.indexOf('const retryPhotoUpload', fnStart))
+    const nullIdx = fnBody.indexOf('resetPhotoCapture()')
     const freshIdx = fnBody.indexOf('loading: true')
     assert.ok(nullIdx >= 0 && freshIdx >= 0 && nullIdx < freshIdx, 'the previous draft must be cleared before the new loading draft is set')
     // the fresh draft is a plain object literal (calories: null, ...), not a
