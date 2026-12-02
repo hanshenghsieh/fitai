@@ -56,7 +56,17 @@ export function foodRecordDraftForQuery(item: CommonFoodItem, query: string, por
 /** Kitchen portions with no known edible weight cannot use a default packet, fillet or plate. */
 export function kitchenPortionClarification(query: string): string | null {
   const quantity = readFoodQuantity(query)
-  if (/^(?:原味)?豆[漿奶]$/.test((quantity?.name ?? query).replace(/\s+/g, ''))) {
+  const label = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/g, '')
+  if (/炊飯$/.test(label) || /^(?:一鍋|整鍋)?[0-9一二兩三四五六七八九十]+人份.+/.test(label)) {
+    return '請填整鍋的食材用量，並註明吃了幾份。例如「乾白米 300g＋熟雞胸肉 150g＋水 450ml，分 4 份」。有用雞油、雞汁或醬料也請列出。'
+  }
+  if (/^(?:(?:一|1)?[大小]?碗)?(?:蛤[蜊蠣]|文蛤)湯(?:(?:一|1)?[大小]?碗)?$/.test(label)) {
+    return '請填實際吃到的去殼蛤蜊肉重量，湯底和用油另外列出。整碗湯的重量無法換算成蛤蜊肉。'
+  }
+  if (label === '雞汁' || label === '烤雞汁') {
+    return '雞汁可能含雞油。請依包裝營養標示換算，或把分離出的油脂與湯汁分開記錄。'
+  }
+  if (/^(?:原味)?豆[漿奶]$/.test(label)) {
     return '請註明是無糖或含糖豆漿，例如「無糖豆漿 250ml」。若有品牌包裝，可依營養標示填寫。'
   }
   if (!quantity) return null

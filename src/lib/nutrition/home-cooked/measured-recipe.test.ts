@@ -84,3 +84,14 @@ test('an ingredient shown in the photo correction draft can supply oil without a
   assert.equal(totals.calories, totals.items.reduce((sum, item) => sum + item.calories, 0))
   assert.ok(totals.items.some(item => item.name_zh === '橄欖油' && item.amount === 5))
 })
+
+test('distinguishes a family pot from one bowl and accounts for juices and whole eggs', () => {
+  for (const query of ['好市多烤雞炊飯', '好市多烤雞炊飯1碗', '一鍋四人份炒飯', '蛤蜊湯一大碗', '一碗蛤蠣湯']) {
+    assert.deepEqual(searchFoodMenu(query), [], query)
+  }
+  const chickenRice = '烤雞炊飯：乾白米300g＋熟雞胸肉150g＋'
+  assert.match(measuredRecipeForQuery(chickenRice + '雞汁50g，分4份')?.clarification ?? '', /雞油/)
+  assert.equal(searchFoodMenu(chickenRice + '水450ml，分4份')[0]?.calories, 336)
+  assert.equal(searchFoodMenu('雞蛋炒飯：白飯200g＋生蛋2顆＋油5g，分2份')[0]?.calories, 224)
+  assert.equal(searchFoodMenu('白米飯 1.1 倍水 100g')[0]?.calories, 183)
+})

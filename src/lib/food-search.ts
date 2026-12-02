@@ -164,9 +164,9 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
     return [{ id: `recipe-${query.trim()}`, name, ...macros, portionLabel, searchSource: 'recipe',
       sourceType: 'database_estimate', sourceLabel: detail }]
   }
-  if (kitchenPortionClarification(query)) return []
   const verified = verifiedProductForQuery(query)
   if (verified) return [{ ...officialToHit(verified), portionLabel: verified.portionLabel }]
+  if (kitchenPortionClarification(query)) return []
   const quantity = readFoodQuantity(query)
   const foodName = quantity?.name ?? query
   const restaurant = restaurantQuery(foodName)

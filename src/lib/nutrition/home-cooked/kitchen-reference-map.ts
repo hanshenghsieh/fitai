@@ -15,7 +15,7 @@ export interface KitchenFood {
 
 /** Selected references are per 100 g of the edible ingredient in the stated condition. */
 export const kitchenFoods: KitchenFood[] = [
-  { ref: 'st-tfda-electric-rice', exactSearchOnly: true, aliases: ['台灣白飯（白米加水1.1倍）', '白米加1.1倍水煮飯', '台灣電鍋白飯1.1倍水'] },
+  { ref: 'st-tfda-electric-rice', exactSearchOnly: true, aliases: ['台灣白飯（白米加水1.1倍）', '白米加1.1倍水煮飯', '台灣電鍋白飯1.1倍水', '白米飯1.1倍水'] },
   { ref: 'st002', p0: 284, aliases: ['熟糙米', '煮熟糙米飯'] },
   { ref: 'st013', aliases: ['煮熟義大利麵', '水煮義大利麵', '熟義大利麵條'] },
   { ref: 'st050', aliases: ['乾義大利麵條', '義大利乾麵', '義大利麵乾重'] },
@@ -42,7 +42,7 @@ export const kitchenFoods: KitchenFood[] = [
   { ref: 'me-short-ribs-tw-raw', aliases: ['生去骨牛小排', '生無骨牛小排', '生去骨牛小排燒烤片', '生無骨牛小排燒烤片'] },
   { ref: 'me078', aliases: ['生豬五花', '生五花肉', '生豬五花肉', '生去皮五花肉', '生去皮豬五花肉'] },
   { ref: 'me-pork-belly-skin', aliases: ['生帶皮豬五花肉', '生帶皮五花肉'] },
-  { ref: 'me012', aliases: ['全蛋液', '生全蛋液', '生蛋液', '生全蛋', '生雞蛋', '生雞蛋液'] },
+  { ref: 'me012', aliases: ['全蛋液', '生全蛋液', '生蛋', '生蛋液', '生全蛋', '生雞蛋', '生雞蛋液'] },
   { ref: 'me013', p0: 240, aliases: ['生蛋白', '生雞蛋白'] },
   { ref: 'sf011', aliases: ['生鮭魚片', '生三文魚'] },
   { ref: 'sf001', aliases: ['清蒸鮭魚', '蒸鮭魚', '烤鮭魚肉', '烤三文魚'] },
