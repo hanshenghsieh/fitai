@@ -43,7 +43,7 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
   const choiceQuery = input || (correctingMixedDish ? '' : detectedLabel)
   const tofuChoices = tofuPortionChoices(choiceQuery)
   const sampleChoices = foodSampleChoices(choiceQuery)
-  const sesame = sesameOilReview(choiceQuery)
+  const sesame = sesameOilReview(input || (readFoodQuantity(choiceQuery)?.name ?? choiceQuery))
   const inputGrams = isEstimatedFoodQuantity(choiceQuery) ? null : readFoodQuantity(choiceQuery)
   const choices = sesame?.choices.map(choice => choice.query) ?? sampleChoices?.choices ?? (tofuChoices.length ? tofuChoices : needsIdentity && !correctingMixedDish ? ingredientChoices(detectedLabel) : [])
   const [result, setResult] = useState<ReturnType<typeof previewPhotoIngredients> | null>(null)
