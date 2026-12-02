@@ -132,8 +132,9 @@ export function photoMenuOutcome(label: string, store: string | undefined, outco
   const result = lookupPhotoMenuOutcome(label, store, outcome)
   const record = result.official_record
   const namedStore = store || parseStorePrefix(label).store
-  if (record?.reference_serving || (record?.nutrition_status === 'official' && record.store && namedStore &&
-      normalizeBrandName(record.store) === normalizeBrandName(namedStore))) return result
+  if (record?.nutrition_status === 'official' && record.store &&
+      ((record.reference_serving && record.nutrition_source_url) ||
+        (namedStore && normalizeBrandName(record.store) === normalizeBrandName(namedStore)))) return result
   const reason = photoDishNeedsIngredients(label, result)
   if (!reason) return result
   return { query: label, action: 'create_unknown', level: 'C', candidates: [], photo_review_reason: reason,

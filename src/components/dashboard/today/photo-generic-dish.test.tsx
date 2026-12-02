@@ -19,7 +19,8 @@ test('no whole-chain serving is assigned to a generic photo or resurrected by an
     nutrition_status:'official', nutrition_source:'舊餐廳菜單', nutrition_confidence:'A', macros:{...NULL_MACROS,calories:525,protein:35,carbs:63,fat:13},explanation:''}
   for (const label of labels) {
     const original = createPhotoV2State(label)
-    for (const row of [old, {...old, source_tier:'food_dna' as const}, {...old, estimate_provenance:'generic_menu_estimate' as const, nutrition_status:'estimated' as const}]) {
+    for (const row of [old, {...old, source_tier:'food_dna' as const},
+      { ...old, source_tier:'food_dna' as const, nutrition_status:'estimated' as const, reference_serving:{servings:1,macros:old.macros} }, {...old, estimate_provenance:'generic_menu_estimate' as const, nutrition_status:'estimated' as const}]) {
       const stale = {...original, selected_candidate_id: row.id, user_confirmed:true, answers:{portion_size:'one'},
         outcome:{level:'A' as const,action:'create_official' as const,query:label,candidates:[row],official_record:row,explanation:''}}
       for (const snapshot of [original, stale, JSON.parse(JSON.stringify(buildPhotoMatchSnapshot(stale)))]) {
@@ -100,4 +101,22 @@ test('save the actual vegetable and pending oil, reopen, enter the oil and updat
   await act(async()=>button('更新這筆紀錄').click())
   assert.equal(saved.calories,63);assert.equal(saved.id,'meal-old');assert.equal(saved.slot,'meal2');assert.equal(saved.logged_at,date)
   assert.equal(saved.photo_thumbnail_data_url,thumbnail);assert.equal(saved.photo_vegetable_portion,undefined)
+})
+
+test('the match API returns the pending ingredient decision without invoking the nutrition model again', async t => {
+  const estimate = t.mock.fn(async () => { throw new Error('a restaurant portion must not be replaced by an AI portion') })
+  t.mock.module('@/lib/api/auth', { namedExports: { requireApiUser: async () => ({ok:true,user:{id:'qa'}}) } })
+  t.mock.module('@/lib/nutrition/ai-nutrition-fallback', { namedExports: { runAiNutritionFallback: estimate, aiEstimateToCandidate: () => null } })
+  const { NextRequest } = await import('next/server')
+  const { POST } = await import('@/app/api/food-photo/match/route')
+  for (const label of ['炒青菜（葉菜類）','炒菠菜','沙拉','熱狗堡']) {
+    const request = new NextRequest('http://localhost/api/food-photo/match', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:JSON.stringify({label})})
+    const response = await POST(request)
+    assert.equal(response.status,200,label)
+    const body = await response.json()
+    assert.equal(body.photo_v2.outcome.action,'create_unknown',label)
+    assert.ok(body.photo_v2.outcome.photo_review_reason,label)
+  }
+  assert.equal(estimate.mock.callCount(),0)
 })

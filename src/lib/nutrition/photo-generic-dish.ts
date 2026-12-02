@@ -31,7 +31,7 @@ export function photoDishNeedsIngredients(label: string, outcome: SearchV2Outcom
   if (outcome.action === 'clarify') return
   if (category.test(labelName(label))) return 'menu_portion'
   const selected = outcome.official_record
-  if (!selected || selected.reference_serving || selected.id.startsWith('wholefood-')) return
+  if (!selected || selected.id.startsWith('wholefood-')) return
   // An unbranded restaurant row or food-DNA category offers no physical denominator for the photographed food.
   if (selected.estimate_provenance === 'generic_menu_estimate' || selected.source_tier === 'food_dna') return 'menu_portion'
 }
