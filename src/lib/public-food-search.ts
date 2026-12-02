@@ -7,9 +7,9 @@ import type { PublicFoodPortion, PublicFoodResult } from './public-food-preview'
 
 function resultFor(hit: FoodSearchHit, query: string): PublicFoodResult | null {
   if (hit.searchSource === 'recipe') {
-    const { calories, protein_g, carbs_g, fat_g } = hit
+    const { calories, protein_g, carbs_g, fat_g, sodium_mg } = hit
     return { id: hit.id, name: hit.name, detail: hit.sourceLabel ?? '依食材資料換算', initialIndex: 0,
-      portions: [{ query, label: hit.portionLabel!, calories, protein_g, carbs_g, fat_g }] }
+      portions: [{ query, label: hit.portionLabel!, calories, protein_g, carbs_g, fat_g, sodium_mg }] }
   }
   if (hit.p0FoodId) {
     const item = getP0FoodById(hit.p0FoodId)
@@ -23,8 +23,8 @@ function resultFor(hit: FoodSearchHit, query: string): PublicFoodResult | null {
       const draft = foodRecordDraftForQuery(item, reviewQuery)
       // Offer only portions that the signed-in food entry understands identically.
       if (draft.amount !== amount || draft.unit !== base.unit) return []
-      const { calories, protein_g, carbs_g, fat_g } = calculateFoodRecordNutrition(item, draft)
-      return [{ label, query: reviewQuery, calories, protein_g, carbs_g, fat_g }]
+      const { calories, protein_g, carbs_g, fat_g, sodium_mg } = calculateFoodRecordNutrition(item, draft)
+      return [{ label, query: reviewQuery, calories, protein_g, carbs_g, fat_g, sodium_mg: item.hasSodiumReference ? sodium_mg : undefined }]
     })
     if (!portions.length) return null
     return { id: hit.id, name: item.name, detail: `${item.category} · ${hit.sourceLabel ?? '資料庫估算'}`, sourceUrl: item.referenceUrl, portions,

@@ -23,7 +23,7 @@ function amountToGrams(amount: number, unit: PortionUnit, food: WholeFoodReferen
   return amount
 }
 
-function ingredientNutrients(input: {
+export function ingredientNutrients(input: {
   food: WholeFoodReference
   amount: number
   unit: PortionUnit

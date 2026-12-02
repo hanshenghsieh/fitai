@@ -1282,7 +1282,7 @@
   },
   {
     "id": "vg015",
-    "food_id": "VG015",
+    "food_id": "E75001",
     "name_zh": "青椒（生）",
     "category": "veg",
     "excel_category": "蔬菜",
@@ -1291,13 +1291,15 @@
       "青椒（生）",
       "青椒"
     ],
-    "calories_per_100": 20,
-    "protein_g_per_100": 0.9,
-    "carbs_g_per_100": 4.6,
-    "fat_g_per_100": 0.2,
-    "sodium_mg_per_100": 3,
+    "calories_per_100": 29,
+    "protein_g_per_100": 1,
+    "carbs_g_per_100": 5.9,
+    "fat_g_per_100": 0.4,
+    "sodium_mg_per_100": 2,
     "default_unit": "g",
-    "source": "USDA FDC"
+    "source": "TFDA E75001 甜椒平均值(青皮) https://data.gov.tw/dataset/8543",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "食藥署 E75001，青皮甜椒樣品平均，去蒂、去籽後的生重。"
   },
   {
     "id": "vg016",
@@ -1894,7 +1896,7 @@
   },
   {
     "id": "oi001",
-    "food_id": "OI001",
+    "food_id": "04053",
     "name_zh": "橄欖油",
     "category": "fat",
     "excel_category": "油脂",
@@ -1908,8 +1910,9 @@
     "fat_g_per_100": 100,
     "sodium_mg_per_100": 2,
     "default_unit": "g",
-    "source": "USDA FDC",
-    "note": "油脂建議走 Oil_Rules，不要讓用戶直接選"
+    "source": "USDA SR Legacy NDB 04053",
+    "note": "USDA 橄欖油，按實際用油重量換算。",
+    "source_url": "https://fdc.nal.usda.gov/food-details/171413/nutrients"
   },
   {
     "id": "oi002",
@@ -3131,7 +3134,8 @@
     "sodium_mg_per_100": 68,
     "default_unit": "g",
     "source": "TFDA I0404501 去皮去骨雞腿(肉雞)，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
-    "note": "樣品狀態:生,雞腿部位; 前處理描述:混合均勻打碎"
+    "note": "食藥署 I0404501，去皮去骨雞腿(肉雞)，按生重可食部換算。",
+    "source_url": "https://data.gov.tw/dataset/8543"
   },
   {
     "id": "me018",
@@ -6645,7 +6649,7 @@
   },
   {
     "id": "vg045",
-    "food_id": "VG045",
+    "food_id": "E2100101",
     "name_zh": "大蒜",
     "category": "veg",
     "excel_category": "蔬菜",
@@ -6653,14 +6657,15 @@
     "aliases": [
       "大蒜"
     ],
-    "calories_per_100": 149,
-    "protein_g_per_100": 6.4,
-    "carbs_g_per_100": 33.1,
-    "fat_g_per_100": 0.5,
-    "sodium_mg_per_100": 17,
+    "calories_per_100": 122,
+    "protein_g_per_100": 6.7,
+    "carbs_g_per_100": 26.4,
+    "fat_g_per_100": 0.2,
+    "sodium_mg_per_100": 4,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate",
-    "note": "用量通常很小"
+    "source": "TFDA E2100101 大蒜 https://data.gov.tw/dataset/8543",
+    "note": "食藥署 E2100101，剝去外膜的蒜瓣；未使用蒜粉或蒜油。",
+    "source_url": "https://data.gov.tw/dataset/8543"
   },
   {
     "id": "vg046",
@@ -6719,7 +6724,7 @@
   },
   {
     "id": "vg049",
-    "food_id": "VG049",
+    "food_id": "E7500201",
     "name_zh": "紅甜椒",
     "category": "veg",
     "excel_category": "蔬菜",
@@ -6727,17 +6732,19 @@
     "aliases": [
       "紅甜椒"
     ],
-    "calories_per_100": 31,
-    "protein_g_per_100": 1,
-    "carbs_g_per_100": 6,
-    "fat_g_per_100": 0.3,
-    "sodium_mg_per_100": 4,
+    "calories_per_100": 33,
+    "protein_g_per_100": 0.8,
+    "carbs_g_per_100": 7.1,
+    "fat_g_per_100": 0.5,
+    "sodium_mg_per_100": 1,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate"
+    "source": "TFDA E7500201 甜椒(紅皮) https://data.gov.tw/dataset/8543",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "食藥署 E7500201，紅皮甜椒去蒂、去籽後的生重。"
   },
   {
     "id": "vg050",
-    "food_id": "VG050",
+    "food_id": "E7500301",
     "name_zh": "黃甜椒",
     "category": "veg",
     "excel_category": "蔬菜",
@@ -6745,13 +6752,15 @@
     "aliases": [
       "黃甜椒"
     ],
-    "calories_per_100": 27,
-    "protein_g_per_100": 1,
-    "carbs_g_per_100": 6.3,
-    "fat_g_per_100": 0.2,
-    "sodium_mg_per_100": 2,
+    "calories_per_100": 28,
+    "protein_g_per_100": 0.8,
+    "carbs_g_per_100": 6,
+    "fat_g_per_100": 0.3,
+    "sodium_mg_per_100": 1,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate"
+    "source": "TFDA E7500301 甜椒(黃皮) https://data.gov.tw/dataset/8543",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "食藥署 E7500301，黃皮甜椒去蒂、去籽後的生重。"
   },
   {
     "id": "vg051",
@@ -6808,7 +6817,8 @@
     "sodium_mg_per_100": 2,
     "default_unit": "g",
     "source": "TFDA E7400101 牛番茄，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
-    "note": "樣品狀態:生,紅色系大果; 前處理描述:去蒂,混合均勻打碎"
+    "note": "食藥署 E7400101，牛番茄，按生重可食部換算。",
+    "source_url": "https://data.gov.tw/dataset/8543"
   },
   {
     "id": "vg054",
@@ -7036,7 +7046,8 @@
     "sodium_mg_per_100": 89,
     "default_unit": "g",
     "source": "TFDA E02001 胡蘿蔔平均值，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
-    "note": "樣品狀態:生; 前處理描述:去蒂及皮,混合均勻打碎"
+    "note": "食藥署 E02001，胡蘿蔔平均值，按生重可食部換算。",
+    "source_url": "https://data.gov.tw/dataset/8543"
   },
   {
     "id": "vg066",
@@ -7573,7 +7584,8 @@
     "sodium_mg_per_100": 2,
     "default_unit": "g",
     "source": "TFDA G1900101 鴻喜菇，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
-    "note": "樣品狀態:生; 前處理描述:去菌柄基部,混合均勻打碎"
+    "note": "食藥署 G1900101，鴻喜菇，按生重可食部換算。",
+    "source_url": "https://data.gov.tw/dataset/8543"
   },
   {
     "id": "vg094",
@@ -7844,7 +7856,7 @@
   },
   {
     "id": "vg108",
-    "food_id": "VG108",
+    "food_id": "E37002",
     "name_zh": "芹菜",
     "category": "veg",
     "excel_category": "蔬菜",
@@ -7852,13 +7864,15 @@
     "aliases": [
       "芹菜"
     ],
-    "calories_per_100": 16,
-    "protein_g_per_100": 0.7,
-    "carbs_g_per_100": 3,
-    "fat_g_per_100": 0.2,
-    "sodium_mg_per_100": 80,
+    "calories_per_100": 15,
+    "protein_g_per_100": 0.8,
+    "carbs_g_per_100": 3.1,
+    "fat_g_per_100": 0.1,
+    "sodium_mg_per_100": 65,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate"
+    "source": "TFDA E37002 芹菜平均值 https://data.gov.tw/dataset/8543",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "食藥署 E37002，本地芹菜生梗樣品平均。"
   },
   {
     "id": "vg109",
@@ -7995,7 +8009,8 @@
     "sodium_mg_per_100": 0,
     "default_unit": "g",
     "source": "TFDA E1300201 玉米筍，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
-    "note": "樣品狀態:生; 前處理描述:混合均勻打碎"
+    "note": "食藥署 E1300201，玉米筍，按生重可食部換算。",
+    "source_url": "https://data.gov.tw/dataset/8543"
   },
   {
     "id": "vg116",
@@ -9837,7 +9852,7 @@
   },
   {
     "id": "ot013",
-    "food_id": "OT013",
+    "food_id": "02047",
     "name_zh": "鹽",
     "category": "other",
     "excel_category": "其他原形/常用",
@@ -9851,8 +9866,9 @@
     "fat_g_per_100": 0,
     "sodium_mg_per_100": 38758,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate",
-    "note": "調味用，鈉來源"
+    "source": "USDA SR Legacy NDB 02047",
+    "note": "USDA 一般食鹽。鈉以每 100 克食鹽 38,758 毫克換算；低鈉鹽須用相應標示。",
+    "source_url": "https://fdc.nal.usda.gov/food-details/173468/nutrients"
   },
   {
     "id": "vg118",
@@ -10953,5 +10969,157 @@
     "source": "USDA SR Legacy NDB 21301",
     "source_url": "https://fdc.nal.usda.gov/food-details/173294/nutrients",
     "note": "USDA 14 吋連鎖薄皮起司披薩，每 100 克 302 大卡。可改用品牌營養標示、包裝資料或實際食譜。"
+  },
+  {
+    "id": "vg-orange-bell-pepper",
+    "food_id": "E7500401",
+    "name_zh": "橙甜椒",
+    "category": "veg",
+    "state": "生/可食部",
+    "aliases": [
+      "橙甜椒"
+    ],
+    "default_unit": "g",
+    "source": "TFDA E7500401 甜椒(橙皮) https://data.gov.tw/dataset/8543",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "食藥署 E7500401，橙皮甜椒去蒂、去籽後的生重。",
+    "calories_per_100": 35,
+    "protein_g_per_100": 0.9,
+    "carbs_g_per_100": 7.7,
+    "fat_g_per_100": 0.3,
+    "sodium_mg_per_100": 2
+  },
+  {
+    "id": "vg-mixed-bell-peppers",
+    "food_id": "E7500201+E7500301+E7500401",
+    "name_zh": "彩椒（紅黃橙等重參考）",
+    "category": "veg",
+    "state": "生/可食部",
+    "aliases": [
+      "彩椒（紅黃橙等重參考）"
+    ],
+    "default_unit": "g",
+    "calories_per_100": 32.0,
+    "protein_g_per_100": 0.8333,
+    "carbs_g_per_100": 6.9333,
+    "fat_g_per_100": 0.3667,
+    "sodium_mg_per_100": 1.3333,
+    "source": "TFDA E7500201、E7500301、E7500401 https://data.gov.tw/dataset/8543",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "未指定顏色，以食藥署紅椒 E7500201、黃椒 E7500301 與橙椒 E7500401 的等重平均估算。可改填實際顏色。"
+  },
+  {
+    "id": "vg-western-celery",
+    "food_id": "E3700301",
+    "name_zh": "西洋芹菜",
+    "category": "veg",
+    "state": "生/可食部",
+    "aliases": [
+      "西洋芹菜"
+    ],
+    "default_unit": "g",
+    "source": "TFDA E3700301 西洋芹菜 https://data.gov.tw/dataset/8543",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "食藥署 E3700301，西洋種去根、去葉的生芹菜梗。",
+    "calories_per_100": 11,
+    "protein_g_per_100": 0.4,
+    "carbs_g_per_100": 2.2,
+    "fat_g_per_100": 0.2,
+    "sodium_mg_per_100": 87
+  },
+  {
+    "id": "vg-baby-napa",
+    "food_id": "E3300201",
+    "name_zh": "白菜芽（生）",
+    "category": "veg",
+    "state": "生/可食部",
+    "aliases": [
+      "白菜芽（生）"
+    ],
+    "default_unit": "g",
+    "source": "TFDA E3300201 白菜芽 https://data.gov.tw/dataset/8543",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "食藥署 E3300201，俗稱娃娃菜的高冷白菜芽，按生重。",
+    "calories_per_100": 21,
+    "protein_g_per_100": 3.1,
+    "carbs_g_per_100": 3.2,
+    "fat_g_per_100": 0.1,
+    "sodium_mg_per_100": 22
+  },
+  {
+    "id": "vg-baby-mustard",
+    "food_id": "E3800501",
+    "name_zh": "抱子芥菜（生）",
+    "category": "veg",
+    "state": "生/可食部",
+    "aliases": [
+      "抱子芥菜（生）"
+    ],
+    "default_unit": "g",
+    "source": "TFDA E3800501 抱子芥菜 https://data.gov.tw/dataset/8543",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "食藥署 E3800501，俗稱娃娃菜的芥菜，取去粗梗後生重。",
+    "calories_per_100": 21,
+    "protein_g_per_100": 2.1,
+    "carbs_g_per_100": 3.8,
+    "fat_g_per_100": 0.1,
+    "sodium_mg_per_100": 4
+  },
+  {
+    "id": "me-usda-thigh-skin-raw",
+    "food_id": "05091",
+    "name_zh": "生去骨帶皮雞腿肉",
+    "category": "protein",
+    "state": "生/可食部",
+    "aliases": [
+      "生去骨帶皮雞腿肉"
+    ],
+    "default_unit": "g",
+    "calories_per_100": 221,
+    "protein_g_per_100": 16.52,
+    "carbs_g_per_100": 0.25,
+    "fat_g_per_100": 16.61,
+    "sodium_mg_per_100": 81,
+    "source": "USDA SR Legacy NDB 05091",
+    "source_url": "https://fdc.nal.usda.gov/food-details/172385/nutrients",
+    "note": "USDA 去骨後雞腿肉與皮的可食生重。"
+  },
+  {
+    "id": "me-tfda-cooked-white",
+    "food_id": "K0111601",
+    "name_zh": "水煮雞蛋白（熟可食部）",
+    "category": "protein",
+    "state": "熟/可食部",
+    "aliases": [
+      "水煮雞蛋白（熟可食部）"
+    ],
+    "calories_per_100": 61.0,
+    "protein_g_per_100": 13.6,
+    "carbs_g_per_100": 1.5,
+    "fat_g_per_100": 0.2,
+    "sodium_mg_per_100": 170.0,
+    "default_unit": "g",
+    "source": "TFDA K0111601 雞水煮蛋白 https://data.gov.tw/dataset/8543",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "食藥署 K0111601，雞蛋水煮並瀝乾後只取蛋白，秤熟可食部。額外用油另計。"
+  },
+  {
+    "id": "me-tfda-raw-white",
+    "food_id": "K01061",
+    "name_zh": "生雞蛋白（生可食部）",
+    "category": "protein",
+    "state": "生/可食部",
+    "aliases": [
+      "生雞蛋白（生可食部）"
+    ],
+    "calories_per_100": 50.0,
+    "protein_g_per_100": 11.2,
+    "carbs_g_per_100": 0.5,
+    "fat_g_per_100": 0.1,
+    "sodium_mg_per_100": 183.0,
+    "default_unit": "g",
+    "source": "TFDA K01061 雞蛋白平均值 https://data.gov.tw/dataset/8543",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "食藥署 K01061，去殼與蛋黃，只秤生雞蛋白。"
   }
 ]

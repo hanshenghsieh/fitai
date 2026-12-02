@@ -75,6 +75,7 @@ function buildCatalog(): {
       proteinBase_g: ref.protein_g_per_100, proteinDefault_g: ref.protein_g_per_100,
       carbsBase_g: ref.carbs_g_per_100, carbsDefault_g: ref.carbs_g_per_100,
       fatBase_g: ref.fat_g_per_100, fatDefault_g: ref.fat_g_per_100,
+      hasSodiumReference: ref.sodium_mg_per_100 != null,
       sodiumBase_mg: ref.sodium_mg_per_100 ?? 0, sodiumDefault_mg: ref.sodium_mg_per_100 ?? 0,
       supportsOilOptions: false, supportsCookingMethod: false, supportsSauce: false,
       supportsRiceAmount: false, supportsSugarLevel: false, supportsToppings: false,

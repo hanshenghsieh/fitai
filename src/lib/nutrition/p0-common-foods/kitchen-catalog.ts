@@ -20,6 +20,8 @@ export function applyKitchenCatalog(byId: Map<string, CommonFoodItem>): void {
     const displayState = food.friedVegetable ? '熟菜可食重量，用油另計' : ref.name_zh
     byId.set(id, {
       ...serving, id, name, exactSearchOnly: food.exactSearchOnly, category: `食材 / ${displayState}`, aliases: kitchenAliases(food, name, ref), tags: [],
+      referenceSample: ref.source_url ? ref.source?.match(/^(?:TFDA [A-Z]\d+(?:[、+][A-Z]\d+)*|USDA SR Legacy NDB \d+)/)?.[0].replace(' SR Legacy NDB', '') : undefined,
+      hasSodiumReference: ref.sodium_mg_per_100 != null,
       referenceDescription: ref.source_url && ref.note ? ref.note : food.prepared ? `食藥署成品樣本 ${ref.food_id} · 每100克` : undefined,
       referenceUrl: ref.source_url ?? (food.prepared ? 'https://data.gov.tw/dataset/8543' : undefined),
       sourceType: 'database_estimate', defaultServing: { amount: serving.normalAmount, unit: serving.defaultUnit }, servingOptions: buildServingOptions(serving),

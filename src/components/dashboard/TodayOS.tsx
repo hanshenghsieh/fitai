@@ -1917,6 +1917,7 @@ export default function TodayOS({
         protein_g: item.protein_g,
         carbs_g: item.carbs_g,
         fat_g: item.fat_g,
+        sodium_mg: item.sodium_mg,
         source: 'search',
         nutrition_status: provenance.nutrition_status,
         nutrition_confidence: provenance.nutrition_confidence,

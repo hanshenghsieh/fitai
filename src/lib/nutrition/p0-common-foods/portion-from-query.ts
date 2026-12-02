@@ -60,6 +60,8 @@ export function foodRecordDraftForQuery(item: CommonFoodItem, query: string, por
 export function kitchenPortionClarification(query: string): string | null {
   const quantity = readFoodQuantity(query)
   const label = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/g, '')
+  if (/^(?:生|熟)?娃娃菜(?:[（(](?:生|熟)[）)])?$/.test(label)) return '「娃娃菜」也可能指兩種不同蔬菜。葉片包成小白菜形可填「白菜芽」，一顆顆芽球可填「抱子芥菜」，並保留原克數和生熟。'
+  if (!quantity && /^(?:鹽|一般食鹽|食鹽|精鹽)$/.test(label)) return '請填實際加入的食鹽克數，例如「食鹽 0.5克」。'
   if (isCornWithCob(label)) return '這是連玉米芯的重量。請另填吃下的玉米粒重量，或用整段重量減去剩下的芯重，並註明生熟。'
   if (/^(?:甜|黃甜)?玉米粒$/.test(label)) return '請註明生熟與已去芯的玉米粒重量，例如「生甜玉米粒 49g」或「水煮玉米粒 49g」。'
   if (quantity && /(?:起司|乳酪|芝士).*?[披比]薩|[披比]薩.*?(?:起司|乳酪|芝士)/u.test(label) && !getP0FoodByNormalizedLabel(label)) {

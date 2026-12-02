@@ -72,7 +72,8 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
           {result && <div aria-live="polite" className="space-y-2">
             {'hint' in result ? <p className="whitespace-pre-line">{result.hint}</p> : <>
               <p>{result.candidate.name}</p>
-              <p className="font-semibold">{result.candidate.macros.calories} 大卡 · 蛋白質 {result.candidate.macros.protein} g</p>
+              <p className="font-semibold">{result.candidate.macros.calories} 大卡 · 蛋白質 {result.candidate.macros.protein} g{result.candidate.macros.sodium != null && ` · 鈉 ${result.candidate.macros.sodium} mg`}</p>
+              {result.candidate.estimate_provenance === 'compound_db_estimate' && <p className="text-xs">{result.candidate.explanation}</p>}
               {result.candidate.nutrition_source_url && <p className="text-xs">
                 {result.candidate.explanation} <a className="underline" href={result.candidate.nutrition_source_url} target="_blank" rel="noreferrer">查看資料來源</a>
               </p>}

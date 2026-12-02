@@ -7,6 +7,7 @@ export type PublicFoodPortion = {
   protein_g: number
   carbs_g?: number
   fat_g?: number
+  sodium_mg?: number
 }
 
 export type PublicFoodResult = {

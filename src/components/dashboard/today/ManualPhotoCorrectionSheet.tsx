@@ -209,7 +209,7 @@ export default function ManualPhotoCorrectionSheet({
       if (!measured.recipe) return []
       const { name: recipeName, portionLabel, macros, detail } = measured.recipe
       return [{ id: `recipe-${name}`, name: `${recipeName}（${portionLabel}）`,
-        macros: { ...NULL_MACROS, calories: macros.calories, protein: macros.protein_g, carbs: macros.carbs_g, fat: macros.fat_g },
+        macros: { ...NULL_MACROS, calories: macros.calories, protein: macros.protein_g, carbs: macros.carbs_g, fat: macros.fat_g, sodium: macros.sodium_mg ?? null },
         nutrition_status: 'estimated', nutrition_confidence: 'B', nutrition_source: '依所列食材換算',
         source_tier: 'official', match_score: 95, explanation: detail, estimate_provenance: 'compound_db_estimate' }]
     }

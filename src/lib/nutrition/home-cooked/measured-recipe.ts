@@ -1,13 +1,13 @@
 import { readFoodQuantity } from '../food-quantity'
-import { calculateFoodRecordNutrition } from '../p0-common-foods/calculate'
+import { calculateUnroundedFoodRecordNutrition } from '../p0-common-foods/calculate'
 import { foodRecordDraftForQuery, kitchenPortionClarification, portionFromQuery } from '../p0-common-foods/portion-from-query'
 import { getP0FoodByNormalizedLabel } from '../p0-common-foods/catalog'
 import { parseFoodQuantityGrams } from '../search-v2/whole-food-candidates'
 import { cookedEggWeightClarification, ingredientBeforeAddingOil, isMeasuredCookingOil, isZeroCookingOil, NO_ADDED_OIL } from './cooking-adjustments'
-import { calculateIngredientPortion } from './portion-calculator'
+import { ingredientNutrients } from './portion-calculator'
 import { resolveWholeFoodLabel } from './whole-food-registry'
 
-type Macros = { calories: number; protein_g: number; carbs_g: number; fat_g: number }
+type Macros = { calories: number; protein_g: number; carbs_g: number; fat_g: number; sodium_mg?: number }
 export type MeasuredRecipe = { name: string; portionLabel: string; macros: Macros; detail: string }
 type RecipeResult = { recipe: MeasuredRecipe; clarification?: undefined } | { clarification: string; recipe?: undefined }
 
@@ -61,15 +61,16 @@ function ingredientNutrition(text: string): { macros: Macros; reference: string 
     const portion = portionFromQuery(item, text)
     if (portion) {
       const reference = item.category.startsWith('食材 / ') ? item.category.slice('食材 / '.length) : item.name
-      return { macros: calculateFoodRecordNutrition(item, foodRecordDraftForQuery(item, text, portion)),
-        reference: `${reference} ${quantity.token}` }
+      const macros = calculateUnroundedFoodRecordNutrition(item, foodRecordDraftForQuery(item, text, portion))
+      return { macros: { ...macros, sodium_mg: item.hasSodiumReference ? macros.sodium_mg : undefined },
+        reference: `${reference} ${quantity.token}${item.referenceSample ? ' (' + item.referenceSample + ')' : ''}` }
     }
   }
   const { food, confidence } = resolveWholeFoodLabel(quantity.name)
   if (!food || confidence !== 'high') return null
   const mass = parseFoodQuantityGrams(text, food)
   if (mass.explicit && !mass.unresolved && !mass.clamped) {
-    return { macros: calculateIngredientPortion({ food, amount: mass.grams, unit: /100\s*ml/i.test(food.state ?? '') ? 'ml' : 'g' }),
+    return { macros: ingredientNutrients({ food, amount: mass.grams, unit: /100\s*ml/i.test(food.state ?? '') ? 'ml' : 'g' }),
       reference: `${food.name_zh} ${quantity.token}` }
   }
   return null
@@ -122,7 +123,7 @@ export function measuredRecipeForQuery(query: string): RecipeResult | null {
   const issues = new Set<string>()
   if (title && /炒|煎|炸/.test(title[1]!) && !oilSpecified) issues.add(missingOil)
   const ingredientLabels = lines.filter(line => !NO_ADDED_OIL.test(line))
-  const totals: Macros = { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 }
+  const totals: Macros = { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0, sodium_mg: 0 }
   const references: string[] = []
   for (const label of ingredientLabels) {
     if (isZeroCookingOil(label)) continue
@@ -137,12 +138,15 @@ export function measuredRecipeForQuery(query: string): RecipeResult | null {
     totals.protein_g += item.macros.protein_g
     totals.carbs_g += item.macros.carbs_g
     totals.fat_g += item.macros.fat_g
+    totals.sodium_mg = totals.sodium_mg != null && item.macros.sodium_mg != null
+      ? totals.sodium_mg + item.macros.sodium_mg : undefined
   }
   if (issues.size) return { clarification: [...issues].join('\n') }
   const macro = (total: number) => Math.round(total * share.fraction * 10) / 10
   return { recipe: {
-    name: body, portionLabel: share.label, detail: `依所列食材換算 · ${references.join('、')}`,
+    name: body, portionLabel: share.label, detail: `依所列食材換算 · ${references.join('、')}${totals.sodium_mg == null ? ' · 部分食材缺鈉資料，未估總鈉' : ''}`,
     macros: { calories: Math.round(totals.calories * share.fraction), protein_g: macro(totals.protein_g),
-      carbs_g: macro(totals.carbs_g), fat_g: macro(totals.fat_g) },
+      carbs_g: macro(totals.carbs_g), fat_g: macro(totals.fat_g),
+      sodium_mg: totals.sodium_mg == null ? undefined : Math.round(totals.sodium_mg * share.fraction) },
   } }
 }

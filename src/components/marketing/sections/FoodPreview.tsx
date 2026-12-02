@@ -119,7 +119,7 @@ export default function FoodPreview() {
             </fieldset>
             <div aria-live="polite" className="mt-5 border-t border-gray-100 pt-4">
               <p className="text-3xl font-bold tabular-nums text-[#315843]">{portion.calories} <span className="text-base">kcal</span></p>
-              <p className="mt-2 text-sm leading-6 text-gray-700">蛋白質 {portion.protein_g} g{portion.carbs_g != null && ` · 碳水 ${portion.carbs_g} g`}{portion.fat_g != null && ` · 脂肪 ${portion.fat_g} g`}</p>
+              <p className="mt-2 text-sm leading-6 text-gray-700">蛋白質 {portion.protein_g} g{portion.carbs_g != null && ` · 碳水 ${portion.carbs_g} g`}{portion.fat_g != null && ` · 脂肪 ${portion.fat_g} g`}{portion.sodium_mg != null && ` · 鈉 ${portion.sodium_mg} mg`}</p>
             </div>
             <a href="/login" onClick={continueToLogin} className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#315843] underline underline-offset-4">登入後確認這一餐</a>
           </div>
