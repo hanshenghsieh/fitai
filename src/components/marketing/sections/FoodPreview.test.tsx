@@ -33,6 +33,22 @@ test('a visitor compares actual portions, opens sign-in explicitly, and sees dis
   try {
     await act(async () => root.render(<FoodPreview />))
     assert.deepEqual(calls, [])
+    await click('自煮番茄炒蛋')
+    const ingredients = '番茄150g＋生雞蛋2顆＋橄欖油5g'
+    assert.equal(calls.at(-1), ingredients)
+    const searchInput = body.querySelector<HTMLInputElement>('input[type=search]')!
+    assert.equal(searchInput.value, ingredients)
+    assert.match(body.textContent, /全部所列食材/)
+    assert.match(body.textContent, /216 kcal/)
+    assert.match(body.textContent, /蛋白質 13.8 g/)
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')!.set!.call(searchInput, ingredients + '，我吃一半')
+      searchInput.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+    })
+    await click('查詢')
+    await click('番茄150g+生雞蛋2顆+橄欖油5g')
+    assert.match(body.textContent, /食用一半/)
+    assert.match(body.textContent, /108 kcal/)
     await click('半碗白飯'); await click('白飯')
     assert.match(body.textContent, /98 kcal/)
     const full = [...body.querySelectorAll('label')].find(l => l.textContent.trim() === '150 g')!.querySelector('input')!
