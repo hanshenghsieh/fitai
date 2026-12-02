@@ -38,6 +38,7 @@ export interface PhotoLogDraft {
   previewUrl: string
   dataUrl?: string
   componentSelection?: PhotoComponentSelection
+  reviewedIngredients?: { query: string; candidate: SearchV2Candidate }
   vegetablePortion?: PhotoVegetablePortion
   name: string
   calories: number | null
@@ -76,7 +77,7 @@ interface Props {
   accuracyEnabled?: boolean
   onClose: () => void
   onPickFile: (file: File, source: FoodPhotoSource) => void
-  onDraftChange: (patch: Partial<Pick<PhotoLogDraft, 'name' | 'calories' | 'protein_g' | 'componentSelection' | 'vegetablePortion'>>) => void
+  onDraftChange: (patch: Partial<Pick<PhotoLogDraft, 'name' | 'calories' | 'protein_g' | 'componentSelection' | 'vegetablePortion' | 'reviewedIngredients'>>) => void
   onAccuracyChange?: (patch: Partial<UserConfirmationAnswers>) => void
   onSave: () => void
   saving?: boolean
@@ -829,6 +830,21 @@ function ReviewStep({
     }, 0)
     return () => window.clearTimeout(timer)
   }, [draft.calories, draft.protein_g])
+
+  if (draft.reviewedIngredients) {
+    const { query, candidate } = draft.reviewedIngredients
+    return <section className="space-y-4 px-5 py-6">
+      <h2 className="text-lg font-semibold">確認食材與份量</h2>
+      <p>{query}</p>
+      <p>{candidate.macros.calories} kcal · 蛋白質 {candidate.macros.protein ?? '—'} g</p>
+      <p className="text-sm">{candidate.nutrition_source}</p>
+      <button type="button" disabled={saving} className="min-h-12 w-full rounded-xl bg-[#345e49] font-semibold text-white" onClick={onSave}>
+        {saving ? '儲存中…' : '加入今日紀錄'}
+      </button>
+      <button type="button" disabled={saving} className="min-h-11 w-full rounded-xl border" onClick={() => onDraftChange({ reviewedIngredients: undefined })}>回去修改</button>
+      <button type="button" disabled={saving} className="min-h-11 w-full" onClick={onClose}>取消</button>
+    </section>
+  }
 
   return (
     <div className="flex flex-col flex-1 min-h-0">

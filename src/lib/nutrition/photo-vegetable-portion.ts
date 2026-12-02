@@ -1,3 +1,6 @@
+import { buildHomeCookedMeta } from './home-cooked/apply-to-food-log'
+import { DEFAULT_MEAL_QUICK_ADJUST } from './home-cooked/meal-portion-presets'
+import type { HomeCookedMealDraft } from './home-cooked/types'
 import { calculateHomeCookedMeal } from './home-cooked/portion-calculator'
 import { getWholeFoodById, listWholeFoods } from './home-cooked/whole-food-registry'
 import type { WholeFoodReference } from './home-cooked/types'
@@ -36,16 +39,21 @@ export function vegetablePortionPreview(draft: PhotoVegetablePortion): { query: 
   if (draft.oil === 'weighed' && (!oil || !Number.isFinite(oilGrams) || oilGrams <= 0)) return { hint: '請選實際油品並填這份蔬菜吃下的油量。' }
   const items = [{ food: reference, grams }, ...(oil ? [{ food: oil, grams: oilGrams }] : [])]
   const query = state + draft.vegetable + ' ' + grams + 'g＋' + (oil ? oil.name_zh + ' ' + oilGrams + 'g' : '不加油')
-  const totals = calculateHomeCookedMeal({
+  const meal: HomeCookedMealDraft = {
+    quick_adjust: DEFAULT_MEAL_QUICK_ADJUST,
+    ingredient_weights: items.map(({ food, grams }) => ({ raw_label: food.name_zh, food_id: food.id,
+      estimated_weight_g: grams, adjusted_weight_g: grams, source: 'user_adjusted', confidence: 'high' })),
     meal_label: query, meal_cooking_method: 'boiled', meal_oil_level: 'none', sauce_level: 'none',
     ingredients: items.map(({food, grams: amount}) => ({ raw_label: food.name_zh, food_id: food.id, name_zh: food.name_zh,
       category: food.category, amount, unit: 'g', confidence: 'high' })),
-  })
+  }
+  const totals = calculateHomeCookedMeal(meal)
   if (!totals) return { hint: '目前無法依這組食材換算。' }
   return { query, candidate: {
     id: 'weighed-' + reference.id + (oil ? '-' + oil.id : ''), name: query, serving_size: '上述蔬菜與用油',
     macros: { calories: totals.calories, protein: totals.protein_g, carbs: totals.carbs_g, fat: totals.fat_g, sugar: null, fiber: null,
       sodium: items.every(({food}) => food.sodium_mg_per_100 != null) ? totals.sodium_mg ?? 0 : null },
+    home_cooked_meta: buildHomeCookedMeta(meal, totals), portion_basis: 'declared',
     nutrition_status: 'estimated', nutrition_confidence: 'B', nutrition_source: '依所填蔬菜與用油換算',
     nutrition_source_url: reference.source_url, source_tier: 'official', match_score: 100, estimate_provenance: 'compound_db_estimate',
     explanation: items.map(({food, grams: weight}) => food.name_zh + ' ' + weight + 'g').join('、'),

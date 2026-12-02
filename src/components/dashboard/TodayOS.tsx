@@ -80,7 +80,6 @@ import {
 import {
   loadPhotoSettingsRuntime,
   resolvePhotoMealSlotFromLogs,
-  shouldRequirePhotoConfirmation,
   shouldReopenPhotoConfirmation,
   isLowConfidencePhotoResult,
 } from '@/lib/settings/photo-settings-runtime'
@@ -1452,6 +1451,10 @@ export default function TodayOS({
           protein_g: entry.protein_g,
           carbs_g: entry.carbs_g,
           fat_g: entry.fat_g,
+          sodium_mg: entry.sodium_mg,
+          fiber_g: entry.fiber_g,
+          sugar_g: entry.sugar_g,
+          home_cooked_meta: entry.home_cooked_meta,
           source: entry.source,
           photo_data_url: entry.photo_data_url,
           photo_ai_meta: entry.photo_ai_meta,
@@ -1464,13 +1467,7 @@ export default function TodayOS({
         setManualPhotoOpen(false)
         closePhotoSheet()
         setPhotoSaving(false)
-        const needsConfirm =
-          result.mode === 'unknown_photo' ||
-          shouldRequirePhotoConfirmation(photoSettings.confirm_mode, {
-            nutrition_confidence: entry.nutrition_confidence,
-            nutrition_status: entry.nutrition_status,
-          })
-        if (needsConfirm || entry.nutrition_status === 'unknown') {
+        if (result.mode === 'unknown_photo' || entry.nutrition_status === 'unknown') {
           const pendingEntry = {
             ...entry,
             slot: activeSlot,
@@ -1488,7 +1485,7 @@ export default function TodayOS({
           toast.error(err instanceof Error ? err.message : '照片處理失敗，請重試')
         })
     },
-    [photoSession, photoDraft, commitLog, activeSlot, captureTargetDate, closePhotoSheet, onOpenNutritionConfirmation, photoSettings]
+    [photoSession, photoDraft, commitLog, activeSlot, captureTargetDate, closePhotoSheet, onOpenNutritionConfirmation]
   )
 
   const rollDice = useCallback(() => {
@@ -1865,7 +1862,7 @@ export default function TodayOS({
     resetPhotoCapture()
   }, [resetPhotoCapture])
   const handleDraftChange = useCallback(
-    (patch: Partial<Pick<PhotoLogDraft, 'name' | 'calories' | 'protein_g' | 'componentSelection' | 'vegetablePortion'>>) => {
+    (patch: Partial<Pick<PhotoLogDraft, 'name' | 'calories' | 'protein_g' | 'componentSelection' | 'vegetablePortion' | 'reviewedIngredients'>>) => {
       beginPhotoEdit()
       setPhotoDraft(prev => (prev ? { ...prev, loading: false, matchingNutrition: false, ...patch } : prev))
     },
@@ -2419,7 +2416,13 @@ export default function TodayOS({
         onAccuracyChange={handleAccuracyChange}
         onReviewedProduct={handleReviewedPhotoProduct}
         onFoodCorrection={(query, candidate) => {
-          if (!photoDraft || photoSaving) return
+          beginPhotoEdit()
+          setPhotoDraft(prev => prev ? { ...prev, reviewedIngredients: { query, candidate } } : prev)
+        }}
+        onSave={() => {
+          if (!photoDraft?.reviewedIngredients) return savePhotoDraft()
+          if (photoSaving) return
+          const { query, candidate } = photoDraft.reviewedIngredients
           const original = photoDraft.accuracy?.v2 ?? photoDraft.photo_v2
           const visual = original?.visual_parse ?? buildPhotoVisualParse(photoDraft.name)
           handleManualPhotoCorrection({
@@ -2427,7 +2430,6 @@ export default function TodayOS({
             photoAi: buildPhotoAiMeta(visual, original?.photo_ai_original_candidates ?? []),
           })
         }}
-        onSave={savePhotoDraft}
         onBackToCapture={resetPhotoCapture}
         onOpenManualCorrection={() => {
           beginPhotoEdit()
