@@ -41,6 +41,8 @@ const curatedKitchenFoods: KitchenFood[] = [
   { ref: 'st035', exactSearchOnly: true, aliases: ['清水煮燕麥粥', '熟燕麥粥'] },
   { ref: 'da004', exactSearchOnly: true, aliases: ['全脂原味無糖優格', '原味全脂無糖優格', '全脂無糖優格', '無糖全脂優格'] },
   { ref: 'usda-yogurt-plain-lowfat', exactSearchOnly: true, includeReferenceAliases: true },
+  { ref: 'tfda-dried-goji-e7210101', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'prepared' },
+  { ref: 'tfda-rock-sugar-n0100201', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'prepared' },
   { ref: 'usda-white-granulated-sugar', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'prepared' },
   { ref: 'usda-black-olives-canned', exactSearchOnly: true, photoPreparation: 'prepared', includeReferenceAliases: true },
   { ref: 'da010', exactSearchOnly: true, photoPreparation: 'prepared', includeReferenceAliases: true },

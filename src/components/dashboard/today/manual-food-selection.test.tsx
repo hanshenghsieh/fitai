@@ -84,6 +84,25 @@ test('a corrected food, weight or brand cannot save an earlier search selection'
     assert.equal(button('加入今日紀錄').disabled, false)
     await change('餐廳 / 品牌', '其他餐廳')
     assert.equal(button('加入今日紀錄').disabled, true)
+
+    await change('餐廳 / 品牌', '')
+    await change('餐點名稱', '熟玉米切段（帶芯）49g')
+    await act(async () => button('填玉米粒淨重或扣除剩芯').click())
+    const corn = body.querySelector('fieldset')!
+    const select = [...corn.querySelectorAll('select')].find(el => [...el.options].some(o => o.value === '水煮甜玉米粒'))!
+    await act(async () => { select.value = '水煮甜玉米粒'; select.dispatchEvent(new dom.window.Event('change', {bubbles:true})) })
+    assert.equal((corn.querySelector('input') as HTMLInputElement).value, '49')
+    assert.doesNotMatch(corn.textContent ?? '', /大卡/)
+    await change('吃完剩下的芯和玉米粒', '19')
+    assert.match(corn.textContent ?? '', /30g.*29 大卡/)
+    await act(async () => button('用玉米粒淨重確認這餐').click())
+    const corrected = commits.at(-1)!
+    assert.equal(corrected.mode, 'verified')
+    assert.equal(corrected.label, '水煮甜玉米粒 30g')
+    assert.equal(corrected.candidate.macros.calories, 29)
+    assert.match(corrected.candidate.nutrition_source_url ?? '', /169999/)
+    assert.deepEqual(corrected.photoAi.photo_ai_original_candidates, ['飯糰'])
+
   } finally {
     await act(async () => root.unmount())
     dom.window.close()

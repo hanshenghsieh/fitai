@@ -97,6 +97,7 @@ const whiteRice = getWholeFoodById('st001')!
 const bowlOfWhiteRice = calculateWhiteRiceNutrition(WHITE_RICE_PORTIONS.bowl.amount)
 
 export const P0_ITEM_OVERRIDES: Record<string, P0ItemOverride> = {
+  bb_p0_0454: { aliases: ['哈蜜瓜'], exactSearchOnly: true, referenceDescription: '一般哈密瓜可食果肉估算，品種未指定。' },
   bb_p0_0560: {
     aliases: ['清水', '純水', '溫開水', '冷開水', '熱開水', '煮沸飲用水'],
     referenceUrl: 'https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/',

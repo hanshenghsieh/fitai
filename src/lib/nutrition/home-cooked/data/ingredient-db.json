@@ -2112,6 +2112,56 @@
     "note": "依食藥署抹茶粉樣品及實際攝取粉末克數換算。含糖沖泡粉請依包裝營養標示。"
   },
   {
+    "id": "tfda-dried-goji-e7210101",
+    "food_id": "E7210101",
+    "name_zh": "枸杞乾",
+    "category": "other",
+    "state": "果實乾重／可食重量",
+    "aliases": [
+      "枸杞乾",
+      "乾枸杞",
+      "乾枸杞子",
+      "枸杞（乾）",
+      "枸杞子（乾）",
+      "枸杞乾重",
+      "枸杞子乾重"
+    ],
+    "calories_per_100": 347,
+    "protein_g_per_100": 12.3,
+    "carbs_g_per_100": 77.8,
+    "fat_g_per_100": 1.3,
+    "sugar_g_per_100": 44.1,
+    "fiber_g_per_100": 11.2,
+    "sodium_mg_per_100": 521,
+    "default_unit": "g",
+    "exact_name_only": true,
+    "source": "TFDA E7210101 枸杞乾 · 乾貨樣品，混合均勻打碎，可食重量。",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "依食藥署乾枸杞果實樣品，使用泡水前的乾重。"
+  },
+  {
+    "id": "tfda-rock-sugar-n0100201",
+    "food_id": "N0100201",
+    "name_zh": "冰糖",
+    "category": "other",
+    "state": "結晶蔗糖／可食重量",
+    "aliases": [
+      "冰糖",
+      "結晶冰糖"
+    ],
+    "calories_per_100": 387,
+    "protein_g_per_100": 0,
+    "carbs_g_per_100": 99.9,
+    "fat_g_per_100": 0,
+    "sugar_g_per_100": 99.9,
+    "sodium_mg_per_100": 1,
+    "default_unit": "g",
+    "exact_name_only": true,
+    "source": "TFDA N0100201 冰糖 · 每100克水分0.1克、總碳水化合物99.9克；未列粗蛋白與粗脂肪，近似0。",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "依食藥署單純結晶冰糖樣品及所填克數換算；蛋白質與脂肪為近似值。冰糖糖漿或調味品請依包裝。"
+  },
+  {
     "id": "usda-white-granulated-sugar",
     "food_id": "FDC169655",
     "name_zh": "白砂糖",
@@ -8655,7 +8705,8 @@
     "excel_category": "水果",
     "state": "生/可食部",
     "aliases": [
-      "哈密瓜"
+      "哈密瓜",
+      "哈蜜瓜"
     ],
     "calories_per_100": 34,
     "protein_g_per_100": 0.8,

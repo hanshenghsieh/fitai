@@ -4,7 +4,7 @@ import { isCornWithCob } from '../home-cooked/kitchen-reference-map'
 import { meatWeightClarification } from '../home-cooked/meat-weight'
 import { tofuPortionChoices } from '../tofu-portion-choices'
 import { foodSampleChoices } from '../food-sample-choice'
-import { isNutritionLabelOnly, readFoodQuantity } from '../food-quantity'
+import { hasWrittenFoodMeasurement, isNutritionLabelOnly, readFoodQuantity } from '../food-quantity'
 import { resolveWhiteRicePortion, WHITE_RICE_CANONICAL_ID, WHITE_RICE_PORTIONS } from '../rice-portion-profile'
 import { defaultFoodRecordDraft, inferPresetFromAmount } from './calculate'
 import { getP0FoodByNormalizedLabel } from './catalog'
@@ -67,6 +67,10 @@ export function kitchenPortionClarification(query: string): string | null {
   if (isNutritionLabelOnly(query)) return '這是營養標示。請補上食物或產品名稱，以及實際吃了幾份或幾克。'
   const quantity = readFoodQuantity(query)
   const label = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/g, '')
+  if (/^(?:乾)?枸杞(?:子)?(?:乾)?(?:少許|適量)?$/u.test(label)) {
+    if (!quantity) return '請補上「' + label + '」的實際克數，並註明是乾重或泡發後重量。'
+    if (/^枸杞(?:子)?$/u.test(label)) return '已收到「' + query + '」的用量，請註明是乾重或泡發後重量。乾貨請填「乾枸杞 ' + quantity.token + '」。'
+  }
   const leafUse = dryTeaLeafUse(label)
   if (leafUse === 'unknown' || leafUse === 'discarded') {
     const prompt = leafUse === 'unknown' ? '請確認茶葉是否吃下。' : '茶葉已濾掉，請改填喝下的茶湯與容量。'
@@ -128,7 +132,9 @@ export function kitchenPortionClarification(query: string): string | null {
   if (/^(?:(?:好市多|costco)(?:的)?)?(?:帶皮|去皮)?(?:香烤雞肉|烤雞肉|烤全雞|烤雞)$/iu.test(label)) {
     return '請填烤雞去骨後吃下的部位、是否吃皮及可食重量，例如「去皮烤雞胸肉（熟重）150g」。'
   }
-  if (!quantity) return null
+  if (!quantity) return hasWrittenFoodMeasurement(query)
+    ? '已看到重量或容量，請確認吃下的食物、其實際份量，以及數字是否來自包裝營養標示。'
+    : null
   if (quantity.unit === '匙') return '一匙的容量不一定相同。請註明茶匙、大匙或實秤克數。'
   if (/(帶殼|含殼|連殼)/.test(quantity.name) && /蛤[蜊蠣蜆]|文蛤|蜆仔/.test(quantity.name)) {
     return '帶殼重量包含不能吃的外殼。請填去殼後的蛤蜊肉重量，並註明生重或熟重。'

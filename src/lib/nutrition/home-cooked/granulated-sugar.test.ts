@@ -92,3 +92,37 @@ test('only consumed tea leaves and matcha powder are counted as dry food', () =>
     assert.ok(!searchPublicFoods(q).some(item => item.name === '抹茶粉'), q)
   }
 })
+
+test('the hospital melon soup keeps weighed rock sugar, melon and dried goji independent', () => {
+  const source = '白木耳30g、水300ml、冰糖15g、哈蜜瓜113g、枸杞少許'
+  const original = measuredRecipeForQuery(source)
+  assert.match(original?.clarification ?? '', /枸杞少許.*實際克數/)
+  assert.doesNotMatch(original?.clarification ?? '', /冰糖|哈蜜瓜/)
+  assert.deepEqual(searchPublicFoods(source), [])
+  const fixed = source.replace('枸杞少許', '乾枸杞2g')
+  const recipe = measuredRecipeForQuery(fixed)?.recipe
+  assert.equal(recipe?.macros.calories, 112)
+  assert.match(recipe?.detail ?? '', /白木耳（熟） 30g.*N0100201.*哈密瓜 113g.*E7210101/)
+  const examples: [string, number][] = [[fixed,112], ['冰糖15g',58], ['15公克結晶冰糖',58],
+    ['哈蜜瓜113g',38], ['哈密瓜113g',38], ['乾枸杞2g',7], ['枸杞子（乾）2g',7]]
+  for (const [input, calories] of examples) {
+    const result = searchPublicFoods(input)[0]!
+    assert.equal(result.portions[result.initialIndex].calories, calories, input)
+    assert.equal(searchFoodMenu(input)[0]?.calories, calories, input)
+    const photo = previewPhotoIngredients(input)
+    assert.ok('candidate' in photo && photo.candidate.macros.calories === calories, input)
+  }
+  assert.match(searchPublicFoods('哈蜜瓜113g')[0]!.detail, /品種未指定/)
+  for (const q of ['新疆哈蜜瓜113g','紅肉哈密瓜113g','哈蜜瓜汁113g','冰糖糖漿15g',
+    '某品牌冰糖15g','枸杞茶2g','泡發枸杞2g','鮮枸杞2g','枸杞少許','枸杞2g']) {
+    assert.deepEqual(searchPublicFoods(q), [], q)
+    assert.ok('hint' in previewPhotoIngredients(q), q)
+  }
+  for (const q of ['罕見食用菇42公克', '不明晶糖15g', '不明品名鈉15g']) {
+    const missing = measuredRecipeForQuery('清水300ml＋' + q)?.clarification
+    assert.match(missing ?? '', /已收到.*用量|已看到重量或容量/, q)
+    assert.doesNotMatch(missing ?? '', /請補上.*用量/, q)
+  }
+  const panel = previewPhotoIngredients('每份糖15g')
+  assert.ok('hint' in panel && /營養標示/.test(panel.hint))
+})
