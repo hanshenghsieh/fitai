@@ -9,6 +9,8 @@ import { resolveP0FoodByLabel } from './resolve-p0-food'
 
 describe('weighed home ingredients through search, saved portions, and public previews', () => {
   for (const [query, kcal] of [
+    ['油豆腐100g', 160], ['青江菜100g', 13], ['蘆筍100g', 20], ['柳橙100g', 47], ['烤馬鈴薯100g', 93],
+    ['生雞蛋2顆', 143], ['全蛋液75克', 107],
     ['雞胸肉（熟）100g', 165], ['水煮雞胸肉150克', 227],
     ['義大利麵（乾）70g', 260], ['義大利麵（熟）140g', 221],
     ['水煮地瓜150g', 114], ['馬鈴薯（水煮）120g', 104],

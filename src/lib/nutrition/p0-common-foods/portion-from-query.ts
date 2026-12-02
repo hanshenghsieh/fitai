@@ -18,6 +18,9 @@ export function portionFromQuery(item: CommonFoodItem, query: string) {
   const name = normalizeP0Name(quantity.name)
   if (![item.name, ...item.aliases].some(alias => normalizeP0Name(alias) === name)) return null
   const { value, unit, token } = quantity
+  if (item.gramsPerPiece && (unit === '顆' || unit === '個') && item.baseUnit === 'g') {
+    return { amount: value * item.gramsPerPiece, unit: 'g', label: `${token}（約 ${value * item.gramsPerPiece}g 可食部）` }
+  }
   if (isRice && unit === '碗') {
     return { amount: value * WHITE_RICE_PORTIONS.bowl.amount, unit: 'g', label: token }
   }
@@ -54,6 +57,12 @@ export function foodRecordDraftForQuery(item: CommonFoodItem, query: string, por
 export function kitchenPortionClarification(query: string): string | null {
   const quantity = readFoodQuantity(query)
   if (!quantity) return null
+  if (/^(?:炒蛋|炒雞蛋)$/.test(quantity.name)) {
+    return '炒蛋的熱量取決於用油。請填生雞蛋的顆數或重量與用油量，例如「生雞蛋 100g＋橄欖油 5g」。'
+  }
+  if (/^(?:烤雞肉|香烤雞肉)$/.test(quantity.name)) {
+    return '請填實際吃下的雞肉部位與是否帶皮，例如「烤雞胸肉（熟）150g」。'
+  }
   if (/(帶殼|含殼|連殼)/.test(quantity.name) && /蛤[蜊蠣蜆]|文蛤|蜆仔/.test(quantity.name)) {
     return '帶殼重量包含不能吃的外殼。請填去殼後的蛤蜊肉重量，並註明生重或熟重。'
   }

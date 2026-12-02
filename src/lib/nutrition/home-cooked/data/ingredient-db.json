@@ -554,13 +554,14 @@
       "生雞蛋"
     ],
     "calories_per_100": 143,
-    "protein_g_per_100": 12.6,
-    "carbs_g_per_100": 0.7,
-    "fat_g_per_100": 9.5,
+    "protein_g_per_100": 12.56,
+    "carbs_g_per_100": 0.72,
+    "fat_g_per_100": 9.51,
     "sodium_mg_per_100": 142,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA nutrition DB",
-    "note": "一顆大約 50g"
+    "source": "USDA SR Legacy NDB 01123; 1 large raw egg = 50g edible https://fdc.nal.usda.gov/food-details/171287/nutrients",
+    "note": "一顆大約 50g",
+    "grams_per_piece": 50
   },
   {
     "id": "me013",
@@ -10022,5 +10023,45 @@
     "sodium_mg_per_100": 63,
     "default_unit": "g",
     "source": "USDA FoodData Central SR Legacy 171478 https://fdc.nal.usda.gov/food-details/171478/nutrients"
+  },
+  {
+    "id": "vg-bok-choy-raw",
+    "food_id": "VG-BOK-CHOY-RAW",
+    "name_zh": "青江菜（生）",
+    "category": "veg",
+    "state": "生/可食部",
+    "aliases": [
+      "青江菜",
+      "青江白菜",
+      "青梗白菜",
+      "上海青"
+    ],
+    "calories_per_100": 13,
+    "protein_g_per_100": 1.3,
+    "carbs_g_per_100": 2.1,
+    "fat_g_per_100": 0.1,
+    "sodium_mg_per_100": 47,
+    "default_unit": "g",
+    "source": "台灣食品營養成分資料庫：青江菜，生鮮，數棵混合均勻打碎；公開樣品轉載 https://health.udn.com/health/food/3953"
+  },
+  {
+    "id": "so-fried-triangle",
+    "food_id": "SO-FRIED-TRIANGLE",
+    "name_zh": "小三角油豆腐",
+    "category": "protein",
+    "state": "熟/可食部",
+    "aliases": [
+      "油豆腐",
+      "三角油豆腐",
+      "小三角油豆腐"
+    ],
+    "calories_per_100": 160,
+    "protein_g_per_100": 12.7,
+    "carbs_g_per_100": 0,
+    "fat_g_per_100": 13.3,
+    "sodium_mg_per_100": 1,
+    "default_unit": "g",
+    "source": "台灣食品營養成分資料庫：小三角油豆腐；對照原樣品轉載 https://tools.vege.club/food-calories/fried-tofu/",
+    "note": "以小三角油豆腐樣品為基準，依產品標示可調整。"
   }
 ]

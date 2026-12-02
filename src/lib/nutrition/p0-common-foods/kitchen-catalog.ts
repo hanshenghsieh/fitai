@@ -18,7 +18,7 @@ export function applyKitchenCatalog(byId: Map<string, CommonFoodItem>): void {
     byId.set(id, {
       ...serving, id, name, category: `食材 / ${displayState}`, aliases: kitchenAliases(food, name, ref), tags: [],
       sourceType: 'database_estimate', defaultServing: { amount: serving.normalAmount, unit: 'g' }, servingOptions: buildServingOptions(serving),
-      baseAmount: 100, baseUnit: 'g', ...(isOil ? { densityGPerMl: LIQUID_OIL_GRAMS_PER_ML } : {}),
+      baseAmount: 100, baseUnit: 'g', gramsPerPiece: ref.grams_per_piece, ...(isOil ? { densityGPerMl: LIQUID_OIL_GRAMS_PER_ML } : {}),
       kcalBase: ref.calories_per_100, kcalDefault: ref.calories_per_100 * defaultRatio,
       proteinBase_g: ref.protein_g_per_100, proteinDefault_g: ref.protein_g_per_100 * defaultRatio,
       carbsBase_g: ref.carbs_g_per_100, carbsDefault_g: ref.carbs_g_per_100 * defaultRatio,

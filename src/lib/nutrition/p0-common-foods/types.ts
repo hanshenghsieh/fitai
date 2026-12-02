@@ -27,6 +27,8 @@ export interface CommonFoodItem {
   baseUnit: string
   /** For drinks with a compositional reference per gram and portions in millilitres. */
   densityGPerMl?: number
+  /** Edible portion of one piece, when a reference specifies its weight. */
+  gramsPerPiece?: number
   kcalBase: number
   proteinBase_g: number
   fatBase_g: number
