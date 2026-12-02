@@ -107,9 +107,8 @@ export async function waitForAppVisible(): Promise<void> {
 }
 
 function yieldToMain(): Promise<void> {
-  return new Promise(resolve => {
-    requestAnimationFrame(() => setTimeout(resolve, 0))
-  })
+  // Hidden tabs can suspend animation frames while a gallery photo is selected.
+  return new Promise(resolve => setTimeout(resolve, 0))
 }
 
 export async function fileToDataUrl(file: File): Promise<string> {
