@@ -57,6 +57,7 @@ export function foodRecordDraftForQuery(item: CommonFoodItem, query: string, por
 export function kitchenPortionClarification(query: string): string | null {
   const quantity = readFoodQuantity(query)
   if (!quantity) return null
+  if (quantity.unit === '匙') return '一匙的容量不一定相同。請註明茶匙、大匙或實秤克數。'
   if (/^(?:炒蛋|炒雞蛋)$/.test(quantity.name)) {
     return '炒蛋的熱量取決於用油。請填生雞蛋的顆數或重量與用油量，例如「生雞蛋 100g＋橄欖油 5g」。'
   }

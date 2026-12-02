@@ -1,5 +1,5 @@
 export type FoodQuantityUnit =
-  | 'g' | 'ml' | '碗' | '顆' | '個' | '粒' | '塊' | '支' | '片' | '份' | '杯' | '瓶' | '包' | '盤' | '盒' | '茶匙' | '大匙'
+  | 'g' | 'ml' | '碗' | '顆' | '個' | '粒' | '塊' | '支' | '片' | '份' | '杯' | '瓶' | '包' | '盤' | '盒' | '茶匙' | '大匙' | '匙'
 
 export interface FoodQuantity {
   value: number
@@ -9,7 +9,7 @@ export interface FoodQuantity {
 }
 
 const NUMERAL = /\d+\s*[/⁄]\s*\d+|\d+(?:\.\d+)?|半|[零〇一二兩三四五六七八九十百千]+/
-const UNIT = /茶匙|小匙|大匙|湯匙|公斤|千克|公克|毫升|公升|毫克|kg\b|ml(?![a-z])|cc(?![a-z])|g(?![a-z])|克|碗|顆|個|粒|塊|支|片|份|杯|瓶|包|盤|盒/
+const UNIT = /茶匙|小匙|大匙|湯匙|匙|公斤|千克|公克|毫升|公升|毫克|kg\b|ml(?![a-z])|cc(?![a-z])|g(?![a-z])|克|碗|顆|個|粒|塊|支|片|份|杯|瓶|包|盤|盒/
 const TOKEN = new RegExp(`(${NUMERAL.source})\\s*(${UNIT.source})(半(?!熟|糖|脂))?`, 'gi')
 const DIGITS = '零一二三四五六七八九'
 

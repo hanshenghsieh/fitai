@@ -49,7 +49,7 @@ describe('weighed home ingredients through search, saved portions, and public pr
   })
 
   it('asks for an edible weight, cut, or cooking state when the portion cannot be known', () => {
-    for (const q of ['板豆腐半盒', '炒高麗菜一盤', '半片煎鮭魚', '蛤蜊含殼300g', '骰子牛220克', '牛小排燒烤片220g']) {
+    for (const q of ['橄欖油一匙', '板豆腐半盒', '炒高麗菜一盤', '半片煎鮭魚', '蛤蜊含殼300g', '骰子牛220克', '牛小排燒烤片220g']) {
       assert.ok(kitchenPortionClarification(q), q)
       assert.equal(searchPublicFoods(q).length, 0, q)
     }
