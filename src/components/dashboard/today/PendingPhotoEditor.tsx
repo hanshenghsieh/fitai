@@ -6,6 +6,8 @@ import AppOverlay from '@/components/ui/AppOverlay'
 import type { FoodLogEntry } from '@/lib/banks/types'
 import { isUnrecognizablePhotoLabel } from '@/lib/nutrition/search-v2/photo-pipeline'
 import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
+import { photoMealPartsFromLabel } from '@/lib/nutrition/photo-meal-components'
+import PhotoMealComponentsReview from './PhotoMealComponentsReview'
 import PhotoIngredientCorrection from './PhotoIngredientCorrection'
 
 interface Props {
@@ -20,6 +22,22 @@ export default function PendingPhotoEditor({ log, onClose, onSave }: Props) {
   const label = log.display_label ?? log.name
   const image = log.photo_data_url ?? log.photo_thumbnail_data_url
   const needsIdentity = isUnrecognizablePhotoLabel(label)
+  const components = needsIdentity ? [] : photoMealPartsFromLabel(label)
+  async function save(query: string, candidate: SearchV2Candidate) {
+    if (locked.current) return
+    locked.current = true
+    setSaving(true)
+    try {
+      await onSave(query, candidate)
+      onClose()
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : '更新失敗，請再試一次。')
+    } finally {
+      locked.current = false
+      setSaving(false)
+    }
+  }
+
   return (
     <AppOverlay open onClose={() => { if (!locked.current) onClose() }} variant="sheet" ariaLabel="補登照片的食材與份量">
       <section className="ios-bottom-sheet max-w-lg mx-auto w-full rounded-t-3xl bg-white">
@@ -29,21 +47,9 @@ export default function PendingPhotoEditor({ log, onClose, onSave }: Props) {
         </header>
         <div className="ios-bottom-sheet__scroll px-5 pb-5">
           {image && <img src={image} alt={label} className="h-24 w-full rounded-xl object-contain" />}
-          <PhotoIngredientCorrection detectedLabel={label} needsIdentity={needsIdentity} initiallyExpanded initialInput={needsIdentity ? '' : label}
-            saveLabel="更新這筆紀錄" saving={saving} onChoose={async (query, candidate) => {
-              if (locked.current) return
-              locked.current = true
-              setSaving(true)
-              try {
-                await onSave(query, candidate)
-                onClose()
-              } catch (error) {
-                toast.error(error instanceof Error ? error.message : '更新失敗，請再試一次。')
-              } finally {
-                locked.current = false
-                setSaving(false)
-              }
-            }} />
+          {components.length ? <PhotoMealComponentsReview components={components} saving={saving} saveLabel="更新這筆紀錄" onChoose={save} /> :
+            <PhotoIngredientCorrection detectedLabel={label} needsIdentity={needsIdentity} initiallyExpanded initialInput={needsIdentity ? '' : label}
+              saveLabel="更新這筆紀錄" saving={saving} onChoose={save} />}
         </div>
       </section>
     </AppOverlay>

@@ -1,5 +1,6 @@
 'use client'
 
+import PhotoMealComponentsReview from './PhotoMealComponentsReview'
 import PhotoIngredientCorrection from './PhotoIngredientCorrection'
 import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 import { useEffect, useRef, useState } from 'react'
@@ -356,7 +357,7 @@ function PhotoReviewFooter({
         className="w-full h-11 text-[14px] active:opacity-80"
         style={{ color: TODAY.textSecondary, fontWeight: 500 }}
       >
-        {deferPortion ? '先存照片，稍後補份量' : '稍後再說'}
+        {deferPortion ? (draft.accuracy?.recipe_review?.components ? '先存照片，稍後補食材與份量' : '先存照片，稍後補份量') : '稍後再說'}
       </button>
     </div>
   )
@@ -427,10 +428,14 @@ export function AccuracyConfirmSection({
   accuracy,
   onAccuracyChange,
   onCorrectIdentity,
+  onFoodCorrection,
+  saving,
 }: {
   accuracy: PhotoAccuracyState
   onCorrectIdentity?: () => void
   onAccuracyChange: NonNullable<Props['onAccuracyChange']>
+  onFoodCorrection?: Props['onFoodCorrection']
+  saving?: boolean
 }) {
   const mustChoose = accuracy.v2.outcome.action === 'pick_candidate' && !accuracy.v2.outcome.official_record
   const selectedId = accuracy.answers.selected_candidate_id ?? (mustChoose ? undefined : accuracy.candidates[0]?.id)
@@ -442,6 +447,10 @@ export function AccuracyConfirmSection({
   const answerFor = (qid: ConfirmationQuestion['id']) => accuracy.answers[qid]
 
   const recipe = accuracy.recipe_review
+  if (recipe?.components && (recipe.needsIngredientAmounts || accuracy.answers.confirmed_recipe_id !== recipe.id)) {
+    return <PhotoMealComponentsReview key={recipe.id} components={recipe.components} saving={saving}
+      onConfirmAll={recipe.needsIngredientAmounts ? undefined : () => onAccuracyChange({ confirmed_recipe_id: recipe.id })} onChoose={onFoodCorrection} />
+  }
   if (recipe && accuracy.answers.confirmed_recipe_id !== recipe.id) {
     const eggs = recipe.id === 'wholefood-egg-scrambled-usda'
     if (!eggs && !isPhotoSoupRecipe(accuracy.label, recipe.name)) {
@@ -937,7 +946,10 @@ function ReviewStep({
             </p>
           </div>
         ) : accuracyMode && draft.accuracy && onAccuracyChange ? (
-          <AccuracyConfirmSection accuracy={draft.accuracy} onAccuracyChange={onAccuracyChange} onCorrectIdentity={onOpenManualCorrection} />
+          <AccuracyConfirmSection
+            accuracy={draft.accuracy} onAccuracyChange={onAccuracyChange}
+            onCorrectIdentity={onOpenManualCorrection} onFoodCorrection={onFoodCorrection} saving={saving}
+          />
         ) : (
           <p className="text-[13px] leading-relaxed" style={{ color: TODAY.textSecondary, fontWeight: 400 }}>
             這餐看起來像這樣，你可以微調一下。

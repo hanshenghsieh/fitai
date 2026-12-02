@@ -1,3 +1,4 @@
+import { photoMealComponents, photoMealPartsFromLabel, type PhotoRecipeReview } from '../photo-meal-components'
 import { photoIdentityNeedsReview } from '../photo-identity'
 import { auditedKitchenPhotoOutcome } from './photo-kitchen-reference'
 import { photoProduceReferences } from './photo-produce-reference'
@@ -319,9 +320,15 @@ export function photoRequiresPortionChoice(label: string, candidate: SearchV2Can
 }
 
 // A weight sizes the meal. An AI-only identity or recipe needs its own confirmation.
-export function photoRecipeToReview(label: string, candidate: SearchV2Candidate | undefined) {
+export function photoRecipeToReview(label: string, candidate: SearchV2Candidate | undefined): PhotoRecipeReview | undefined {
   if (!candidate || candidate.reference_serving || !candidate.estimate_provenance) return undefined
   if (candidate.estimate_provenance === 'compound_db_estimate' && candidate.portion_basis === 'declared') return undefined
+  const components = photoMealComponents(label, candidate)
+  if (components.length) {
+    const scored = photoMealPartsFromLabel(candidate.name)
+    const needsIngredientAmounts = components.some(part => !scored.includes(part))
+    return { id: JSON.stringify([candidate.id, ...components]), name: candidate.name, components, needsIngredientAmounts }
+  }
   if (candidate.id === 'wholefood-egg-scrambled-usda') return candidate
   if (candidate.estimate_provenance === 'ai_estimate') return candidate
   return isPhotoSoupRecipe(label, candidate.name) ? candidate : undefined
@@ -391,7 +398,7 @@ export function photoV2ReadyForLog(state: PhotoV2State): boolean {
   const picked = resolvePhotoOfficialRecord(state)
 
   const recipe = photoRecipeToReview(state.detected_label, picked)
-  if (recipe && state.answers.confirmed_recipe_id !== recipe.id) return false
+  if (recipe && (recipe.needsIngredientAmounts || state.answers.confirmed_recipe_id !== recipe.id)) return false
   if (photoRequiresPortionChoice(state.detected_label, picked) && (!state.user_confirmed || !photoPortionChosen(state.answers, picked))) return false
   if (['measured', 'estimated'].includes(state.answers.portion_size ?? '') && !photoPortionChosen(state.answers, picked)) return false
 
