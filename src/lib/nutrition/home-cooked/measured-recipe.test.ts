@@ -14,6 +14,10 @@ for (const [query, calories] of [
   ['白飯150g＋水煮蛋2顆＋橄欖油5g，我只吃一半', 197],
   ['白飯200g，分成兩份', 130],
   ['白飯200g分成兩份', 130],
+  ['白飯400g＋橄欖油10g，整鍋重500g，我吃125g', 152],
+  ['白飯400g＋橄欖油10g，成品淨重0.5公斤，我吃125公克', 152],
+  ['白飯400g＋橄欖油10g，我吃了其中的四分之一', 152],
+  ['白飯400g＋橄欖油10g，吃25%', 152],
   ['番茄炒蛋：番茄150g、雞蛋2顆、橄欖油5g', 216],
   ['雞蛋2顆加橄欖油5g', 187],
   ['煎蛋2顆＋橄欖油5g', 187],
@@ -94,4 +98,12 @@ test('distinguishes a family pot from one bowl and accounts for juices and whole
   assert.equal(searchFoodMenu(chickenRice + '水450ml，分4份')[0]?.calories, 336)
   assert.equal(searchFoodMenu('雞蛋炒飯：白飯200g＋生蛋2顆＋油5g，分2份')[0]?.calories, 224)
   assert.equal(searchFoodMenu('白米飯 1.1 倍水 100g')[0]?.calories, 183)
+})
+
+test('rejects impossible cooked serving ratios', () => {
+  for (const ending of ['整鍋重0g，我吃125g', '成品重0.4kg，我吃500g', '我吃了120%', '我吃零分之一']) {
+    const query = '白飯400g＋橄欖油10g，' + ending
+    assert.ok(measuredRecipeForQuery(query)?.clarification, query)
+    assert.deepEqual(searchFoodMenu(query), [], query)
+  }
 })
