@@ -9,7 +9,7 @@ import { resolveP0FoodByLabel } from './resolve-p0-food'
 
 describe('weighed home ingredients through search, saved portions, and public previews', () => {
   for (const [query, kcal] of [
-    ['板豆腐150g', 144], ['嫩豆腐150g', 80], ['去殼蛤蜊肉80g', 30], ['去骨牛小排（生）220g', 638], ['油豆腐100g', 160], ['青江菜100g', 13], ['蘆筍100g', 20], ['柳橙100g', 47], ['烤馬鈴薯100g', 93],
+    ['台灣白飯（白米加水1.1倍）100克', 183], ['熟白飯100克', 130], ['鴻喜菇100克', 30], ['油菜100克', 13], ['生去皮雞腿肉100g', 165], ['乾白米100克', 365], ['台灣鯛魚片（生）100g', 109], ['板豆腐150g', 144], ['嫩豆腐150g', 80], ['去殼蛤蜊肉80g', 30], ['去骨牛小排（生）220g', 638], ['油豆腐100g', 160], ['青江菜100g', 13], ['蘆筍100g', 22], ['柳橙100g', 47], ['烤馬鈴薯100g', 93],
     ['生雞蛋2顆', 143], ['全蛋液75克', 107],
     ['雞胸肉（熟）100g', 165], ['水煮雞胸肉150克', 227],
     ['義大利麵（乾）70g', 260], ['義大利麵（熟）140g', 221],
@@ -49,7 +49,7 @@ describe('weighed home ingredients through search, saved portions, and public pr
   })
 
   it('asks for an edible weight, cut, or cooking state when the portion cannot be known', () => {
-    for (const q of ['橄欖油一匙', '板豆腐半盒', '炒高麗菜一盤', '半片煎鮭魚', '蛤蜊含殼300g', '骰子牛220克', '牛小排燒烤片220g']) {
+    for (const q of ['豆漿250ml', '橄欖油一匙', '板豆腐半盒', '炒高麗菜一盤', '半片煎鮭魚', '蛤蜊含殼300g', '骰子牛220克', '牛小排燒烤片220g']) {
       assert.ok(kitchenPortionClarification(q), q)
       assert.equal(searchPublicFoods(q).length, 0, q)
     }

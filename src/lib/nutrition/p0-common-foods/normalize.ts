@@ -2,6 +2,7 @@ import type { CommonFoodItem, FoodType, P0SeedRow, ServingOption } from './types
 
 export function preserveFoodState(name: string): string {
   return name
+    .replace(/[（(](白米加水1[.．]1倍)[)）]/g, '$1')
     .replace(/([^（(]+)[（(](生|熟|乾)(?:重)?[)）]/g, '$2$1')
     .replace(/([^（(]+)[（(](水煮去皮|水煮|清蒸|蒸|烤|生去皮|熟去皮|生帶皮|熟帶皮)[)）]/g, '$2$1')
     .replace(/^(.+?)(生|熟|乾)重$/, '$2$1')

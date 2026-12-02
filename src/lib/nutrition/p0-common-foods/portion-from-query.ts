@@ -56,6 +56,9 @@ export function foodRecordDraftForQuery(item: CommonFoodItem, query: string, por
 /** Kitchen portions with no known edible weight cannot use a default packet, fillet or plate. */
 export function kitchenPortionClarification(query: string): string | null {
   const quantity = readFoodQuantity(query)
+  if (/^(?:原味)?豆[漿奶]$/.test((quantity?.name ?? query).replace(/\s+/g, ''))) {
+    return '請註明是無糖或含糖豆漿，例如「無糖豆漿 250ml」。若有品牌包裝，可依營養標示填寫。'
+  }
   if (!quantity) return null
   if (quantity.unit === '匙') return '一匙的容量不一定相同。請註明茶匙、大匙或實秤克數。'
   if (/^(?:炒蛋|炒雞蛋)$/.test(quantity.name)) {

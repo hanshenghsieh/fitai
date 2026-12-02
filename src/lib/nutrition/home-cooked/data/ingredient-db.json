@@ -811,8 +811,8 @@
     "fat_g_per_100": 5.5,
     "sodium_mg_per_100": 7,
     "default_unit": "g",
-    "source": "TFDA R4700902 傳統豆腐（2022 年取樣，俗稱板豆腐）；每100克可食部，採熱量欄 https://data.gov.tw/dataset/8543",
-    "note": "依食藥署傳統豆腐（2022 年取樣，俗稱板豆腐）樣品。已知品牌可依包裝營養標示。"
+    "source": "TFDA R4700902 傳統豆腐(2022年取樣)，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎"
   },
   {
     "id": "so002",
@@ -830,8 +830,8 @@
     "fat_g_per_100": 3,
     "sodium_mg_per_100": 32,
     "default_unit": "g",
-    "source": "TFDA R4701201 嫩豆腐；每100克可食部，採熱量欄 https://data.gov.tw/dataset/8543",
-    "note": "依食藥署嫩豆腐樣品。已知品牌可依包裝營養標示。"
+    "source": "TFDA R4701201 嫩豆腐，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎"
   },
   {
     "id": "so003",
@@ -1073,14 +1073,14 @@
       "高麗菜（生）",
       "高麗菜"
     ],
-    "calories_per_100": 25,
+    "calories_per_100": 23,
     "protein_g_per_100": 1.3,
-    "carbs_g_per_100": 5.8,
+    "carbs_g_per_100": 4.8,
     "fat_g_per_100": 0.1,
-    "sodium_mg_per_100": 18,
+    "sodium_mg_per_100": 11,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA nutrition DB",
-    "note": "炒高麗菜熱量主要來自油"
+    "source": "TFDA E30001 甘藍平均值，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生; 前處理描述:去粗莖,混合均勻打碎"
   },
   {
     "id": "vg005",
@@ -1208,13 +1208,14 @@
       "番茄（生）",
       "番茄"
     ],
-    "calories_per_100": 18,
-    "protein_g_per_100": 0.9,
-    "carbs_g_per_100": 3.9,
-    "fat_g_per_100": 0.2,
-    "sodium_mg_per_100": 5,
+    "calories_per_100": 19,
+    "protein_g_per_100": 0.8,
+    "carbs_g_per_100": 4.1,
+    "fat_g_per_100": 0.1,
+    "sodium_mg_per_100": 2,
     "default_unit": "g",
-    "source": "USDA FDC"
+    "source": "TFDA E74001 大番茄平均值(紅色系)，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生,紅色系大果; 前處理描述:去蒂,混合均勻打碎；以一般紅色大番茄為基準。"
   },
   {
     "id": "vg012",
@@ -3080,13 +3081,14 @@
       "雞胸肉（生去皮）",
       "雞胸肉"
     ],
-    "calories_per_100": 120,
-    "protein_g_per_100": 22.5,
+    "calories_per_100": 119,
+    "protein_g_per_100": 23.3,
     "carbs_g_per_100": 0,
-    "fat_g_per_100": 2.6,
-    "sodium_mg_per_100": 45,
+    "fat_g_per_100": 2.1,
+    "sodium_mg_per_100": 50,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate"
+    "source": "TFDA I04024 去皮清肉平均值，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生,雞胸部位; 前處理描述:混合均勻打碎"
   },
   {
     "id": "me016",
@@ -3118,13 +3120,14 @@
       "雞腿肉（生去皮）",
       "雞腿肉"
     ],
-    "calories_per_100": 119,
-    "protein_g_per_100": 19.7,
+    "calories_per_100": 165,
+    "protein_g_per_100": 19.8,
     "carbs_g_per_100": 0,
-    "fat_g_per_100": 3.9,
-    "sodium_mg_per_100": 75,
+    "fat_g_per_100": 8.9,
+    "sodium_mg_per_100": 68,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate"
+    "source": "TFDA I0404501 去皮去骨雞腿(肉雞)，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生,雞腿部位; 前處理描述:混合均勻打碎"
   },
   {
     "id": "me018",
@@ -4477,7 +4480,7 @@
   {
     "id": "sf024",
     "food_id": "SF024",
-    "name_zh": "鯛魚片（生）",
+    "name_zh": "台灣鯛魚片（生）",
     "category": "protein",
     "excel_category": "海鮮/魚類",
     "state": "生/可食部",
@@ -4485,13 +4488,14 @@
       "鯛魚片（生）",
       "鯛魚片"
     ],
-    "calories_per_100": 96,
-    "protein_g_per_100": 20,
-    "carbs_g_per_100": 0,
-    "fat_g_per_100": 1.7,
-    "sodium_mg_per_100": 50,
+    "calories_per_100": 109,
+    "protein_g_per_100": 17.9,
+    "carbs_g_per_100": 1.5,
+    "fat_g_per_100": 3.7,
+    "sodium_mg_per_100": 31,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate"
+    "source": "TFDA J0412003 台灣鯛魚片(生)(2021年)，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生,冷凍包裝; 前處理描述:混合均勻打碎"
   },
   {
     "id": "sf025",
@@ -6781,13 +6785,14 @@
     "aliases": [
       "牛番茄"
     ],
-    "calories_per_100": 18,
-    "protein_g_per_100": 0.9,
-    "carbs_g_per_100": 3.9,
-    "fat_g_per_100": 0.2,
-    "sodium_mg_per_100": 5,
+    "calories_per_100": 19,
+    "protein_g_per_100": 0.7,
+    "carbs_g_per_100": 4,
+    "fat_g_per_100": 0.1,
+    "sodium_mg_per_100": 2,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate"
+    "source": "TFDA E7400101 牛番茄，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生,紅色系大果; 前處理描述:去蒂,混合均勻打碎"
   },
   {
     "id": "vg054",
@@ -7008,13 +7013,14 @@
       "紅蘿蔔（生）",
       "紅蘿蔔"
     ],
-    "calories_per_100": 41,
-    "protein_g_per_100": 0.9,
-    "carbs_g_per_100": 9.6,
-    "fat_g_per_100": 0.2,
-    "sodium_mg_per_100": 69,
+    "calories_per_100": 39,
+    "protein_g_per_100": 1.1,
+    "carbs_g_per_100": 8.9,
+    "fat_g_per_100": 0.1,
+    "sodium_mg_per_100": 89,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate"
+    "source": "TFDA E02001 胡蘿蔔平均值，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生; 前處理描述:去蒂及皮,混合均勻打碎"
   },
   {
     "id": "vg066",
@@ -7103,13 +7109,14 @@
       "蘆筍（生）",
       "蘆筍"
     ],
-    "calories_per_100": 20,
-    "protein_g_per_100": 2.2,
-    "carbs_g_per_100": 3.9,
-    "fat_g_per_100": 0.1,
-    "sodium_mg_per_100": 2,
+    "calories_per_100": 22,
+    "protein_g_per_100": 2.7,
+    "carbs_g_per_100": 3.5,
+    "fat_g_per_100": 0.2,
+    "sodium_mg_per_100": 4,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate"
+    "source": "TFDA E17002 綠蘆筍平均值，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生; 前處理描述:去粗皮及粗莖,混合均勻打碎"
   },
   {
     "id": "vg071",
@@ -7254,13 +7261,14 @@
       "菠菜（生）",
       "菠菜"
     ],
-    "calories_per_100": 23,
-    "protein_g_per_100": 2.9,
-    "carbs_g_per_100": 3.6,
-    "fat_g_per_100": 0.4,
-    "sodium_mg_per_100": 79,
+    "calories_per_100": 18,
+    "protein_g_per_100": 2.2,
+    "carbs_g_per_100": 2.4,
+    "fat_g_per_100": 0.3,
+    "sodium_mg_per_100": 43,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate"
+    "source": "TFDA E5000101 菠菜，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生; 前處理描述:去根部,混合均勻打碎"
   },
   {
     "id": "vg079",
@@ -7292,13 +7300,14 @@
       "地瓜葉（生）",
       "地瓜葉"
     ],
-    "calories_per_100": 35,
-    "protein_g_per_100": 2.5,
-    "carbs_g_per_100": 7,
-    "fat_g_per_100": 0.5,
-    "sodium_mg_per_100": 30,
+    "calories_per_100": 28,
+    "protein_g_per_100": 3.2,
+    "carbs_g_per_100": 4.4,
+    "fat_g_per_100": 0.3,
+    "sodium_mg_per_100": 39,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate"
+    "source": "TFDA E3100101 甘藷葉，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生; 前處理描述:去粗莖,混合均勻打碎"
   },
   {
     "id": "vg081",
@@ -7330,13 +7339,14 @@
       "油菜（生）",
       "油菜"
     ],
-    "calories_per_100": 22,
-    "protein_g_per_100": 2.1,
-    "carbs_g_per_100": 3.8,
-    "fat_g_per_100": 0.3,
-    "sodium_mg_per_100": 33,
+    "calories_per_100": 13,
+    "protein_g_per_100": 1.3,
+    "carbs_g_per_100": 2.2,
+    "fat_g_per_100": 0.1,
+    "sodium_mg_per_100": 24,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate"
+    "source": "TFDA E3201101 油菜(有機)，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生,去根部; 前處理描述:混合均勻打碎"
   },
   {
     "id": "vg083",
@@ -7538,13 +7548,14 @@
       "鴻喜菇（生）",
       "鴻喜菇"
     ],
-    "calories_per_100": 35,
-    "protein_g_per_100": 2.7,
-    "carbs_g_per_100": 6.8,
-    "fat_g_per_100": 0.3,
-    "sodium_mg_per_100": 3,
+    "calories_per_100": 30,
+    "protein_g_per_100": 2.9,
+    "carbs_g_per_100": 5.3,
+    "fat_g_per_100": 0.1,
+    "sodium_mg_per_100": 2,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate"
+    "source": "TFDA G1900101 鴻喜菇，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生; 前處理描述:去菌柄基部,混合均勻打碎"
   },
   {
     "id": "vg094",
@@ -7939,13 +7950,14 @@
       "毛豆仁（生）",
       "毛豆仁"
     ],
-    "calories_per_100": 147,
-    "protein_g_per_100": 13,
-    "carbs_g_per_100": 11,
-    "fat_g_per_100": 6.8,
-    "sodium_mg_per_100": 6,
+    "calories_per_100": 129,
+    "protein_g_per_100": 14.6,
+    "carbs_g_per_100": 12.5,
+    "fat_g_per_100": 3.3,
+    "sodium_mg_per_100": 1,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate"
+    "source": "TFDA H1100101 毛豆仁，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生; 前處理描述:混合均勻打碎"
   },
   {
     "id": "vg115",
@@ -7958,13 +7970,14 @@
       "甜玉米筍（生）",
       "甜玉米筍"
     ],
-    "calories_per_100": 26,
-    "protein_g_per_100": 2,
-    "carbs_g_per_100": 5,
-    "fat_g_per_100": 0.3,
-    "sodium_mg_per_100": 5,
+    "calories_per_100": 33,
+    "protein_g_per_100": 1.8,
+    "carbs_g_per_100": 7,
+    "fat_g_per_100": 0.2,
+    "sodium_mg_per_100": 0,
     "default_unit": "g",
-    "source": "USDA FDC / Taiwan FDA / estimate"
+    "source": "TFDA E1300201 玉米筍，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生; 前處理描述:混合均勻打碎"
   },
   {
     "id": "vg116",
@@ -9970,7 +9983,7 @@
   {
     "id": "me078",
     "food_id": "ME078",
-    "name_zh": "豬五花肉（生）",
+    "name_zh": "去皮豬五花肉（生）",
     "category": "protein",
     "state": "生/可食部",
     "aliases": [
@@ -9978,13 +9991,14 @@
       "生豬五花肉",
       "生五花肉"
     ],
-    "calories_per_100": 518,
-    "protein_g_per_100": 9.34,
-    "carbs_g_per_100": 0,
-    "fat_g_per_100": 53.01,
-    "sodium_mg_per_100": 32,
+    "calories_per_100": 360,
+    "protein_g_per_100": 14.9,
+    "carbs_g_per_100": 0.5,
+    "fat_g_per_100": 32.9,
+    "sodium_mg_per_100": 44,
     "default_unit": "g",
-    "source": "USDA FoodData Central SR Legacy 167812 https://fdc.nal.usda.gov/food-details/167812/nutrients"
+    "source": "TFDA I0308101 豬去皮腹脇肉，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生,豬腹脇部位; 前處理描述:去皮,混合均勻打碎"
   },
   {
     "id": "st-boiled-potato",
@@ -10038,12 +10052,13 @@
       "上海青"
     ],
     "calories_per_100": 13,
-    "protein_g_per_100": 1.3,
-    "carbs_g_per_100": 2.1,
+    "protein_g_per_100": 1.2,
+    "carbs_g_per_100": 2.2,
     "fat_g_per_100": 0.1,
-    "sodium_mg_per_100": 47,
+    "sodium_mg_per_100": 53,
     "default_unit": "g",
-    "source": "台灣食品營養成分資料庫：青江菜，生鮮，數棵混合均勻打碎；公開樣品轉載 https://health.udn.com/health/food/3953"
+    "source": "TFDA E3201202 青江菜(土植)(3月取樣)，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生; 前處理描述:混合均勻打碎"
   },
   {
     "id": "so-fried-triangle",
@@ -10062,8 +10077,8 @@
     "fat_g_per_100": 13.3,
     "sodium_mg_per_100": 1,
     "default_unit": "g",
-    "source": "台灣食品營養成分資料庫：小三角油豆腐；對照原樣品轉載 https://tools.vege.club/food-calories/fried-tofu/",
-    "note": "以小三角油豆腐樣品為基準，依產品標示可調整。"
+    "source": "TFDA R4701101 小三角油豆腐，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:混合均勻打碎(黃豆,油脂等)"
   },
   {
     "id": "me-short-ribs-tw-raw",
@@ -10083,8 +10098,8 @@
     "fat_g_per_100": 24,
     "sodium_mg_per_100": 59,
     "default_unit": "g",
-    "source": "TFDA I0100101 去骨牛小排（生，牛肋脊部位，冷凍樣品） https://data.gov.tw/dataset/8543",
-    "note": "生肉可食部每 100 克，牛肉油花及修脂程度會影響估算。"
+    "source": "TFDA I0100101 去骨牛小排，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生,牛肋脊部位,冷凍產品; 前處理描述:混合均勻打碎"
   },
   {
     "id": "sf-clam-tw-raw",
@@ -10107,7 +10122,86 @@
     "fat_g_per_100": 0.5,
     "sodium_mg_per_100": 446,
     "default_unit": "g",
-    "source": "TFDA J3101001 文蛤（生，去殼） https://data.gov.tw/dataset/8543",
-    "note": "僅計去殼生肉實重；熟重另選熟食參考。"
+    "source": "TFDA J3101001 文蛤，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生; 前處理描述:去殼,混合均勻打碎"
+  },
+  {
+    "id": "me-pork-belly-skin",
+    "food_id": "I0308201",
+    "name_zh": "帶皮豬五花肉（生）",
+    "category": "protein",
+    "state": "生/可食部",
+    "aliases": [
+      "生帶皮豬五花肉",
+      "生帶皮五花肉"
+    ],
+    "calories_per_100": 368.0,
+    "protein_g_per_100": 14.5,
+    "carbs_g_per_100": 0.0,
+    "fat_g_per_100": 33.9,
+    "sodium_mg_per_100": 62.0,
+    "default_unit": "g",
+    "source": "TFDA I0308201 豬帶皮腹脇肉，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:生,豬腹脇部位; 前處理描述:帶皮,混合均勻打碎"
+  },
+  {
+    "id": "sf-steamed-tilapia",
+    "food_id": "J0412107",
+    "name_zh": "清蒸台灣鯛魚片",
+    "category": "protein",
+    "state": "熟/可食部",
+    "aliases": [
+      "清蒸台灣鯛",
+      "清蒸台灣鯛魚片",
+      "清蒸鯛魚片"
+    ],
+    "calories_per_100": 112.0,
+    "protein_g_per_100": 19.3,
+    "carbs_g_per_100": 2.2,
+    "fat_g_per_100": 3.3,
+    "sodium_mg_per_100": 59.0,
+    "default_unit": "g",
+    "source": "TFDA J0412107 台灣鯛魚片(清蒸)，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:魚片解凍後,以鋁箔紙包裹放入電鍋中,外鍋加水,加熱35分鐘,待冷卻連同湯汁一起均質"
+  },
+  {
+    "id": "sf-boiled-tilapia",
+    "food_id": "J0412101",
+    "name_zh": "水煮台灣鯛魚片",
+    "category": "protein",
+    "state": "熟/可食部",
+    "aliases": [
+      "水煮台灣鯛",
+      "水煮台灣鯛魚片",
+      "水煮鯛魚片"
+    ],
+    "calories_per_100": 130.0,
+    "protein_g_per_100": 23.4,
+    "carbs_g_per_100": 1.3,
+    "fat_g_per_100": 3.3,
+    "sodium_mg_per_100": 34.0,
+    "default_unit": "g",
+    "source": "TFDA J0412101 台灣鯛魚片(水煮)，每100克可食部（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "前處理描述:魚片解凍後,切小塊放入1000mL之水中以中小火煮15分鐘,撈出魚塊瀝乾均質"
+  },
+  {
+    "id": "st-tfda-electric-rice",
+    "food_id": "A0550601",
+    "name_zh": "白米加水1.1倍煮的白飯",
+    "category": "carb",
+    "state": "熟/可食部",
+    "aliases": [
+      "台灣白飯（白米加水1.1倍）",
+      "白米加1.1倍水煮飯",
+      "台灣電鍋白飯1.1倍水"
+    ],
+    "calories_per_100": 183.0,
+    "protein_g_per_100": 3.1,
+    "carbs_g_per_100": 41.0,
+    "fat_g_per_100": 0.3,
+    "sodium_mg_per_100": 2.0,
+    "default_unit": "g",
+    "source": "TFDA A0550601 白飯，白米加1.1倍水用電鍋烹煮（熱量欄） https://data.gov.tw/dataset/8543",
+    "note": "樣品狀態:熟,白米加1.1倍的去離子水,用電鍋烹煮; 前處理描述:混合均勻打碎"
   }
 ]

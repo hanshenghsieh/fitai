@@ -14,6 +14,7 @@ export interface KitchenFood {
 
 /** Selected references are per 100 g of the edible ingredient in the stated condition. */
 export const kitchenFoods: KitchenFood[] = [
+  { ref: 'st-tfda-electric-rice', aliases: ['台灣白飯（白米加水1.1倍）', '白米加1.1倍水煮飯', '台灣電鍋白飯1.1倍水'] },
   { ref: 'st002', p0: 284, aliases: ['熟糙米', '煮熟糙米飯'] },
   { ref: 'st013', aliases: ['煮熟義大利麵', '水煮義大利麵', '熟義大利麵條'] },
   { ref: 'st050', aliases: ['乾義大利麵條', '義大利乾麵', '義大利麵乾重'] },
@@ -38,12 +39,15 @@ export const kitchenFoods: KitchenFood[] = [
   { ref: 'me026', aliases: ['生瘦豬里肌肉', '生豬里肌肉', '生豬大里肌'] },
   { ref: 'me004', p0: 41, aliases: ['熟豬里肌肉'] },
   { ref: 'me-short-ribs-tw-raw', aliases: ['生去骨牛小排', '生無骨牛小排', '生去骨牛小排燒烤片', '生無骨牛小排燒烤片'] },
-  { ref: 'me078', aliases: ['生豬五花', '生五花肉', '生豬五花肉'] },
+  { ref: 'me078', aliases: ['生豬五花', '生五花肉', '生豬五花肉', '生去皮五花肉', '生去皮豬五花肉'] },
+  { ref: 'me-pork-belly-skin', aliases: ['生帶皮豬五花肉', '生帶皮五花肉'] },
   { ref: 'me012', aliases: ['全蛋液', '生全蛋液', '生蛋液', '生全蛋', '生雞蛋', '生雞蛋液'] },
   { ref: 'me013', p0: 240, aliases: ['生蛋白', '生雞蛋白'] },
   { ref: 'sf011', aliases: ['生鮭魚片', '生三文魚'] },
   { ref: 'sf001', aliases: ['清蒸鮭魚', '蒸鮭魚', '烤鮭魚肉', '烤三文魚'] },
   { ref: 'sf024', aliases: ['生台灣鯛魚片', '生臺灣鯛魚片', '生台灣鯛', '生吳郭魚片'] },
+  { ref: 'sf-steamed-tilapia', aliases: ['清蒸台灣鯛', '清蒸台灣鯛魚片', '清蒸鯛魚片', '蒸台灣鯛魚片'] },
+  { ref: 'sf-boiled-tilapia', aliases: ['水煮台灣鯛', '水煮台灣鯛魚片', '水煮鯛魚片'] },
   { ref: 'sf025', aliases: ['熟台灣鯛魚片', '熟臺灣鯛魚片'] },
   { ref: 'sf-clam-tw-raw', aliases: ['蛤蜊肉', '蛤蠣肉', '去殼蛤蜊肉', '去殼蛤蠣肉', '生蛤蜊肉', '生蛤蠣肉', '生去殼蛤蜊肉', '生去殼蛤蠣肉', '生文蛤肉'] },
   { ref: 'sf008', aliases: ['熟蛤蜊肉', '熟蛤蠣肉', '熟去殼蛤蜊肉', '熟去殼蛤蠣肉'] },
@@ -67,6 +71,7 @@ export const kitchenFoods: KitchenFood[] = [
   { ref: 'vg001', aliases: ['熟綠花椰菜', '水煮綠花椰菜', '燙青花菜', '燙綠花椰菜'] },
   { ref: 'vg077', p0: 407 }, { ref: 'vg002', aliases: ['燙白花椰菜'] },
   { ref: 'vg065', p0: 411, aliases: ['胡蘿蔔', '生胡蘿蔔'] }, { ref: 'vg013', aliases: ['熟紅蘿蔔', '水煮紅蘿蔔'] },
+  { ref: 'vg053', aliases: ['牛番茄'] },
   { ref: 'vg011', p0: 418, aliases: ['蕃茄', '生蕃茄'] }, { ref: 'vg052', aliases: ['熟蕃茄'] },
   { ref: 'vg071', aliases: ['熟玉米筍', '燙玉米筍'] }, { ref: 'vg115', p0: 419 },
   { ref: 'vg078', p0: 400 }, { ref: 'vg003', aliases: ['燙菠菜'] }, { ref: 'vg015', p0: 408 },

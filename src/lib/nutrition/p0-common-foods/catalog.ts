@@ -57,7 +57,7 @@ function buildCatalog(): {
 
   // Use the same dry-weight references as photo and recipe logging.
   const dryStaples = [
-    { id: 'st010', aliases: ['生米', '生白米', '白米生重'] },
+    { id: 'st010', aliases: ['生米', '生白米', '白米生重', '乾白米', '白米乾重', '未煮白米', '未煮白飯', '乾米'] },
     { id: 'st011', aliases: ['生糙米', '糙米生重'] },
     { id: 'st003', aliases: ['乾燕麥片', '燕麥片乾重'] },
   ]
