@@ -26,9 +26,13 @@ describe('BETTERBIT-NATIVE-INTEGRATIONS-001 native contracts', () => {
     const plist = source('ios/App/App/Info.plist')
     assert.match(plist, /<string>betterbit<\/string>/)
     assert.match(plist, /<key>NSHealthShareUsageDescription<\/key>/)
-    assert.match(plist, /讀取 Apple Health 的運動與健康資料/)
-    assert.match(plist, /<key>NSHealthUpdateUsageDescription<\/key>/)
-    assert.match(plist, /寫入 Apple Health/)
+    assert.match(plist, /身高、體重、體脂、步數、活動熱量和運動紀錄/)
+    const updateMessage = 'BetterBit 只會讀取你授權的健康資料。目前不會新增或修改 Apple 健康紀錄。'
+    const localized = source('ios/App/App/zh-Hant.lproj/InfoPlist.strings')
+    assert.ok(plist.includes(`<key>NSHealthUpdateUsageDescription</key>\n\t<string>${updateMessage}</string>`))
+    assert.ok(localized.includes(`"NSHealthUpdateUsageDescription" = "${updateMessage}";`))
+    const plugin = source('ios/App/App/NativeIntegrationsPlugins.swift')
+    assert.match(plugin, /requestAuthorization\(toShare: \[\], read: readTypes\)/)
     assert.match(plist, /掃描商品條碼/)
   })
 

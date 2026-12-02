@@ -13,9 +13,10 @@
  *   NEXT_PUBLIC_API_BASE_URL — expected remote API host (baked into previous build)
  *   PREFLIGHT_STRICT=0       — allow warnings-only for optional checks (default: strict)
  */
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
-import { basename, join, relative } from 'node:path'
+import { basename, dirname, join, relative } from 'node:path'
 import { BUILD_MANIFEST, assetHashes, canonicalApiOrigin, readProductPolicy, validateBuildManifest, validateIapEnvironment, verifyAssetHashes } from './lib/ios-release-policy.mjs'
 
 const root = join(import.meta.dirname, '..')
@@ -227,9 +228,13 @@ function checkRevenueCatIap() {
 
   const spmPath = join(root, 'ios/App/CapApp-SPM/Package.swift')
   const spm = existsSync(spmPath) ? readText(spmPath) : ''
+  const purchasesPackage = spm.match(/\.package\(\s*name:\s*"RevenuecatPurchasesCapacitor",\s*path:\s*"([^"]+)"\s*\)/)
+  const purchasesRoot = purchasesPackage && join(dirname(spmPath), purchasesPackage[1])
+  const linksPurchases = /\.product\(\s*name:\s*"RevenuecatPurchasesCapacitor",\s*package:\s*"RevenuecatPurchasesCapacitor"\s*\)/.test(spm)
   if (
-    spm.includes('@revenuecat') &&
-    spm.includes('RevenuecatPurchasesCapacitor')
+    linksPurchases && purchasesRoot &&
+    existsSync(join(purchasesRoot, 'Package.swift')) &&
+    existsSync(join(purchasesRoot, 'ios/Sources/RevenuecatPurchasesCapacitor/PurchasesPlugin.swift'))
   ) {
     pass('iap.spm', 'RevenueCat PurchasesPlugin is linked through SPM')
   } else {
@@ -381,6 +386,28 @@ function checkBundles() {
 // ─────────────────────────────────────────────────────────────
 // 3. Swift native
 // ─────────────────────────────────────────────────────────────
+function checkHealthKitDescriptions() {
+  const archiveApp = process.env.BETTERBIT_ARCHIVED_APP
+  const app = archiveApp || join(root, 'ios/App/App')
+  const base = join(app, 'Info.plist')
+  const localized = join(app, 'zh-Hant.lproj/InfoPlist.strings')
+  for (const key of ['NSHealthShareUsageDescription', 'NSHealthUpdateUsageDescription']) {
+    const id = `healthkit.${key}`
+    try {
+      const value = archiveApp
+        ? execFileSync('plutil', ['-extract', key, 'raw', '-o', '-', base], { encoding: 'utf8' }).trim()
+        : readText(base).match(new RegExp(`<key>${key}</key>\\s*<string>([^<]+)</string>`))?.[1]?.trim()
+      const translation = archiveApp
+        ? execFileSync('plutil', ['-extract', key, 'raw', '-o', '-', localized], { encoding: 'utf8' }).trim()
+        : readText(localized).match(new RegExp(`^"${key}"\\s*=\\s*"([^"]+)";`, 'm'))?.[1]?.trim()
+      if (value && value === translation) pass(id, 'main and zh-Hant resources contain the same purpose description')
+      else fail(id, 'purpose description missing or inconsistent between main and zh-Hant resources')
+    } catch {
+      fail(id, 'could not read the HealthKit purpose description from the app resources')
+    }
+  }
+}
+
 function checkSwift() {
   console.log('\n[3] Swift native')
   const bridge = join(root, 'ios/App/App/BridgeViewController.swift')
@@ -742,6 +769,7 @@ async function main() {
   checkBuildProvenance()
   checkBundles()
   checkSwift()
+  checkHealthKitDescriptions()
   await checkSplashAndIcon()
   const nav = checkRoutesAndTabs()
   checkApiMutation()

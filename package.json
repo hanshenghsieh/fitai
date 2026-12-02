@@ -70,6 +70,7 @@
     "migrate:calorie-bank": "node scripts/apply-calorie-bank-migration.mjs",
     "migrate:growth-posts": "node scripts/apply-growth-posts-migration.mjs",
     "growth:setup": "node scripts/print-growth-migration.mjs",
+    "capacitor:update:after": "node scripts/stage-ios-swift-plugins.mjs",
     "cap:sync": "npx cap sync ios",
     "cap:open:ios": "npx cap open ios",
     "cap:ios": "npx cap sync ios && npx cap open ios",

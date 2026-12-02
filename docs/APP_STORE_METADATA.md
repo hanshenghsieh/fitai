@@ -1,7 +1,7 @@
-# Betterbit App Store 文案（Metadata）
+# BetterBit App Store 文案（Metadata）
 
 **建立日期：** 2026-06-18  
-**本次模板：** 1.0.5 免費版（2026-11-14 更新；送審準備，不代表已發布）
+**本次模板：** 1.0.6 繁中候選文案（2026-12-02）
 
 **Primary Language：** Chinese (Traditional) — 台灣  
 **Bundle ID：** `app.fitai.betterbit`  
@@ -9,150 +9,81 @@
 **正式網址：** https://betterbit.app
 
 > 本文件供 **App Store Connect** 直接複製貼上。  
-> 字數限制依 Apple 2026 規範；提交前請在 Connect 介面確認剩餘字數。
+> 繁體中文欄位使用純文字。關鍵字限制以 UTF-8 位元組計算。
 > 目前產品全部功能免費、不需訂閱；不得沿用舊試用期、月費／年費或 Pro 升級承諾。歷史發布文案集中保留於文末，不可作本次送審內容。
 
 ---
 
-## 欄位速查
+以下各欄可分別貼入 App Store Connect 的繁體中文版本。
 
-| 欄位 | 字數上限 | 優先級 |
-|------|----------|--------|
-| App Name | 30 | P0 |
-| Subtitle | 30 | P0 |
-| Description | 4000 | P0 |
-| Keywords | 100 | P0 |
-| What's New | 4000 | P0（每次更新） |
-| Promotional Text | 170 | P1（可隨時改，無需審核） |
-| Review Notes | — | P0（建議英文給審核團隊） |
+## App Name
 
----
+30 字元
 
-# App Name
-
-**建議（30 字元內）：**
-
-```
-Betterbit
+```text
+BetterBit 飲食日誌
 ```
 
-**備選：**
+## Subtitle
 
-```
-BETTERBIT
-```
+30 字元
 
-> App Store 顯示名稱與 iOS 主畫面名稱需一致。Capacitor `appName` 與 `CFBundleDisplayName` 均為 **Betterbit**。
-
----
-
-# Subtitle
-
-**建議（30 字元內）：**
-
-```
-照著做就好
+```text
+外食拍照記，自煮按份量估算熱量
 ```
 
-**備選：**
+## Promotional Text
 
-```
-個人化飲食與運動計畫
-```
+170 字元
 
----
-
-# Description
-
-**繁中（App Store 主描述）：**
-
-```
-Betterbit 幫你算好該吃多少、動多少，照著做就好。
-
-你不用自己查熱量、排菜單、想運動課表。輸入體態與生活型態，系統依 TDEE 與目標，自動生成每日三餐與運動計畫，並依你的回饋每週調整。
-
-【你可以這樣用】
-• 今日：骰子選餐、文字記錄、拍照 AI 估算 — 不用填表
-• 外食：7-ELEVEN、全家、150+ 品牌真實菜單，對齊熱量與蛋白質
-• 本週：三餐＋運動一覽，生活變了可一鍵重排
-• 進度：體重、體脂、達成率 — 安靜追蹤，不製造焦慮
-• 熱量銀行：吃多了？明天慢慢走回來，沒有罪惡感
-
-【適合誰】
-• 想減脂、維持、或重新找回節奏的人
-• 常外食、沒時間自己算的人
-• 討厭「像填表」的健康 App 的人
-
-【我們的態度】
-NASA inside — 精準在背後運算。
-A friend outside — 外面像朋友，不像教練。
-
-【重要說明】
-Betterbit 提供生活參考與營養估算，不是醫療建議。身體不適請先休息，並諮詢合格醫療人員。
-
-【免費使用】
-全部功能免費開放，不需訂閱，也沒有到期後自動轉付費的安排。既有付款或訂閱問題，請至原付款平台查詢，或聯絡客服。
-
-【支援】
-https://betterbit.app/support
+```text
+晚餐吃便當，可以找品牌品項或拍照確認；在家煮一鍋飯，可以輸入食材、用油與重量，再記自己吃下的份量。
 ```
 
----
+## Description
 
-# Keywords
+4,000 字元
 
-**100 字元內，逗號分隔，不加空格（Apple 建議）：**
+```text
+午餐買便當，晚餐自己煮。用 BetterBit 記下吃了什麼、吃多少，把每一餐的熱量和營養估算放進飲食日誌。
 
-```
-減肥,熱量,飲食,運動,健身,外食,便利商店,蛋白質,體重,計畫,健康,AI,拍照,記錄,TDEE
-```
+在家煮，從食材算起
+輸入食材的生重或熟重，連同油、鹽和醬料一起記。多人分食時，填整鍋做了幾份，再記自己吃下的份量。例如番茄炒蛋可以分別填番茄、雞蛋和炒菜油；連殼或帶骨的食材，請填吃下的可食重量。
 
-**備用詞（擇一替換，避免超過 100 字）：** 減脂,菜單,7-11,全家,本週計畫,體脂,無壓力
+在外吃，找對品項和份量
+有品牌的食品可搜尋店名與品名。有對應的官方單品標示時，可按整份或半份換算。也可以拍下餐點或從相簿選照片，確認食材、烹調方式和份量後再加入日誌。
 
----
+想估得更接近實際，先秤份量
+照片看不出藏在菜裡的油，也無法直接量出重量。你可以修正辨識結果、填入實秤克數，或依手邊的包裝標示記錄。
 
-# What's New
-
-**v1.0.5 免費版（本次送審）：**
-
-```
-• 全部功能免費開放，不需訂閱
-• 更新開始使用與功能說明，清楚標示免費使用
-• 保留既有帳單查詢與訂閱管理入口
-
-感謝使用 Betterbit。
+在「今日」回顧飲食，在「本週」查看餐食與運動安排，也能追蹤體重和活動進度。
 ```
 
-**後續更新模板：**
+## Keywords
 
-```
-• 修正問題，提升穩定性
-• 改善今日記錄與本週計畫體驗
+100 個 UTF-8 位元組，半形逗號分隔
 
-感謝使用 Betterbit。
-```
-
----
-
-# Promotional Text
-
-**170 字元內，可隨時更新、無需審核（P1）：**
-
-```
-拍照記錄食物，AI 幫你估算營養。飲食紀錄、進度分析與熱量銀行全部免費，不需訂閱。
+```text
+熱量估算,食材秤重,便當菜,份量換算,居家料理,營養紀錄
 ```
 
-**備選：**
+## What's New
 
+4,000 字元
+
+```text
+• 自煮料理支援按食材、生熟重量、實際用油與分食份量換算。
+• 拍照後可確認或更正食材。豆腐種類、可食重量等資訊不明時，會提示補充。
+• 外食可按有標示的品牌單品記錄整份或半份；標示提供鈉時可一併換算。
 ```
-不用填表的健康 App。骰子選餐、本週自動調整、熱量銀行沒有罪惡感。現在試試。
-```
+
+Apple 欄位限制見 [App information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/) 與 [Platform version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)。
 
 ---
 
 # Review Notes
 
-**建議以英文提供給 Apple 審核團隊（1.0.5 免費版）：**
+**建議以英文提供給 Apple 審核團隊（1.0.6 免費版）：**
 
 ```
 Betterbit is a personalized meal & workout planner for Traditional Chinese users in Taiwan. Operated by 再健一點有限公司.
@@ -164,7 +95,7 @@ Password: [provide password]
 RECOMMENDED REVIEW PATH (about 5 minutes):
 1. Register or sign in with the test account
 2. Complete 3-step onboarding (check the health disclaimer)
-3. Today — log food via dice, text, or native camera + AI estimate
+3. In Today, enter a home-cooked dish with ingredient weights and a measured portion, or use a food photo and review the suggested foods and quantities before saving.
 4. Weekly — view meal & workout plan
 5. Progress — weight trend
 6. Settings — Privacy / Terms / Support links; Delete account under 危險區域
@@ -184,9 +115,15 @@ Support: https://betterbit.app/support
 Thank you for reviewing Betterbit.
 ```
 
-> **提交前必做：** 僅在 App Store Connect 安全填入有效測試帳號，不將憑證寫入本文件；以實際 1.0.5 候選 Build 驗證所有功能免費、沒有新購入口，並逐項確認相機、Apple Health、通知與離線行為符合 Review Notes。不要使用舊 safe-mode 設定取代完整免費功能驗證。
+> **提交前必做：** 僅在 App Store Connect 安全填入有效測試帳號，不將憑證寫入本文件；以實際 1.0.6 候選 Build 驗證所有功能免費、沒有新購入口，並逐項確認相機、Apple Health、通知與離線行為符合 Review Notes。不要使用舊 safe-mode 設定取代完整免費功能驗證。
 
 ---
+
+## 送出封存前檢查 Apple 健康權限說明
+
+Apple 在驗證 1.0.6 的 build 49 時要求主程式同時提供 `NSHealthShareUsageDescription` 及 `NSHealthUpdateUsageDescription`。BetterBit 的 HealthKit 授權只包含讀取類型。兩項用途說明都需編入主程式與繁中資源，寫入用途說明應準確描述現行的唯讀行為。
+
+封存後，將 `BETTERBIT_ARCHIVED_APP` 設成 `.xcarchive/Products/Applications/App.app` 的實際完整路徑，執行 `npm run preflight:ios-local` 檢查該封存的兩份資源，再將版本送往 App Store Connect。
 
 # App Store Connect 其他欄位
 
@@ -215,11 +152,11 @@ Thank you for reviewing Betterbit.
 
 ## P0 — 必須
 
-- [ ] App Name 確定（Betterbit）
+- [ ] App Name 確定（BetterBit 飲食日誌）
 - [ ] Subtitle
 - [ ] Description（繁中）
 - [ ] Keywords
-- [ ] What's New（v1.0.5 免費版）
+- [ ] What's New（v1.0.6 免費版）
 - [ ] Review Notes（含測試帳號）
 - [ ] Privacy / Support URL
 
