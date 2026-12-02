@@ -79,7 +79,7 @@ function normalizedMenuName(name: string): string {
 }
 
 function scoreNormalizedName(queryNorm: string, nameNorm: string, officialAlias?: string): number {
-  if (!queryNorm || !nameNorm) return 0
+  if (!queryNorm || !nameNorm || /^(?:(?:NT|售價|價格)?\d+(?:元|圓)|(?:營養標示|熱?量|每份|每)?\d+(?:kg|g|mg|ml|cc|kcal|公克|克|毫升|大卡))$/iu.test(nameNorm)) return 0
   if (officialAlias === nameNorm) return 98
   if (nameNorm === queryNorm) return 100
   if (nameNorm.includes(queryNorm) || queryNorm.includes(nameNorm)) {
@@ -127,8 +127,10 @@ function scoreNormalizedName(queryNorm: string, nameNorm: string, officialAlias?
   }
   const qTokens = [...new Set(queryNorm.match(/[\u4e00-\u9fff]{2,}|[a-z0-9]{2,}/gi) ?? [])]
   if (!qTokens.length) return 0
-  const hits = qTokens.filter(t => nameNorm.includes(t)).length
-  if (hits === 0) return 0
+  // A serving count or a package weight cannot establish a food-name match.
+  const matchingTokens = qTokens.filter(token => nameNorm.includes(token))
+  if (!matchingTokens.some(token => !/^\d+(?:kg|mg|g|ml|cc|kcal)?$/i.test(token))) return 0
+  const hits = matchingTokens.length
   const hitRatio = hits / qTokens.length
   // Build 38 BUG 3 \u2014 a compound/multi-ingredient query (qTokens.length > 1,
   // e.g. a "+"-joined photo label "\u87ba\u65cb\u9eb5\u6c99\u62c9 + \u5c0f\u9ec3\u74dc + \u706b\u817f + \u7f8e\u4e43\u6ecb\u91ac")

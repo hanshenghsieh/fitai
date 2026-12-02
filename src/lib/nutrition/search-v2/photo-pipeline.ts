@@ -16,6 +16,8 @@ import type {
   SearchV2Outcome,
 } from '@/lib/nutrition/search-v2/types'
 import { photoMenuOutcome } from './photo-menu-reference'
+import { normalizeFoodName } from '@/lib/food-kb/normalize'
+import { scoreNameMatch } from '@/lib/food-menu-lookup'
 import { readFoodQuantity } from '../food-quantity'
 import { isCompositeMealLabel, splitMealLabel } from '../home-cooked/parse-meal-label'
 export { applyReviewedPhotoProduct } from './photo-menu-reference'
@@ -274,6 +276,16 @@ export function resolvePhotoV2Outcome(state: PhotoV2State): SearchV2Outcome {
   const reviewedProduct = record && state.user_confirmed && record.id === state.selected_candidate_id &&
     (record.id === state.answers.reviewed_product_identity || (record.nutrition_status === 'official' &&
       record.reference_serving && record.nutrition_source_url && record.store && record.store === state.store))
+  // Old snapshots could rank a price or pack weight as a store item solely through shared digits.
+  if (!reviewedProduct && readFoodQuantity(state.detected_label) && outcome.candidates.some(candidate =>
+    candidate.store && /\d/.test(candidate.name) &&
+    scoreNameMatch(normalizeFoodName(state.detected_label), candidate.name, candidate.store) === 0
+  )) {
+    return createPhotoV2State(state.detected_label, {
+      store: state.store, photo_id: state.photo_id, image_hash: state.image_hash, visual_parse: state.visual_parse,
+      recognition_confidence: state.visual_parse.recognition_confidence,
+    }).outcome
+  }
   // Re-check legacy server snapshots and names returned by the nutrition fallback.
   // A gram entry can size a food; it cannot choose between two identities.
   if (outcome.action !== 'create_unknown' && !reviewedProduct &&
