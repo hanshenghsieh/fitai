@@ -1,3 +1,5 @@
+export const PUBLIC_FOOD_QUERY_MAX_LENGTH = 360
+
 export type PublicFoodPortion = {
   label: string
   query: string
@@ -30,8 +32,8 @@ function readDraft(): (Omit<PublicFoodReview, 'ownerId'> & { ownerId?: string })
   try {
     const draft = JSON.parse(raw)
     const age = Date.now() - draft.at
-    if (typeof draft.id === 'string' && draft.id.trim() && draft.id.length <= 200 &&
-        typeof draft.query === 'string' && draft.query.trim() && draft.query.length <= 100 &&
+    if (typeof draft.id === 'string' && draft.id.trim() && draft.id.length <= (draft.id.startsWith('recipe-') ? PUBLIC_FOOD_QUERY_MAX_LENGTH + 'recipe-'.length : 200) &&
+        typeof draft.query === 'string' && draft.query.trim() && draft.query.length <= PUBLIC_FOOD_QUERY_MAX_LENGTH &&
         Number.isFinite(draft.at) && age >= 0 && age <= 24 * 60 * 60 * 1000 &&
         (draft.ownerId === undefined || typeof draft.ownerId === 'string')) return draft
   } catch { /* discard malformed storage */ }

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
-import { rememberPublicFood, type PublicFoodResult } from '@/lib/public-food-preview'
+import { PUBLIC_FOOD_QUERY_MAX_LENGTH, rememberPublicFood, type PublicFoodResult } from '@/lib/public-food-preview'
 
 const examples = [
   { label: '半碗白飯' },
@@ -85,7 +85,7 @@ export default function FoodPreview() {
         <p className="mt-2 text-gray-600">免登入。外食可查品名或品牌，自煮可輸入食材和用量。分食時可加上「我吃一半」。</p>
         <form className="mt-6 flex gap-2" onSubmit={submit}>
           <label htmlFor="public-food-query" className="sr-only">食物、品牌或份量</label>
-          <input id="public-food-query" type="search" maxLength={100} value={query} onChange={event => edit(event.target.value)}
+          <input id="public-food-query" type="search" maxLength={PUBLIC_FOOD_QUERY_MAX_LENGTH} value={query} onChange={event => edit(event.target.value)}
             placeholder="例如：白飯 100g" className="min-w-0 flex-1 rounded-xl border border-[#a5bdaf] bg-white px-4 py-3 text-base text-gray-900" />
           <button disabled={!query.trim() || busy} className="min-h-11 shrink-0 rounded-xl bg-[#345e49] px-5 font-semibold text-white disabled:opacity-50">查詢</button>
         </form>

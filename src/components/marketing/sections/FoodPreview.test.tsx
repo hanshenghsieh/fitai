@@ -94,6 +94,14 @@ test('handoff survives a cached dashboard remount, isolates accounts and ignores
     else Reflect.deleteProperty(globalThis, 'sessionStorage')
     dom.window.close()
   })
+  const sharedRecipe = '番茄100g＋'.repeat(29) + '生雞蛋2顆，我吃一半'
+  const sharedId = 'recipe-' + sharedRecipe
+  assert.ok(sharedId.length > 200)
+  rememberPublicFood(sharedRecipe, sharedId)
+  const shared = claimPublicFoodReview('home-cook')
+  assert.equal(shared?.query, sharedRecipe)
+  assert.equal(shared?.id, sharedId)
+  clearPublicFoodReview(shared!)
   rememberPublicFood('摩斯漢堡 熱狗堡 0.5份', 'mos-tw-M000035')
   assert.equal(claimPublicFoodReview(''), null)
   const initial = claimPublicFoodReview('account-A')!
