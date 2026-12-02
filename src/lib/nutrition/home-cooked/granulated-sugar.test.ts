@@ -126,3 +126,35 @@ test('the hospital melon soup keeps weighed rock sugar, melon and dried goji ind
   const panel = previewPhotoIngredients('每份糖15g')
   assert.ok('hint' in panel && /營養標示/.test(panel.hint))
 })
+
+test('sesame oil uses the original spoon when the bottle confirms a single oil and requests the panel for a blend', async () => {
+  const { POST } = await import('../../../app/api/food-preview/route')
+  const { ingredientPreparationChoices } = await import('../ingredient-preparation-choices')
+  const publicQuery = async (query: string) => (await POST(new Request('https://example.test/api/food-preview',
+    { method: 'POST', body: JSON.stringify({ query }) }))).json()
+  for (const input of ['香油1茶匙', '芝麻香油1茶匙']) {
+    const review = await publicQuery(input)
+    assert.deepEqual(review.results, [])
+    assert.match(review.clarification, /瓶身成分.*只.*芝麻油.*調和油/)
+    assert.deepEqual(review.choices, [{ name: '純芝麻油 1茶匙', query: '純芝麻油 1茶匙' }])
+    assert.deepEqual(ingredientPreparationChoices(input), ['純芝麻油 1茶匙'])
+    const selected = (await publicQuery(review.choices[0].query)).results[0]
+    assert.equal(selected.portions[selected.initialIndex].calories, 40)
+    const photo = previewPhotoIngredients(input)
+    assert.ok('hint' in photo && /1茶匙/.test(photo.hint))
+  }
+  for (const [q,kcal] of [['芝麻油5g',44],['純芝麻香油5g',44],['100%芝麻油1茶匙',40],
+    ['炒菠菜100g＋純芝麻油1茶匙',63]] as const) {
+    const hit = searchFoodMenu(q)[0]!
+    assert.equal(hit.calories, kcal, q)
+    const photo = previewPhotoIngredients(q)
+    assert.ok('candidate' in photo && photo.candidate.macros.calories === kcal, q)
+  }
+  const blended = await publicQuery('調和芝麻香油5g')
+  assert.deepEqual(blended.results, [])
+  assert.equal(blended.choices, undefined)
+  assert.match(blended.clarification, /調和油.*5g/)
+  for (const input of ['麻辣油5g', '大丰芝麻香油1茶匙', '葵花油5g', '橄欖油1茶匙']) {
+    assert.ok(!searchFoodMenu(input).some(hit => hit.p0FoodId === 'bb_p0_0620'), input)
+  }
+})

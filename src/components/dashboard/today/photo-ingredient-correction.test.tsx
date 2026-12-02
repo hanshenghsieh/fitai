@@ -201,3 +201,14 @@ test('plain scrambled eggs offer an explicit cooked-weight reference across text
     assert.ok(searchPublicFoods(label).every(item => !item.sourceUrl?.includes('172187')), label)
   }
 })
+
+test('the sesame bottle choice retains a personal quantity and never upgrades an estimate from the camera', () => {
+  const render = (input = '') => renderToStaticMarkup(<PhotoIngredientCorrection detectedLabel="香油8g"
+    needsIdentity initialInput={input} onChoose={() => {}} />)
+  assert.match(render(), />純芝麻油</)
+  assert.doesNotMatch(render(), /純芝麻油 8g/)
+  assert.match(render('香油1茶匙'), />純芝麻油 1茶匙</)
+  assert.match(render('香油約8g'), />純芝麻油 約8g</)
+  const uncertain = previewPhotoIngredients(ingredientPreparationChoices('香油約8g')[0]!)
+  assert.ok('hint' in uncertain && /預估份量/.test(uncertain.hint))
+})

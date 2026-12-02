@@ -1,3 +1,4 @@
+import { pureSesameOilNames } from './sesame-oil'
 import { cookedLotusSamples, tfdaRawProduce } from './tfda-raw-produce'
 
 // Liquid cooking oil: USDA common measures, 4.5 g per teaspoon and 13.5 g per tablespoon.
@@ -168,7 +169,7 @@ const curatedKitchenFoods: KitchenFood[] = [
   { ref: 'vg062', p0: 417 }, { ref: 'vg045', p0: 430, exactSearchOnly: true, aliases: ['蒜頭', '蒜瓣', '大蒜頭', '生蒜', '蒜', '蒜末'] }, { ref: 'vg089', p0: 431 },
   { ref: 'vg092', p0: 432 }, { ref: 'vg091', p0: 433 }, { ref: 'vg093', p0: 434 }, { ref: 'vg094', p0: 435 },
   { ref: 'oi003', p0: 616, aliases: ['食用油', '植物油', '油'] }, { ref: 'oi001', p0: 617 },
-  { ref: 'oi005', p0: 618 }, { ref: 'oi003', p0: 619 }, { ref: 'oi004', p0: 620, aliases: ['麻油'] },
+  { ref: 'oi005', p0: 618 }, { ref: 'oi003', p0: 619 }, { ref: 'oi004', p0: 620, exactSearchOnly: true, aliases: ['麻油', ...pureSesameOilNames] },
   { ref: 'oi002' }, { ref: 'oi006' }, { ref: 'oi007' },
 ]
 
