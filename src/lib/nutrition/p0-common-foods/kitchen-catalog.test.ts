@@ -253,3 +253,12 @@ it('retains reference-based or explicitly entered sodium when saving a single we
   assert.equal(applyFoodRecordToLog(salt, { ...draft, sauceLevel: 'normal' }).sodium_mg, undefined)
   assert.equal(applyFoodRecordToLog(salt, { ...draft, manualOverride: { sodium_mg: 187 } }).sodium_mg, 187)
 })
+
+it('does not replace a pan-cooked egg white with a whole egg', () => {
+  for (const q of ['炒蛋白96g', '煎雞蛋白96克＋橄欖油2g', '炒蛋清48g']) {
+    const photo = previewPhotoIngredients(q)
+    assert.deepEqual(searchFoodMenu(q), [], q)
+    assert.match('hint' in photo ? photo.hint : '', /生蛋白克數及實際用油/, q)
+  }
+  assert.equal(searchFoodMenu('生蛋白100g＋油3g')[0]?.calories, 77)
+})

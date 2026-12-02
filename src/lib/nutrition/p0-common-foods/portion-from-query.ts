@@ -1,3 +1,4 @@
+import { cookedEggWeightClarification } from '../home-cooked/cooking-adjustments'
 import { isCornWithCob } from '../home-cooked/kitchen-reference-map'
 import { meatWeightClarification } from '../home-cooked/meat-weight'
 import { tofuPortionChoices } from '../tofu-portion-choices'
@@ -61,6 +62,11 @@ export function kitchenPortionClarification(query: string): string | null {
   if (isNutritionLabelOnly(query)) return '這是營養標示。請補上食物或產品名稱，以及實際吃了幾份或幾克。'
   const quantity = readFoodQuantity(query)
   const label = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/g, '')
+  if (quantity && /^(?:雞)?蛋(?:白|清)$/.test(label)) return '請註明蛋白是生重或熟重，例如「生蛋白 100g」或「水煮蛋白 100g」。'
+  if (/蛋白|蛋清/.test(label)) {
+    const eggWhite = cookedEggWeightClarification(query)
+    if (eggWhite) return eggWhite
+  }
   if (/^(?:生|熟)?娃娃菜(?:[（(](?:生|熟)[）)])?$/.test(label)) return '「娃娃菜」也可能指兩種不同蔬菜。葉片包成小白菜形可填「白菜芽」，一顆顆芽球可填「抱子芥菜」，並保留原克數和生熟。'
   if (!quantity && /^(?:鹽|一般食鹽|食鹽|精鹽)$/.test(label)) return '請填實際加入的食鹽克數，例如「食鹽 0.5克」。'
   if (/^(?:原味|無糖)?(?:乳清(?:蛋白(?:粉)?)?|蛋白粉|高蛋白粉|乳清高蛋白)(?:粉末)?$/u.test(label)) {
