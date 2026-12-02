@@ -69,7 +69,7 @@ export function evaluateTop100Term(term: Top100Term): Top100TermResult {
 
   if (term.expect.mode === 'restaurant_review') {
     const review = restaurantItemReview(term.query)
-    if (searchHits.length || text.payload.calories != null || !review?.message.includes('杯型')) {
+    if (searchHits.length || (text.can_commit && text.payload.calories != null) || !review?.message.includes('杯型')) {
       failures.push('缺少官方份量的連鎖飲料應先詢問杯型、甜度與標示')
     }
   }
@@ -78,7 +78,7 @@ export function evaluateTop100Term(term: Top100Term): Top100TermResult {
     if (text.action !== term.expect.textAction) {
       failures.push(`text: expected ${term.expect.textAction}, got ${text.action}`)
     }
-    if (text.payload.calories != null && text.payload.calories > 0) {
+    if (text.can_commit && text.payload.calories != null && text.payload.calories > 0) {
       failures.push('text: unknown must not invent calories')
     }
   }

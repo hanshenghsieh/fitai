@@ -445,7 +445,7 @@ it('reopens historical photos where a visible count had selected a price or pack
     outcome: { query: '10顆黑橄欖', explanation: '舊選項', level: 'B', action: 'pick_candidate', candidates: [bad], official_record: bad },
   }
   const hydrated = photoAccuracyStateFromV2(JSON.parse(JSON.stringify(buildPhotoMatchSnapshot(old))))
-  assert.ok(!hydrated.candidates.some(item => item.name === '109元'))
+  assert.ok(!hydrated.candidates.some(item => item.display_name === '109元'))
   assert.ok(!hydrated.show_macros)
   assert.notEqual(buildPhotoLogCommitFromAccuracy(hydrated, { id: 'count-legacy' }).payload?.calories, 380)
 })
