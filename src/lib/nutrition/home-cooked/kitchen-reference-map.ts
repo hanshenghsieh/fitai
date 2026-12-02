@@ -31,6 +31,8 @@ const produceSeedIds: Record<string, number> = { E1500101: 440, E3900101: 404, E
 
 /** Selected references are per 100 g of the edible ingredient in the stated condition. */
 const curatedKitchenFoods: KitchenFood[] = [
+  { ref: 'tfda-matcha-powder-o0901601', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'prepared' },
+  { ref: 'ot010', exactSearchOnly: true, aliases: ['實際吃下的乾茶葉'] },
   { ref: 'usda-white-granulated-sugar', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'prepared' },
   { ref: 'usda-black-olives-canned', exactSearchOnly: true, photoPreparation: 'prepared', includeReferenceAliases: true },
   { ref: 'da010', exactSearchOnly: true, photoPreparation: 'prepared', includeReferenceAliases: true },

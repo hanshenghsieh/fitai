@@ -2076,6 +2076,31 @@
     "note": "重量通常很小"
   },
   {
+    "id": "tfda-matcha-powder-o0901601",
+    "food_id": "O0901601",
+    "name_zh": "抹茶粉",
+    "category": "other",
+    "state": "抹茶粉末／可食重量",
+    "aliases": [
+      "抹茶粉",
+      "純抹茶粉",
+      "無糖抹茶粉",
+      "吃下的抹茶粉"
+    ],
+    "calories_per_100": 361,
+    "protein_g_per_100": 23.4,
+    "carbs_g_per_100": 63,
+    "fat_g_per_100": 6.4,
+    "sugar_g_per_100": 4.6,
+    "fiber_g_per_100": 34.7,
+    "sodium_mg_per_100": 4,
+    "default_unit": "g",
+    "exact_name_only": true,
+    "source": "TFDA O0901601 抹茶粉",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "依食藥署抹茶粉樣品及實際攝取粉末克數換算。含糖沖泡粉請依包裝營養標示。"
+  },
+  {
     "id": "usda-white-granulated-sugar",
     "food_id": "FDC169655",
     "name_zh": "白砂糖",
