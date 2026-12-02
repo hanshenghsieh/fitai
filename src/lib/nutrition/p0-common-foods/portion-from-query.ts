@@ -63,9 +63,13 @@ export function kitchenPortionClarification(query: string): string | null {
   if (isNutritionLabelOnly(query)) return '這是營養標示。請補上食物或產品名稱，以及實際吃了幾份或幾克。'
   const quantity = readFoodQuantity(query)
   const label = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/g, '')
-  if (quantity && ['米杯', '杯', 'ml'].includes(quantity.unit) &&
-      /^(?:乾|生|未煮)?(?:白米|糙米|蓬萊米|在來米|米)(?:乾重|生重)?$/.test(label)) {
-    return '量米杯和一般杯量的是體積。請補下鍋前乾米的實秤克數，杯數可保留，例如「乾白米 2 米杯（實秤 310g）」。水量與分幾份另列。'
+  if (quantity && ['米杯', '杯', 'ml'].includes(quantity.unit)) {
+    if (/^(?:乾|生|未煮)?(?:白米|糙米|蓬萊米|在來米|米)(?:乾重|生重)?$/.test(label)) {
+      return '量米杯和一般杯量的是體積。請補下鍋前乾米的實秤克數，杯數可保留，例如「乾白米 2 米杯（實秤 310g）」。水量與分幾份另列。'
+    }
+    if (/^(?:熟|煮熟)?(?:白飯|白米飯|糙米飯|米飯)(?:熟重)?$/.test(label)) {
+      return '量杯量的是體積。請補實際吃下的熟飯克數，例如「熟白飯 2 米杯（實秤 200g）」。'
+    }
   }
   if (quantity && /^(?:雞)?蛋(?:白|清)$/.test(label)) return '請註明蛋白是生重或熟重，例如「生蛋白 100g」或「水煮蛋白 100g」。'
   if (/蛋白|蛋清/.test(label)) {

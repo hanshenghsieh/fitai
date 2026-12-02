@@ -269,8 +269,14 @@ it('asks for the dry weight in rice cups and retains an explicitly measured mass
     const photo = previewPhotoIngredients(query)
     assert.match('hint' in photo ? photo.hint : '', /下鍋前乾米的實秤克數/, query)
   }
+  for (const query of ['白飯2米杯', '熟白飯一杯', '熟糙米飯1量米杯']) {
+    assert.deepEqual(searchFoodMenu(query), [], query)
+    const photo = previewPhotoIngredients(query)
+    assert.match('hint' in photo ? photo.hint : '', /實際吃下的熟飯克數/, query)
+  }
   for (const [query, kcal] of [
     ['乾白米2米杯（實秤310g）＋水360ml，分4份', 283],
+    ['熟白飯2米杯（實秤200g）', 260], ['熟糙米飯1量米杯（實秤200g）', 246],
     ['乾白米2杯（實秤310g）', 1132], ['乾白米310g＋水360ml，分4份', 283], ['熟白飯2碗', 390],
   ] as const) {
     const hit = searchFoodMenu(query)[0]!
