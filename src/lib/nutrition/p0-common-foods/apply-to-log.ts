@@ -2,6 +2,13 @@ import type { FoodLogEntry } from '@/lib/banks/types'
 import { calculateFoodRecordNutrition } from './calculate'
 import type { CommonFoodItem, FoodRecordDraft } from './types'
 
+function recordedSodium(item: CommonFoodItem, draft: FoodRecordDraft, sodium: number): number | undefined {
+  if (draft.manualOverride?.sodium_mg != null) return sodium
+  if (!item.hasSodiumReference || draft.toppings?.length || (draft.sauceLevel && draft.sauceLevel !== 'none') ||
+      (draft.riceAmount && draft.riceAmount !== 'normal') || (draft.oilLevel && draft.oilLevel !== 'none')) return undefined
+  return sodium
+}
+
 export function applyFoodRecordToLog(
   item: CommonFoodItem,
   draft: FoodRecordDraft,
@@ -19,6 +26,7 @@ export function applyFoodRecordToLog(
     protein_g: totals.protein_g,
     carbs_g: totals.carbs_g,
     fat_g: totals.fat_g,
+    sodium_mg: recordedSodium(item, draft, totals.sodium_mg),
     source: base?.source ?? 'search',
     nutrition_status: sourceType === 'official' ? 'official' : 'estimated',
     nutrition_confidence: sourceType === 'official' ? 'A' : sourceType === 'user_custom' ? 'C' : 'B',
@@ -63,6 +71,7 @@ export function patchFoodRecordOnLog(
     protein_g: totals.protein_g,
     carbs_g: totals.carbs_g,
     fat_g: totals.fat_g,
+    sodium_mg: recordedSodium(item, draft, totals.sodium_mg),
     food_record_meta: {
       ...draft,
       p0_food_id: item.id,

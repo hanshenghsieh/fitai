@@ -1,3 +1,4 @@
+import { applyFoodRecordToLog, patchFoodRecordOnLog } from './apply-to-log'
 import { previewPhotoIngredients } from '../photo-ingredient-correction'
 import { tofuPortionChoices } from '../tofu-portion-choices'
 import assert from 'node:assert/strict'
@@ -239,4 +240,16 @@ it('keeps all weighed ingredients, sodium and exact sample provenance in family 
   for (const sample of ['I0404501','G1900101','E1300201','E02001','E3300201','E7400101']) assert.ok(result.sourceLabel?.includes(sample), sample)
   assert.equal(searchFoodMenu('水煮蛋白96克')[0]?.calories, 59)
   assert.equal(searchFoodMenu('生蛋白96克')[0]?.calories, 48)
+})
+
+it('retains reference-based or explicitly entered sodium when saving a single weighed ingredient', () => {
+  const query = '食鹽0.5g'
+  const salt = resolveP0FoodByLabel(query)!
+  const draft = foodRecordDraftForQuery(salt, query)
+  const logged = applyFoodRecordToLog(salt, draft)
+  assert.equal(logged.sodium_mg, 194)
+  const entry = { id: 'salt', name: '鹽', calories: 0, protein_g: 0, logged_at: '', user_declared: true, source: 'search' } as const
+  assert.equal(patchFoodRecordOnLog(entry, salt, { ...draft, amount: 1 }).sodium_mg, 388)
+  assert.equal(applyFoodRecordToLog(salt, { ...draft, sauceLevel: 'normal' }).sodium_mg, undefined)
+  assert.equal(applyFoodRecordToLog(salt, { ...draft, manualOverride: { sodium_mg: 187 } }).sodium_mg, 187)
 })
