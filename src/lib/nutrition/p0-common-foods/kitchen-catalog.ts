@@ -6,7 +6,11 @@ import type { CommonFoodItem, FoodType } from './types'
 
 export function applyKitchenCatalog(byId: Map<string, CommonFoodItem>): void {
   const configured = new Set(kitchenFoods.map(food => food.ref))
-  const additional = retainedProduceForText.filter(food => !configured.has(food.ref))
+  const gramSeeds = new Map([...byId.values()].filter(item => !item.brand && item.baseUnit === 'g' &&
+    /^bb_p0_\d+$/u.test(item.id)).map(item => [item.name, Number(item.id.slice('bb_p0_'.length))]))
+  const additional = retainedProduceForText.filter(food => !configured.has(food.ref)).map(food => ({
+    ...food, p0: food.aliases.map(name => gramSeeds.get(name)).find(id => id !== undefined),
+  }))
   const foods: typeof kitchenFoods = [...kitchenFoods, ...additional]
   for (const food of foods) {
     const ref = getWholeFoodById(food.ref)
