@@ -15,7 +15,7 @@ import type {
 } from '@/lib/nutrition/search-v2/types'
 import { photoMenuOutcome } from './photo-menu-reference'
 import { readFoodQuantity } from '../food-quantity'
-import { isCompositeMealLabel } from '../home-cooked/parse-meal-label'
+import { isCompositeMealLabel, splitMealLabel } from '../home-cooked/parse-meal-label'
 export { applyReviewedPhotoProduct } from './photo-menu-reference'
 import { NULL_MACROS } from '@/lib/nutrition/search-v2/types'
 import { searchNutritionV2Client as searchNutritionV2, finalizeClarification } from '@/lib/nutrition/search-v2/search-client'
@@ -78,6 +78,7 @@ export interface PhotoV2FoodLogPayload {
   serving_size?: string
   reference_serving?: SearchV2Candidate['reference_serving']
   measured_portion?: { estimated_weight_g: number; consumed_weight_g: number }
+  estimated_portion?: { reference_weight_g?: number; estimated_consumed_weight_g?: number; servings?: number }
   photo_ai_meta?: PhotoAiMeta
 }
 
@@ -235,7 +236,13 @@ export function updatePhotoV2State(
     )
   }
 
-  const answers = { ...state.answers, ...patch.answers }
+  const answers = { ...state.answers }
+  if (patch.selected_candidate_id && patch.selected_candidate_id !== state.selected_candidate_id) {
+    delete answers.portion_size
+    delete answers.consumed_weight_g
+    delete answers.user_estimated_weight_g
+  }
+  Object.assign(answers, patch.answers)
   if (patch.clarification_answer) {
     answers[patch.clarification_answer.questionId] = patch.clarification_answer.optionId
   }
@@ -276,6 +283,28 @@ export function photoReferenceWeight(candidate: SearchV2Candidate | undefined): 
     ? grams : undefined
 }
 
+/** A nutrient reference describes the food, not how much of it is on a plate. */
+export function photoRequiresPortionChoice(label: string, candidate: SearchV2Candidate | undefined): boolean {
+  if (!candidate || candidate.reference_serving) return false
+  if (candidate.portion_basis) return candidate.portion_basis === 'reference'
+  // Older snapshots did not carry portion_basis. Preserve declared quantities.
+  if (candidate.id.startsWith('wholefood-')) return !readFoodQuantity(label)
+  if (candidate.estimate_provenance === 'compound_db_estimate') return splitMealLabel(label).some(part => !readFoodQuantity(part))
+  if (candidate.estimate_provenance !== 'ai_estimate') return false
+  const stated = !isCompositeMealLabel(label) && readFoodQuantity(label)
+  return !(stated && stated.unit === 'g' && stated.value === candidate.estimated_weight_g)
+}
+
+export function photoPortionChosen(answers: Record<string, string>, candidate: SearchV2Candidate | undefined): boolean {
+  if (answers.portion_size === 'estimated') {
+    return photoReferenceWeight(candidate) != null && consumedPhotoGrams(answers.user_estimated_weight_g) != null
+  }
+  if (answers.portion_size === 'measured') {
+    return photoReferenceWeight(candidate) != null && consumedPhotoGrams(answers.consumed_weight_g) != null
+  }
+  return ['half', 'one', 'two'].includes(answers.portion_size ?? '')
+}
+
 export function consumedPhotoGrams(input: string | undefined): number | undefined {
   const grams = Number(input)
   return Number.isSafeInteger(Math.ceil(grams)) && grams > 0 ? grams : undefined
@@ -288,13 +317,14 @@ export function resolvePhotoOfficialRecord(state: PhotoV2State): SearchV2Candida
   const candidate = selected ?? resolved.official_record
   if (!candidate) return undefined
   const reference = candidate.reference_serving
-  if (!reference && !candidate.estimate_provenance && !photoReferenceWeight(candidate)) return candidate
+  if (!reference && !candidate.estimate_provenance && !candidate.portion_basis && !photoReferenceWeight(candidate)) return candidate
   const portion = state.answers.portion_size
   const defaultCount = reference && state.answers.reviewed_product_portion
     ? readFoodQuantity(state.answers.reviewed_product_portion)?.value : undefined
   const estimatedGrams = photoReferenceWeight(candidate)
-  const measuredGrams = portion === 'measured' ? consumedPhotoGrams(state.answers.consumed_weight_g) : undefined
-  const multiplier = estimatedGrams && measuredGrams ? measuredGrams / estimatedGrams : portion === 'half' ? 0.5 : portion === 'two' ? 2 : portion === 'one' ? 1 :
+  const enteredGrams = portion === 'measured' ? consumedPhotoGrams(state.answers.consumed_weight_g)
+    : portion === 'estimated' ? consumedPhotoGrams(state.answers.user_estimated_weight_g) : undefined
+  const multiplier = estimatedGrams && enteredGrams ? enteredGrams / estimatedGrams : portion === 'half' ? 0.5 : portion === 'two' ? 2 : portion === 'one' ? 1 :
     defaultCount ?? reference?.servings ?? 1
   if (!reference && multiplier === 1) return candidate
   const scale = (amount: number | null, precision = 10) => {
@@ -323,7 +353,8 @@ export function photoV2ReadyForLog(state: PhotoV2State): boolean {
   const resolved = resolvePhotoV2Outcome(state)
   const picked = resolvePhotoOfficialRecord(state)
 
-  if (state.answers.portion_size === 'measured' && (!photoReferenceWeight(picked) || !consumedPhotoGrams(state.answers.consumed_weight_g))) return false
+  if (photoRequiresPortionChoice(state.detected_label, picked) && (!state.user_confirmed || !photoPortionChosen(state.answers, picked))) return false
+  if (['measured', 'estimated'].includes(state.answers.portion_size ?? '') && !photoPortionChosen(state.answers, picked)) return false
 
   if (state.user_confirmed && picked && state.selected_candidate_id) {
     return true
@@ -442,8 +473,10 @@ export function finalizePhotoV2ToFoodLogPayload(
   // estimate indistinguishable from verified database nutrition.
   const isGenericMenuEstimate = official.estimate_provenance === 'generic_menu_estimate'
   const databaseEstimate = isGenericMenuEstimate || official.estimate_provenance === 'compound_db_estimate'
+  const usingReference = state.answers.portion_size === 'estimated' || (photoRequiresPortionChoice(state.detected_label, official) && state.answers.portion_size !== 'measured')
   const isAiEstimate = official.nutrition_status === 'estimated'
-  const confidence: NutritionConfidence = isAiEstimate
+  const isEstimated = isAiEstimate || usingReference
+  const confidence: NutritionConfidence = isEstimated
     ? 'C'
     : resolved.level === 'A' && !state.user_confirmed
       ? 'A'
@@ -471,10 +504,14 @@ export function finalizePhotoV2ToFoodLogPayload(
   }
 
   const estimatedGrams = photoReferenceWeight(official)
-  const serving = official.reference_serving || official.estimate_provenance || estimatedGrams ? state.answers.portion_size : undefined
+  const serving = official.reference_serving || official.estimate_provenance || official.portion_basis || estimatedGrams ? state.answers.portion_size : undefined
   const consumedGrams = serving === 'measured' ? consumedPhotoGrams(state.answers.consumed_weight_g) : undefined
   const measuredPortion = estimatedGrams && consumedGrams ? { estimated_weight_g: estimatedGrams, consumed_weight_g: consumedGrams } : undefined
-  const servingLabel = measuredPortion ? `實秤 ${consumedGrams} g` : serving === 'half' ? '0.5 份' : serving === 'two' ? '2 份' : serving === 'one' ? undefined : state.answers.reviewed_product_portion
+  const servings = serving === 'half' ? 0.5 : serving === 'two' ? 2 : serving === 'one' ? 1 : undefined
+  const approximateGrams = serving === 'estimated' ? consumedPhotoGrams(state.answers.user_estimated_weight_g)
+    : usingReference && estimatedGrams && servings ? Math.round(estimatedGrams * servings * 10) / 10 : undefined
+  const referenceLabel = usingReference ? (approximateGrams ? `估約 ${approximateGrams} g` : `估計 ${servings} 份`) : undefined
+  const servingLabel = referenceLabel ?? (measuredPortion ? `實秤 ${consumedGrams} g` : serving === 'half' ? '0.5 份' : serving === 'two' ? '2 份' : serving === 'one' ? undefined : state.answers.reviewed_product_portion)
   return {
     id: opts.id,
     name: official.name,
@@ -495,7 +532,7 @@ export function finalizePhotoV2ToFoodLogPayload(
     fiber_g: macros.fiber,
     sugar_g: macros.sugar,
     sodium_mg: macros.sodium,
-    nutrition_status: isAiEstimate ? 'estimated' : 'official',
+    nutrition_status: isEstimated ? 'estimated' : 'official',
     nutrition_confidence: confidence,
     source: 'photo',
     user_declared: true,
@@ -507,6 +544,7 @@ export function finalizePhotoV2ToFoodLogPayload(
     serving_size: official.serving_size,
     reference_serving: official.reference_serving,
     measured_portion: measuredPortion,
+    estimated_portion: usingReference ? { reference_weight_g: estimatedGrams, estimated_consumed_weight_g: approximateGrams, servings } : undefined,
     photo_data_url: opts.photo_data_url,
     photo_ai_meta,
   }

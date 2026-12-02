@@ -32,6 +32,7 @@ test('photo review previews and saves the selected fraction of the original AI s
   const label = '奶油菠菜番茄醬汁煎鮭魚'
   const candidate: SearchV2Candidate = {
     id: 'fixture-salmon', name: label, match_score: 75, source_tier: 'official',
+    estimated_weight_g: 300,
     nutrition_confidence: 'C', nutrition_status: 'estimated', nutrition_source: 'AI 營養估算',
     estimate_provenance: 'ai_estimate', explanation: '測試資料',
     macros: { calories: 480, protein: 32, carbs: 10, fat: 34, fiber: null, sugar: null, sodium: null },
@@ -63,25 +64,27 @@ test('photo review previews and saves the selected fraction of the original AI s
   }
   try {
     await act(async () => { root.render(<Screen />) })
-    assert.match(body.textContent ?? '', /1 份是 AI 依餐點名稱估算的份量/)
-    assert.match(body.textContent ?? '', /480kcal/)
+    assert.match(body.textContent ?? '', /這張照片無法確認重量/)
+    assert.doesNotMatch(body.textContent ?? '', /480kcal/)
+    assert.equal(body.querySelector('input:checked'), null)
     assert.ok(button('加入今日紀錄').disabled)
     for (const [serving, energy, protein, carbs, fat] of [
-      ['0.5 份', 240, 16, 5, 17], ['2 份', 960, 64, 20, 68], ['1 份', 480, 32, 10, 34],
+      ['估約 150 g', 240, 16, 5, 17], ['估約 600 g', 960, 64, 20, 68], ['估約 300 g', 480, 32, 10, 34],
     ] as const) {
       const radio = [...body.querySelectorAll('label')].find(el => el.textContent === serving)?.querySelector('input')
       assert.ok(radio, serving)
       await act(async () => { radio.click() })
       assert.ok(radio.checked)
       assert.match(body.textContent ?? '', new RegExp(energy + 'kcal'))
-      if (saved.length === 0) await act(async () => { button('這樣記錄可以').click() })
       await act(async () => { button('加入今日紀錄').click() })
       const entry = saved.at(-1)
       assert.ok(entry)
       assert.deepEqual([entry.calories, entry.protein_g, entry.carbs_g, entry.fat_g], [energy, protein, carbs, fat])
       assert.deepEqual([entry.fiber_g, entry.sugar_g, entry.sodium_mg], [null, null, null])
       assert.equal(entry.nutrition_status, 'estimated')
-      assert.equal(entry.display_label, serving === '1 份' ? label : label + '（' + serving + '）')
+      assert.equal(entry.display_label, label + '（' + serving + '）')
+      assert.equal(entry.measured_portion, undefined)
+      assert.equal(entry.estimated_portion?.estimated_consumed_weight_g, Number(serving.split(' ')[1]))
     }
   } finally {
     await act(async () => root.unmount())

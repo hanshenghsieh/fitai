@@ -69,6 +69,8 @@ export interface SearchV2Candidate {
   serving_size?: string
   /** Weight of the entire serving whose nutrition the AI returned. */
   estimated_weight_g?: number
+  /** Whether ingredient quantities were supplied or taken from default reference portions. */
+  portion_basis?: 'declared' | 'reference'
   reference_serving?: { macros: NutritionMacros; servings: number }
   source_tier: SearchSourceTier
   match_score: number

@@ -3,6 +3,8 @@ import { PHOTO_UI_CANDIDATE_LIMIT } from '@/lib/nutrition/photo-display-limits'
 import {
   photoV2DisplayCandidates,
   photoV2ReadyForLog,
+  photoRequiresPortionChoice,
+  photoPortionChosen,
   photoV2UiMessage,
   resolvePhotoOfficialRecord,
   resolvePhotoV2Outcome,
@@ -34,6 +36,7 @@ export function slimCandidate(candidate: SearchV2Candidate): SearchV2Candidate {
     nutrition_source_url: candidate.nutrition_source_url,
     serving_size: candidate.serving_size,
     estimated_weight_g: candidate.estimated_weight_g,
+    portion_basis: candidate.portion_basis,
     reference_serving: candidate.reference_serving,
     source_tier: candidate.source_tier,
     match_score: candidate.match_score,
@@ -95,16 +98,18 @@ export function photoMatchDisplayFromSnapshot(snapshot: PhotoMatchSnapshot): {
   const unknown = resolved.action === 'create_unknown'
   const levelA = resolved.level === 'A' && resolved.action === 'create_official'
   const picked = resolvePhotoOfficialRecord(snapshot)
+  const showNutrition = !unknown && (!photoRequiresPortionChoice(snapshot.detected_label, picked) || photoPortionChosen(snapshot.answers, picked)) && (levelA || Boolean(picked))
+  const macros = showNutrition ? picked?.macros : undefined
 
   return {
     name: picked?.name ?? snapshot.detected_label,
-    calories: picked?.macros.calories ?? null,
-    protein_g: picked?.macros.protein ?? null,
-    carbs_g: picked?.macros.carbs ?? null,
-    fat_g: picked?.macros.fat ?? null,
+    calories: macros?.calories ?? null,
+    protein_g: macros?.protein ?? null,
+    carbs_g: macros?.carbs ?? null,
+    fat_g: macros?.fat ?? null,
     ready_for_log: photoV2ReadyForLog(snapshot),
     ui_message: photoV2UiMessage(snapshot),
-    show_macros: !unknown && (levelA || Boolean(picked)),
+    show_macros: showNutrition,
     candidates: photoV2DisplayCandidates(snapshot).slice(0, PHOTO_UI_CANDIDATE_LIMIT).map(c => ({
       id: c.id,
       display_name: c.store ? `${c.store} · ${c.name}` : c.name,

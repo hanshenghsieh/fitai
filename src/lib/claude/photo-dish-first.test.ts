@@ -109,3 +109,15 @@ it('accepts a no-food response and bounds optional observations without discardi
   })
   assert.equal(parsed.visual_portion_context?.length, 240)
 })
+
+it('only transfers model-reported grams or volume to a meal if a corresponding value was visible', () => {
+  for (const [portion, evidence, expected] of [
+    ['180g', 'none', undefined], ['180公克', 'visible_count', undefined], ['約半公斤', undefined, undefined],
+    ['半碗', 'visible_count', undefined], ['1杯', 'none', undefined], ['2顆（約120g）', 'visible_count', '2顆'],
+    ['250ml', undefined, undefined], ['47 克', 'scale_readout', '47 克'],
+    ['240ml', 'serving_label', '240ml'], ['兩顆', 'visible_count', '兩顆'],
+  ] as const) {
+    const response = FoodPhotoParseSchema.parse({ items: [{ name: '食物', portion, portion_evidence: evidence, confidence: 'high' }] })
+    assert.equal(response.items[0]?.portion, expected)
+  }
+})

@@ -4,6 +4,8 @@ import type { PhotoVisualParse } from '@/lib/nutrition/photo-visual-parse'
 import { buildPhotoVisualParse } from '@/lib/nutrition/photo-visual-parse'
 import {
   photoReferenceWeight,
+  photoRequiresPortionChoice,
+  photoPortionChosen,
   consumedPhotoGrams,
   createPhotoV2State,
   finalizePhotoV2ToFoodLogPayload,
@@ -50,6 +52,7 @@ export interface PhotoAccuracyState {
   /** Build 38 BUG 4 — only set when is_ai_estimate is true; see EstimateProvenance. */
   estimate_provenance?: EstimateProvenance
   reference_weight_g?: number
+  requires_portion_choice?: boolean
   reviewed_serving?: { macros: SearchV2Candidate['macros']; servings: number; size?: string }
   nutrition_status: 'official' | 'estimated' | 'unknown'
 }
@@ -87,7 +90,9 @@ function buildPhotoAccuracyStateFromV2(v2: PhotoV2State): PhotoAccuracyState {
   const levelC = resolved.level === 'C' && resolved.action === 'create_official'
   const confirmed = v2.user_confirmed
   const picked = resolvePhotoOfficialRecord(v2)
-  const finalized = confirmed && Boolean(picked)
+  const requiresPortion = photoRequiresPortionChoice(v2.detected_label, picked)
+  const portionChosen = photoPortionChosen(v2.answers, picked)
+  const finalized = (confirmed || Boolean(v2.selected_candidate_id && v2.answers.portion_size)) && Boolean(picked)
 
   // Build 38 Task C — CASE 1/2/3 are mutually exclusive:
   // CASE 1 (trusted Level A): show_macros only, never the picker.
@@ -96,7 +101,10 @@ function buildPhotoAccuracyStateFromV2(v2: PhotoV2State): PhotoAccuracyState {
   //   never a multi-item picker — the AI already committed to one estimate.
   // Once the user has picked+confirmed out of CASE 2, treat it the same as
   // CASE 1 for rendering purposes (macro card only, picker hides).
-  const showCandidatePicker = !unknown && !levelA && !levelC && !finalized
+  const oneReferenceFood = requiresPortion && !!picked && resolved.action === 'pick_candidate' &&
+    resolved.candidates.length === 1 && resolved.candidates[0]?.id === picked.id &&
+    (v2.visual_parse.recognition_confidence ?? v2.visual_parse.category_confidence) !== 'low'
+  const showCandidatePicker = !unknown && !levelA && !levelC && !finalized && !oneReferenceFood
 
   return {
     label: v2.detected_label,
@@ -115,13 +123,14 @@ function buildPhotoAccuracyStateFromV2(v2: PhotoV2State): PhotoAccuracyState {
     },
     ready_for_food_log: photoV2ReadyForLog(v2),
     ui_message: photoV2UiMessage(v2),
-    show_macros: !unknown && (levelA || levelC || finalized),
+    show_macros: !unknown && (!requiresPortion || portionChosen) && (levelA || levelC || finalized || oneReferenceFood),
     show_candidate_picker: showCandidatePicker,
     is_ai_estimate: levelC,
     estimate_provenance: levelC ? picked?.estimate_provenance : undefined,
     reference_weight_g: photoReferenceWeight(picked),
+    requires_portion_choice: requiresPortion,
     reviewed_serving: picked?.reference_serving ? { ...picked.reference_serving, size: picked.serving_size } : undefined,
-    nutrition_status: unknown ? 'unknown' : levelC ? 'estimated' : 'official',
+    nutrition_status: unknown ? 'unknown' : levelC || (requiresPortion && v2.answers.portion_size !== 'measured') ? 'estimated' : 'official',
   }
 }
 
@@ -158,15 +167,19 @@ export function updatePhotoAccuracyState(
     }
   }
 
-  const supportsServing = state.reviewed_serving || state.estimate_provenance || state.reference_weight_g
+  const supportsServing = state.reviewed_serving || state.estimate_provenance || state.reference_weight_g || state.requires_portion_choice
   const answers: Record<string, string> = {}
-  if (supportsServing && patch.portion_size && (patch.portion_size !== 'measured' || state.reference_weight_g)) {
+  if (supportsServing && patch.portion_size && (!['measured', 'estimated'].includes(patch.portion_size) || state.reference_weight_g)) {
     answers.portion_size = patch.portion_size
   }
   if (state.reference_weight_g && patch.consumed_weight_g !== undefined) {
     answers.consumed_weight_g = patch.consumed_weight_g
   }
-  const editedWeight = answers.portion_size === 'measured' || answers.consumed_weight_g !== undefined
+  if (state.reference_weight_g && patch.user_estimated_weight_g !== undefined) {
+    answers.user_estimated_weight_g = patch.user_estimated_weight_g
+  }
+  const editedWeight = ['measured', 'estimated'].includes(answers.portion_size ?? '') ||
+    answers.consumed_weight_g !== undefined || answers.user_estimated_weight_g !== undefined
   v2 = updatePhotoV2State(v2, {
     answers,
     user_confirmed: editedWeight ? false : patch.user_confirmed,
@@ -188,7 +201,9 @@ export function photoAccuracyDisplayMacros(state: PhotoAccuracyState): {
 } {
   const empty = { calories: null, protein_g: null, carbs_g: null, fat_g: null }
 
+  if (state.requires_portion_choice && !state.show_macros) return empty
   if (state.answers.portion_size === 'measured' && !consumedPhotoGrams(state.answers.consumed_weight_g)) return empty
+  if (state.answers.portion_size === 'estimated' && !consumedPhotoGrams(state.answers.user_estimated_weight_g)) return empty
   if (state.show_macros) {
     const official = resolvePhotoOfficialRecord(state.v2)
     if (!official) return empty
@@ -215,7 +230,7 @@ export function photoAccuracyPreviewMacros(state: PhotoAccuracyState): {
   const empty = { calories: null, protein_g: null, carbs_g: null, fat_g: null }
   const official = resolvePhotoOfficialRecord(state.v2)
   const candidate = official ?? photoV2DisplayCandidates(state.v2)[0]
-  if (!candidate?.macros) return empty
+  if (!candidate?.macros || (photoRequiresPortionChoice(state.label, candidate) && !photoPortionChosen(state.v2.answers, candidate))) return empty
   return {
     calories: candidate.macros.calories,
     protein_g: candidate.macros.protein,
@@ -229,7 +244,7 @@ export function buildNutritionAccuracyLogMeta(state: PhotoAccuracyState): Nutrit
   const official = resolvePhotoOfficialRecord(state.v2)
   return {
     accuracy_level:
-      resolved.level === 'A' ? 'A' : resolved.level === 'B' ? 'B' : state.nutrition_status === 'estimated' ? 'C' : 'Unknown',
+      state.nutrition_status === 'estimated' ? 'C' : resolved.level === 'A' ? 'A' : resolved.level === 'B' ? 'B' : 'Unknown',
     source_type: official?.nutrition_source ?? 'ai_photo_label_only',
     user_confirmed: state.v2.user_confirmed,
     candidate_label: official?.name ?? state.label,
