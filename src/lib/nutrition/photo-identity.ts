@@ -17,8 +17,15 @@ export function photoLabelExpressesUncertainty(label: string): boolean {
   })
 }
 
+export function isUnspecifiedFishPhoto(label: string): boolean {
+  if (!label.includes('魚')) return false
+  const name = (readFoodQuantity(label)?.name ?? label).normalize('NFKC').replace(/[()\s]/gu, '')
+  return /^(?:熟|生|水煮|清蒸|燙|香煎|油煎|煎|烤|炸|綜合)?(?:白肉魚|魚肉|魚片|魚排|魚塊|生魚片)$/u.test(name)
+}
+
 export function photoIdentityNeedsReview(label: string): boolean {
   if (photoLabelExpressesUncertainty(label)) return true
+  if (isUnspecifiedFishPhoto(label)) return true
   if (!label.includes('豆腐')) return false
   const name = (readFoodQuantity(label)?.name ?? label).normalize('NFKC').replace(/[()\s]/gu, '')
   // A browned cube can be tofu, a starchy root or another food. The cooking word does not identify it.

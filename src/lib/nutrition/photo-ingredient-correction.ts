@@ -1,7 +1,9 @@
 import { photoLabelExpressesUncertainty } from './photo-identity'
-import { readFoodQuantity } from './food-quantity'
+import { isEstimatedFoodQuantity, readFoodQuantity } from './food-quantity'
 import { measuredRecipeForQuery } from './home-cooked/measured-recipe'
 import { kitchenPortionClarification } from './p0-common-foods/portion-from-query'
+import { isUnspecifiedFishPhoto } from './photo-identity'
+import { auditedKitchenPhotoOutcome } from './search-v2/photo-kitchen-reference'
 import { photoProduceReferences } from './search-v2/photo-produce-reference'
 import { isCompositeMealLabel } from './home-cooked/parse-meal-label'
 import { searchFoodMenu } from '../food-search'
@@ -14,7 +16,8 @@ export function previewPhotoIngredients(input: string, measuredGrams?: number): 
   let query = input.trim()
   if (!query) return { hint: '請填食材名稱和吃下的份量。' }
   if (photoLabelExpressesUncertainty(query)) return { hint: '請填你實際吃到的食材。若吃了兩種，可用「＋」分開填寫各自的份量。' }
-  if (/目測|大約|大概|約莫|估重|估計|估算|粗估|左右|約\s*(?=[\d半一二三四五六七八九十])/u.test(query)) {
+  if (isUnspecifiedFishPhoto(query)) return { hint: '請補上魚種、生熟或烹調方式，例如「生虱目魚 100g」。' }
+  if (isEstimatedFoodQuantity(query)) {
     return { hint: '這是預估份量。要依實秤重量換算，請填實際吃下的重量。' }
   }
 
@@ -30,7 +33,9 @@ export function previewPhotoIngredients(input: string, measuredGrams?: number): 
   if (!quantity) return { hint: '請在食材後面加上吃下的份量，例如「水煮蛋 2 顆」或「半碗白飯」。' }
   if (!(quantity.value > 0) || /[-−]\s*\d/u.test(query)) return { hint: '請填大於零的食用份量。' }
   if (!recipe && quantity.unit === 'g' && !isCompositeMealLabel(query)) {
-    const food = photoProduceReferences(query, []).selected
+    const kitchen = auditedKitchenPhotoOutcome(query)
+    if (kitchen && !kitchen.official_record) return { hint: kitchen.explanation }
+    const food = kitchen?.official_record ?? photoProduceReferences(query, []).selected
     if (food) {
       if (food.nutrition_confidence !== 'A' || food.estimated_weight_g !== quantity.value) {
         return { hint: '請確認實際吃下的可食重量。' }

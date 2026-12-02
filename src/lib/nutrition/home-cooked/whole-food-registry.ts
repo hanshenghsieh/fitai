@@ -54,7 +54,7 @@ function exactLabel(label: string): string {
 
 // Only accept cutting/handling terms that cover the entire description.
 export function isPlainProducePreparation(text: string): boolean {
-  const tokens = /不含額外油|不加油|不加醬|無調味|無油|無醬|清燙|新鮮|去皮|帶皮|去籽|去芯|去核|水煮|汆燙|川燙|燙熟|煮熟|蒸熟|清蒸|泡發|冷凍|生|熟|燙|蒸|切(?:成)?(?:兩半|二半|小朵|小塊|大塊|細絲|薄片|塊|段|片|丁|條|絲)|小朵|分朵|分瓣|[、，,／/]/gyu
+  const tokens = /不含額外油|不加油|不加醬|無調味|無油|無醬|清燙|新鮮|去皮|帶皮|去籽|去芯|去核|水煮|汆燙|川燙|燙熟|煮熟|蒸熟|清蒸|泡發|冷凍|生|熟|燙|蒸|切(?:成)?(?:兩半|二半|小朵|小塊|大塊|細絲|薄片|塊|段|片|丁|條|絲)|小朵|分朵|分瓣|塊|片|丁|段|[、，,／/]/gyu
   while (tokens.lastIndex < text.length) {
     if (!tokens.exec(text)) return false
   }

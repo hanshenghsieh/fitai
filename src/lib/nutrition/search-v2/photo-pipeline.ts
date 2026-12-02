@@ -1,4 +1,5 @@
 import { photoIdentityNeedsReview } from '../photo-identity'
+import { auditedKitchenPhotoOutcome } from './photo-kitchen-reference'
 import { photoProduceReferences } from './photo-produce-reference'
 /**
  * Photo Nutrition Pipeline — same rules as Nutrition Search V2.
@@ -167,6 +168,8 @@ export function createPhotoV2State(
 function resolveOutcomeWithCompoundGuard(
   label: string, ctx: SearchV2Context, candidates: SearchV2Candidate[], store?: string
 ): SearchV2Outcome {
+  const kitchen = !store && auditedKitchenPhotoOutcome(label)
+  if (kitchen) return kitchen
   const { eligible, selected } = isCompositeMealLabel(label)
     ? { eligible: candidates, selected: undefined }
     : photoProduceReferences(label, candidates)

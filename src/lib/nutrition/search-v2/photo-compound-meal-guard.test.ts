@@ -13,6 +13,9 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { scoreNameMatch, searchFoodMenuExtended } from '@/lib/food-menu-lookup'
 import { normalizeFoodName } from '@/lib/food-kb/normalize'
+import { buildPhotoLogCommitFromAccuracy, photoAccuracyStateFromV2, updatePhotoAccuracyState } from '../photo-log-accuracy'
+import { previewPhotoIngredients } from '../photo-ingredient-correction'
+import { buildPhotoMatchSnapshot } from '../photo-match-snapshot'
 import { resolveWholeFoodLabel } from '@/lib/nutrition/home-cooked/whole-food-registry'
 import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-candidates'
 import { applyVisualCategoryGuard } from '@/lib/nutrition/food-category-guard'
@@ -308,6 +311,69 @@ describe('single produce photo references', () => {
     for (const label of ['蘋果（糖漬）100g', '四季豆（淋橄欖油）', '香蕉（帶皮秤重）', '帶殼蛤蜊300g',
       '切絲蛋白質食材（種類待確認）', '蘋果＋雞肉＋未知沙拉醬']) {
       assert.equal(createPhotoV2State(label).outcome.official_record, undefined, label)
+    }
+  })
+})
+
+
+describe('audited kitchen photo states and preparation choices', () => {
+  it('asks which steamed egg preparation the person ate even after the weight is known', () => {
+    for (const label of ['蒸蛋', '蒸蛋100g']) {
+      const initial = photoAccuracyStateFromV2(buildPhotoMatchSnapshot(createPhotoV2State(label)))
+      assert.equal(initial.show_candidate_picker, true, label)
+      assert.equal(initial.ready_for_food_log, false, label)
+      assert.equal(initial.show_macros, false, label)
+      assert.equal(initial.v2!.outcome.official_record, undefined)
+      assert.deepEqual(initial.v2!.outcome.candidates.map(c => [c.name, c.macros.calories]), [
+        ['電鍋蒸蛋（蛋水等重）', 80], ['市售蒸蛋', 32], ['蒸蛋（樣品平均）', 64],
+      ])
+    }
+    const label = '蒸蛋'
+    const initial = photoAccuracyStateFromV2(createPhotoV2State(label))
+    const picked = updatePhotoAccuracyState(initial, { selected_candidate_id: 'wholefood-me-tfda-steamed-retail', user_confirmed: true })
+    assert.equal(picked.ready_for_food_log, false)
+    const weighed = updatePhotoAccuracyState(picked, { portion_size: 'measured', consumed_weight_g: '125', user_confirmed: true })
+    assert.equal(weighed.ready_for_food_log, false)
+    const confirmed = updatePhotoAccuracyState(weighed, { user_confirmed: true })
+    assert.equal(confirmed.ready_for_food_log, true)
+    assert.equal(buildPhotoLogCommitFromAccuracy(confirmed, { id: 'weighed-steamed-egg' }).payload?.calories, 40)
+    const declared = createPhotoV2State('電鍋蒸蛋（蛋水等重）125g').outcome
+    assert.equal(declared.official_record?.macros.calories, 100)
+    assert.equal(declared.official_record?.nutrition_source_url, 'https://data.gov.tw/dataset/8543')
+    assert.ok('hint' in previewPhotoIngredients('蒸蛋125g'))
+    assert.ok('candidate' in previewPhotoIngredients('蒸蛋（樣品平均）125g'))
+  })
+
+  it('requires the species and raw state before treating a fish photo as a raw sample', () => {
+    for (const label of ['魚片100g','熟魚肉','綜合生魚片']) {
+      const state = createPhotoV2State(label)
+      assert.equal(state.outcome.action, 'create_unknown', label)
+      assert.equal(state.outcome.candidates.length, 0, label)
+      assert.ok('hint' in previewPhotoIngredients(label), label)
+    }
+    const ambiguous = photoAccuracyStateFromV2(createPhotoV2State('鱸魚100g'))
+    assert.equal(ambiguous.show_candidate_picker, true)
+    assert.equal(ambiguous.ready_for_food_log, false)
+    assert.equal(ambiguous.v2!.outcome.official_record, undefined)
+    assert.match(ambiguous.candidates[0]!.display_name, /生去皮/)
+    assert.equal(createPhotoV2State('生鱸魚125g').outcome.official_record?.macros.calories, 123)
+    assert.notEqual(createPhotoV2State('蒜香煎鱸魚125g').outcome.official_record?.id, 'wholefood-sf-tfda-seabass')
+  })
+
+  it('recognizes real melon chunks and keeps estimates, juices, and mixed plates distinct', () => {
+    for (const label of ['西瓜塊（去皮）','西瓜塊']) {
+      const outcome = createPhotoV2State(label).outcome
+      assert.equal(outcome.action, 'pick_candidate', label)
+      assert.equal(outcome.official_record?.portion_basis, 'reference', label)
+      assert.equal(outcome.official_record?.macros.calories, 30, label)
+    }
+    assert.equal(createPhotoV2State('西瓜塊（去皮）77g').outcome.official_record?.macros.calories, 23)
+    for (const label of ['市售蒸蛋約100g','西瓜塊約77g']) {
+      const outcome = createPhotoV2State(label).outcome
+      assert.equal(outcome.official_record?.portion_basis, 'reference', label)
+    }
+    for (const label of ['西瓜汁','西瓜冰沙','西瓜塊＋不明酸甜醬']) {
+      assert.ok(!createPhotoV2State(label).outcome.official_record?.id.startsWith('wholefood-fr'), label)
     }
   })
 })

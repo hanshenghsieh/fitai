@@ -1,4 +1,4 @@
-import { readFoodQuantity } from '../food-quantity'
+import { isEstimatedFoodQuantity, readFoodQuantity } from '../food-quantity'
 import { isPlainProducePreparation, listWholeFoods } from '../home-cooked/whole-food-registry'
 import type { WholeFoodReference } from '../home-cooked/types'
 import type { SearchV2Candidate } from './types'
@@ -60,11 +60,12 @@ export function photoProduceReferences(label: string, candidates: SearchV2Candid
     }
   }
   const id = best && 'wholefood-' + best.id
-  const match = id && candidates.find(candidate => candidate.id === id)
-  const selected = match || (best && wholeFoodSearchCandidates(best.name_zh + (quantity?.token ?? '')).find(item => item.id === id))
+  const approximate = isEstimatedFoodQuantity(label)
+  const match = !approximate && id && candidates.find(candidate => candidate.id === id)
+  const selected = match || (best && wholeFoodSearchCandidates(best.name_zh + (approximate ? '' : quantity?.token ?? '')).find(item => item.id === id))
   // Other sources can still return an exact prepared dish. A fuzzy whole produce
   // record must not supply the whole dish when its dressing or method was unmatched.
-  const eligible = candidates.filter(item => !produceIds.has(item.id) || item.id === selected?.id)
+  const eligible = candidates.filter(item => !produceIds.has(item.id) || item === selected)
   if (selected && !eligible.includes(selected)) eligible.push(selected)
   return { eligible, selected }
 }
