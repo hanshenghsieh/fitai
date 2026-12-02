@@ -182,3 +182,21 @@ test('water aliases and household measures keep the rice recipe and its eaten fr
     assert.deepEqual(searchPublicFoods(query), [], liquid)
   }
 })
+
+test('a weighed rice recipe keeps its official sodium source alongside the other ingredients', async () => {
+  for (const [size, kcal, sodium] of [[2, 195, 203], [4, 98, 101]]) {
+    const query = '煎培根24g＋熟白飯187g＋橄欖油4g，分' + size + '份'
+    const result = measuredRecipeForQuery(query)?.recipe
+    assert.equal(result?.macros.calories, kcal)
+    assert.equal(result.macros.sodium_mg, sodium)
+    assert.match(result.detail, /白飯 187g \(USDA FDC 169757\)/)
+    const response = await POST(new Request('http://localhost/api/food-preview', {
+      method: 'POST', body: JSON.stringify({ query }),
+    }))
+    const { results } = await response.json()
+    assert.equal(results[0].portions[results[0].initialIndex].sodium_mg, sodium)
+  }
+  const unsourced = measuredRecipeForQuery('熟白飯187g＋水300ml，分2份')?.recipe
+  assert.equal(unsourced?.macros.sodium_mg, undefined)
+  assert.match(unsourced?.detail ?? '', /部分食材缺鈉資料/)
+})

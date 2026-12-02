@@ -22,6 +22,8 @@ export type P0ItemOverride = Partial<
     | 'densityGPerMl'
     | 'estimationAssumption'
     | 'referenceUrl'
+    | 'referenceSample'
+    | 'hasSodiumReference'
     | 'referenceDescription'
     | 'kcalBase'
     | 'proteinBase_g'
@@ -140,6 +142,8 @@ export const P0_ITEM_OVERRIDES: Record<string, P0ItemOverride> = {
     category: '主食 / 飯類',
     aliases: WHITE_RICE_ALIASES,
     referenceUrl: whiteRice.source_url,
+    referenceSample: 'USDA FDC 169757',
+    hasSodiumReference: whiteRice.sodium_mg_per_100 != null,
     referenceDescription: whiteRice.source,
     estimationAssumption: '以 USDA 無鹽長粒熟白飯為每 100 克 130 大卡的參考。加水量會改變熟飯的熱量密度。若用白米加 1.1 倍水以電鍋煮，可改選「白米加水1.1倍煮的白飯」（食藥署樣品每 100 克 183 大卡）。',
     defaultServing: { amount: WHITE_RICE_PORTIONS.bowl.amount, unit: 'g' },
