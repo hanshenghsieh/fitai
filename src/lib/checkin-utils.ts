@@ -4,7 +4,7 @@ import { getNutritionDayKey } from '@/lib/timezone'
 
 import type { PortionId } from '@/lib/eat-out-builder'
 import type { FoodDna } from '@/lib/food-memory'
-import type { FoodSlot } from '@/lib/food-slots'
+import type { FoodLogEntry } from '@/lib/banks/types'
 import type { EatOutPreferences } from '@/lib/meal-engine-types'
 import type { HighlightKey } from '@/lib/meal-engine-types'
 
@@ -50,20 +50,7 @@ export interface UserMemoryMeta {
   /** 家庭共餐：份量建議與 copy 會調整 */
   eating_context?: 'solo' | 'family'
   /** 使用者宣告今日吃了什麼 */
-  food_logs_today?: {
-    id: string
-    name: string
-    store?: string
-    calories: number
-    protein_g: number
-    carbs_g?: number
-    fat_g?: number
-    confidence?: 'high' | 'medium' | 'low'
-    slot?: FoodSlot
-    logged_at: string
-    user_declared: true
-    source: 'search' | 'dice' | 'plan' | 'free_text' | 'photo' | 'frequent'
-  }[]
+  food_logs_today?: FoodLogEntry[]
 }
 
 export interface WeightHistoryEntry {

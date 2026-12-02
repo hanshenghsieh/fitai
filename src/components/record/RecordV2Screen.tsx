@@ -28,7 +28,9 @@ import AppOverlay from '@/components/ui/AppOverlay'
 import FoodPhotoThumb from '@/components/dashboard/today/FoodPhotoThumb'
 import type { FoodLogEntry } from '@/lib/banks/types'
 import type { AnalysisDayPlanHint } from '@/lib/analytics/analysis-summary'
-import { getFoodLogDisplayLabel } from '@/lib/nutrition/food-log-display'
+import PendingPhotoEditor from '@/components/dashboard/today/PendingPhotoEditor'
+import { isPendingPhoto } from '@/lib/nutrition/pending-photo-log'
+import { formatLogCaloriesLine, formatLogMacroSummary, getFoodLogDisplayLabel } from '@/lib/nutrition/food-log-display'
 import { resolveFoodLogsFromSession, writeFoodLogsSessionCache } from '@/lib/food-log-session-cache'
 import { foodLogNutritionDayKey, filterFoodLogsForNutritionDay } from '@/lib/nutrition-day-food-logs'
 import {
@@ -43,6 +45,7 @@ import {
 import {
   copyLogToToday,
   deleteTodayFoodLog,
+  updatePendingPhotoForDate,
 } from '@/lib/record/mutate-today-food-log'
 import { addDays, format, parseISO } from 'date-fns'
 import {
@@ -108,12 +111,16 @@ function formatKcal(n: number): string {
   return n.toLocaleString('zh-TW')
 }
 
-function resolveRecordFoodLogs(checkins: RecordCheckinRow[], todayStr: string): FoodLogEntry[] {
+function resolveRecordFoodLogs(checkins: RecordCheckinRow[], todayStr: string, selectedDate: string): FoodLogEntry[] {
   const serverLogs = extractAllFoodLogs(checkins)
-  const historicalLogs = serverLogs.filter(log => foodLogNutritionDayKey(log) !== todayStr)
+  const historicalLogs = serverLogs.filter(log => {
+    const date = foodLogNutritionDayKey(log)
+    return date !== todayStr && date !== selectedDate
+  })
+  const selectedLogs = selectedDate === todayStr ? [] : resolveFoodLogsFromSession(serverLogs, selectedDate)
   const serverTodayLogs = filterFoodLogsForNutritionDay(serverLogs, todayStr)
   const resolvedTodayLogs = resolveFoodLogsFromSession(serverTodayLogs, todayStr)
-  return [...historicalLogs, ...resolvedTodayLogs].sort((a, b) => a.logged_at.localeCompare(b.logged_at))
+  return [...historicalLogs, ...selectedLogs, ...resolvedTodayLogs].sort((a, b) => a.logged_at.localeCompare(b.logged_at))
 }
 
 export default function RecordV2Screen({
@@ -136,16 +143,17 @@ export default function RecordV2Screen({
   const [internalDate, setInternalDate] = useState(todayStr)
   const selectedDate = selectedDateProp ?? internalDate
   const [foodLogs, setFoodLogs] = useState<FoodLogEntry[]>(() =>
-    resolveRecordFoodLogs(initialCheckins, todayStr)
+    resolveRecordFoodLogs(initialCheckins, todayStr, selectedDate)
   )
   const [fadeKey, setFadeKey] = useState(0)
+  const [pendingPhoto, setPendingPhoto] = useState<FoodLogEntry | null>(null)
   const [actionTarget, setActionTarget] = useState<ActionTarget | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ActionTarget | null>(null)
   const [, startTransition] = useTransition()
 
   useEffect(() => {
-    setFoodLogs(resolveRecordFoodLogs(initialCheckins, todayStr))
-  }, [initialCheckins, todayStr])
+    setFoodLogs(resolveRecordFoodLogs(initialCheckins, todayStr, selectedDate))
+  }, [initialCheckins, todayStr, selectedDate])
 
   const applySelectedDate = useCallback(
     (date: string) => {
@@ -500,7 +508,7 @@ export default function RecordV2Screen({
                     <div className="v2-record-meal-body">
                       <div className="v2-record-meal-photo">
                         {meal.photoUrl ? (
-                          <FoodPhotoThumb photo_url={meal.photoUrl} userUploadedPhoto={meal.photoUrl} size={72} radius={16} />
+                          <FoodPhotoThumb name={meal.label} photo_url={meal.photoUrl} userUploadedPhoto={meal.photoUrl} size={72} radius={16} />
                         ) : (
                           <div className="v2-record-meal-photo-placeholder" aria-hidden>
                             <UtensilsCrossed className="h-6 w-6" strokeWidth={1.75} />
@@ -516,7 +524,7 @@ export default function RecordV2Screen({
                               onClick={() => setActionTarget({ kind: 'food', log, mealLabel: meal.label })}
                             >
                               <span className="v2-record-food-name">{getFoodLogDisplayLabel(log)}</span>
-                              <span className="v2-record-food-kcal">{formatKcal(log.calories)} kcal</span>
+                              <span className="v2-record-food-kcal">{isPendingPhoto(log) ? '待補份量 · 補登' : formatLogCaloriesLine(log)}</span>
                             </button>
                           </li>
                         ))}
@@ -540,6 +548,15 @@ export default function RecordV2Screen({
 
       </div>
 
+      {pendingPhoto && (
+        <PendingPhotoEditor key={pendingPhoto.id} log={pendingPhoto} onClose={() => setPendingPhoto(null)}
+          onSave={async (query, candidate) => {
+            const date = foodLogNutritionDayKey(pendingPhoto)
+            const next = await updatePendingPhotoForDate(pendingPhoto, query, candidate, weeklyPlanId, foodLogs)
+            setFoodLogs(prev => [...prev.filter(log => foodLogNutritionDayKey(log) !== date), ...next])
+            toast.message('已更新這筆照片紀錄')
+          }} />
+      )}
       <AppOverlay
         open={!!actionTarget}
         onClose={() => setActionTarget(null)}
@@ -558,11 +575,15 @@ export default function RecordV2Screen({
               className="v2-record-action-item"
               onClick={() => {
                 setActionTarget(null)
+                if (actionTarget.kind === 'food' && isPendingPhoto(actionTarget.log)) {
+                  setPendingPhoto(actionTarget.log)
+                  return
+                }
                 if (!guardTodayOnly()) return
                 router.push('/dashboard?record=1')
               }}
             >
-              編輯
+              {actionTarget.kind === 'food' && isPendingPhoto(actionTarget.log) ? '補登食材與份量' : '編輯'}
             </button>
             <button
               type="button"
@@ -588,7 +609,7 @@ export default function RecordV2Screen({
                 onClick={() => {
                   const log = actionTarget.log
                   toast.message(
-                    `${getFoodLogDisplayLabel(log)} · ${log.calories} kcal · 蛋白質 ${Math.round(log.protein_g)}g`
+                    `${getFoodLogDisplayLabel(log)} · ${formatLogMacroSummary(log)}`
                   )
                   setActionTarget(null)
                 }}

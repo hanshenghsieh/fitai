@@ -30,6 +30,7 @@ import type { ConfidenceBucket, MealLogSource } from '@/lib/analytics/events'
 import { classifyPipelineFailure } from '@/lib/observability/photo-outcome'
 import {
   fileToDataUrl,
+  buildDeferredPhotoThumbnail,
   FoodPhotoError,
   prepareFoodPhotoFile,
   uploadFoodPhotoFile,
@@ -143,6 +144,7 @@ import {
   buildPhotoAiMeta,
   type ManualPhotoCorrectionResult,
 } from '@/lib/nutrition/photo-manual-correction'
+import { buildDeferredPhotoLog } from '@/lib/nutrition/pending-photo-log'
 import { buildPhotoVisualParse } from '@/lib/nutrition/photo-visual-parse'
 import { isNutritionPendingConfirmation } from '@/lib/nutrition/food-log-display'
 import { enqueueUnknownFromLog } from '@/lib/nutrition/unknown-food-flow'
@@ -1258,17 +1260,14 @@ export default function TodayOS({
     setPhotoSaving(true)
     const request = photoSession.start()
     const logId = `photo-${Date.now()}`
-    const finish = (url: string) => {
+    const finish = async (url: string) => {
       if (request.aborted) return
-      const visual = buildPhotoVisualParse(label)
-      const entry = buildFoodLogFromManualPhotoCorrection(
-        {
-          mode: 'unknown_photo',
-          label,
-          category: visual.visual_category,
-          photoAi: buildPhotoAiMeta(visual, []),
-        },
-        { id: logId, photo_data_url: url, slot: activeSlot }
+      const preview = await buildDeferredPhotoThumbnail(photoDraft.file)
+      if (request.aborted) return
+      const original = photoDraft.accuracy?.v2 ?? photoDraft.photo_v2
+      const entry = buildDeferredPhotoLog(
+        label, original, Boolean(photoDraft.accuracy?.requires_portion_choice),
+        { id: logId, photo_data_url: url, slot: activeSlot }, preview
       )
       commitLog({
         id: entry.id,
@@ -1285,6 +1284,7 @@ export default function TodayOS({
         fat_g: entry.fat_g,
         source: entry.source,
         photo_data_url: entry.photo_data_url,
+        photo_thumbnail_data_url: entry.photo_thumbnail_data_url,
         photo_ai_meta: entry.photo_ai_meta,
         photo_correction_meta: entry.photo_correction_meta,
         capture_status: entry.capture_status,

@@ -23,7 +23,7 @@ interface Props {
 }
 
 export default function MealLogCard({ log, onDelete, onEdit, onConfirmNutrition }: Props) {
-  const hasPhoto = !!(log.photo_data_url || log.source === 'photo')
+  const photo = log.photo_data_url ?? log.photo_thumbnail_data_url
   const pending = isNutritionPendingConfirmation(log)
   const trust = getMealTrustDisplay(log)
   const clickable = pending && !!onConfirmNutrition
@@ -35,8 +35,8 @@ export default function MealLogCard({ log, onDelete, onEdit, onConfirmNutrition 
   const card = (
     <BBCard padding="16px 20px" className="space-y-3">
       <div className="flex items-start gap-3">
-        {hasPhoto && log.photo_data_url ? (
-          <FoodPhotoThumb photo_url={log.photo_data_url} userUploadedPhoto={log.photo_data_url} size={48} radius={14} />
+        {photo ? (
+          <FoodPhotoThumb name={log.name} photo_url={photo} userUploadedPhoto={photo} size={48} radius={14} />
         ) : (
           <div
             className="shrink-0 flex items-center justify-center"

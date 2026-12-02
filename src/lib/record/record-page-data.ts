@@ -124,7 +124,8 @@ function recordMealBucket(log: FoodLogEntry): RecordMealBucket {
 
 function pickMealPhoto(logs: FoodLogEntry[]): string | null {
   for (const log of logs) {
-    if (log.photo_data_url) return log.photo_data_url
+    const photo = log.photo_data_url ?? log.photo_thumbnail_data_url
+    if (photo) return photo
   }
   return null
 }
