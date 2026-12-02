@@ -28,6 +28,13 @@ function mockLog(name: string): FoodLogEntry {
 }
 
 describe('P0 common foods search', () => {
+  it('preserves unknown fillings and toppings in a food label', () => {
+    for (const query of ['蘋果（蜂蜜）', '鳳梨（優格）', '青花菜（起司）', '蘋果（楓糖薄片）100g']) {
+      assert.equal(resolveP0FoodByLabel(query), null, query)
+    }
+    assert.equal(resolveP0FoodByLabel('鳳梨（切塊）47g')?.name, resolveP0FoodByLabel('鳳梨47g')?.name)
+  })
+
   it('finds 白醋 for 白醋, 醋, vinegar', () => {
     assert.equal(searchP0CommonFoods('白醋', 3)[0]?.item.name, '白醋')
     const vinegarHits = searchP0CommonFoods('vinegar', 5).map(h => h.item.name)

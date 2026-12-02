@@ -6,13 +6,13 @@ export function preserveFoodState(name: string): string {
     .replace(/([^（(]+)[（(](生|熟|乾)(?:重)?[)）]/g, '$2$1')
     .replace(/([^（(]+)[（(](水煮去皮|水煮|清蒸|蒸|烤|生去皮|熟去皮|生帶皮|熟帶皮)[)）]/g, '$2$1')
     .replace(/^(.+?)(生|熟|乾)重$/, '$2$1')
-    .replace(/[（(]((?!沒(?:有)?加油|不加油|無油)[^()（）]*(?:帶殼|含殼|帶骨|去骨|酥炸|油炸|油煎|油漬|糖漬|蜜漬|糖水|糖煮|糖醋|加糖|含糖|加蜜|蜂蜜|糖粉|焦糖|加油|裹粉|奶油|起司|加醬)[^()（）]*)[)）]/g, '$1')
+    // Discard only a complete, non-nutritional annotation. A filling or topping is part of the food name.
+    .replace(/[（(]\s*(?:實秤|秤重|實際重量|食用部|可食部|無油|沒(?:有)?加油|不加油|切塊|切片|切段|切丁)\s*[)）]/g, '')
 }
 
 /** P0 lookup normalizer — do NOT apply menu synonym collapsing (e.g. 雞排 ≠ 地瓜球). */
 export function normalizeP0Name(name: string): string {
   return preserveFoodState(name)
-    .replace(/[（(].*?[)）]/g, '')
     .replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
     .replace(/[^\u4e00-\u9fffA-Za-z0-9+]/g, '')
     .trim()
