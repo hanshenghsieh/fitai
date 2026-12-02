@@ -87,7 +87,7 @@ describe('Declared portions from Taiwanese food descriptions', () => {
     assert.equal(calculateHomeCookedMeal(portion)?.calories, 165)
     assert.equal(isHomeCookedDraftComplete(portion), false)
     const candidate = compoundMealCandidateFromLabel('100g雞胸肉 + 白飯 + 蛋白粉28g')
-    assert.match(candidate?.explanation ?? '', /尚未計入蛋白粉28g/)
+    assert.equal(candidate, null)
   })
 
   it('retains the portion of an identified whole dish without assigning component weight to the plate', () => {

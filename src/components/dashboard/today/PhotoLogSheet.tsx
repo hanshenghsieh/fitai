@@ -457,7 +457,8 @@ export function AccuracyConfirmSection({
     // below, just gated on is_ai_estimate instead of a selected candidate.
     const isAiEstimate = accuracy.estimate_provenance === 'ai_estimate'
     const isGenericMenu = accuracy.estimate_provenance === 'generic_menu_estimate'
-    const estimatedGrams = accuracy.ai_reference_weight_g
+    const isIngredientSum = accuracy.estimate_provenance === 'compound_db_estimate'
+    const estimatedGrams = accuracy.reference_weight_g
     const measuring = accuracy.answers.portion_size === 'measured'
     const validWeight = consumedPhotoGrams(accuracy.answers.consumed_weight_g) != null
     const reference = accuracy.reviewed_serving
@@ -474,12 +475,14 @@ export function AccuracyConfirmSection({
               : isGenericMenu ? '這是同類餐點的估算，實際食譜與份量可能不同。' : accuracy.ui_message || '請依實際食用份量確認食材估算。'
             : '營養資料來自官方資料庫，確認後點下方「加入今日紀錄」。'}
         </p>
-        {(reference || isAiEstimate || isGenericMenu) && (
+        {(reference || accuracy.estimate_provenance) && (
           <fieldset className="space-y-1">
             <legend className="text-[13px] font-semibold">實際吃了多少？</legend>
             <p className="text-[12px]" style={{ color: TODAY.textSecondary }}>
               {reference
                 ? `每份官方標示（${reference.size}）· ${reference.macros.calories} kcal · 蛋白質 ${reference.macros.protein}g · 碳水 ${reference.macros.carbs}g · 脂肪 ${reference.macros.fat}g`
+                : isIngredientSum && estimatedGrams ? `食材參考份量合計 ${estimatedGrams} g。輸入食用重量會依原食材比例換算。`
+                : isIngredientSum ? '1 份為畫面所列食材合計的參考份量。'
                 : estimatedGrams ? `AI 估計這一份約 ${estimatedGrams} g。輸入實際吃下的重量，可按比例重算營養。`
                 : isAiEstimate ? '1 份是 AI 依餐點名稱估算的份量。' : '1 份是同類餐點資料庫的參考份量。'}
             </p>

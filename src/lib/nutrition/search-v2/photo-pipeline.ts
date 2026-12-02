@@ -13,6 +13,7 @@ import type {
 } from '@/lib/nutrition/search-v2/types'
 import { photoMenuOutcome } from './photo-menu-reference'
 import { readFoodQuantity } from '../food-quantity'
+import { isCompositeMealLabel } from '../home-cooked/parse-meal-label'
 export { applyReviewedPhotoProduct } from './photo-menu-reference'
 import { NULL_MACROS } from '@/lib/nutrition/search-v2/types'
 import { searchNutritionV2Client as searchNutritionV2, finalizeClarification } from '@/lib/nutrition/search-v2/search-client'
@@ -170,7 +171,7 @@ function resolveOutcomeWithCompoundGuard(
   if (!compoundCandidate) {
     // Explicitly joined dishes describe food eaten together. A single component
     // cannot answer what the whole plate contains. Let the server estimate it.
-    if (/[+＋]/.test(label) && normalOutcome.action !== 'create_unknown') {
+    if (isCompositeMealLabel(label) && normalOutcome.action !== 'create_unknown') {
       return buildPhotoUnknownOutcome(label, [])
     }
     return normalOutcome
@@ -255,9 +256,10 @@ export function resolvePhotoV2Outcome(state: PhotoV2State): SearchV2Outcome {
   return photoMenuOutcome(state.detected_label, state.store, state.outcome)
 }
 
-export function aiReferenceWeight(candidate: SearchV2Candidate | undefined): number | undefined {
+export function photoReferenceWeight(candidate: SearchV2Candidate | undefined): number | undefined {
   const grams = candidate?.estimated_weight_g
-  return candidate?.estimate_provenance === 'ai_estimate' && typeof grams === 'number' && Number.isFinite(grams) && grams > 0 ? grams : undefined
+  const provenance = candidate?.estimate_provenance
+  return (provenance === 'ai_estimate' || provenance === 'compound_db_estimate') && typeof grams === 'number' && Number.isFinite(grams) && grams > 0 ? grams : undefined
 }
 
 export function consumedPhotoGrams(input: string | undefined): number | undefined {
@@ -272,11 +274,11 @@ export function resolvePhotoOfficialRecord(state: PhotoV2State): SearchV2Candida
   const candidate = selected ?? resolved.official_record
   if (!candidate) return undefined
   const reference = candidate.reference_serving
-  if (!reference && candidate.estimate_provenance !== 'ai_estimate' && candidate.estimate_provenance !== 'generic_menu_estimate') return candidate
+  if (!reference && !candidate.estimate_provenance) return candidate
   const portion = state.answers.portion_size
   const defaultCount = reference && state.answers.reviewed_product_portion
     ? readFoodQuantity(state.answers.reviewed_product_portion)?.value : undefined
-  const estimatedGrams = aiReferenceWeight(candidate)
+  const estimatedGrams = photoReferenceWeight(candidate)
   const measuredGrams = portion === 'measured' ? consumedPhotoGrams(state.answers.consumed_weight_g) : undefined
   const multiplier = estimatedGrams && measuredGrams ? measuredGrams / estimatedGrams : portion === 'half' ? 0.5 : portion === 'two' ? 2 : portion === 'one' ? 1 :
     defaultCount ?? reference?.servings ?? 1
@@ -307,7 +309,7 @@ export function photoV2ReadyForLog(state: PhotoV2State): boolean {
   const resolved = resolvePhotoV2Outcome(state)
   const picked = resolvePhotoOfficialRecord(state)
 
-  if (state.answers.portion_size === 'measured' && (!aiReferenceWeight(picked) || !consumedPhotoGrams(state.answers.consumed_weight_g))) return false
+  if (state.answers.portion_size === 'measured' && (!photoReferenceWeight(picked) || !consumedPhotoGrams(state.answers.consumed_weight_g))) return false
 
   if (state.user_confirmed && picked && state.selected_candidate_id) {
     return true
@@ -454,8 +456,8 @@ export function finalizePhotoV2ToFoodLogPayload(
     }
   }
 
-  const serving = official.reference_serving || official.estimate_provenance === 'ai_estimate' || isGenericMenuEstimate ? state.answers.portion_size : undefined
-  const estimatedGrams = aiReferenceWeight(official)
+  const serving = official.reference_serving || official.estimate_provenance ? state.answers.portion_size : undefined
+  const estimatedGrams = photoReferenceWeight(official)
   const consumedGrams = serving === 'measured' ? consumedPhotoGrams(state.answers.consumed_weight_g) : undefined
   const measuredPortion = estimatedGrams && consumedGrams ? { estimated_weight_g: estimatedGrams, consumed_weight_g: consumedGrams } : undefined
   const servingLabel = measuredPortion ? `實秤 ${consumedGrams} g` : serving === 'half' ? '0.5 份' : serving === 'two' ? '2 份' : serving === 'one' ? undefined : state.answers.reviewed_product_portion
