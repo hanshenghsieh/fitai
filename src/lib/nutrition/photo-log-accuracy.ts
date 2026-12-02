@@ -119,7 +119,7 @@ function buildPhotoAccuracyStateFromV2(v2: PhotoV2State): PhotoAccuracyState {
     show_candidate_picker: showCandidatePicker,
     is_ai_estimate: levelC,
     estimate_provenance: levelC ? picked?.estimate_provenance : undefined,
-    reference_weight_g: levelC ? photoReferenceWeight(picked) : undefined,
+    reference_weight_g: photoReferenceWeight(picked),
     reviewed_serving: picked?.reference_serving ? { ...picked.reference_serving, size: picked.serving_size } : undefined,
     nutrition_status: unknown ? 'unknown' : levelC ? 'estimated' : 'official',
   }
@@ -158,7 +158,7 @@ export function updatePhotoAccuracyState(
     }
   }
 
-  const supportsServing = state.reviewed_serving || state.estimate_provenance
+  const supportsServing = state.reviewed_serving || state.estimate_provenance || state.reference_weight_g
   const answers: Record<string, string> = {}
   if (supportsServing && patch.portion_size && (patch.portion_size !== 'measured' || state.reference_weight_g)) {
     answers.portion_size = patch.portion_size

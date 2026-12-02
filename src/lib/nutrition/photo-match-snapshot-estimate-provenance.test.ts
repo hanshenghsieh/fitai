@@ -134,6 +134,18 @@ describe('weighed home-cooked photo portions', () => {
     assert.equal(saved.match_type, 'compound_db_estimate')
   })
 
+  it('lets the user weigh a counted whole food and keeps official product portions separate', () => {
+    const original = photoAccuracyStateFromV2(buildPhotoMatchSnapshot(createPhotoV2State('2顆水煮蛋')))
+    assert.equal(original.reference_weight_g, 100)
+    const html = renderToStaticMarkup(React.createElement(AccuracyConfirmSection, { accuracy: original, onAccuracyChange: () => {} }))
+    assert.match(html, /可食部分 100 g/)
+    const weighed = updatePhotoAccuracyState(original, { portion_size: 'measured', consumed_weight_g: '80' })
+    const payload = buildPhotoLogCommitFromAccuracy(weighed, { id: 'weighed-eggs' }).payload!
+    assert.equal(payload.calories, photoAccuracyDisplayMacros(weighed).calories)
+    assert.equal(payload.calories, 124)
+    assert.deepEqual(payload.measured_portion, { estimated_weight_g: 100, consumed_weight_g: 80 })
+  })
+
   it('keeps the fractional serving option without treating bone-in weight as edible grams', () => {
     const original = photoAccuracyStateFromV2(createPhotoV2State('100g白飯 + 150g排骨'))
     assert.equal(original.estimate_provenance, 'compound_db_estimate')
