@@ -2076,6 +2076,32 @@
     "note": "重量通常很小"
   },
   {
+    "id": "usda-white-granulated-sugar",
+    "food_id": "FDC169655",
+    "name_zh": "白砂糖",
+    "category": "other",
+    "state": "精製白色顆粒糖／乾重",
+    "aliases": [
+      "白砂糖",
+      "砂糖",
+      "白細砂糖",
+      "細砂糖",
+      "精製白砂糖"
+    ],
+    "calories_per_100": 387,
+    "protein_g_per_100": 0,
+    "carbs_g_per_100": 99.98,
+    "fat_g_per_100": 0,
+    "sugar_g_per_100": 99.8,
+    "fiber_g_per_100": 0,
+    "sodium_mg_per_100": 1,
+    "default_unit": "g",
+    "exact_name_only": true,
+    "source": "USDA FoodData Central FDC 169655 · Sugars, granulated",
+    "source_url": "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+    "note": "依乾燥白色顆粒砂糖的實際重量換算。"
+  },
+  {
     "id": "ot003",
     "food_id": "OT003",
     "name_zh": "蜂蜜",
@@ -10337,17 +10363,22 @@
     "state": "熟/成品",
     "aliases": [
       "炒蛋成品參考",
-      "參考炒蛋"
+      "參考炒蛋",
+      "成品炒蛋",
+      "炒蛋成品",
+      "一般炒蛋成品"
     ],
     "calories_per_100": 149,
     "protein_g_per_100": 9.99,
-    "fat_g_per_100": 10.98,
+    "fat_g_per_100": 11.0,
     "carbs_g_per_100": 1.61,
     "fiber_g_per_100": 0,
     "sodium_mg_per_100": 145,
     "default_unit": "g",
-    "source": "USDA SR Legacy 01132, Egg, whole, cooked, scrambled. https://fdc.nal.usda.gov/food-details/172187/nutrients",
-    "note": "炒蛋成品的參考營養，實際用油、奶與加料會改變成品熱量。"
+    "exact_name_only": true,
+    "source": "USDA SR Legacy NDB 01132 (FDC 172187) Egg, whole, cooked, scrambled",
+    "source_url": "https://fdc.nal.usda.gov/food-details/172187/nutrients",
+    "note": "依 USDA 全蛋炒蛋成品的熟重估算。實際做法、用油、奶與配料會影響熱量。"
   },
   {
     "id": "tfda-r0400101",

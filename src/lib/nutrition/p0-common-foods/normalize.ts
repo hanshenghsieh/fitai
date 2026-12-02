@@ -1,3 +1,4 @@
+import { plainTeaDescription } from '../plain-tea'
 import type { CommonFoodItem, FoodType, P0SeedRow, ServingOption } from './types'
 
 export function preserveFoodState(name: string): string {
@@ -12,6 +13,8 @@ export function preserveFoodState(name: string): string {
 
 /** P0 lookup normalizer — do NOT apply menu synonym collapsing (e.g. 雞排 ≠ 地瓜球). */
 export function normalizeP0Name(name: string): string {
+  const tea = plainTeaDescription(name)
+  if (tea?.unsweetened) return '無糖' + tea.name
   return preserveFoodState(name)
     .replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
     .replace(/[^\u4e00-\u9fffA-Za-z0-9+]/g, '')

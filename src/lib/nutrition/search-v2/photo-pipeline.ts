@@ -16,6 +16,7 @@ import type {
   SearchV2Outcome,
 } from '@/lib/nutrition/search-v2/types'
 import { photoMenuOutcome } from './photo-menu-reference'
+import { reweighWholeFood } from './whole-food-candidates'
 import { normalizeFoodName } from '@/lib/food-kb/normalize'
 import { scoreNameMatch } from '@/lib/food-menu-lookup'
 import { readFoodQuantity } from '../food-quantity'
@@ -382,6 +383,10 @@ export function resolvePhotoOfficialRecord(state: PhotoV2State): SearchV2Candida
   const multiplier = estimatedGrams && enteredGrams ? enteredGrams / estimatedGrams : portion === 'half' ? 0.5 : portion === 'two' ? 2 : portion === 'one' ? 1 :
     defaultCount ?? reference?.servings ?? 1
   if (!reference && multiplier === 1) return candidate
+  if (!reference && estimatedGrams) {
+    const macros = reweighWholeFood(candidate, enteredGrams ?? estimatedGrams * multiplier)
+    if (macros) return { ...candidate, macros }
+  }
   const scale = (amount: number | null, precision = 10) => {
     if (amount == null) return null
     if (reference) return Number((amount * multiplier).toFixed(6))

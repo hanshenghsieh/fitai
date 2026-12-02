@@ -19,7 +19,7 @@ import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import { CATEGORY_PORTION_GRAMS } from '@/lib/nutrition/home-cooked/meal-portion-presets'
 import { WHITE_RICE_PORTIONS } from '@/lib/nutrition/rice-portion-profile'
 import { isCompositeMealLabel } from '@/lib/nutrition/home-cooked/parse-meal-label'
-import { resolveWholeFoodLabel } from '@/lib/nutrition/home-cooked/whole-food-registry'
+import { getWholeFoodById, resolveWholeFoodLabel } from '@/lib/nutrition/home-cooked/whole-food-registry'
 import type { WholeFoodReference } from '@/lib/nutrition/home-cooked/types'
 import type { NutritionMacros, SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 
@@ -88,22 +88,44 @@ export function parseFoodQuantityGrams(
   return { grams: reference, explicit: false, clamped: false, unresolved: true }
 }
 
-function scaleMacros(food: WholeFoodReference, grossGrams: number): NutritionMacros {
-  // Build 38 BUG 2 — bone-in items (排骨 etc.) report a gross/as-served
-  // weight; calories_per_100 etc. are per 100g of edible meat, so the gram
-  // amount must be discounted by edible_fraction before scaling — matching
-  // the same fix in home-cooked/portion-calculator.ts's calculateIngredientPortion.
-  const grams = food.edible_fraction != null ? grossGrams * food.edible_fraction : grossGrams
-  const factor = grams / 100
+function sourceUrl(food: WholeFoodReference): string | undefined {
+  return food.source_url ?? (food.source?.endsWith(TFDA_DATASET_URL) ? TFDA_DATASET_URL : undefined)
+}
+
+function nutrientReference(food: WholeFoodReference): NutritionMacros {
   return {
-    calories: Math.round(food.calories_per_100 * factor),
-    protein: Math.round(food.protein_g_per_100 * factor * 10) / 10,
-    fat: Math.round(food.fat_g_per_100 * factor * 10) / 10,
-    carbs: Math.round(food.carbs_g_per_100 * factor * 10) / 10,
-    fiber: food.fiber_g_per_100 != null ? Math.round(food.fiber_g_per_100 * factor * 10) / 10 : null,
-    sugar: food.sugar_g_per_100 != null ? Math.round(food.sugar_g_per_100 * factor * 10) / 10 : null,
-    sodium: food.sodium_mg_per_100 != null ? Math.round(food.sodium_mg_per_100 * factor) : null,
+    calories: food.calories_per_100, protein: food.protein_g_per_100, fat: food.fat_g_per_100,
+    carbs: food.carbs_g_per_100, fiber: food.fiber_g_per_100 ?? null,
+    sugar: food.sugar_g_per_100 ?? null, sodium: food.sodium_mg_per_100 ?? null,
   }
+}
+
+function macrosAtGrams(reference: NutritionMacros, grams: number): NutritionMacros {
+  const factor = grams / 100
+  const scaled = (value: number | null, precision = 10) =>
+    value === null ? null : Math.round(value * factor * precision) / precision
+  return {
+    calories: scaled(reference.calories, 1), protein: scaled(reference.protein),
+    fat: scaled(reference.fat), carbs: scaled(reference.carbs), fiber: scaled(reference.fiber),
+    sugar: scaled(reference.sugar), sodium: scaled(reference.sodium, 1),
+  }
+}
+
+/** Reweigh the original ingredient once, without multiplying the rounded display portion. */
+export function reweighWholeFood(candidate: SearchV2Candidate, grams: number): NutritionMacros | undefined {
+  if (!candidate.id.startsWith('wholefood-') || candidate.estimate_provenance || !candidate.estimated_weight_g) return
+  if (candidate.macros_per_100g) return macrosAtGrams(candidate.macros_per_100g, grams)
+
+  // Older snapshots saved only the first portion. Reuse the local sample only
+  // when its source and all previously displayed nutrients still match.
+  const food = getWholeFoodById(candidate.id.slice('wholefood-'.length))
+  if (!food || food.edible_fraction || /100\s*ml/i.test(food.state ?? '') ||
+      candidate.nutrition_source !== (food.source ?? '食材資料庫') ||
+      (candidate.nutrition_source_url && candidate.nutrition_source_url !== sourceUrl(food))) return
+  const base = nutrientReference(food)
+  const original = macrosAtGrams(base, candidate.estimated_weight_g)
+  if ((Object.keys(original) as (keyof NutritionMacros)[]).some(key => original[key] !== candidate.macros[key])) return
+  return macrosAtGrams(base, grams)
 }
 
 export function wholeFoodSearchCandidates(query: string): SearchV2Candidate[] {
@@ -121,7 +143,9 @@ export function wholeFoodSearchCandidates(query: string): SearchV2Candidate[] {
   if (!food || confidence === 'unmatched' || confidence === 'low') return []
 
   const quantity = parseFoodQuantityGrams(trimmed, food)
-  const macros = scaleMacros(food, quantity.grams)
+  const nutrientBase = nutrientReference(food)
+  // Bone-in quantities describe the whole item; only its edible part contributes nutrients.
+  const macros = macrosAtGrams(nutrientBase, quantity.grams * (food.edible_fraction ?? 1))
 
   // Task 2D severe-error guard: a clamped/implausible parse, or a portion we
   // could not actually resolve, must never be presented as a confident
@@ -133,6 +157,7 @@ export function wholeFoodSearchCandidates(query: string): SearchV2Candidate[] {
   const nutritionConfidence = needsConfirmation ? 'B' : confidence === 'high' ? 'A' : 'B'
 
   const unit = /100\s*ml/i.test(food.state ?? '') ? 'ml' : 'g'
+  const editableGrams = unit === 'g' && !food.edible_fraction && !quantity.clamped ? quantity.grams : undefined
   const portionNote = quantity.clamped
     ? `輸入份量超出支援範圍，暫列 ${quantity.grams}${unit} 參考值，請確認份量`
     : quantity.unresolved
@@ -145,13 +170,14 @@ export function wholeFoodSearchCandidates(query: string): SearchV2Candidate[] {
     {
       id: `wholefood-${food.id}`,
       portion_basis: quantity.explicit && !needsConfirmation ? 'declared' : 'reference',
-      estimated_weight_g: unit === 'g' && !food.edible_fraction && !quantity.clamped ? quantity.grams : undefined,
+      estimated_weight_g: editableGrams,
+      macros_per_100g: editableGrams !== undefined ? nutrientBase : undefined,
       name: food.name_zh,
       macros,
       nutrition_status: 'official',
       nutrition_confidence: nutritionConfidence,
       nutrition_source: food.source ?? '食材資料庫',
-      nutrition_source_url: food.source_url ?? (food.source?.endsWith(TFDA_DATASET_URL) ? TFDA_DATASET_URL : undefined),
+      nutrition_source_url: sourceUrl(food),
       source_tier: 'official',
       match_score: matchScore,
       explanation: `一般食材資料庫比對：${food.name_zh}，${portionNote}${food.note ? `（${food.note}）` : ''}`,

@@ -1,3 +1,5 @@
+import { plainTeaDescription } from './plain-tea'
+
 export type FoodQuantityUnit =
   | 'g' | 'ml' | '碗' | '顆' | '個' | '粒' | '塊' | '支' | '片' | '份' | '杯' | '米杯' | '瓶' | '包' | '盤' | '盒' | '茶匙' | '大匙' | '匙'
 
@@ -42,7 +44,10 @@ export function readFoodQuantity(raw: string): FoodQuantity | null {
     const after = text.slice(m.index! + m[0].length).trimStart()
     // A nutrition panel, a range or a nutrient amount does not specify the amount eaten.
     if (m[0] === '三杯' && /^(?:雞|中卷|小卷|透抽|杏鮑菇|豆腐|茄子)/.test(after)) return false
-    return !/(?:每|每份|每一份|蛋白質|蛋白質含量|碳水|脂肪|糖|鈉|[-–—~～至]\s*)$/.test(before)
+    // A named granular ingredient has a weighed amount. Bare 糖15g can be a nutrition-panel value.
+    const weighedSugar = /^(?:精製白砂糖|白細砂糖|細砂糖|白砂糖|砂糖)$/.test(before)
+    return !/(?:每|每份|每一份|蛋白質|蛋白質含量|碳水|脂肪|鈉|[-–—~～至]\s*)$/.test(before)
+      && (!before.endsWith('糖') || weighedSugar || plainTeaDescription(before) != null)
       && !/^(?:蛋白質|脂肪|碳水|鈉|熱量)/.test(after)
       && !/^\s*[-–—~～至]\s*[\d半零一二兩三四五六七八九十]/.test(after)
       && m[2] !== '毫克'
@@ -77,7 +82,7 @@ export function isEstimatedFoodQuantity(label: string): boolean {
 /** A nutrition panel describes the food's contents. It does not identify a dish or a serving eaten. */
 export function isNutritionLabelOnly(raw: string): boolean {
   const text = raw.normalize('NFKC').toLowerCase()
-  const nutrient = /蛋白質|碳水化合物|碳水|飽和脂肪|反式脂肪|脂肪|膳食纖維|添加糖|鈉|熱量|卡路里|protein|carbohydrates?|carbs?|fats?|sodium|calories?|fiber/gu
+  const nutrient = /蛋白質|碳水化合物|碳水|飽和脂肪|反式脂肪|脂肪|膳食纖維|添加糖|總糖|糖|鈉|熱量|卡路里|protein|carbohydrates?|carbs?|fats?|sodium|calories?|fiber/gu
   if (!nutrient.test(text)) return false
   const remainder = text.replace(nutrient, '')
     .replace(/營養(?:標示|標籤)|每一?份|一份|含量|含有|公克|毫克|大卡|千卡|kcal|mg|grams?|g|克|份|含/gu, '')

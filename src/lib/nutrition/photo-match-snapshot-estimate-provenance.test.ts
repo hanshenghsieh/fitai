@@ -17,7 +17,9 @@ import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup
 import { applyReviewedPhotoProduct } from '@/lib/nutrition/search-v2/photo-menu-reference'
 import { buildPhotoMatchSnapshot, slimCandidate } from '@/lib/nutrition/photo-match-snapshot'
 import { aiEstimateToCandidate } from '@/lib/nutrition/ai-nutrition-fallback'
-import { wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-candidates'
+import { reweighWholeFood, wholeFoodSearchCandidates } from '@/lib/nutrition/search-v2/whole-food-candidates'
+import { previewPhotoIngredients } from './photo-ingredient-correction'
+import { searchPublicFoods } from '../public-food-search'
 import { compoundMealCandidateFromLabel } from '@/lib/nutrition/search-v2/compound-meal-candidate'
 import { buildPhotoLogCommitFromAccuracy, photoAccuracyDisplayMacros, photoAccuracyStateFromV2, updatePhotoAccuracyState } from '@/lib/nutrition/photo-log-accuracy'
 import { AccuracyConfirmSection } from '@/components/dashboard/today/PhotoLogSheet'
@@ -460,4 +462,58 @@ it('keeps the visible number of olives separate from edible weight through final
   const payload = buildPhotoLogCommitFromAccuracy(photoAccuracyStateFromV2(weighed), {id: 'olives-40'}).payload!
   assert.equal(payload.calories, 46)
   assert.equal(payload.sodium_mg, 294)
+})
+
+
+describe('an edible ingredient is reweighed from its unrounded source sample', () => {
+  it('the real photo card, manual correction and public search agree on each selected almond preparation', () => {
+    for (const [name, id, energy] of [
+      ['生杏仁', 'wholefood-ns001', 156],
+      ['無鹽乾烤杏仁', 'wholefood-usda-almond-dry-roasted', 161],
+    ] as const) {
+      const wire = JSON.parse(JSON.stringify(buildPhotoMatchSnapshot(createPhotoV2State('扁桃仁（杏仁）'))))
+      const initial = photoAccuracyStateFromV2(wire)
+      assert.equal(initial.ready_for_food_log, false)
+      const choice = updatePhotoAccuracyState(initial, { selected_candidate_id: id, user_confirmed: true })
+      const weighed = updatePhotoAccuracyState(choice, { portion_size: 'measured', consumed_weight_g: '27' })
+      const macros = photoAccuracyDisplayMacros(weighed)
+      const q = name + '27g'
+      const manual = previewPhotoIngredients(q)
+      assert.ok('candidate' in manual)
+      const [publicItem] = searchPublicFoods(q)
+      const logged = buildPhotoLogCommitFromAccuracy(updatePhotoAccuracyState(weighed, { user_confirmed: true }), { id: 'y00' }).payload!
+      const portion = publicItem.portions[publicItem.initialIndex]!
+      assert.deepEqual([macros.calories, macros.protein_g, macros.carbs_g, macros.fat_g],
+        [portion.calories, portion.protein_g, portion.carbs_g, portion.fat_g])
+      assert.equal(macros.calories, energy)
+      assert.equal(logged.calories, energy)
+      for (const [field, value] of Object.entries(manual.candidate.macros)) {
+        const key = field === 'calories' ? field : field === 'sodium' ? 'sodium_mg' : field + '_g'
+        assert.equal(logged[key as keyof typeof logged], value, name + ': ' + field)
+      }
+      const estimated = updatePhotoAccuracyState(choice, { portion_size: 'estimated', user_estimated_weight_g: '27' })
+      assert.deepEqual(photoAccuracyDisplayMacros(estimated), macros)
+      assert.equal(buildPhotoLogCommitFromAccuracy(updatePhotoAccuracyState(estimated, { user_confirmed: true }), { id: 'estimated' }).payload?.measured_portion, undefined)
+    }
+  })
+
+  it('changing the weight scales all seven nutrients once, including old snapshots with a verified matching source', () => {
+    for (const [name, weight, kcal] of [
+      ['生杏仁', 27, 156], ['水煮蛋', 17, 26], ['橄欖油', 10, 88], ['無鹽奶油', 8, 57],
+      ['黑芝麻', 13, 74], ['腰果', 16, 88], ['白飯', 54, 70], ['平底鍋煎豬培根', 24, 112],
+    ] as const) {
+      const [base] = wholeFoodSearchCandidates(name)
+      const [exact] = wholeFoodSearchCandidates(name + weight + 'g')
+      assert.equal(exact.macros.calories, kcal, name)
+      assert.deepEqual(reweighWholeFood(slimCandidate(base), weight), exact.macros, name)
+      const previous = { ...base, macros_per_100g: undefined }
+      assert.deepEqual(reweighWholeFood(previous, weight), exact.macros, name)
+      assert.equal(reweighWholeFood({ ...previous, nutrition_source: '以前的其他來源' }, weight), undefined)
+      assert.equal(reweighWholeFood({ ...previous, macros: { ...previous.macros, calories: 3 } }, weight), undefined)
+    }
+    const [almond] = wholeFoodSearchCandidates('生杏仁')
+    assert.equal(reweighWholeFood({ ...almond, estimate_provenance: 'ai_estimate' }, 27), undefined)
+    assert.equal(reweighWholeFood({ ...almond, id: 'combo-two-ingredients' }, 27), undefined)
+    assert.equal(wholeFoodSearchCandidates('豬小排')[0]?.macros_per_100g, undefined)
+  })
 })

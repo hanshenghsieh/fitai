@@ -30,6 +30,7 @@ export function slimCandidate(candidate: SearchV2Candidate): SearchV2Candidate {
     name: candidate.name,
     store: candidate.store,
     macros: candidate.macros,
+    macros_per_100g: candidate.macros_per_100g,
     nutrition_status: candidate.nutrition_status,
     nutrition_confidence: candidate.nutrition_confidence,
     nutrition_source: candidate.nutrition_source,

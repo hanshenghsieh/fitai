@@ -1,3 +1,4 @@
+import { plainTeaDescription } from '../plain-tea'
 import { cookedEggWeightClarification } from '../home-cooked/cooking-adjustments'
 import { isCornWithCob } from '../home-cooked/kitchen-reference-map'
 import { meatWeightClarification } from '../home-cooked/meat-weight'
@@ -60,9 +61,19 @@ export function foodRecordDraftForQuery(item: CommonFoodItem, query: string, por
 
 /** Kitchen portions with no known edible weight cannot use a default packet, fillet or plate. */
 export function kitchenPortionClarification(query: string): string | null {
+  if (/^(?:無糖|微糖|半糖|全糖|少糖)(?:\s*[0-9.]+\s*(?:g|ml|cc|克|公克|毫升))?$/iu.test(query.normalize('NFKC').trim())) {
+    return '這是甜度，請補上飲料或食物的名稱與份量。'
+  }
   if (isNutritionLabelOnly(query)) return '這是營養標示。請補上食物或產品名稱，以及實際吃了幾份或幾克。'
   const quantity = readFoodQuantity(query)
   const label = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/g, '')
+  const tea = plainTeaDescription(label)
+  if (tea && !tea.unsweetened) {
+    const example = '無糖' + tea.name + (quantity?.token ?? ' 300ml')
+    return tea.sweetness
+      ? '不同飲料的甜度配方不同。請填實際品牌、品名及份量，或列出無糖茶底與實際加糖克數，例如「' + example + '＋白砂糖15g」。'
+      : '請確認茶底是否已含糖。純茶未加糖可填「' + example + '」；另加糖請列克數，已調甜的飲料請填品牌、品名或包裝標示。'
+  }
   if (quantity && ['米杯', '杯', 'ml'].includes(quantity.unit)) {
     if (/^(?:乾|生|未煮)?(?:白米|糙米|蓬萊米|在來米|米)(?:乾重|生重)?$/.test(label)) {
       return '量米杯和一般杯量的是體積。請補下鍋前乾米的實秤克數，杯數可保留，例如「乾白米 2 米杯（實秤 310g）」。水量與分幾份另列。'

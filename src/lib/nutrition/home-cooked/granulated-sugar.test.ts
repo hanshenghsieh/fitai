@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { searchFoodMenu } from '../../food-search'
+import { searchPublicFoods } from '../../public-food-search'
+import { previewPhotoIngredients } from '../photo-ingredient-correction'
+import { getWholeFoodById } from './whole-food-registry'
+import { measuredRecipeForQuery } from './measured-recipe'
+
+test('weighed white granulated sugar is distinguished from a nutrient label and other sweeteners', () => {
+  const source = getWholeFoodById('usda-white-granulated-sugar')!
+  assert.equal(source.source_url, 'https://fdc.nal.usda.gov/food-details/169655/nutrients')
+  assert.deepEqual([source.calories_per_100, source.carbs_g_per_100, source.sugar_g_per_100, source.sodium_mg_per_100],
+    [387, 99.98, 99.8, 1])
+  for (const query of ['白砂糖15g', '砂糖 15 公克', '15g白砂糖', '細砂糖15克']) {
+    const result = searchPublicFoods(query)[0]!
+    assert.equal(result.sourceUrl, source.source_url, query)
+    assert.equal(result.portions[result.initialIndex].calories, 58, query)
+    assert.equal(searchFoodMenu(query)[0]?.calories, 58, query)
+    const photo = previewPhotoIngredients(query)
+    assert.ok('candidate' in photo)
+    assert.equal(photo.candidate.macros.calories, 58, query)
+    assert.equal(photo.candidate.nutrition_source_url, source.source_url, query)
+  }
+  const half = '清水350ml＋白砂糖15g，全鍋分成兩份，我吃一份'
+  assert.equal(searchPublicFoods(half)[0]?.portions[0].calories, 29)
+  assert.equal(measuredRecipeForQuery(half)?.recipe?.macros.carbs_g, 7.5)
+  assert.equal(measuredRecipeForQuery('清水350ml＋蜂蜜15g')?.recipe?.macros.calories, 46)
+  for (const query of ['糖15g','每份糖15g','營養標示每份糖15g','無糖15g','糖粉15g','代糖15g','糖水15g',
+    '濃度不詳的糖水15g','黑糖15g','每份白砂糖15g','白砂糖1匙']) {
+    assert.deepEqual(searchPublicFoods(query), [], query)
+    const correction = previewPhotoIngredients(query)
+    assert.ok(!('candidate' in correction) || correction.candidate.id !== 'wholefood-' + source.id, query)
+  }
+})
+
+test('a named tea base has its own sweetness before any separately weighed sugar is added', () => {
+  for (const tea of ['紅茶', '綠茶', '烏龍茶', '麥茶']) {
+    const standalone = tea + '300ml'
+    const recipe = standalone + '＋白砂糖15g'
+    for (const input of [standalone, recipe]) {
+      assert.deepEqual(searchPublicFoods(input), [], input)
+      assert.deepEqual(searchFoodMenu(input), [], input)
+      const photo = previewPhotoIngredients(input)
+      assert.ok('hint' in photo && /茶底是否已含糖/.test(photo.hint), input)
+    }
+    assert.match(measuredRecipeForQuery(recipe)?.clarification ?? '', /無糖.*300ml/)
+    for (const label of ['無糖' + tea, '自泡未加糖' + tea, '自泡' + tea + '（未加糖）']) {
+      const input = label + '300ml＋白砂糖15g'
+      assert.equal(searchPublicFoods(input)[0]?.portions[0].calories, 58, input)
+      assert.equal(searchFoodMenu(input)[0]?.calories, 58, input)
+      const photo = previewPhotoIngredients(input)
+      assert.ok('candidate' in photo && photo.candidate.macros.calories === 58, input)
+    }
+  }
+  for (const q of ['紅茶微糖300ml', '含糖綠茶300ml', '半糖烏龍茶300ml', '紅茶全糖300ml']) {
+    const result = previewPhotoIngredients(q)
+    assert.ok('hint' in result && /實際品牌.*加糖克數/.test(result.hint), q)
+  }
+  for (const label of ['義美無糖紅茶', '可不可 熟成紅茶', '阿薩姆紅茶', '紅茶拿鐵300ml']) {
+    assert.ok(!searchPublicFoods(label).some(x => /^(?:無糖)?(?:紅茶|綠茶)$/.test(x.name)), label)
+  }
+  const black = searchPublicFoods('無糖紅茶300ml')[0]!
+  assert.equal(black.sourceUrl, 'https://data.gov.tw/dataset/8543')
+  assert.match(black.detail, /O0700501/)
+  assert.equal(black.portions[black.initialIndex].protein_g, 0.3)
+  assert.equal(searchPublicFoods('摩斯燒肉珍珠堡')[0]?.portions[1]?.calories, 474.4)
+})

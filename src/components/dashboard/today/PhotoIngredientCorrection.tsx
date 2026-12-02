@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { photoMealPartsFromLabel } from '@/lib/nutrition/photo-meal-components'
 import { isEstimatedFoodQuantity, readFoodQuantity } from '@/lib/nutrition/food-quantity'
-import { foodSampleChoices } from '@/lib/nutrition/food-sample-choice'
+import { COOKED_SCRAMBLED_EGG, foodSampleChoices } from '@/lib/nutrition/food-sample-choice'
 import { tofuPortionChoices } from '@/lib/nutrition/tofu-portion-choices'
 import { isCornWithCob } from '@/lib/nutrition/home-cooked/kitchen-reference-map'
 import { previewPhotoIngredients } from '@/lib/nutrition/photo-ingredient-correction'
@@ -60,12 +60,15 @@ export default function PhotoIngredientCorrection({ detectedLabel, needsIdentity
           }
         }}>
           {correctingMixedDish && <p>混合餐請分別填寫主食、配菜和用油，以及自己吃的比例。單一食材請填它自己的重量。</p>}
+          {sampleChoices?.choices.includes(COOKED_SCRAMBLED_EGG) && <p>{sampleChoices.hint}</p>}
           {choices.length > 0 && <div className="flex flex-wrap gap-2" role="group" aria-label="選擇實際吃的食物">
             {choices.map(name => <button key={name} type="button" className="min-h-11 rounded-lg border px-3"
               onClick={() => {
                 const grams = sampleChoices && inputGrams?.unit === 'g' ? ' ' + inputGrams.token : ''
-                setInput(name + grams)
-                setResult(null)
+                const query = name + grams
+                setInput(query)
+                setResult(name === COOKED_SCRAMBLED_EGG && (grams || (reuseWeight && measuredGrams))
+                  ? previewPhotoIngredients(query, reuseWeight ? measuredGrams : undefined) : null)
                 field.current?.focus()
               }}>{name}</button>)}
           </div>}
