@@ -60,6 +60,9 @@ export function foodRecordDraftForQuery(item: CommonFoodItem, query: string, por
 
 /** Kitchen portions with no known edible weight cannot use a default packet, fillet or plate. */
 export function kitchenPortionClarification(query: string): string | null {
+  if (/^(?:無糖|微糖|半糖|全糖|少糖)(?:\s*[0-9.]+\s*(?:g|ml|cc|克|公克|毫升))?$/iu.test(query.normalize('NFKC').trim())) {
+    return '這是甜度，請補上飲料或食物的名稱與份量。'
+  }
   if (isNutritionLabelOnly(query)) return '這是營養標示。請補上食物或產品名稱，以及實際吃了幾份或幾克。'
   const quantity = readFoodQuantity(query)
   const label = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/g, '')

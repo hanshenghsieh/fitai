@@ -2076,6 +2076,32 @@
     "note": "重量通常很小"
   },
   {
+    "id": "usda-white-granulated-sugar",
+    "food_id": "FDC169655",
+    "name_zh": "白砂糖",
+    "category": "other",
+    "state": "精製白色顆粒糖／乾重",
+    "aliases": [
+      "白砂糖",
+      "砂糖",
+      "白細砂糖",
+      "細砂糖",
+      "精製白砂糖"
+    ],
+    "calories_per_100": 387,
+    "protein_g_per_100": 0,
+    "carbs_g_per_100": 99.98,
+    "fat_g_per_100": 0,
+    "sugar_g_per_100": 99.8,
+    "fiber_g_per_100": 0,
+    "sodium_mg_per_100": 1,
+    "default_unit": "g",
+    "exact_name_only": true,
+    "source": "USDA FoodData Central FDC 169655 · Sugars, granulated",
+    "source_url": "https://fdc.nal.usda.gov/food-details/169655/nutrients",
+    "note": "依乾燥白色顆粒砂糖的實際重量換算。"
+  },
+  {
     "id": "ot003",
     "food_id": "OT003",
     "name_zh": "蜂蜜",
