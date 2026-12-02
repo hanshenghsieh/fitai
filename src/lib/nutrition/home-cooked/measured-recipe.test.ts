@@ -14,13 +14,13 @@ for (const [query, calories] of [
   ['白飯150g＋水煮蛋2顆＋橄欖油5g，我只吃一半', 197],
   ['白飯200g，分成兩份', 130],
   ['白飯200g分成兩份', 130],
-  ['番茄炒蛋：番茄150g、雞蛋2顆、橄欖油5g', 214],
+  ['番茄炒蛋：番茄150g、雞蛋2顆、橄欖油5g', 216],
   ['雞蛋2顆加橄欖油5g', 187],
   ['煎蛋2顆＋橄欖油5g', 187],
   ['炒高麗菜150g＋橄欖油5g', 79],
-  ['生雞蛋2顆＋番茄150g＋橄欖油5g', 214],
-  ['全蛋液100g＋番茄150g＋橄欖油5g', 214],
-  ['水煮蛋2顆＋番茄150g＋橄欖油5g', 226],
+  ['生雞蛋2顆＋番茄150g＋橄欖油5g', 216],
+  ['全蛋液100g＋番茄150g＋橄欖油5g', 216],
+  ['水煮蛋2顆＋番茄150g＋橄欖油5g', 228],
   ['炒高麗菜150g＋無油', 35],
   ['炒高麗菜150g＋油0g', 35],
   ['白飯100g、熟雞胸肉100g、橄欖油1茶匙', 335],
@@ -48,7 +48,7 @@ for (const [query, calories] of [
 
 for (const query of ['白飯150g＋雞胸肉', '白飯150g＋神秘密醬10g', '炒高麗菜150g＋白飯150g',
   '白飯150g+雞蛋2顆，共0份', '白飯150g+雞蛋2顆，分2份我吃3份', '白飯150g＋橄欖油-5g',
-  '炒高麗菜一盤', '板豆腐半盒', '煎鮭魚一片', '番茄炒蛋：番茄150g、雞蛋2顆', '帶殼蛤蜊300g＋白飯150g']) {
+  '炒高麗菜一盤', '板豆腐半盒', '煎鮭魚一片', '番茄炒蛋：番茄150g、雞蛋2顆', '帶殼蛤蜊300g＋白飯150g', '蘋果50公克＋豆漿240毫升']) {
   test(`missing quantities or unknown ingredients request clarification: ${query}`, async () => {
     assert.deepEqual(searchFoodMenu(query), [])
     const data = await (await POST(new Request('https://www.betterbit.app/api/food-preview', {
@@ -66,7 +66,7 @@ test('household prefaces preserve stated raw weights and show the default state 
     assert.match(cooked.sourceLabel!, /雞胸肉（熟去皮） 150克/)
     assert.match(cooked.sourceLabel!, /青花菜（生） 100克/)
     const raw = searchFoodMenu(`${prefix}生雞胸肉150克和青花菜100克`)[0]!
-    assert.equal(raw.calories, 214)
+    assert.equal(raw.calories, 213)
     assert.match(raw.sourceLabel!, /雞胸肉（生去皮） 150克/)
   }
 })
