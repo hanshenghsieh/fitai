@@ -35,6 +35,7 @@ export default function FAQSection() {
                   onClick={() => setOpenIndex(isOpen ? null : index)}
                   className="flex w-full items-center justify-between px-6 py-5 text-left"
                   aria-expanded={isOpen}
+                  aria-controls={`faq-answer-${index}`}
                 >
                   <span className="text-sm font-semibold text-gray-900">{faq.q}</span>
                   <ChevronDown
@@ -45,6 +46,8 @@ export default function FAQSection() {
                   />
                 </button>
                 <div
+                  id={`faq-answer-${index}`}
+                  aria-hidden={!isOpen}
                   className={`grid transition-all duration-300 ease-in-out ${
                     isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
                   }`}

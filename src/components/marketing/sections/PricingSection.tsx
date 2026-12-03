@@ -36,7 +36,7 @@ export default function PricingSection() {
               }`}
             >
               {plan.badge && (
-                <span className="absolute -top-3.5 right-8 rounded-full bg-[#76b69a] px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-[0_6px_16px_rgba(118,182,154,0.45)]">
+                <span className="absolute -top-3.5 right-8 rounded-full bg-[#426e59] px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-[0_6px_16px_rgba(118,182,154,0.45)]">
                   {plan.badge}
                 </span>
               )}
@@ -44,9 +44,9 @@ export default function PricingSection() {
               <h3 className="text-base font-semibold text-gray-900">{plan.name}</h3>
               <div className="mt-4 flex items-baseline gap-1">
                 <span className="text-4xl font-bold tracking-tight text-gray-950">{plan.price}</span>
-                <span className="text-sm text-gray-400">{plan.unit}</span>
+                <span className="text-sm text-gray-600">{plan.unit}</span>
               </div>
-              <p className="mt-1.5 text-xs text-gray-400">沒有試用期限，也不會因試用結束轉為付費。</p>
+              <p className="mt-1.5 text-xs text-gray-600">沒有試用期限，也不會因試用結束轉為付費。</p>
 
               <ul className="mt-7 flex flex-col gap-3.5">
                 {FEATURES.map((feature) => (
@@ -61,7 +61,7 @@ export default function PricingSection() {
                 href={APP_STORE_URL}
                 className={`mt-8 block rounded-full px-6 py-3.5 text-center text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 ${
                   plan.highlight
-                    ? 'bg-[#76b69a] text-white shadow-[0_16px_32px_-8px_rgba(118,182,154,0.55)] hover:shadow-[0_20px_40px_-8px_rgba(118,182,154,0.6)]'
+                    ? 'bg-[#426e59] text-white shadow-[0_16px_32px_-8px_rgba(118,182,154,0.55)] hover:shadow-[0_20px_40px_-8px_rgba(118,182,154,0.6)]'
                     : 'bg-gray-900 text-white shadow-[0_8px_20px_rgba(0,0,0,0.15)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.2)]'
                 }`}
               >

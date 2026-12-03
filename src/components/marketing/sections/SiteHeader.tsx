@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import BetterBitLogo from '@/components/brand/BetterBitLogo'
 import { APP_STORE_URL } from '@/lib/app-url'
@@ -16,9 +16,19 @@ const NAV_LINKS = [
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-100/80 bg-white/70 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-gray-100/80 bg-white/70 backdrop-blur-md"
+      onKeyDown={event => {
+        if (menuOpen && event.key === 'Escape') {
+          setMenuOpen(false)
+          toggle.current?.focus()
+        }
+      }}
+      onBlur={event => {
+        if (menuOpen && !event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
+      }}>
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5 lg:px-8">
         <a href="#hero" className="flex items-center gap-2.5">
           <BetterBitLogo size={28} />
@@ -40,7 +50,7 @@ export default function SiteHeader() {
         <div className="hidden lg:block">
           <a
             href={APP_STORE_URL}
-            className="rounded-full bg-[#76b69a] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_2px_10px_rgba(118,182,154,0.35)] transition-all duration-300 hover:scale-[1.04] hover:shadow-[0_6px_20px_rgba(118,182,154,0.45)]"
+            className="rounded-full bg-[#426e59] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_2px_10px_rgba(118,182,154,0.35)] transition-all duration-300 hover:scale-[1.04] hover:shadow-[0_6px_20px_rgba(118,182,154,0.45)]"
           >
             App Store 下載
           </a>
@@ -48,17 +58,19 @@ export default function SiteHeader() {
 
         <button
           type="button"
+          ref={toggle}
           onClick={() => setMenuOpen((open) => !open)}
-          className="flex items-center justify-center rounded-full p-2 text-gray-700 lg:hidden"
+          className="flex min-h-11 min-w-11 items-center justify-center rounded-full p-2 text-gray-700 lg:hidden"
           aria-label={menuOpen ? '關閉選單' : '開啟選單'}
           aria-expanded={menuOpen}
+          aria-controls={menuOpen ? 'mobile-site-menu' : undefined}
         >
           {menuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
 
       {menuOpen && (
-        <div className="border-t border-gray-100 bg-white px-6 py-5 lg:hidden">
+        <div id="mobile-site-menu" className="border-t border-gray-100 bg-white px-6 py-5 lg:hidden">
           <nav className="flex flex-col gap-5">
             {NAV_LINKS.map((link) => (
               <a
@@ -72,7 +84,7 @@ export default function SiteHeader() {
             ))}
             <a
               href={APP_STORE_URL}
-              className="mt-2 rounded-full bg-[#76b69a] px-5 py-3 text-center text-sm font-semibold text-white shadow-[0_2px_10px_rgba(118,182,154,0.35)]"
+              className="mt-2 rounded-full bg-[#426e59] px-5 py-3 text-center text-sm font-semibold text-white shadow-[0_2px_10px_rgba(118,182,154,0.35)]"
             >
               App Store 下載
             </a>

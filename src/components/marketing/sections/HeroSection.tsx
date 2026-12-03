@@ -12,12 +12,12 @@ export default function HeroSection() {
 
   return (
     <section id="hero" className="mx-auto max-w-6xl px-6 pb-24 pt-20 lg:px-8 lg:pb-40 lg:pt-28">
-      <div className="grid items-center gap-16 lg:grid-cols-[6fr_5fr] lg:gap-12">
+      <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-[6fr_5fr] lg:gap-12">
         <div className="text-center lg:text-left">
           <h1 className="text-5xl font-bold leading-[1.05] tracking-tight text-gray-950 sm:text-6xl lg:text-7xl">
             今天這一餐，
             <br />
-            <span className="text-[#76b69a]">吃了多少？</span>
+            <span className="text-[#426e59]">吃了多少？</span>
           </h1>
           <p className="mx-auto mt-7 max-w-md text-lg leading-relaxed text-gray-500 lg:mx-0">
             外食可以拍照估算。自己煮可以輸入食材和用油，
@@ -28,7 +28,7 @@ export default function HeroSection() {
           <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 lg:justify-start">
             <a
               href={APP_STORE_URL}
-              className="rounded-full bg-[#76b69a] px-10 py-[1.15rem] text-base font-semibold text-white shadow-[0_16px_32px_-8px_rgba(118,182,154,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-[0_20px_40px_-8px_rgba(118,182,154,0.6)]"
+              className="rounded-full bg-[#426e59] px-10 py-[1.15rem] text-base font-semibold text-white shadow-[0_16px_32px_-8px_rgba(118,182,154,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-[0_20px_40px_-8px_rgba(118,182,154,0.6)]"
             >
               App Store 下載
             </a>
@@ -47,7 +47,7 @@ export default function HeroSection() {
             priority
             onMouseEnter={() => setActivePhone('left')}
             onClick={() => setActivePhone('left')}
-            className="relative w-48 transition-[transform] duration-[350ms] ease-[ease] sm:w-64 lg:w-72"
+            className="relative w-[min(12rem,55%)] transition-[transform] duration-[350ms] ease-[ease] sm:w-64 lg:w-72"
             style={{
               zIndex: activePhone === 'right' ? 10 : 20,
               transform: activePhone === 'left' ? 'translateY(-4px)' : undefined,
@@ -58,7 +58,7 @@ export default function HeroSection() {
             alt="BetterBit AI 食物分析"
             onMouseEnter={() => setActivePhone('right')}
             onClick={() => setActivePhone('right')}
-            className="relative -ml-10 w-48 translate-y-14 transition-[transform] duration-[350ms] ease-[ease] sm:-ml-14 sm:w-64 sm:translate-y-16 lg:-ml-16 lg:w-72"
+            className="relative -ml-10 w-[min(12rem,55%)] translate-y-14 transition-[transform] duration-[350ms] ease-[ease] sm:-ml-14 sm:w-64 sm:translate-y-16 lg:-ml-16 lg:w-72"
             style={{
               zIndex: activePhone === 'right' ? 20 : 10,
               transform: activePhone === 'right' ? 'translateX(-60px) translateY(-12px)' : undefined,
