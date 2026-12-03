@@ -75,10 +75,11 @@ test('editing a logged individual food keeps the original nutrition and accepts 
   assert.equal(body.querySelector<HTMLInputElement>('input[type=number]')?.value, '54')
   assert.match(body.textContent!, /目前紀錄 70 kcal/)
 
-  await render('photo-with-saved-weight', { ...weighedRice, nutrition_accuracy_meta: {
+  const photoWithSavedWeight: FoodLogEntry = { ...weighedRice, nutrition_accuracy_meta: {
     accuracy_level: 'B', source_type: 'photo', user_confirmed: true, candidate_label: '白飯',
     portion_adjustments: { portion_size: 'measured', estimated_weight_g: 150, consumed_weight_g: 54 },
-  } })
+  } }
+  await render('photo-with-saved-weight', photoWithSavedWeight)
   const measured = body.querySelector<HTMLInputElement>('input[type=number]')!
   assert.equal(measured.value, '54')
   await edit(measured, '55.5')
@@ -101,6 +102,9 @@ test('editing a logged individual food keeps the original nutrition and accepts 
   assert.equal(adjusted.carbs_g, 15.2)
   assert.equal(adjusted.fat_g, 0.2)
   assert.equal(adjusted.food_record_meta, undefined, 'editing a single nutrient must not invent a portion')
+  const relabeled = applyManualNutritionToLog(photoWithSavedWeight, manual[0])
+  await render('photo-after-one-nutrient-was-corrected', relabeled)
+  assert.equal(body.querySelector<HTMLInputElement>('input[type=number]')?.value, '54', 'correcting calories must keep the measured weight')
   const withSodium = { ...weighedRice, sodium_mg: 182, fiber_g: 3, sugar_g: 2 }
   const vegetable = vegetablePortionPreview({ vegetable: '青江菜', basis: 'raw', grams: '179.51', oil: 'weighed', oilId: 'oi001', oilGrams: '4.49' })
   assert.ok('candidate' in vegetable)
@@ -108,6 +112,14 @@ test('editing a logged individual food keeps the original nutrition and accepts 
   await click('進階：食材克數')
   const weights = [...body.querySelectorAll<HTMLInputElement>('input[type=number]')].map(input => input.value)
   assert.deepEqual(weights, ['179.51', '4.49'])
+  await click('進階：手動修正營養素')
+  const recipeMacros = [...body.querySelectorAll('label input')]
+  await edit(recipeMacros[0] as HTMLInputElement, '-1')
+  assert.equal(button('儲存修正').disabled, true, 'one invalid nutrient must not clear it while saving the other values')
+  await edit(recipeMacros[0] as HTMLInputElement, '0')
+  assert.equal(button('儲存修正').disabled, false)
+  for (const input of recipeMacros) await edit(input as HTMLInputElement, '')
+  assert.equal(button('儲存修正').disabled, true, 'empty manual input must not silently fall back to recalculated ingredients')
   const micronutrients = applyManualNutritionToLog(withSodium, { ...manual[0], sodium_mg: 0, fiber_g: 4, sugar_g: null })
   assert.deepEqual([micronutrients.sodium_mg, micronutrients.fiber_g, micronutrients.sugar_g], [0, 4, undefined])
 })

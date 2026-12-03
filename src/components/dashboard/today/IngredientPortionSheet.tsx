@@ -105,6 +105,7 @@ function ChipRow<T extends string>({
               key={opt.id}
               type="button"
               onClick={() => onChange(opt.id)}
+              aria-pressed={active}
               className="px-3.5 h-10 rounded-full text-[14px]"
               style={{
                 backgroundColor: active ? BB_V2.accent.orange : BB_V2.bg.canvas,
@@ -190,12 +191,12 @@ export default function IngredientPortionSheet({
   const preview = useMemo(() => calculateHomeCookedMeal(draft), [draft])
   const canSaveWeight = isHomeCookedDraftComplete(draft)
 
-  const hasManualOverride =
-    nutritionSource === 'manual' &&
-    (parseNum(calories) != null ||
-      parseNum(protein) != null ||
-      parseNum(fat) != null ||
-      parseNum(carbs) != null)
+  const manualNumbers = [calories, protein, fat, carbs]
+  const invalidManual = nutritionSource === 'manual' && manualNumbers.some(value => value.trim() !== '' && parseNum(value) == null)
+  const emptyManual = nutritionSource === 'manual' && manualNumbers.every(value => value.trim() === '')
+  const canSave = nutritionSource === 'saved' || (nutritionSource === 'manual'
+    ? !!onManualSave && !emptyManual && !invalidManual
+    : canSaveWeight)
 
   useEffect(() => {
     if (nutritionSource !== 'ingredients') return
@@ -218,11 +219,12 @@ export default function IngredientPortionSheet({
   }
 
   function handleSave() {
+    if (!canSave) return
     if (nutritionSource === 'saved') {
       onClose()
       return
     }
-    if (hasManualOverride && onManualSave) {
+    if (nutritionSource === 'manual' && onManualSave) {
       onManualSave({
         calories: parseNum(calories),
         protein_g: parseNum(protein),
@@ -231,18 +233,7 @@ export default function IngredientPortionSheet({
         portion: weightLines
           .filter(l => l.amount)
           .map(l => `${l.name_zh} ${l.amount}${unitLabel(l.unit)}`)
-          .join('、'),
-        source_note: 'manual_override',
-      })
-      return
-    }
-    if (noDbMatch && onManualSave) {
-      onManualSave({
-        calories: parseNum(calories),
-        protein_g: parseNum(protein),
-        fat_g: parseNum(fat),
-        carbs_g: parseNum(carbs),
-        portion: mealLabel,
+          .join('、') || mealLabel,
         source_note: 'manual_override',
       })
       return
@@ -260,6 +251,8 @@ export default function IngredientPortionSheet({
           type="number"
           inputMode="decimal"
           min={0}
+          step="any"
+          aria-invalid={value !== '' && parseNum(value) == null}
           value={value}
           onChange={e => {
             setNutritionSource('manual')
@@ -366,6 +359,7 @@ export default function IngredientPortionSheet({
             <section>
               <button
                 type="button"
+                aria-expanded={gramsOpen}
                 onClick={() => setGramsOpen(v => !v)}
                 className="flex items-center gap-1.5 text-[13px] w-full"
                 style={{ color: BB_V2.text.secondary, fontWeight: 500 }}
@@ -375,9 +369,9 @@ export default function IngredientPortionSheet({
               </button>
               {gramsOpen ? (
                 <div className="space-y-4 mt-3">
-                  {weightLines.map(line => {
+                  {weightLines.map((line, weightIndex) => {
                     const index = draft.ingredients.indexOf(line)
-                    const weightMeta = draft.ingredient_weights?.find(w => w.raw_label === line.raw_label)
+                    const weightMeta = draft.ingredient_weights?.[weightIndex]
                     return (
                       <div key={`${line.raw_label}-${index}`} className="space-y-1">
                         <div className="flex items-center gap-3">
@@ -387,6 +381,9 @@ export default function IngredientPortionSheet({
                           <input
                             type="number"
                             inputMode="decimal"
+                            min="0"
+                            step="any"
+                            aria-label={`${line.raw_label}份量（${unitLabel(line.unit)}）`}
                             value={line.amount ?? ''}
                             onChange={e => {
                               const v = e.target.value
@@ -451,6 +448,7 @@ export default function IngredientPortionSheet({
           <section>
             <button
               type="button"
+              aria-expanded={macrosOpen}
               onClick={() => setMacrosOpen(v => !v)}
               className="flex items-center gap-1.5 text-[13px] w-full"
               style={{ color: BB_V2.text.secondary, fontWeight: 500 }}
@@ -475,13 +473,14 @@ export default function IngredientPortionSheet({
         </div>
 
         <div className="px-5 pt-3 pb-8 space-y-2">
+          {invalidManual || emptyManual ? (
+            <p role="status" className="text-sm" style={{ color: BB_V2.text.secondary }}>
+              {invalidManual ? '營養數值應為 0 或正數。' : '請至少填寫一項營養數值。'}
+            </p>
+          ) : null}
           <button
             type="button"
-            disabled={
-              nutritionSource === 'saved' ? false : noDbMatch
-                ? !hasManualOverride || !onManualSave
-                : !canSaveWeight && !hasManualOverride
-            }
+            disabled={!canSave}
             onClick={handleSave}
             className="w-full h-12 rounded-[20px] text-[15px] flex items-center justify-center gap-2 disabled:opacity-40"
             style={{ backgroundColor: BB_V2.accent.orange, color: '#FFFFFF', fontWeight: 600 }}

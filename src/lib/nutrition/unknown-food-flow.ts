@@ -103,7 +103,10 @@ export function applyManualNutritionToLog(log: FoodLogEntry, input: ManualNutrit
       accuracy_level: partial ? 'D' : 'C',
       source_type: 'user_input',
       user_confirmed: true,
-      portion_adjustments: input.portion ? { portion: input.portion } : {},
+      portion_adjustments: {
+        ...log.nutrition_accuracy_meta?.portion_adjustments,
+        ...(input.portion && { portion: input.portion }),
+      },
       candidate_label: log.name,
     },
     user_nutrition_meta: {
