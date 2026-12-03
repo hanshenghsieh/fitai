@@ -45,6 +45,7 @@ const curatedKitchenFoods: KitchenFood[] = [
   { ref: 'tfda-liquid-dairy-cream-m0900301', exactSearchOnly: true, includeReferenceAliases: true },
   { ref: 'gelita-dry-leaf-gelatin', exactSearchOnly: true, includeReferenceAliases: true },
   { ref: 'derfood-dry-leaf-gelatin', exactSearchOnly: true, includeReferenceAliases: true },
+  { ref: 'youwell-blueberry-jam-74pct', exactSearchOnly: true, includeReferenceAliases: true },
   { ref: 'tfda-dried-goji-e7210101', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'prepared' },
   { ref: 'tfda-rock-sugar-n0100201', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'prepared' },
   { ref: 'usda-white-granulated-sugar', exactSearchOnly: true, includeReferenceAliases: true, photoPreparation: 'prepared' },

@@ -10010,6 +10010,25 @@
     "note": "依商品含水量差異大"
   },
   {
+    "id": "youwell-blueberry-jam-74pct",
+    "food_id": "YOUWELL-BLUEBERRY-74",
+    "name_zh": "布蕾絲藍莓果醬",
+    "category": "other",
+    "state": "瓶裝成品/每100g",
+    "aliases": ["佑威藍莓果醬", "佑威布蕾絲藍莓果醬"],
+    "calories_per_100": 132,
+    "protein_g_per_100": 0,
+    "carbs_g_per_100": 33,
+    "fat_g_per_100": 0,
+    "sugar_g_per_100": 27.3,
+    "sodium_mg_per_100": 0,
+    "default_unit": "g",
+    "exact_name_only": true,
+    "source": "佑威生技 布蕾絲藍莓果醬200克，74%水果配方",
+    "source_url": "https://www.you-well.com.tw/product-detail-3675824.html",
+    "note": "依佑威水果含量74%的200克瓶裝標示，每10克13.2大卡。其他品牌或自製配方需依各自的用料換算。"
+  },
+  {
     "id": "derfood-dry-leaf-gelatin",
     "food_id": "4719524000194",
     "name_zh": "有福乾吉利丁片",

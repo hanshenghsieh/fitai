@@ -287,7 +287,9 @@ test('uses grams of liquid dairy cream and dry gelatin sheets without assigning 
     ['動物性液態鮮奶油15g', 51, 4], ['未打發動物性鮮奶油100g', 340, 24],
     ['乾吉利丁片5g', 18, 24], ['吉利丁片（乾重）100g', 357, 480],
     ['有福乾吉利丁片5g', 17, 25],
+    ['佑威藍莓果醬10g', 13, 0],
     ['乾吉利丁片5g＋全脂鮮奶240ml＋砂糖25g＋動物性液態鮮奶油15g', 321, 119],
+    ['有福乾吉利丁片5g＋全脂鮮奶240ml＋砂糖25g＋動物性液態鮮奶油15g＋布蕾絲藍莓果醬10g', 334, 120],
   ] as const) {
     const pub = searchPublicFoods(query)[0]!
     const measured = pub.portions[pub.initialIndex]!
@@ -302,6 +304,7 @@ test('uses grams of liquid dairy cream and dry gelatin sheets without assigning 
     ['植物性鮮奶油15g', /包裝/], ['動物性液態鮮奶油15ml', /實際加入的克數/],
     ['吉利丁片5g', /泡水前/], ['泡軟吉利丁片10g', /泡水前/], ['乾吉利丁片2片', /每片重量/],
     ['低糖藍莓果醬10g', /品牌與營養標示/],
+    ['其他品牌藍莓果醬10g', /品牌與營養標示/],
   ] as const) {
     assert.deepEqual(searchPublicFoods(query), [], query)
     const photo = previewPhotoIngredients(query)
