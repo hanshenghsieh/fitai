@@ -108,5 +108,13 @@ test('wrong photo identities can be corrected with personal nutrition on deferre
     assert.equal(isPendingPhoto(corrected), false)
     await reload()
     assert.ok(button(new RegExp('^' + name + '.*' + kcal + ' kcal')))
+    await click(new RegExp('^' + name))
+    await click(/^查看營養明細$/)
+    const details = document.querySelector('[role="dialog"][aria-label="營養明細"]')
+    assert.ok(details, 'nutrition details must stay open for reading')
+    const values = Object.fromEntries([...details.querySelectorAll('dt')].map(dt => [dt.textContent, dt.nextElementSibling?.textContent]))
+    assert.deepEqual([values['熱量'], values['糖'], values['鈉'], values['膳食纖維']], [kcal + ' kcal', '0 g', '36 mg', '未填寫'])
+    assert.match(details.textContent, /實際吃一份/)
+    await click(/^完成$/)
   }
 })

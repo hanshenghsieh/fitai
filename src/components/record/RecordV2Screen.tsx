@@ -25,6 +25,7 @@ import {
 import { toast } from 'sonner'
 import V2Header from '@/components/betterbit-v2/V2Header'
 import AppOverlay from '@/components/ui/AppOverlay'
+import RecordNutritionDetails from './RecordNutritionDetails'
 import FoodPhotoThumb from '@/components/dashboard/today/FoodPhotoThumb'
 import type { FoodLogEntry } from '@/lib/banks/types'
 import type { AnalysisDayPlanHint } from '@/lib/analytics/analysis-summary'
@@ -37,7 +38,7 @@ import { newFoodLogId } from '@/lib/food-memory'
 import { getNutritionDayKey } from '@/lib/timezone'
 import PendingPhotoEditor from '@/components/dashboard/today/PendingPhotoEditor'
 import { isPendingPhoto, type PhotoLabelNutrition } from '@/lib/nutrition/pending-photo-log'
-import { formatLogCaloriesLine, formatLogMacroSummary, getFoodLogDisplayLabel } from '@/lib/nutrition/food-log-display'
+import { formatLogCaloriesLine, getFoodLogDisplayLabel } from '@/lib/nutrition/food-log-display'
 import { resolveFoodLogsFromSession, writeFoodLogsSessionCache } from '@/lib/food-log-session-cache'
 import { foodLogNutritionDayKey, filterFoodLogsForNutritionDay } from '@/lib/nutrition-day-food-logs'
 import {
@@ -169,6 +170,7 @@ export default function RecordV2Screen({
   const [fadeKey, setFadeKey] = useState(0)
   const [pendingPhoto, setPendingPhoto] = useState<FoodLogEntry | null>(null)
   const [editTarget, setEditTarget] = useState<FoodLogEntry | null>(null)
+  const [detailTarget, setDetailTarget] = useState<FoodLogEntry | null>(null)
   const [mutating, setMutating] = useState(false)
   const mutationInFlight = useRef(false)
   const [actionTarget, setActionTarget] = useState<ActionTarget | null>(null)
@@ -181,6 +183,7 @@ export default function RecordV2Screen({
 
   useEffect(() => {
     setEditTarget(null)
+    setDetailTarget(null)
     setPendingPhoto(null)
     setActionTarget(null)
     setDeleteTarget(null)
@@ -630,10 +633,7 @@ export default function RecordV2Screen({
                 type="button"
                 className="v2-record-action-item"
                 onClick={() => {
-                  const log = actionTarget.log
-                  toast.message(
-                    `${getFoodLogDisplayLabel(log)} · ${formatLogMacroSummary(log)}`
-                  )
+                  setDetailTarget(actionTarget.log)
                   setActionTarget(null)
                 }}
               >
@@ -658,6 +658,7 @@ export default function RecordV2Screen({
         )}
       </AppOverlay>
 
+      {detailTarget && <RecordNutritionDetails log={detailTarget} onClose={() => setDetailTarget(null)} />}
       <AppOverlay open={!!deleteTarget} onClose={() => { if (!mutationInFlight.current) setDeleteTarget(null) }} variant="dialog" ariaLabel={deleteTitle}>
         <div className="v2-record-delete-dialog" onClick={e => e.stopPropagation()}>
           <p className="v2-record-delete-title">{deleteTitle}</p>
