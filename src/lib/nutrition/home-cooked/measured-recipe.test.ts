@@ -279,3 +279,35 @@ test('single-food photo corrections and recipes respect milk volume and a homema
   assert.match(recipe?.clarification ?? '', /吉利丁片5g/)
   assert.doesNotMatch(recipe?.clarification ?? '', /全脂鮮奶|砂糖/)
 })
+
+test('uses grams of liquid dairy cream and dry gelatin sheets without assigning a reference to whipped cream, jam, or soaked sheets', async () => {
+  const { previewPhotoIngredients } = await import('../photo-ingredient-correction')
+  const { searchPublicFoods } = await import('../../public-food-search')
+  for (const [query, calories, sodium] of [
+    ['動物性液態鮮奶油15g', 51, 4], ['未打發動物性鮮奶油100g', 340, 24],
+    ['乾吉利丁片5g', 18, 24], ['吉利丁片（乾重）100g', 357, 480],
+    ['有福乾吉利丁片5g', 17, 25],
+    ['乾吉利丁片5g＋全脂鮮奶240ml＋砂糖25g＋動物性液態鮮奶油15g', 321, 119],
+  ] as const) {
+    const pub = searchPublicFoods(query)[0]!
+    const measured = pub.portions[pub.initialIndex]!
+    assert.equal(measured.calories, calories, query)
+    assert.equal(measured.sodium_mg, sodium, query)
+    assert.equal(searchFoodMenu(measured.query)[0]?.calories, calories, query)
+    const photo = previewPhotoIngredients(query)
+    assert.ok('candidate' in photo && photo.candidate.macros.calories === calories && photo.candidate.macros.sodium === sodium, query)
+  }
+  for (const [query, expected] of [
+    ['鮮奶油15g', /種類.*動物性液態鮮奶油/], ['打發鮮奶油15g', /包裝.*自己打發/],
+    ['植物性鮮奶油15g', /包裝/], ['動物性液態鮮奶油15ml', /實際加入的克數/],
+    ['吉利丁片5g', /泡水前/], ['泡軟吉利丁片10g', /泡水前/], ['乾吉利丁片2片', /每片重量/],
+    ['低糖藍莓果醬10g', /品牌與營養標示/],
+  ] as const) {
+    assert.deepEqual(searchPublicFoods(query), [], query)
+    const photo = previewPhotoIngredients(query)
+    assert.ok('hint' in photo && expected.test(photo.hint), query)
+  }
+  const recipe = measuredRecipeForQuery('乾吉利丁片5g＋全脂鮮奶240ml＋砂糖25g＋動物性液態鮮奶油15g＋藍莓果醬10g')
+  assert.match(recipe?.clarification ?? '', /藍莓果醬10g.*品牌與營養標示/)
+  assert.doesNotMatch(recipe?.clarification ?? '', /吉利丁|鮮奶油|鮮奶240|砂糖/)
+})

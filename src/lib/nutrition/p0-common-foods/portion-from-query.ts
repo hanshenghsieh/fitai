@@ -70,6 +70,24 @@ export function kitchenPortionClarification(query: string): string | null {
   if (isNutritionLabelOnly(query)) return '這是營養標示。請補上食物或產品名稱，以及實際吃了幾份或幾克。'
   const quantity = readFoodQuantity(query)
   const label = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/g, '')
+  if (/^(?:植物性|植脂|動物性|液態|無糖|含糖|加糖|未打發|打發|噴式)*鮮奶油(?:\((?:植物性|動物性|液態|未打發|打發|加糖)\))?$/u.test(label)) {
+    if (getP0FoodByNormalizedLabel(label)?.id === 'ingredient_tfda-liquid-dairy-cream-m0900301') {
+      if (quantity && quantity.unit !== 'g') return `請將「${query}」換成實際加入的克數。此液態鮮奶油的參考資料按重量換算。`
+    } else if (/植物性|植脂|含糖|加糖|(?<!未)打發|噴式/u.test(label)) {
+      return `請依「${query}」的產品包裝與食用重量記錄。如果是自己打發，請分別填原料鮮奶油與加糖的實際克數。`
+    } else {
+      return `請確認「${query}」的種類。未加糖且未打發的乳脂可填「動物性液態鮮奶油」及原克數。植物性、已調甜或打發產品請按包裝品名與重量記錄。`
+    }
+  }
+  if (/^(?:有福|得福|GELITA)?(?:乾|已?泡(?:水|軟|發)(?:後)?)?(?:吉利丁片|明膠片)(?:乾重|濕重|\((?:乾|乾重|泡軟|泡發)\))?$/iu.test(label)) {
+    const dry = getP0FoodByNormalizedLabel(label)?.id.endsWith('-dry-leaf-gelatin')
+    if (!dry || quantity?.unit !== 'g') {
+      return `請確認「${query}」泡水前的乾重。請填「乾吉利丁片」和泡水前的實秤克數，或按包裝每片重量換算。泡軟後的重量含水。`
+    }
+  }
+  if (label.endsWith('果醬') && !getP0FoodByNormalizedLabel(label)) {
+    return `請依「${query}」的品牌與營養標示換算。自製果醬可分別填水果、糖的用量，以及整鍋成品重量與實際吃的克數。`
+  }
   if (/^(?:乾)?枸杞(?:子)?(?:乾)?(?:少許|適量)?$/u.test(label)) {
     if (!quantity) return '請補上「' + label + '」的實際克數，並註明是乾重或泡發後重量。'
     if (/^枸杞(?:子)?$/u.test(label)) return '已收到「' + query + '」的用量，請註明是乾重或泡發後重量。乾貨請填「乾枸杞 ' + quantity.token + '」。'

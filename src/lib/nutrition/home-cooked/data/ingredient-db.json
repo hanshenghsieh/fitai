@@ -6465,6 +6465,30 @@
     "note": "建議走油脂/調味規則"
   },
   {
+    "id": "tfda-liquid-dairy-cream-m0900301",
+    "food_id": "M0900301",
+    "name_zh": "動物性液態鮮奶油",
+    "category": "protein",
+    "state": "未打發液態/每100g",
+    "aliases": [
+      "液態動物性鮮奶油",
+      "未打發動物性鮮奶油",
+      "動物性鮮奶油（液態）",
+      "動物性鮮奶油（未打發）",
+      "無糖動物性液態鮮奶油"
+    ],
+    "calories_per_100": 340,
+    "protein_g_per_100": 2,
+    "carbs_g_per_100": 0,
+    "fat_g_per_100": 39.1,
+    "sodium_mg_per_100": 24,
+    "default_unit": "g",
+    "exact_name_only": true,
+    "source": "TFDA M0900301 奶油(液態)，每100克",
+    "source_url": "https://data.gov.tw/dataset/8543",
+    "note": "按未打發的動物性液態鮮奶油重量估算。台灣食藥署樣本的乳脂為39.1%，不同乳脂或配方請依包裝標示。"
+  },
+  {
     "id": "da017",
     "food_id": "DA017",
     "name_zh": "鮮奶油",
@@ -9984,6 +10008,54 @@
     "default_unit": "g",
     "source": "USDA FDC / Taiwan FDA / estimate",
     "note": "依商品含水量差異大"
+  },
+  {
+    "id": "derfood-dry-leaf-gelatin",
+    "food_id": "4719524000194",
+    "name_zh": "有福乾吉利丁片",
+    "category": "other",
+    "state": "乾片/每100g",
+    "aliases": [
+      "得福乾吉利丁片",
+      "有福吉利丁片乾重",
+      "得福吉利丁片乾重"
+    ],
+    "calories_per_100": 344,
+    "protein_g_per_100": 86,
+    "carbs_g_per_100": 0,
+    "fat_g_per_100": 0,
+    "sodium_mg_per_100": 500,
+    "default_unit": "g",
+    "exact_name_only": true,
+    "source": "得福德國高級吉利丁片40克包裝，條碼4719524000194",
+    "source_url": "https://derfood.com/derfood/index.php?action=product_detail&prod_no=P0106000134065",
+    "note": "依得福40克片裝產品營養標示，按浸泡前乾片重量換算。"
+  },
+  {
+    "id": "gelita-dry-leaf-gelatin",
+    "food_id": "GELITA-LEAF",
+    "name_zh": "乾吉利丁片（GELITA 參考值）",
+    "category": "other",
+    "state": "乾片/每100g",
+    "aliases": [
+      "乾吉利丁片",
+      "乾明膠片",
+      "吉利丁片乾重",
+      "吉利丁片（乾）",
+      "吉利丁片（乾重）",
+      "GELITA乾吉利丁片"
+    ],
+    "calories_per_100": 357,
+    "protein_g_per_100": 89,
+    "carbs_g_per_100": 0,
+    "fat_g_per_100": 0,
+    "fiber_g_per_100": 0,
+    "sodium_mg_per_100": 480,
+    "default_unit": "g",
+    "exact_name_only": true,
+    "source": "GELITA Leaf Gelatin 乾明膠片，每100克",
+    "source_url": "https://leafgelatine.com/what-is-leaf-gelatine/",
+    "note": "按單純無調味明膠片泡水前的乾重估算。採 GELITA 原廠參考表，每100克含鹽1.2克，按歐盟標示換算為鈉480毫克。品牌差異請依包裝。"
   },
   {
     "id": "ot007",
