@@ -5,7 +5,7 @@ import type { FoodLogEntry } from '@/lib/banks/types'
 import UnifiedPortionSheet from '@/components/dashboard/today/UnifiedPortionSheet'
 import type { HomeCookedMealDraft } from '@/lib/nutrition/home-cooked'
 import type { ManualNutritionInput } from '@/lib/nutrition/unknown-food-flow'
-import { resolvePortionContextFromLog } from '@/lib/nutrition/p0-common-foods/portion-context'
+import type { CommonFoodItem, FoodRecordDraft } from '@/lib/nutrition/p0-common-foods/types'
 
 interface Props {
   open: boolean
@@ -48,7 +48,8 @@ export default function MealEditSheet({
       mealLabel={mealLabel}
       log={log}
       title="修正餐點"
-      subtitle="Betterbit 已先幫你估一版，不確定的話直接儲存即可。"
+      subtitle="調整吃下的份量，或依包裝標示修改營養數字。"
+      cancelLabel="取消修改"
       saveLabel="儲存修正"
       initialManual={initialManual}
       onClose={onClose}

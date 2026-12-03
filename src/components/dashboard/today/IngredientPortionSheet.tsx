@@ -155,7 +155,7 @@ export default function IngredientPortionSheet({
     if (initializedForOpenRef.current) return
     initializedForOpenRef.current = true
 
-    const nextDraft = initialDraft?.quick_adjust
+    const nextDraft = initialDraft && (initialDraft.quick_adjust || initialDraft.ingredient_weights?.length)
       ? initialDraft
       : withSuggestedDefaults(initialDraft ?? parseMealLabelToDraft(mealLabel))
 
