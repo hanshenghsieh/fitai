@@ -329,6 +329,9 @@ export default function RecordV2Screen({
       '已複製到今天的日記', '複製失敗，請再試一次')
   }
 
+  const deleteTitle = deleteTarget?.kind === 'meal'
+    ? `刪除${deleteTarget.meal.label}的 ${deleteTarget.meal.logs.length} 筆紀錄？`
+    : deleteTarget ? `刪除「${getFoodLogDisplayLabel(deleteTarget.log)}」？` : '刪除餐點'
   const contentKey = contentFadeKey ?? String(fadeKey)
 
   const summaryScoreColor =
@@ -655,9 +658,9 @@ export default function RecordV2Screen({
         )}
       </AppOverlay>
 
-      <AppOverlay open={!!deleteTarget} onClose={() => { if (!mutationInFlight.current) setDeleteTarget(null) }} variant="dialog">
+      <AppOverlay open={!!deleteTarget} onClose={() => { if (!mutationInFlight.current) setDeleteTarget(null) }} variant="dialog" ariaLabel={deleteTitle}>
         <div className="v2-record-delete-dialog" onClick={e => e.stopPropagation()}>
-          <p className="v2-record-delete-title">刪除這筆餐點？</p>
+          <p className="v2-record-delete-title">{deleteTitle}</p>
           <p className="v2-record-delete-desc">刪除後無法復原。</p>
           <div className="v2-record-delete-actions">
             <button type="button" className="v2-record-delete-cancel" disabled={mutating} onClick={() => setDeleteTarget(null)}>
