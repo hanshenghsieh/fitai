@@ -24,6 +24,7 @@ test('edit the selected diary row, copy a complete meal once, and delete only it
   }
   const routes: string[] = []
   let signedIn = true
+  let activeUser = user
   let sessionWait: Promise<void> | undefined
   const route = (href: string) => routes.push(href)
   const router = { push: route, replace: route }
@@ -32,7 +33,7 @@ test('edit the selected diary row, copy a complete meal once, and delete only it
   t.mock.module('@/lib/supabase/client', { namedExports: { createClient: () => ({ auth: {
     getSession: async () => {
       await sessionWait
-      return { data: { session: signedIn ? { user: { id: user } } : null } }
+      return { data: { session: signedIn ? { user: { id: activeUser } } : null } }
     }
   } }) } })
   const { createRoot } = await import('react-dom/client')
@@ -84,6 +85,10 @@ test('edit the selected diary row, copy a complete meal once, and delete only it
   assert.equal(input.value, '54')
   assert.equal(readPendingFoodLogs(user, yesterday), null)
   signedIn = true
+  activeUser = 'different-fixture-account'
+  await clickName(/^儲存修正$/)
+  assert.equal(readPendingFoodLogs(activeUser, yesterday), null, 'a different session must not receive the open editor meal')
+  activeUser = user
   await clickName(/^儲存修正$/)
   assert.deepEqual(readPendingFoodLogs(user, yesterday)?.map(x => [x.id, x.calories]), [['older-rice',70],['older-egg',80]])
   assert.equal(readPendingFoodLogs(user, today), null)

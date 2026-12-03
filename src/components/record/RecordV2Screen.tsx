@@ -278,7 +278,7 @@ export default function RecordV2Screen({
     mutationInFlight.current = true
     setMutating(true)
     try {
-      const next = await patchFoodLogsForDate(date, update, date === todayStr ? weeklyPlanId : null, foodLogs)
+      const next = await patchFoodLogsForDate(date, update, date === todayStr ? weeklyPlanId : null, foodLogs, userId)
       replaceDay(date, next)
       setEditTarget(null)
       setDeleteTarget(null)
@@ -583,7 +583,7 @@ export default function RecordV2Screen({
         <PendingPhotoEditor key={pendingPhoto.id} log={pendingPhoto} onClose={() => setPendingPhoto(null)}
           onSave={async (query, candidate) => {
             const date = foodLogNutritionDayKey(pendingPhoto)
-            const next = await updatePendingPhotoForDate(pendingPhoto, query, candidate, weeklyPlanId, foodLogs)
+            const next = await updatePendingPhotoForDate(pendingPhoto, query, candidate, selectedDate === todayStr ? weeklyPlanId : null, foodLogs, userId)
             replaceDay(date, next)
             toast.message('已更新這筆照片紀錄')
           }} />
