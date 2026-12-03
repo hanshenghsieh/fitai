@@ -67,7 +67,8 @@ export function readFoodQuantity(raw: string): FoodQuantity | null {
     const before = text.slice(0, m.index).trimEnd()
     const after = text.slice(m.index! + m[0].length).trimStart()
     // A nutrition panel, a range or a nutrient amount does not specify the amount eaten.
-    if (m[0] === '三杯' && /^(?:雞|中卷|小卷|透抽|杏鮑菇|豆腐|茄子)/.test(after)) return false
+    if (m[0] === '三杯' && /^(?:雞|中卷|小卷|透抽|花枝|魷魚|蛤[蜊蠣]|杏鮑菇|豆腐|茄子|炒飯)/.test(after)) return false
+    if (m[0] === '九份' && /^(?:芋圓|老街)/.test(text.slice(m.index! + m[0].length))) return false
     // A nutrient amount such as 總糖15g does not describe food eaten. A named food ending
     // in 糖 (including an unknown sweetener) can still have a real, user-entered weight.
     if (before.endsWith('糖') && (isNutritionLabelOnly(before) || /(?:營養標示|每一?份|添加糖$|總糖$)/u.test(before))) return false
@@ -92,7 +93,9 @@ export function readFoodQuantity(raw: string): FoodQuantity | null {
   for (const m of [...matches].reverse()) {
     name = name.slice(0, m.index) + name.slice(m.index! + m[0].length)
   }
-  name = name.replace(/(?:大約|大概|約)?\s*\(\s*(?:大約|約)?\s*\)/g, '')
+  name = name.replace(/\(\s*[,、;]+\s*/g, '(').replace(/\s*[,、;]+\s*\)/g, ')')
+    .replace(/([,、;])\s*[,、;]+/g, '$1')
+    .replace(/(?:大約|大概|約)?\s*\(\s*(?:大約|約)?\s*\)/g, '')
     .replace(/^(?:大約|約)\s*|\s*(?:大約|約)$/g, '').trim()
   return { value, unit, token: match[0], name }
 }
