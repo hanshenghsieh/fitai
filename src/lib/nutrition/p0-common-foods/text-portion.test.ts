@@ -92,6 +92,25 @@ describe('typed food quantity through search, portion confirmation, and logging'
     assert.equal(verifiedProductForQuery('大麥克', '拉亞漢堡'), null)
   })
 
+  it('keeps apple pie distinct from raw fruit and scales the selected Taiwanese product', async () => {
+    const { searchPublicFoods } = await import('../../public-food-search')
+    const { kitchenPortionClarification } = await import('./portion-from-query')
+    for (const query of ['蘋果派', '自製蘋果派', '炸蘋果派（手持式）', '蘋果派80g']) {
+      assert.equal(verifiedProductForQuery(query), null)
+      assert.deepEqual(searchFoodMenu(query), [])
+      assert.deepEqual(searchPublicFoods(query), [])
+      assert.match(kitchenPortionClarification(query)!, /品牌.*自製/)
+    }
+    const official = verifiedProductForQuery('蘋果派', '麥當勞')!
+    assert.deepEqual([official.calories, official.protein_g, official.carbs_g, official.fat_g, official.sugar_g, official.sodium_mg],
+      [216.84, 2, 32, 9.2, 9.4, 123.2])
+    assert.match(official.source_url, /product\/apple-pie\.html$/)
+    const [half] = searchPublicFoods('麥當勞蘋果派半份')
+    assert.equal(half.portions[half.initialIndex].calories, 108)
+    assert.equal(half.portions[half.initialIndex].sodium_mg, 61.6)
+    assert.equal(searchFoodMenu('蘋果100g')[0]?.name, '蘋果')
+  })
+
   it('preserves the selected portion while entering one measured nutrient or extra oil', () => {
     const ctx = resolvePortionContextFromLabel('雞胸肉115g')
     assert.equal(ctx.kind, 'p0')

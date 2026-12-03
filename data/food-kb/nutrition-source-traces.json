@@ -2789,11 +2789,11 @@
     },
     "麥當勞-蘋果派": {
       "source_type": "official",
-      "source_name": "麥當勞 官方營養標示",
-      "verified_at": null,
+      "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+      "verified_at": "2026-12-03T00:00:00+08:00",
       "verification_count": 1,
-      "confidence": "D",
-      "last_reviewed": null
+      "confidence": "A",
+      "last_reviewed": "2026-12-03T00:00:00+08:00"
     },
     "麥當勞-玉米濃湯": {
       "source_type": "official",
