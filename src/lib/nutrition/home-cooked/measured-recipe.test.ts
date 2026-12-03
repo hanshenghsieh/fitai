@@ -17,6 +17,9 @@ for (const [query, calories] of [
   ['白飯200g分成兩份', 130],
   ['白飯400g＋橄欖油10g，整鍋重500g，我吃125g', 152],
   ['白飯400g＋橄欖油10g，成品淨重0.5公斤，我吃125公克', 152],
+  ['生白米半台斤＋熟雞胸肉2台兩，分成2份', 609],
+  ['白飯半台斤加橄欖油5g，我吃一半', 217],
+  ['白飯400g＋橄欖油10g，成品淨重1台斤，我吃4台兩', 152],
   ['白飯400g＋橄欖油10g，我吃了其中的四分之一', 152],
   ['白飯400g＋橄欖油10g，吃25%', 152],
   ['番茄炒蛋：番茄150g、雞蛋2顆、橄欖油5g', 216],
@@ -222,5 +225,31 @@ test('a yogurt bowl retains each weight and asks about each ambiguous ingredient
     assert.ok('candidate' in photo)
     assert.equal(photo.candidate.macros.calories, calories)
     assert.equal(searchPublicFoods(recipe)[0]?.portions[0]?.calories, calories)
+  }
+})
+
+test('single market weights survive public preview and signed-in handoff', async () => {
+  for (const [query, grams, kcal] of [
+    ['生白米半台斤', 300, 1095], ['熟雞胸肉2台兩', 75, 124], ['熟白飯半市斤', 250, 325],
+  ] as const) {
+    const data = await (await POST(new Request('https://www.betterbit.app/api/food-preview', {
+      method: 'POST', body: JSON.stringify({ query }),
+    }))).json()
+    const result = data.results[0]
+    const portion = result.portions[result.initialIndex]
+    assert.equal(portion.label, grams + ' g')
+    assert.equal(portion.calories, kcal)
+    assert.equal(searchFoodMenu(portion.query)[0]?.calories, kcal)
+  }
+})
+
+test('ask when the market system, exact quantity, or edible weight is missing', async () => {
+  for (const query of ['生白米半斤', '生白米2兩', '白飯1港斤', '白飯1/0台斤', '白米2至3台斤',
+    '帶殼蛤蜊半台斤', '生白米半斤＋橄欖油5g']) {
+    const data = await (await POST(new Request('https://www.betterbit.app/api/food-preview', {
+      method: 'POST', body: JSON.stringify({ query }),
+    }))).json()
+    assert.equal(data.results.length, 0, query)
+    assert.match(data.clarification, /請|克/, query)
   }
 })

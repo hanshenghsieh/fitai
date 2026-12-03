@@ -5,7 +5,7 @@ import { isCornWithCob } from '../home-cooked/kitchen-reference-map'
 import { meatWeightClarification } from '../home-cooked/meat-weight'
 import { tofuPortionChoices } from '../tofu-portion-choices'
 import { foodSampleChoices } from '../food-sample-choice'
-import { hasWrittenFoodMeasurement, isNutritionLabelOnly, readFoodQuantity } from '../food-quantity'
+import { hasUnspecifiedMarketWeight, hasWrittenFoodMeasurement, isNutritionLabelOnly, readFoodQuantity } from '../food-quantity'
 import { resolveWhiteRicePortion, WHITE_RICE_CANONICAL_ID, WHITE_RICE_PORTIONS } from '../rice-portion-profile'
 import { defaultFoodRecordDraft, inferPresetFromAmount } from './calculate'
 import { getP0FoodByNormalizedLabel } from './catalog'
@@ -65,6 +65,7 @@ export function kitchenPortionClarification(query: string): string | null {
   if (/^(?:無糖|微糖|半糖|全糖|少糖)(?:\s*[0-9.]+\s*(?:g|ml|cc|克|公克|毫升))?$/iu.test(query.normalize('NFKC').trim())) {
     return '這是甜度，請補上飲料或食物的名稱與份量。'
   }
+  if (hasUnspecifiedMarketWeight(query)) return '請註明市場重量的單位，例如「半台斤」或「半市斤」，也可以直接填可食重量的公克數。1 台斤為 600 克，1 市斤為 500 克，1 台兩為 37.5 克。'
   if (isNutritionLabelOnly(query)) return '這是營養標示。請補上食物或產品名稱，以及實際吃了幾份或幾克。'
   const quantity = readFoodQuantity(query)
   const label = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/g, '')

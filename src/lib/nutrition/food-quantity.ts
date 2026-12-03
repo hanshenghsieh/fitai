@@ -8,7 +8,7 @@ export interface FoodQuantity {
   name: string
 }
 
-const NUMERAL = /\d+\s*[/⁄]\s*\d+|\d+(?:\.\d+)?|半|[零〇一二兩三四五六七八九十百千]+/
+const NUMERAL = /\d+\s*[/⁄]\s*\d+|\d*\.\d+|\d+|半|[零〇一二兩三四五六七八九十百千]+/
 const UNIT = /電鍋量米杯|電鍋米杯|量米杯|米杯|量杯|茶匙|小匙|大匙|湯匙|匙|公斤|千克|公克|毫升|公升|升|毫克|kg\b|ml(?![a-z])|cc(?![a-z])|l(?![a-z])|g(?![a-z])|克|碗|顆|個|粒|塊|支|片|份|杯|瓶|包|盤|盒/
 const TOKEN = new RegExp(`(${NUMERAL.source})\\s*(${UNIT.source})(半(?!熟|糖|脂))?`, 'gi')
 const METRIC_UNIT = /^(?:公克|克|公斤|千克|g|kg|ml|cc|毫升|公升|升|l)$/i
@@ -16,7 +16,7 @@ const DIGITS = '零一二三四五六七八九'
 
 function numberValue(raw: string): number {
   if (raw === '半') return 0.5
-  if (/^\d/.test(raw)) {
+  if (/^[.\d]/.test(raw)) {
     const [top, bottom] = raw.split(/[/⁄]/).map(Number)
     return bottom === undefined ? top! : top! / bottom
   }
@@ -35,9 +35,34 @@ function numberValue(raw: string): number {
   return total + current
 }
 
+// BSMI mass conversion table: 1 Taiwanese catty = 16 taels = 600 g; 1 市斤 = 500 g.
+// Accept a named market system. A bare 斤 may refer to either system.
+const MARKET_WEIGHT = new RegExp(
+  '(' + NUMERAL.source + ')\\s*(?:([台臺]斤)(?:\\s*(' + NUMERAL.source + ')\\s*(?:[台臺]?兩)(?![顆個粒片塊碗份]))?|([台臺]兩|市斤))(半(?!熟|糖|脂))?',
+  'gu'
+)
+const UNSPECIFIED_MARKET_WEIGHT = new RegExp('(?:' + NUMERAL.source + ')\\s*(?:斤|兩(?![零〇一二兩三四五六七八九十百千顆個粒片塊碗份克匙杯]))', 'u')
+
+export function normalizeMarketWeights(raw: string): string {
+  return raw.normalize('NFKC').replace(MARKET_WEIGHT, (token: string, amount: string, jin: string | undefined, extraLiang: string | undefined, other: string | undefined, half: string | undefined) => {
+    const units = numberValue(amount)
+    const gramsPerUnit = jin ? 600 : other === '市斤' ? 500 : 37.5
+    const grams = extraLiang
+      ? units * gramsPerUnit + (numberValue(extraLiang) + (half ? 0.5 : 0)) * 37.5
+      : (units + (half ? 0.5 : 0)) * gramsPerUnit
+    return Number.isFinite(grams) ? grams + 'g' : token
+  })
+}
+
+export function hasUnspecifiedMarketWeight(raw: string): boolean {
+  if (!/[斤兩]/u.test(raw)) return false
+  const remaining = normalizeMarketWeights(raw)
+  return /[台臺市港司]斤|[台臺港]兩/u.test(remaining) || UNSPECIFIED_MARKET_WEIGHT.test(remaining)
+}
+
 /** Reads a serving declared for one food. A mass/volume takes precedence over a piece count. */
 export function readFoodQuantity(raw: string): FoodQuantity | null {
-  const text = raw.normalize('NFKC').trim()
+  const text = normalizeMarketWeights(raw).trim()
   const matches = Array.from(text.matchAll(TOKEN)).filter(m => {
     const before = text.slice(0, m.index).trimEnd()
     const after = text.slice(m.index! + m[0].length).trimStart()
@@ -74,7 +99,7 @@ export function readFoodQuantity(raw: string): FoodQuantity | null {
 
 // The item may be unknown or the number may describe a label. A supplied number is not a missing amount.
 export function hasWrittenFoodMeasurement(raw: string): boolean {
-  return Array.from(raw.normalize('NFKC').matchAll(TOKEN)).some(match =>
+  return Array.from(normalizeMarketWeights(raw).matchAll(TOKEN)).some(match =>
     METRIC_UNIT.test(match[2]!))
 }
 
