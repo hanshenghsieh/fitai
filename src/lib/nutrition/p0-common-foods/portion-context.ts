@@ -3,6 +3,7 @@ import { homeCookedDraftFromLog } from '@/lib/nutrition/home-cooked/draft-from-l
 import { isCompositeMealLabel, parseMealLabelToDraft } from '@/lib/nutrition/home-cooked/parse-meal-label'
 import { withSuggestedDefaults } from '@/lib/nutrition/home-cooked/meal-quick-adjust'
 import type { HomeCookedMealDraft } from '@/lib/nutrition/home-cooked/types'
+import { getP0FoodById } from './catalog'
 import { foodRecordDraftForQuery } from './portion-from-query'
 import { readFoodQuantity } from '../food-quantity'
 import { foodRecordDraftFromLog } from './draft-from-log'
@@ -41,24 +42,29 @@ export function resolvePortionContextFromLabel(label: string): PortionContext {
 
 export function resolvePortionContextFromLog(log: FoodLogEntry): PortionContext {
   const label = log.display_label ?? log.name
-  const draftFromMeta = foodRecordDraftFromLog(log)
-  if (!isCompositeMealLabel(readFoodQuantity(label)?.name ?? label)) {
-    const p0 = resolveP0FoodByLabel(label)
-    if (p0) {
-      return {
-        kind: 'p0',
-        item: p0,
-        draft: draftFromMeta ?? foodRecordDraftForQuery(p0, label),
-        label,
-      }
-    }
+  const savedFood = log.food_record_meta
+  if (savedFood) {
+    const item = getP0FoodById(savedFood.p0_food_id)
+    if (item) return { kind: 'p0', item, draft: { ...savedFood }, label }
   }
-
   if (log.home_cooked_meta) {
     const draft = homeCookedDraftFromLog(log)
     const matched = draft.ingredients.filter(i => i.food_id != null).length
     if (matched > 0) {
       return { kind: 'home_cooked', draft, label }
+    }
+  }
+
+  if (!isCompositeMealLabel(readFoodQuantity(label)?.name ?? label)) {
+    const p0 = resolveP0FoodByLabel(label)
+    if (p0) {
+      const savedPortion = foodRecordDraftFromLog(log)
+      return {
+        kind: 'p0',
+        item: p0,
+        draft: savedPortion?.p0_food_id === p0.id ? savedPortion : foodRecordDraftForQuery(p0, label),
+        label,
+      }
     }
   }
 

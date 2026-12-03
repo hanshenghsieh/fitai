@@ -46,11 +46,11 @@ test('a visitor compares actual portions, opens sign-in explicitly, and sees dis
       searchInput.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
     })
     await click('查詢')
-    await click('番茄150g+生雞蛋2顆+橄欖油5g')
     assert.match(body.textContent, /食用一半/)
     assert.match(body.textContent, /108 kcal/)
-    await click('半碗白飯'); await click('白飯')
+    await click('半碗白飯')
     assert.match(body.textContent, /98 kcal/)
+    assert.match(body.querySelector('[role=status]')!.textContent, /白飯，75 g，98 大卡/)
     const full = [...body.querySelectorAll('label')].find(l => l.textContent.trim() === '150 g')!.querySelector('input')!
     await act(async () => full.click())
     assert.match(body.textContent, /195 kcal/)
@@ -67,11 +67,29 @@ test('a visitor compares actual portions, opens sign-in explicitly, and sees dis
     assert.deepEqual(claimPublicFoodReview('signed-in-user'), selected)
     clearPublicFoodReview(selected!)
     assert.equal(claimPublicFoodReview('signed-in-user'), null)
-    const input = body.querySelector('input[type=search]')!
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')!.set!.call(input, '不存在食物XYZ4297')
-      input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+    const typeQuery = (value: string) => act(async () => {
+      Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')!.set!.call(searchInput, value)
+      searchInput.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
     })
+    const submit = () => act(async () => {
+      searchInput.form!.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }))
+    })
+    const longQuery = '熟白飯100g、'.repeat(45) + '橄欖油5g，我吃一半'
+    await typeQuery(longQuery)
+    assert.equal(searchInput.maxLength, -1)
+    assert.equal(searchInput.value, longQuery)
+    assert.equal(searchInput.getAttribute('aria-invalid'), 'true')
+    assert.match(body.querySelector('[role=status]')!.textContent, /縮短到 360 字內/)
+    const callsBefore = calls.length
+    await submit()
+    assert.equal(calls.length, callsBefore)
+    assert.doesNotMatch(body.textContent, /kcal|暫時無法/)
+    await typeQuery('白飯 100g')
+    await submit()
+    assert.match(body.textContent, /找到 1 個品項/)
+    await click('白飯')
+    assert.match(body.textContent, /130 kcal/)
+    await typeQuery('不存在食物XYZ4297')
     await click('查詢')
     assert.match(body.textContent, /沒有找到可比對份量/)
     assert.doesNotMatch(body.textContent, /kcal/)
@@ -79,6 +97,15 @@ test('a visitor compares actual portions, opens sign-in explicitly, and sees dis
     await click('查詢')
     assert.match(body.textContent, /暫時無法查詢/)
     assert.doesNotMatch(body.textContent, /沒有找到/)
+    simulateFailure = false
+    await click('重新查詢')
+    assert.match(body.textContent, /沒有找到可比對份量/)
+    simulateFailure = true
+    await click('半碗白飯')
+    assert.match(body.textContent, /暫時無法查詢/)
+    simulateFailure = false
+    await click('重新查詢')
+    assert.match(body.textContent, /98 kcal/)
   } finally {
     await act(async () => root.unmount())
     dom.window.close()

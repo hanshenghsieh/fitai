@@ -6,7 +6,7 @@ import AppOverlay from '@/components/ui/AppOverlay'
 import type { FoodLogEntry } from '@/lib/banks/types'
 import { isUnrecognizablePhotoLabel } from '@/lib/nutrition/search-v2/photo-pipeline'
 import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
-import { photoMealPartsFromLabel } from '@/lib/nutrition/photo-meal-components'
+import { photoMealPartsFromLabel, restorePhotoComponentList } from '@/lib/nutrition/photo-meal-components'
 import { photoVegetableContext } from '@/lib/nutrition/photo-generic-dish'
 import VegetablePhotoCorrection from './VegetablePhotoCorrection'
 import PhotoMealComponentsReview from './PhotoMealComponentsReview'
@@ -25,7 +25,7 @@ export default function PendingPhotoEditor({ log, onClose, onSave }: Props) {
   const image = log.photo_data_url ?? log.photo_thumbnail_data_url
   const needsIdentity = isUnrecognizablePhotoLabel(label)
   const selection = log.photo_component_selection
-  const components = selection?.suggested ?? (needsIdentity ? [] : photoMealPartsFromLabel(label))
+  const components = selection ? restorePhotoComponentList(selection) : needsIdentity ? [] : photoMealPartsFromLabel(label)
   async function save(query: string, candidate: SearchV2Candidate) {
     if (locked.current) return
     locked.current = true

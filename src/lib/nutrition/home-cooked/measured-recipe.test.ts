@@ -17,6 +17,9 @@ for (const [query, calories] of [
   ['白飯200g分成兩份', 130],
   ['白飯400g＋橄欖油10g，整鍋重500g，我吃125g', 152],
   ['白飯400g＋橄欖油10g，成品淨重0.5公斤，我吃125公克', 152],
+  ['生白米半台斤＋熟雞胸肉2台兩，分成2份', 609],
+  ['白飯半台斤加橄欖油5g，我吃一半', 217],
+  ['白飯400g＋橄欖油10g，成品淨重1台斤，我吃4台兩', 152],
   ['白飯400g＋橄欖油10g，我吃了其中的四分之一', 152],
   ['白飯400g＋橄欖油10g，吃25%', 152],
   ['番茄炒蛋：番茄150g、雞蛋2顆、橄欖油5g', 216],
@@ -223,4 +226,56 @@ test('a yogurt bowl retains each weight and asks about each ambiguous ingredient
     assert.equal(photo.candidate.macros.calories, calories)
     assert.equal(searchPublicFoods(recipe)[0]?.portions[0]?.calories, calories)
   }
+})
+
+test('single market weights survive public preview and signed-in handoff', async () => {
+  for (const [query, grams, kcal] of [
+    ['生白米半台斤', 300, 1095], ['熟雞胸肉2台兩', 75, 124], ['熟白飯半市斤', 250, 325],
+  ] as const) {
+    const data = await (await POST(new Request('https://www.betterbit.app/api/food-preview', {
+      method: 'POST', body: JSON.stringify({ query }),
+    }))).json()
+    const result = data.results[0]
+    const portion = result.portions[result.initialIndex]
+    assert.equal(portion.label, grams + ' g')
+    assert.equal(portion.calories, kcal)
+    assert.equal(searchFoodMenu(portion.query)[0]?.calories, kcal)
+  }
+})
+
+test('ask when the market system, exact quantity, or edible weight is missing', async () => {
+  for (const query of ['生白米半斤', '生白米2兩', '白飯1港斤', '白飯1/0台斤', '白米2至3台斤',
+    '帶殼蛤蜊半台斤', '生白米半斤＋橄欖油5g']) {
+    const data = await (await POST(new Request('https://www.betterbit.app/api/food-preview', {
+      method: 'POST', body: JSON.stringify({ query }),
+    }))).json()
+    assert.equal(data.results.length, 0, query)
+    assert.match(data.clarification, /請|克/, query)
+  }
+})
+
+test('single-food photo corrections and recipes respect milk volume and a homemade hash brown’s actual ingredients', async () => {
+  const { previewPhotoIngredients } = await import('../photo-ingredient-correction')
+  const { searchPublicFoods } = await import('../../public-food-search')
+  for (const [input, kcal] of [
+    ['全脂鮮奶 240ml', 156], ['低脂鮮乳 240cc', 106], ['全脂牛奶 100g', 63],
+    ['低脂牛乳 100g', 43], ['全脂鮮奶240ml＋砂糖25g', 252],
+    ['生馬鈴薯100g＋橄欖油5g', 114], ['生馬鈴薯100g＋橄欖油5g，分2份', 57],
+  ] as const) {
+    const result = searchPublicFoods(input)[0]!
+    assert.equal(result.portions[result.initialIndex].calories, kcal, input)
+    assert.equal(searchFoodMenu(input)[0]?.calories, kcal, input)
+    const photo = previewPhotoIngredients(input)
+    assert.ok('candidate' in photo && photo.candidate.macros.calories === kcal, input)
+  }
+  for (const input of ['薯餅 50g', '刨絲薯餅50克＋雞蛋1顆']) {
+    const photo = previewPhotoIngredients(input)
+    assert.ok('hint' in photo && /50[g克].*品牌與商品.*去皮馬鈴薯.*用油/.test(photo.hint), input)
+    assert.deepEqual(searchPublicFoods(input), [], input)
+  }
+  const brand = previewPhotoIngredients('全脂鮮奶茶240ml')
+  assert.ok('hint' in brand)
+  const recipe = measuredRecipeForQuery('吉利丁片5g＋全脂鮮奶240ml＋砂糖25g＋鮮奶油15g＋藍莓果醬10g')
+  assert.match(recipe?.clarification ?? '', /吉利丁片5g/)
+  assert.doesNotMatch(recipe?.clarification ?? '', /全脂鮮奶|砂糖/)
 })

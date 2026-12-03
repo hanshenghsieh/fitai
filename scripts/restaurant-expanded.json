@@ -4240,13 +4240,23 @@
     "role": "combo",
     "portionable": false,
     "tags": [],
-    "calories": 250,
+    "calories": 216.84,
     "protein_g": 2,
-    "carbs_g": 34,
-    "fat_g": 12,
+    "carbs_g": 32,
+    "fat_g": 9.2,
     "price": 35,
     "photo_url": "",
-    "description": "官方營養參考"
+    "description": "台灣麥當勞 · 蘋果派 · 官方單點營養標示",
+    "nutrition_trace": {
+      "source_type": "official",
+      "source_name": "台灣麥當勞 單份商品營養標示",
+      "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/apple-pie.html",
+      "verified_at": "2026-12-03T00:00:00+08:00",
+      "verification_count": 1,
+      "confidence": "A",
+      "last_reviewed": "2026-12-03T00:00:00+08:00",
+      "nutrition_conflict_status": "none"
+    }
   },
   {
     "id": "麥當勞-玉米濃湯",

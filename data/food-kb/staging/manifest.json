@@ -737,24 +737,37 @@
           "role": "combo",
           "portionable": false,
           "tags": [],
-          "calories": 250,
+          "calories": 216.84,
           "protein_g": 2,
-          "carbs_g": 34,
-          "fat_g": 12,
+          "carbs_g": 32,
+          "fat_g": 9.2,
           "price": 35,
           "photo_url": "",
           "description": "麥當勞 官方營養參考 · 蘋果派 · Sprint1 verified",
           "nutrition_trace": {
             "source_type": "official",
-            "source_name": "麥當勞 官方營養參考",
-            "verified_at": "2026-06-25T00:00:00.000Z",
+            "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+            "verified_at": "2026-12-03T00:00:00+08:00",
             "verification_count": 2,
-            "confidence": "B",
-            "last_reviewed": "2026-06-25T00:00:00.000Z",
+            "confidence": "A",
+            "last_reviewed": "2026-12-03T00:00:00+08:00",
             "nutrition_conflict_status": "none"
           },
           "verification": {
             "sources": [
+              {
+                "priority": "A",
+                "source_type": "official_website",
+                "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/apple-pie.html",
+                "source_name": "台灣麥當勞單點商品頁・營養資訊每份",
+                "observed_at": "2026-12-03T00:00:00+08:00",
+                "nutrition": {
+                  "calories": 216.84,
+                  "protein_g": 2,
+                  "carbs_g": 32,
+                  "fat_g": 9.2
+                }
+              },
               {
                 "priority": "A",
                 "source_type": "official_website",
@@ -782,10 +795,10 @@
                 }
               }
             ],
-            "source": "麥當勞 官方營養參考",
-            "source_url": "https://www.mcdonalds.com/tw/zh-tw/sustainability/good-food/nutrition-calculator.html",
-            "verified_at": "2026-06-25T00:00:00.000Z",
-            "verified_by": "menu-backfill-sprint-1",
+            "source": "台灣麥當勞單點商品頁・營養資訊每份",
+            "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/apple-pie.html",
+            "verified_at": "2026-12-03T00:00:00+08:00",
+            "verified_by": "台灣麥當勞單點商品頁・營養資訊每份",
             "verification_count": 2,
             "confidence": "B",
             "conflict_status": "none"

@@ -85,11 +85,6 @@ export const InBodyParseSchema = z.object({
   raw_values: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
 })
 
-function embeddedPhotoWeight(label: string) {
-  const quantity = readFoodQuantity(label)
-  return quantity?.unit === 'g' || quantity?.unit === 'ml' ? quantity : null
-}
-
 export const FoodPhotoParseSchema = z.object({
   /**
    * Build 38 BUG 4 — dish-first identification. True when the model judged
@@ -100,17 +95,21 @@ export const FoodPhotoParseSchema = z.object({
    * that reads these two fields.
    */
   is_composite_dish: z.boolean().optional(),
-  dish_name: z.string().transform(name => embeddedPhotoWeight(name)?.name ?? name).optional(),
+  dish_name: z.string().transform(name => readFoodQuantity(name)?.name ?? name).optional(),
   items: z.array(z.object({
     name: z.string(),
     portion: z.string().optional(),
     portion_evidence: z.enum(['visible_count', 'scale_readout', 'serving_label', 'none']).nullish(),
     confidence: z.enum(['high', 'medium', 'low']),
   }).transform(item => {
-    // Do not let an unverified weight in a model-generated food name bypass the portion check.
-    const embedded = embeddedPhotoWeight(item.name)
-    if (embedded) item = { ...item, name: embedded.name, portion: item.portion ?? embedded.token }
+    // Validate portions in the food name too. An explicit portion field takes precedence.
+    const embedded = readFoodQuantity(item.name)
+    if (embedded) item = { ...item, name: embedded.name, portion: item.portion?.trim() || embedded.token }
     if (!item.portion) return item
+    // A total for one list cannot be assigned to its first ingredient. Separate
+    // items with their own counts or scale readings are processed independently.
+    const mainName = item.name.replace(/[（(][^()（）]*[）)]/gu, '')
+    if (/[+＋、]/u.test(mainName)) return { ...item, portion: undefined }
     if (item.portion_evidence === 'scale_readout' || item.portion_evidence === 'serving_label') return item
     const quantity = readFoodQuantity(item.portion)
     const reportedMetric = quantity?.unit === 'g' || quantity?.unit === 'ml'

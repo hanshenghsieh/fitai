@@ -7,7 +7,7 @@ import { type SearchV2Candidate, NULL_MACROS } from '@/lib/nutrition/search-v2/t
 import { buildPhotoMatchSnapshot } from '@/lib/nutrition/photo-match-snapshot'
 import { buildPhotoLogCommitFromAccuracy, photoAccuracyStateFromV2, photoAccuracyDisplayMacros, updatePhotoAccuracyState } from '@/lib/nutrition/photo-log-accuracy'
 import { userMemoryForPersist } from '@/lib/checkin-utils'
-import { photoMealComponents, photoMealPartsFromLabel, type PhotoComponentSelection } from '@/lib/nutrition/photo-meal-components'
+import { photoMealComponents, photoMealPartsFromLabel, restorePhotoComponentList, type PhotoComponentSelection } from '@/lib/nutrition/photo-meal-components'
 import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
 import { buildDeferredPhotoLog } from '@/lib/nutrition/pending-photo-log'
 
@@ -18,6 +18,23 @@ const candidate: SearchV2Candidate = { id: 'fixture-meal', name: '炒飯配炒�
   macros: { ...NULL_MACROS, calories: 310, protein: 12, carbs: 40, fat: 11 } }
 const original: PhotoV2State = { ...createPhotoV2State(label), outcome: { level: 'C', query: label,
   action: 'create_official', candidates: [candidate], official_record: candidate, explanation: candidate.explanation } }
+
+test('photo counts and plain nutrition labels describe the same checklist items', () => {
+  const grapes = { ...candidate, name: '紅葡萄＋青葡萄' }
+  assert.deepEqual(photoMealComponents('10顆紅葡萄＋1顆青葡萄', grapes), ['10顆紅葡萄', '1顆青葡萄'])
+  assert.deepEqual(photoMealComponents('紅葡萄（10顆）＋青葡萄（1顆）', grapes), ['紅葡萄10顆', '青葡萄1顆'])
+  const corrected = photoAccuracyStateFromV2({ ...createPhotoV2State('10顆紅葡萄＋1顆青葡萄'), outcome: {
+    ...original.outcome, candidates: [grapes], official_record: grapes,
+  } })
+  assert.equal(corrected.recipe_review?.needsIngredientAmounts, true)
+  assert.deepEqual(photoMealComponents('雞胸（生）＋白飯', { ...candidate, name:'雞胸（熟）＋白飯＋青花菜' }),
+    ['雞胸(生)', '白飯', '雞胸(熟)', '青花菜'])
+  const suggested = ['10顆紅葡萄', '1顆青葡萄', '紅葡萄', '青葡萄']
+  for (const [kept, expected] of [
+    [suggested, suggested.slice(0, 2)], [[], suggested.slice(0, 2)],
+    [['紅葡萄'], ['1顆青葡萄', '紅葡萄']], [['10顆紅葡萄', '青葡萄'], ['10顆紅葡萄', '青葡萄']],
+  ]) assert.deepEqual(restorePhotoComponentList({ reviewId:'old', suggested, kept:kept! }), expected)
+})
 
 test('an old AI meal with a confirmed 96g weight must verify the food list before choosing a portion again', () => {
   const stale = { ...original, answers: { portion_size: 'measured', consumed_weight_g: '96' }, user_confirmed: true }

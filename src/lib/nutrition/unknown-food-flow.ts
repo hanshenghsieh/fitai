@@ -93,6 +93,9 @@ export function applyManualNutritionToLog(log: FoodLogEntry, input: ManualNutrit
     protein_g: input.protein_g,
     fat_g: input.fat_g ?? undefined,
     carbs_g: input.carbs_g ?? undefined,
+    ...(input.sodium_mg !== undefined && { sodium_mg: input.sodium_mg ?? undefined }),
+    ...(input.fiber_g !== undefined && { fiber_g: input.fiber_g ?? undefined }),
+    ...(input.sugar_g !== undefined && { sugar_g: input.sugar_g ?? undefined }),
     nutrition_status: 'user_entered',
     nutrition_confidence: 'user_confirmed',
     capture_status: 'resolved',
@@ -100,7 +103,10 @@ export function applyManualNutritionToLog(log: FoodLogEntry, input: ManualNutrit
       accuracy_level: partial ? 'D' : 'C',
       source_type: 'user_input',
       user_confirmed: true,
-      portion_adjustments: input.portion ? { portion: input.portion } : {},
+      portion_adjustments: {
+        ...log.nutrition_accuracy_meta?.portion_adjustments,
+        ...(input.portion && { portion: input.portion }),
+      },
       candidate_label: log.name,
     },
     user_nutrition_meta: {

@@ -3,7 +3,7 @@ import { updateSession } from '@/lib/supabase/middleware'
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
-  if (['/', '/home', '/robots.txt', '/sitemap.xml', '/auth/callback'].includes(pathname)) {
+  if (['/', '/home', '/robots.txt', '/sitemap.xml', '/auth/callback', '/forgot-password'].includes(pathname)) {
     return NextResponse.next()
   }
 

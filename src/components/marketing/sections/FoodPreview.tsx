@@ -18,10 +18,12 @@ export default function FoodPreview() {
   const [portionIndex, setPortionIndex] = useState(0)
   const [choices, setChoices] = useState<{ name: string; query: string }[]>([])
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<{ displaySingleResult: boolean } | null>(null)
   const [clarification, setClarification] = useState<string | undefined>()
   const activeRequest = useRef<AbortController | null>(null)
   const portion = selected?.portions[portionIndex]
+  const queryLength = query.trim().length
+  const tooLong = queryLength > PUBLIC_FOOD_QUERY_MAX_LENGTH
   useEffect(() => () => activeRequest.current?.abort(), [])
 
   async function continueToLogin(event: MouseEvent<HTMLAnchorElement>) {
@@ -41,7 +43,7 @@ export default function FoodPreview() {
     activeRequest.current?.abort()
     setQuery(value)
     setBusy(false)
-    setFailed(false)
+    setFailed(null)
     setClarification(undefined)
     setChoices([])
     setResults(null)
@@ -50,27 +52,31 @@ export default function FoodPreview() {
 
   async function search(value: string, displaySingleResult = false) {
     edit(value)
-    if (!value.trim()) return
+    const trimmed = value.trim()
+    if (!trimmed || trimmed.length > PUBLIC_FOOD_QUERY_MAX_LENGTH) return
     const controller = new AbortController()
     activeRequest.current = controller
     setBusy(true)
     try {
       const response = await fetch('/api/food-preview', { method: 'POST', credentials: 'omit', signal: controller.signal,
-        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: value.trim() }) })
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: trimmed }) })
       if (!response.ok) throw new Error('Food search unavailable')
       const data = await response.json() as { results: PublicFoodResult[]; clarification?: string; choices?: { name: string; query: string }[] }
       if (!controller.signal.aborted) {
-        if (displaySingleResult && data.results.length === 1) {
-          const [result] = data.results
-          setSelected(result)
-          setPortionIndex(result.initialIndex)
+        const onlyResult = data.results.length === 1 ? data.results[0] : undefined
+        // A broad text search can return one approximate match. Keep the
+        // selector in that case, even after the visitor confirms it.
+        if (onlyResult && (displaySingleResult || onlyResult.id.startsWith('recipe-') || onlyResult.name === trimmed)) {
+          setSelected(onlyResult)
+          setPortionIndex(onlyResult.initialIndex)
+        } else {
+          setResults(data.results)
         }
-        setResults(data.results)
         setClarification(data.clarification)
         setChoices(data.choices ?? [])
       }
     } catch {
-      if (!controller.signal.aborted) setFailed(true)
+      if (!controller.signal.aborted) setFailed({ displaySingleResult })
     } finally {
       if (!controller.signal.aborted) setBusy(false)
     }
@@ -78,7 +84,7 @@ export default function FoodPreview() {
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    void search(query)
+    void search(query, failed?.displaySingleResult)
   }
 
   return (
@@ -88,23 +94,26 @@ export default function FoodPreview() {
         <p className="mt-2 text-gray-600">免登入。外食可查品名或品牌，自煮可輸入食材和用量。分食時可加上「我吃一半」。</p>
         <form className="mt-6 flex gap-2" onSubmit={submit}>
           <label htmlFor="public-food-query" className="sr-only">食物、品牌或份量</label>
-          <input id="public-food-query" type="search" maxLength={PUBLIC_FOOD_QUERY_MAX_LENGTH} value={query} onChange={event => edit(event.target.value)}
+          <input id="public-food-query" type="search" value={query} onChange={event => edit(event.target.value)}
+            aria-invalid={tooLong || undefined} aria-describedby={tooLong ? 'public-food-status' : undefined}
             placeholder="例如：白飯 100g" className="min-w-0 flex-1 rounded-xl border border-[#a5bdaf] bg-white px-4 py-3 text-base text-gray-900" />
-          <button disabled={!query.trim() || busy} className="min-h-11 shrink-0 rounded-xl bg-[#345e49] px-5 font-semibold text-white disabled:opacity-50">查詢</button>
+          <button disabled={!queryLength || tooLong || busy} className="min-h-11 shrink-0 rounded-xl bg-[#345e49] px-5 font-semibold text-white disabled:opacity-50">{failed ? '重新查詢' : '查詢'}</button>
         </form>
         <div className="mt-3 flex flex-wrap gap-2" aria-label="常見查詢">
           {examples.map(({ label, ingredients }) => (
             <button type="button" key={label} className={actionClass}
-              onClick={() => void search(ingredients ?? label, Boolean(ingredients))}>
+              onClick={() => void search(ingredients ?? label, true)}>
               {label}
             </button>
           ))}
         </div>
-        <div aria-live="polite" role="status" className="mt-4 whitespace-pre-line text-sm text-gray-700">
+        <div id="public-food-status" role="status" className="mt-4 whitespace-pre-line text-sm text-gray-700">
+          {tooLong && `已輸入 ${queryLength} 字，請縮短到 ${PUBLIC_FOOD_QUERY_MAX_LENGTH} 字內再查詢。請保留食材、用量及分食比例。`}
           {busy && '正在查詢…'}
           {failed && '暫時無法查詢，請再試一次。'}
           {results?.length === 0 && (clarification ?? '沒有找到可比對份量的品項。可換個名稱，或加上品牌再查。')}
           {!selected && !!results?.length && `找到 ${results.length} 個品項，請選你吃的那一種。`}
+          {selected && portion && <span className="sr-only">{selected.name}，{portion.label}，{portion.calories} 大卡。</span>}
         </div>
         {!!choices.length && <div className="mt-2 flex flex-wrap gap-2">
           {choices.map(choice => <button type="button" key={choice.query} className={actionClass}
@@ -124,7 +133,7 @@ export default function FoodPreview() {
                 <input type="radio" name="public-food-portion" checked={portionIndex === i} onChange={() => setPortionIndex(i)} />{option.label}
               </label>)}</div>
             </fieldset>
-            <div aria-live="polite" className="mt-5 border-t border-gray-100 pt-4">
+            <div className="mt-5 border-t border-gray-100 pt-4">
               <p className="text-3xl font-bold tabular-nums text-[#315843]">{portion.calories} <span className="text-base">kcal</span></p>
               <p className="mt-2 text-sm leading-6 text-gray-700">蛋白質 {portion.protein_g} g{portion.carbs_g != null && ` · 碳水 ${portion.carbs_g} g`}{portion.fat_g != null && ` · 脂肪 ${portion.fat_g} g`}{portion.sodium_mg != null && ` · 鈉 ${portion.sodium_mg} mg`}</p>
             </div>

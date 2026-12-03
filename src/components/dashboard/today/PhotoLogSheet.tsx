@@ -31,6 +31,11 @@ import { isPhotoConfirmDisabled } from '@/lib/nutrition/photo-confirm-readiness'
 
 const ICON_STROKE = TODAY.iconStroke
 const IOS_LITE_CANDIDATE_LIMIT = 3
+const portionGramsFormat = new Intl.NumberFormat('zh-TW', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+  useGrouping: false,
+})
 
 export interface PhotoLogDraft {
   file: File
@@ -801,6 +806,8 @@ function ReviewStep({
   const [expandedPreview, setExpandedPreview] = useState<string | null>(null)
   const photoExpanded = Boolean(draft.previewUrl && expandedPreview === draft.previewUrl)
   const accuracyMode = accuracyEnabled && !!draft.accuracy
+  const labelServings = draft.accuracy?.reviewed_serving?.servings
+  const scaledLabel = labelServings != null && labelServings !== 1
   const macroDisplay = draft.accuracy
     ? photoAccuracyDisplayMacros(draft.accuracy)
     : {
@@ -1016,7 +1023,7 @@ function ReviewStep({
               {draft.accuracy?.store ? draft.accuracy.store + ' · ' : ''}{draft.name || '這餐'}
             </p>
             <p className="text-[32px] tabular-nums mb-4" style={{ color: BB_V2.accent.orange, fontWeight: 700 }}>
-              {macroDisplay.calories ?? '—'}
+              {scaledLabel && macroDisplay.calories != null ? Math.round(macroDisplay.calories) : macroDisplay.calories ?? '—'}
               <span className="text-[16px] ml-1" style={{ fontWeight: 600 }}>kcal</span>
             </p>
             {accuracyMode && !draft.accuracy!.show_macros && macroDisplay.calories != null && (
@@ -1037,7 +1044,7 @@ function ReviewStep({
                 >
                   <p className="text-[11px] mb-1" style={{ color: BB_V2.text.secondary, fontWeight: 500 }}>{row.label}</p>
                   <p className="text-[18px] tabular-nums" style={{ color: row.color, fontWeight: 700 }}>
-                    {row.value ?? '—'}
+                    {scaledLabel && row.value != null ? portionGramsFormat.format(row.value) : row.value ?? '—'}
                     <span className="text-[11px] font-medium">{row.unit}</span>
                   </p>
                 </div>

@@ -279,6 +279,29 @@ test('the primary button opens the declared egg portion without a second search 
   }
 })
 
+for (const [choice, food, kcal] of [
+  ['乾燕麥片 30g', '燕麥片（乾）', 114],
+  ['清水煮燕麥粥 30g', '燕麥粥（熟）', 21],
+] as const) {
+  test('燕麥片30g lets the user confirm ' + choice, async () => {
+    const { body, picked, act, cleanup } = await renderHarness('燕麥片30g')
+    try {
+      assert.match(body.textContent ?? '', /加水前.*加水煮好/)
+      const button = Array.from(body.querySelectorAll('button')).find(node => node.textContent === choice)
+      assert.ok(button, choice)
+      await act(async () => button.click())
+      const confirm = findPrimaryButton(body)
+      assert.equal(confirm.textContent, '確認「' + food + '」份量')
+      await act(async () => confirm.click())
+      const [hit] = picked as Array<import('@/lib/food-search').FoodSearchHit>
+      assert.deepEqual([hit?.name, hit?.initialPortionAmount, hit?.initialPortionUnit, hit?.calories], [food, 30, 'g', kcal])
+      assert.equal(fetchCalls.filter(call => call.url.includes('/api/food-text/ai-estimate')).length, 0)
+    } finally {
+      cleanup()
+    }
+  })
+}
+
 test('creating an estimate and manually choosing 單一食材 preserves two eggs through save', async () => {
   const React = await import('react')
   const { createRoot } = await import('react-dom/client')

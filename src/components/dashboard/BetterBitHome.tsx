@@ -1346,7 +1346,7 @@ export default function BetterBitHome({
         <PendingPhotoEditor key={confirmLogLive.id} log={confirmLogLive} onClose={() => setConfirmLog(null)}
           onSave={async (query, candidate) => {
             const isToday = foodLogNutritionDayKey(confirmLogLive) === trackedDayKey
-            const next = await updatePendingPhotoForDate(confirmLogLive, query, candidate, isToday ? weeklyPlanId : null, displayFoodLogs)
+            const next = await updatePendingPhotoForDate(confirmLogLive, query, candidate, isToday ? weeklyPlanId : null, displayFoodLogs, userId)
             if (isToday) {
               const memory = { ...userMemoryRef.current, food_logs_today: next }
               userMemoryRef.current = memory

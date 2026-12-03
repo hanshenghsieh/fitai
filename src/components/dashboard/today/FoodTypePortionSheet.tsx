@@ -1,6 +1,9 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
+import type { FoodLogEntry } from '@/lib/banks/types'
+import type { ManualNutritionInput } from '@/lib/nutrition/unknown-food-flow'
 import { X, ChevronDown, ChevronUp } from 'lucide-react'
 import { BB_V2 } from '@/lib/betterbit-v2'
 import AppOverlay from '@/components/ui/AppOverlay'
@@ -55,6 +58,8 @@ export interface FoodTypePortionSheetProps {
   subtitle?: string
   saveLabel?: string
   initialDraft?: FoodRecordDraft
+  savedLog?: FoodLogEntry
+  onSavedNutritionChange?: (input: ManualNutritionInput) => void
   contextLabel?: string
   onEditType?: () => void
 }
@@ -74,7 +79,7 @@ function ChipRow<T extends string>({
 }: {
   label: string
   options: { id: T; label: string; detail?: string }[]
-  value: T
+  value: T | null
   onChange: (v: T) => void
 }) {
   return (
@@ -90,6 +95,7 @@ function ChipRow<T extends string>({
               key={opt.id}
               type="button"
               onClick={() => onChange(opt.id)}
+              aria-pressed={active}
               className={`px-3.5 rounded-2xl text-[14px] ${opt.detail ? 'min-h-14 py-2' : 'h-10'}`}
               style={{
                 backgroundColor: active ? BB_V2.accent.orange : BB_V2.bg.canvas,
@@ -123,6 +129,8 @@ export default function FoodTypePortionSheet({
   subtitle,
   saveLabel = '加入今日紀錄',
   initialDraft,
+  savedLog,
+  onSavedNutritionChange,
   contextLabel,
   onEditType,
 }: FoodTypePortionSheetProps) {
@@ -131,6 +139,8 @@ export default function FoodTypePortionSheet({
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const [customAmount, setCustomAmount] = useState('')
   const [manual, setManual] = useState({ calories: '', protein: '', carbs: '', fat: '', sodium: '' })
+  const [portionChanged, setPortionChanged] = useState(false)
+  const [savedEdits, setSavedEdits] = useState<Partial<typeof manual>>({})
   const initializedRef = useRef(false)
 
   useEffect(() => {
@@ -142,6 +152,8 @@ export default function FoodTypePortionSheet({
     initializedRef.current = true
     const next = initialDraft ?? defaultFoodRecordDraft(item)
     setDraft(next)
+    setPortionChanged(false)
+    setSavedEdits({})
     setCustomAmount(next.portionPreset === 'custom' ? String(next.amount) : '')
     setAdvancedOpen(false)
     const mo = next.manualOverride
@@ -196,14 +208,56 @@ export default function FoodTypePortionSheet({
     [item, effectiveDraft]
   )
 
+  const showingSaved = savedLog != null && onSavedNutritionChange != null && !portionChanged
+  const savedFields = {
+    calories: String(savedLog?.calories ?? ''), protein: String(savedLog?.protein_g ?? ''),
+    carbs: String(savedLog?.carbs_g ?? ''), fat: String(savedLog?.fat_g ?? ''),
+    sodium: String(savedLog?.sodium_mg ?? ''),
+  }
+  const visibleManual = showingSaved ? { ...savedFields, ...savedEdits } : manual
+  const missingSavedPortion = savedLog != null && !savedLog.food_record_meta && initialDraft?.portionPreset !== 'custom'
+    && !readFoodQuantity(savedLog.user_input_label || savedLog.display_label || savedLog.name)
+  const customIncomplete = draft.portionPreset === 'custom' && fields.portion && (parseNum(customAmount) ?? 0) <= 0
+  const manualInvalid = Object.values(visibleManual).some(v => v.trim() !== '' && parseNum(v) == null)
+  const emptyManualEdit = showingSaved && Object.keys(savedEdits).length > 0 && Object.values(visibleManual).every(value => value.trim() === '')
+  const saveDisabled = (!showingSaved && customIncomplete) || manualInvalid || emptyManualEdit
+
+  function updatePortion(patch: Partial<FoodRecordDraft>) {
+    if (showingSaved) setManual(previous => ({ ...previous, ...savedEdits }))
+    setPortionChanged(true)
+    const needsAmount = showingSaved && missingSavedPortion && fields.portion && !patch.portionPreset
+    setDraft(previous => ({ ...previous, ...(needsAmount ? { portionPreset: 'custom' } as const : {}), ...patch }))
+  }
+
+  function save() {
+    if (saveDisabled) return
+    if (!showingSaved) return onSave(effectiveDraft, nutrition)
+    const changed = Object.keys(savedEdits).some(key => {
+      const field = key as keyof typeof manual
+      return parseNum(visibleManual[field]) !== parseNum(savedFields[field])
+    })
+    if (!changed) return onClose()
+    onSavedNutritionChange({
+      calories: parseNum(visibleManual.calories), protein_g: parseNum(visibleManual.protein),
+      carbs_g: parseNum(visibleManual.carbs), fat_g: parseNum(visibleManual.fat),
+      sodium_mg: parseNum(visibleManual.sodium), fiber_g: savedLog.fiber_g, sugar_g: savedLog.sugar_g,
+      portion: savedLog.user_nutrition_meta?.portion ?? savedLog.nutrition_accuracy_meta?.serving_size,
+      notes: savedLog.user_nutrition_meta?.notes, source_note: 'manual_override',
+    })
+  }
+
   function applyPreset(preset: PortionPresetId) {
     const amount =
       preset === 'custom'
         ? parseNum(customAmount) ?? draft.amount
         : amountForPreset(item, preset)
-    setDraft(prev => ({ ...prev, portionPreset: preset, amount, unit: preset === 'custom' ? prev.unit : item.defaultUnit }))
+    updatePortion({ portionPreset: preset, amount, unit: preset === 'custom' ? draft.unit : item.defaultUnit })
     if (preset !== 'custom') setCustomAmount('')
   }
+
+  const savedStatus = visibleManual.calories === ''
+    ? '尚未記錄熱量'
+    : `${savedEdits.calories == null ? '目前紀錄' : '修正熱量'} ${visibleManual.calories} kcal`
 
   const macroField = (label: string, key: keyof typeof manual, unit: string) => (
     <label className="block">
@@ -215,8 +269,14 @@ export default function FoodTypePortionSheet({
           type="number"
           inputMode="decimal"
           min={0}
-          value={manual[key]}
-          onChange={e => setManual(prev => ({ ...prev, [key]: e.target.value }))}
+          step="any"
+          aria-invalid={visibleManual[key] !== '' && parseNum(visibleManual[key]) == null}
+          value={visibleManual[key]}
+          onChange={e => {
+            const value = e.target.value
+            if (showingSaved) setSavedEdits(prev => ({ ...prev, [key]: value }))
+            else setManual(prev => ({ ...prev, [key]: value }))
+          }}
           className="flex-1 bg-transparent text-base outline-none min-w-0 tabular-nums"
           style={{ color: BB_V2.text.primary }}
           placeholder="—"
@@ -271,7 +331,7 @@ export default function FoodTypePortionSheet({
               </div>
             ) : null}
             <p className="text-[13px] mt-1" style={{ color: BB_V2.text.secondary }}>
-              {foodTypeSubtitle(item, nutrition)}
+              {showingSaved || customIncomplete ? item.category : foodTypeSubtitle(item, nutrition)}
             </p>
           </div>
           <button type="button" onClick={onClose} className="p-1.5 -mr-1 shrink-0" aria-label="關閉">
@@ -290,7 +350,7 @@ export default function FoodTypePortionSheet({
             <ChipRow
               label={fields.portionLabel}
               options={portionOptions}
-              value={draft.portionPreset}
+              value={showingSaved && missingSavedPortion ? null : draft.portionPreset}
               onChange={applyPreset}
             />
           )}
@@ -305,11 +365,13 @@ export default function FoodTypePortionSheet({
                   type="number"
                   inputMode="decimal"
                   min={0}
+                  step="any"
+                  aria-invalid={customIncomplete}
                   value={customAmount}
                   onChange={e => {
                     setCustomAmount(e.target.value)
                     const n = parseNum(e.target.value)
-                    if (n != null) setDraft(prev => ({ ...prev, amount: n, portionPreset: 'custom' }))
+                    updatePortion(n != null ? { amount: n, portionPreset: 'custom' } : { portionPreset: 'custom' })
                   }}
                   className="flex-1 bg-transparent text-base outline-none min-w-0 tabular-nums"
                   style={{ color: BB_V2.text.primary }}
@@ -326,7 +388,7 @@ export default function FoodTypePortionSheet({
               label="飯量"
               options={RICE_OPTIONS}
               value={draft.riceAmount ?? 'normal'}
-              onChange={v => setDraft(prev => ({ ...prev, riceAmount: v }))}
+              onChange={v => updatePortion({ riceAmount: v })}
             />
           )}
 
@@ -335,7 +397,7 @@ export default function FoodTypePortionSheet({
               label="額外用油"
               options={OIL_LEVEL_OPTIONS.map(o => ({ id: o.id, label: o.label }))}
               value={draft.oilLevel ?? 'none'}
-              onChange={v => setDraft(prev => ({ ...prev, oilLevel: v }))}
+              onChange={v => updatePortion({ oilLevel: v })}
             />
           )}
 
@@ -344,7 +406,7 @@ export default function FoodTypePortionSheet({
               label="烹調方式"
               options={COOKING_OPTIONS}
               value={draft.cookingMethod ?? 'grilled'}
-              onChange={v => setDraft(prev => ({ ...prev, cookingMethod: v }))}
+              onChange={v => updatePortion({ cookingMethod: v })}
             />
           )}
 
@@ -353,7 +415,7 @@ export default function FoodTypePortionSheet({
               label="額外醬汁"
               options={SAUCE_OPTIONS}
               value={draft.sauceLevel ?? 'none'}
-              onChange={v => setDraft(prev => ({ ...prev, sauceLevel: v }))}
+              onChange={v => updatePortion({ sauceLevel: v })}
             />
           )}
 
@@ -362,11 +424,15 @@ export default function FoodTypePortionSheet({
               label="糖量"
               options={SUGAR_OPTIONS}
               value={draft.sugarLevel ?? 'none'}
-              onChange={v => setDraft(prev => ({ ...prev, sugarLevel: v }))}
+              onChange={v => updatePortion({ sugarLevel: v })}
             />
           )}
 
-          <section
+          {showingSaved || customIncomplete ? (
+            <p className="rounded-2xl px-4 py-3 text-[14px]" style={{ backgroundColor: BB_V2.bg.canvas, color: BB_V2.text.primary }}>
+              {showingSaved ? savedStatus : `請輸入大於 0 的份量（${draft.unit}）。`}
+            </p>
+          ) : <section
             className="rounded-2xl px-4 py-3"
             style={{ backgroundColor: BB_V2.bg.canvas, border: `1px solid ${BB_V2.divider}` }}
           >
@@ -383,9 +449,9 @@ export default function FoodTypePortionSheet({
                 蛋白質 {nutrition.protein_g}g · 碳水 {nutrition.carbs_g}g · 脂肪 {nutrition.fat_g}g
               </p>
             )}
-          </section>
+          </section>}
 
-          {item.estimationAssumption ? (
+          {!showingSaved && !customIncomplete && item.estimationAssumption ? (
             <p className="text-[12px] leading-relaxed px-1" style={{ color: BB_V2.text.secondary }}>
               估算假設：{item.estimationAssumption}
             </p>
@@ -417,10 +483,16 @@ export default function FoodTypePortionSheet({
           className="ios-bottom-sheet__footer px-5 pt-2 pb-3 border-t"
           style={{ borderColor: 'rgba(142, 131, 120, 0.12)' }}
         >
+          {manualInvalid || emptyManualEdit ? (
+            <p role="status" className="pb-2 text-sm" style={{ color: BB_V2.text.secondary }}>
+              {manualInvalid ? '營養數值應為 0 或正數。' : '請至少保留一項營養數值。'}
+            </p>
+          ) : null}
           <button
             type="button"
-            onClick={() => onSave(effectiveDraft, nutrition)}
-            className="w-full h-14 rounded-[22px] text-[15px] active:opacity-90"
+            onClick={save}
+            disabled={saveDisabled}
+            className="w-full h-14 rounded-[22px] text-[15px] active:opacity-90 disabled:opacity-50"
             style={{ backgroundColor: BB_V2.accent.orange, color: '#FFFFFF', fontWeight: 500 }}
           >
             {saveLabel}
