@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import {
   AuthCancelledError,
   completeOAuthCallback,
+  callbackDestination,
   getNativeLaunchUrl,
   listenForAppleCredentialRevocation,
   NATIVE_AUTH_CALLBACK_URL,
@@ -24,7 +25,7 @@ async function handleCallback(url: string): Promise<void> {
   handledCallbackUrl = url
   try {
     const completion = await completeOAuthCallback(url)
-    window.location.assign(`${completion.nextPath}?login=1`)
+    window.location.assign(callbackDestination(completion))
   } catch (error) {
     handledCallbackUrl = null
     if (error instanceof AuthCancelledError) return

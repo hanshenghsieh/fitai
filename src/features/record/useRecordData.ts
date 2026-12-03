@@ -19,6 +19,7 @@ function readStoredSelectedDate(): string | null {
 }
 
 export interface UseRecordDataResult {
+  userId: string | null
   selectedDate: string | null
   setSelectedDate: (date: string) => void
   data: RecordPageData | null
@@ -37,18 +38,20 @@ interface RecordCacheEntry {
   data: RecordPageData
 }
 
-function readInitialRecordCache(): { data: RecordPageData; isStale: boolean } | null {
+function readInitialRecordCache(): { userId: string; data: RecordPageData; isStale: boolean } | null {
   const userId = getLastActiveUserId()
   if (!userId) return null
   const hit = readCache<RecordCacheEntry>('record', userId, [getNutritionDayKey()])
   if (!hit || hit.data.userId !== userId) return null
-  return { data: hit.data.data, isStale: hit.isStale }
+  return { userId, data: hit.data.data, isStale: hit.isStale }
 }
 
 export function useRecordData(): UseRecordDataResult {
   const router = useRouter()
   const { isOffline } = useNetworkStatus()
   const initialCache = useMemo(() => readInitialRecordCache(), [])
+  const [userId, setUserId] = useState<string | null>(null)
+  const recordOwner = useRef(initialCache?.userId ?? null)
   const [data, setData] = useState<RecordPageData | null>(initialCache?.data ?? null)
   const [selectedDate, setSelectedDateState] = useState<string | null>(
     readStoredSelectedDate() ?? initialCache?.data.todayStr ?? null
@@ -81,13 +84,20 @@ export function useRecordData(): UseRecordDataResult {
         error: sessionError,
       } = await supabase.auth.getSession()
 
+      if (!mountedRef.current) return
       if (sessionError || !session?.user) {
+        recordOwner.current = null
+        setUserId(null)
+        setData(null)
         router.replace('/login')
         return
       }
 
+      if (recordOwner.current !== session.user.id) setData(null)
+      recordOwner.current = session.user.id
+      setUserId(session.user.id)
       const loaded = await loadRecordPageData(supabase, session.user.id)
-      if (!mountedRef.current) return
+      if (!mountedRef.current || recordOwner.current !== session.user.id) return
       for (const row of loaded.checkins) {
         try {
           const logs = (
@@ -158,6 +168,7 @@ export function useRecordData(): UseRecordDataResult {
   }, [])
 
   return {
+    userId,
     selectedDate,
     setSelectedDate,
     data,

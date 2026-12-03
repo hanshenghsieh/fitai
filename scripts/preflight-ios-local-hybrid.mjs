@@ -342,7 +342,7 @@ function checkBundles() {
     }
   }
 
-  const required = ['外食減脂不用算']
+  const required = ['記下外食和自煮餐', '食材、重量和用油']
   for (const phrase of required) {
     const inOut = gatherText([join(root, 'out')], ['.html', '.js']).includes(phrase)
     const inIos = gatherText([join(root, 'ios/App/App/public')], ['.html', '.js']).includes(phrase)

@@ -27,7 +27,7 @@ export default function ComparisonSection() {
 
         <div className="relative mt-16 grid items-center gap-10 lg:mt-20 lg:grid-cols-[1fr_auto_1fr] lg:gap-8">
           <div className="rounded-3xl border border-gray-100 bg-white p-9 shadow-[0_2px_16px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(0,0,0,0.07)]">
-            <h3 className="text-sm font-semibold text-gray-400">一般飲食紀錄 App</h3>
+            <h3 className="text-sm font-semibold text-gray-600">一般飲食紀錄 App</h3>
             <ul className="mt-6 flex flex-col gap-4">
               {GENERIC_APP_POINTS.map((point) => (
                 <li key={point} className="flex items-start gap-2 text-sm text-gray-500">
@@ -50,7 +50,7 @@ export default function ComparisonSection() {
           </div>
 
           <div className="rounded-3xl border-2 border-[#76b69a]/40 bg-white p-9 shadow-[0_16px_40px_rgba(118,182,154,0.12)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_rgba(118,182,154,0.18)]">
-            <h3 className="text-sm font-semibold text-[#76b69a]">BetterBit</h3>
+            <h3 className="text-sm font-semibold text-[#426e59]">BetterBit</h3>
             <ul className="mt-6 flex flex-col gap-4">
               {BETTERBIT_POINTS.map((point) => (
                 <li key={point} className="flex items-start gap-2 text-sm text-gray-700">

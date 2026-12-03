@@ -130,3 +130,58 @@ it('also checks weight embedded in a recognized item or dish name', () => {
     assert.equal(parsePhotoApiResponse({ data }).name, expectedLabel)
   }
 })
+
+it('carries only the supported portion into the food name used for matching', () => {
+  for (const [name, portion, evidence, expected] of [
+    ['5顆水煮蛋', '1顆', 'visible_count', '1顆水煮蛋'],
+    ['3碗白飯', undefined, 'none', '白飯'],
+    ['豆漿（兩杯）', undefined, 'visible_count', '豆漿'],
+    ['1片起司披薩', '35g', 'scale_readout', '35g起司披薩'],
+    ['葡萄10顆', undefined, 'visible_count', '10顆葡萄'],
+    ['奇異果（切半，1顆）', '', 'visible_count', '1顆奇異果(切半)'],
+    ['草莓（1盒、切片）', undefined, 'none', '草莓(切片)'],
+    ['水煮蛋5顆', undefined, 'none', '水煮蛋'],
+    ['三杯雞', undefined, 'none', '三杯雞'],
+    ['三杯魷魚', undefined, 'none', '三杯魷魚'],
+    ['三杯蛤蜊飯', undefined, 'none', '三杯蛤蜊飯'],
+    ['九份芋圓', undefined, 'none', '九份芋圓'],
+    ['雞肉＋白飯（150g）', undefined, 'scale_readout', '雞肉+白飯'],
+    ['2顆水煮蛋＋1顆蘋果', undefined, 'visible_count', '水煮蛋+蘋果'],
+    ['雞肉＋白飯', '200g', 'scale_readout', '雞肉＋白飯'],
+    ['沙拉（含番茄、雞肉）', '150g', 'scale_readout', '150g沙拉（含番茄、雞肉）'],
+  ] as const) {
+    const item = { name, portion, portion_evidence: evidence, confidence: 'high' }
+    for (const composite of [true, false]) {
+      const data = FoodPhotoParseSchema.parse({ is_composite_dish: composite,
+        dish_name: composite ? name : undefined, items: [item] })
+      assert.equal(parsePhotoApiResponse({ data }).name, expected, String([name, portion, evidence, composite]))
+    }
+  }
+})
+
+it('keeps a visible slice count distinct from the number of original whole foods', () => {
+  for (const [name, portion, form, evidence, expected] of [
+    ['酪梨', '1顆', 'pieces', 'visible_count', '酪梨'],
+    ['胡蘿蔔切塊', '1支', undefined, 'visible_count', '胡蘿蔔切塊'],
+    ['蘋果切片', '1顆', 'whole', 'visible_count', '蘋果切片'],
+    ['切片蘋果', '2片', 'pieces', 'visible_count', '2片切片蘋果'],
+    ['切塊鳳梨', '3塊', 'pieces', 'visible_count', '3塊切塊鳳梨'],
+    ['蘋果切片', '1顆', 'complete_cut_set', 'visible_count', '1顆蘋果切片'],
+    ['一顆切片蘋果', undefined, undefined, 'visible_count', '1顆切片蘋果'],
+    ['一顆切片蘋果', '3顆', undefined, 'visible_count', '切片蘋果'],
+    ['一顆切片蘋果', undefined, 'pieces', 'visible_count', '切片蘋果'],
+    ['水煮蛋（切半）', '半顆', undefined, 'visible_count', '0.5顆水煮蛋（切半）'],
+    ['蘋果', '2顆', 'whole', 'visible_count', '2顆蘋果'],
+    ['帶皮酪梨切片', '32g', 'pieces', 'scale_readout', '32g帶皮酪梨切片'],
+  ] as const) {
+    const item = { name, portion, counted_form: form, portion_evidence: evidence, confidence: 'high' }
+    const data = FoodPhotoParseSchema.parse({ items: [item] })
+    assert.equal(parsePhotoApiResponse({ data }).name, expected, JSON.stringify(item))
+  }
+
+  const mixed = FoodPhotoParseSchema.parse({ items: [
+    { name: '切塊芭樂', portion: '1顆', counted_form: 'pieces', portion_evidence: 'visible_count', confidence: 'high' },
+    { name: '水煮蛋', portion: '1顆', counted_form: 'whole', portion_evidence: 'visible_count', confidence: 'high' },
+  ] })
+  assert.equal(parsePhotoApiResponse({ data: mixed }).name, '切塊芭樂 + 1顆水煮蛋')
+})

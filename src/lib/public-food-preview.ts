@@ -15,6 +15,7 @@ export type PublicFoodResult = {
   name: string
   detail: string
   sourceUrl?: string
+  exactBrandedPortion?: boolean
   portions: PublicFoodPortion[]
   initialIndex: number
 }

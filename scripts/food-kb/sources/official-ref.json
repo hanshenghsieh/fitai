@@ -2,6 +2,23 @@
   {
     "brand": "麥當勞",
     "store": "麥當勞",
+    "name": "蘋果派",
+    "source_url": "https://www.mcdonalds.com/tw/zh-tw/product/apple-pie.html",
+    "verified_at": "2026-12-03T00:00:00+08:00",
+    "verified_by": "台灣麥當勞單點商品頁・營養資訊每份",
+    "serving_size": "1個（單點）",
+    "nutrition": {
+      "calories": 216.84,
+      "protein_g": 2,
+      "carbs_g": 32,
+      "fat_g": 9.2,
+      "sugar_g": 9.4,
+      "sodium_mg": 123.2
+    }
+  },
+  {
+    "brand": "麥當勞",
+    "store": "麥當勞",
     "name": "大麥克",
     "aliases": [
       "Big Mac"

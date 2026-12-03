@@ -11,7 +11,6 @@ import {
 } from '@/lib/auth/auth-service'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 import { BB_V2 } from '@/lib/betterbit-v2'
 import { pickZaiJianLine } from '@/lib/copy/zaijian'
@@ -21,6 +20,7 @@ import V2Card from '@/components/betterbit-v2/V2Card'
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [errorText, setErrorText] = useState('')
   const [loadingProvider, setLoadingProvider] = useState<'email' | 'google' | 'apple' | null>(null)
 
   function finishLogin(completion: AuthCompletion | null) {
@@ -61,16 +61,17 @@ export default function LoginPage() {
       friendly = msg || pickZaiJianLine('error').text
     }
     console.log('[login] failed:', msg || '(unknown)')
-    toast.error(friendly)
+    setErrorText(friendly)
   }
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
     if (loadingProvider !== null) return
     console.log('[LOGIN] submit start', { provider: 'email' })
+    setErrorText('')
     setLoadingProvider('email')
     try {
-      finishLogin(await signInWithEmail(email, password))
+      finishLogin(await signInWithEmail(email.trim(), password))
     } catch (err) {
       showAuthError(err)
     } finally {
@@ -81,6 +82,7 @@ export default function LoginPage() {
   async function handleProvider(provider: 'google' | 'apple') {
     if (loadingProvider !== null) return
     console.log('[LOGIN] submit start', { provider })
+    setErrorText('')
     setLoadingProvider(provider)
     try {
       const completion =
@@ -110,7 +112,7 @@ export default function LoginPage() {
               <Label htmlFor="email" className="text-[13px]">
                 電子郵件
               </Label>
-              <Input id="email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required />
+              <Input id="email" name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} onChange={e => setEmail(e.target.value)} required />
             </div>
             <div className="space-y-2">
               <Label htmlFor="password" className="text-[13px]">
@@ -118,6 +120,7 @@ export default function LoginPage() {
               </Label>
               <Input
                 id="password"
+                name="password"
                 type="password"
                 autoComplete="current-password"
                 value={password}
@@ -125,8 +128,10 @@ export default function LoginPage() {
                 required
               />
             </div>
-            <button type="submit" disabled={loadingProvider !== null} className="v2-btn-primary w-full disabled:opacity-40">
-              {loadingProvider === 'email' ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : '登入'}
+            <Link href="/forgot-password" className="inline-flex min-h-11 items-center text-sm underline underline-offset-2">忘記密碼？</Link>
+            {errorText && <p role="alert" className="text-sm">{errorText}</p>}
+            <button type="submit" aria-busy={loadingProvider === 'email'} disabled={loadingProvider !== null} className="v2-btn-primary w-full disabled:opacity-40">
+              {loadingProvider === 'email' ? <span className="inline-flex items-center gap-2"><Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />登入中…</span> : '登入'}
             </button>
             <div className="flex items-center gap-3" aria-hidden="true">
               <span className="h-px flex-1" style={{ backgroundColor: BB_V2.border }} />

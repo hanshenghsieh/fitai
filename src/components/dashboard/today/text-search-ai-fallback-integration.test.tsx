@@ -279,6 +279,29 @@ test('the primary button opens the declared egg portion without a second search 
   }
 })
 
+for (const [choice, food, kcal] of [
+  ['乾燕麥片 30g', '燕麥片（乾）', 114],
+  ['清水煮燕麥粥 30g', '清水煮燕麥粥', 21],
+] as const) {
+  test('燕麥片30g lets the user confirm ' + choice, async () => {
+    const { body, picked, act, cleanup } = await renderHarness('燕麥片30g')
+    try {
+      assert.match(body.textContent ?? '', /加水前.*加水煮好/)
+      const button = Array.from(body.querySelectorAll('button')).find(node => node.textContent === choice)
+      assert.ok(button, choice)
+      await act(async () => button.click())
+      const confirm = findPrimaryButton(body)
+      assert.equal(confirm.textContent, '確認「' + food + '」份量')
+      await act(async () => confirm.click())
+      const [hit] = picked as Array<import('@/lib/food-search').FoodSearchHit>
+      assert.deepEqual([hit?.name, hit?.initialPortionAmount, hit?.initialPortionUnit, hit?.calories], [food, 30, 'g', kcal])
+      assert.equal(fetchCalls.filter(call => call.url.includes('/api/food-text/ai-estimate')).length, 0)
+    } finally {
+      cleanup()
+    }
+  })
+}
+
 test('creating an estimate and manually choosing 單一食材 preserves two eggs through save', async () => {
   const React = await import('react')
   const { createRoot } = await import('react-dom/client')
@@ -379,5 +402,34 @@ test('weighed home recipe records the selected share and asks to complete an unk
     assert.equal(view.picked.length, 1)
   } finally {
     view.cleanup()
+  }
+})
+
+test('cooked oats can confirm water or complete a weighed milk recipe from the same text box', async () => {
+  const { body, picked, act, cleanup, setQuery } = await renderHarness('煮熟燕麥粥100g')
+  const click = async (name: string) => {
+    const button = Array.from(body.querySelectorAll('button')).find(el => el.textContent === name)
+    assert.ok(button && !button.disabled, name)
+    await act(async () => button.click())
+  }
+  try {
+    await click('清水煮燕麥粥 100g')
+    await click('確認「清水煮燕麥粥」份量')
+    const hits = picked as Array<import('@/lib/food-search').FoodSearchHit>
+    assert.deepEqual([hits[0]?.initialPortionAmount, hits[0]?.calories], [100, 71])
+
+    setQuery('燕麥粥100g加奶、加糖')
+    assert.doesNotMatch(body.textContent ?? '', /清水煮燕麥粥 100g/)
+    await click('填我的燕麥粥配方')
+    const input = body.querySelector<HTMLInputElement>('input[type=text]')!
+    assert.equal(input.value, '燕麥粥配方：乾燕麥片＿g＋奶品名稱＿g＋白砂糖＿g，成品總重＿g，吃100g')
+    assert.match(body.textContent ?? '', /把每個「＿」換成實際用量/)
+    const weights = ['40', '100', '5', '250']
+    setQuery(input.value.replace('奶品名稱', '全脂鮮奶').replace(/＿/gu, () => weights.shift()!))
+    await act(async () => findPrimaryButton(body).click())
+    assert.deepEqual([hits[1]?.portionLabel, hits[1]?.calories], ['食用 100／成品 250 克', 94])
+    assert.equal(fetchCalls.filter(call => call.url.includes('/api/food-text/ai-estimate')).length, 0)
+  } finally {
+    cleanup()
   }
 })

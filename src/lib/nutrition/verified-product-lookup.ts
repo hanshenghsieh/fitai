@@ -44,7 +44,7 @@ export function verifiedProductForQuery(query: string, storeHint?: string) {
     // The bento panel includes rice and sides; a side order can use the same menu name.
     if (item.serving_size?.includes('含飯與原配菜') && /單點/.test(query)) continue
     // Product names shared across chains need an explicit brand or the selected store.
-    const identified = store === '麥當勞' || !!requestedStore || storeNames.some(name => text.includes(name))
+    const identified = (store === '麥當勞' && /^(大麥克|麥香|麥克雞塊)/.test(item.name)) || !!requestedStore || storeNames.some(name => text.includes(name))
     if (!identified || (!storeHint && query.trim() === store)) continue
     for (const key of [...brandNames, ...names]) {
       const remainder = text.startsWith(key) ? text.slice(key.length)

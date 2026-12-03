@@ -25,12 +25,20 @@ import {
 import { toast } from 'sonner'
 import V2Header from '@/components/betterbit-v2/V2Header'
 import AppOverlay from '@/components/ui/AppOverlay'
+import RecordNutritionDetails from './RecordNutritionDetails'
 import FoodPhotoThumb from '@/components/dashboard/today/FoodPhotoThumb'
 import type { FoodLogEntry } from '@/lib/banks/types'
 import type { AnalysisDayPlanHint } from '@/lib/analytics/analysis-summary'
+import MealEditSheet from '@/components/dashboard/today/MealEditSheet'
+import { applyHomeCookedTotalsToLog, calculateHomeCookedMeal } from '@/lib/nutrition/home-cooked'
+import { patchFoodRecordOnLog } from '@/lib/nutrition/p0-common-foods/apply-to-log'
+import { applyManualNutritionToLog } from '@/lib/nutrition/unknown-food-flow'
+import { readOfflineMutationsForUser } from '@/lib/offline-mutation-queue'
+import { newFoodLogId } from '@/lib/food-memory'
+import { getNutritionDayKey } from '@/lib/timezone'
 import PendingPhotoEditor from '@/components/dashboard/today/PendingPhotoEditor'
-import { isPendingPhoto } from '@/lib/nutrition/pending-photo-log'
-import { formatLogCaloriesLine, formatLogMacroSummary, getFoodLogDisplayLabel } from '@/lib/nutrition/food-log-display'
+import { isPendingPhoto, type PhotoLabelNutrition } from '@/lib/nutrition/pending-photo-log'
+import { formatLogCaloriesLine, getFoodLogDisplayLabel } from '@/lib/nutrition/food-log-display'
 import { resolveFoodLogsFromSession, writeFoodLogsSessionCache } from '@/lib/food-log-session-cache'
 import { foodLogNutritionDayKey, filterFoodLogsForNutritionDay } from '@/lib/nutrition-day-food-logs'
 import {
@@ -43,9 +51,9 @@ import {
   type RecordMealGroup,
 } from '@/lib/record/record-page-data'
 import {
-  copyLogToToday,
-  deleteTodayFoodLog,
+  patchFoodLogsForDate,
   updatePendingPhotoForDate,
+  updatePhotoLabelNutritionForDate,
 } from '@/lib/record/mutate-today-food-log'
 import { addDays, format, parseISO } from 'date-fns'
 import {
@@ -57,6 +65,7 @@ import { traceRecordDate } from '@/lib/record-date-trace'
 import { trackClient } from '@/lib/analytics/track-client'
 
 interface Props {
+  userId?: string | null
   todayStr: string
   checkins: RecordCheckinRow[]
   dayPlansByDate: Record<string, AnalysisDayPlanHint>
@@ -111,7 +120,7 @@ function formatKcal(n: number): string {
   return n.toLocaleString('zh-TW')
 }
 
-function resolveRecordFoodLogs(checkins: RecordCheckinRow[], todayStr: string, selectedDate: string): FoodLogEntry[] {
+function resolveRecordFoodLogs(checkins: RecordCheckinRow[], todayStr: string, selectedDate: string, userId?: string | null): FoodLogEntry[] {
   const serverLogs = extractAllFoodLogs(checkins)
   const historicalLogs = serverLogs.filter(log => {
     const date = foodLogNutritionDayKey(log)
@@ -120,10 +129,23 @@ function resolveRecordFoodLogs(checkins: RecordCheckinRow[], todayStr: string, s
   const selectedLogs = selectedDate === todayStr ? [] : resolveFoodLogsFromSession(serverLogs, selectedDate)
   const serverTodayLogs = filterFoodLogsForNutritionDay(serverLogs, todayStr)
   const resolvedTodayLogs = resolveFoodLogsFromSession(serverTodayLogs, todayStr)
-  return [...historicalLogs, ...selectedLogs, ...resolvedTodayLogs].sort((a, b) => a.logged_at.localeCompare(b.logged_at))
+  const persisted = [...historicalLogs, ...selectedLogs, ...resolvedTodayLogs]
+  // A fresh tab has no session cache. Pending edits for several days still belong to the account that made them.
+  const pending = new Map<string, FoodLogEntry[]>()
+  if (userId) {
+    for (const entry of readOfflineMutationsForUser(userId)) {
+      const updated = entry.payload.notes_patch?.user_memory?.food_logs_today
+      if (entry.type === 'checkin_patch' && entry.status !== 'confirmed' && Array.isArray(updated)) {
+        pending.set(entry.nutritionDate, filterFoodLogsForNutritionDay(updated, entry.nutritionDate))
+      }
+    }
+  }
+  return [...persisted.filter(log => !pending.has(foodLogNutritionDayKey(log))), ...Array.from(pending.values()).flat()]
+    .sort((a, b) => a.logged_at.localeCompare(b.logged_at))
 }
 
 export default function RecordV2Screen({
+  userId,
   todayStr,
   checkins: initialCheckins,
   dayPlansByDate,
@@ -143,17 +165,29 @@ export default function RecordV2Screen({
   const [internalDate, setInternalDate] = useState(todayStr)
   const selectedDate = selectedDateProp ?? internalDate
   const [foodLogs, setFoodLogs] = useState<FoodLogEntry[]>(() =>
-    resolveRecordFoodLogs(initialCheckins, todayStr, selectedDate)
+    resolveRecordFoodLogs(initialCheckins, todayStr, selectedDate, userId)
   )
   const [fadeKey, setFadeKey] = useState(0)
   const [pendingPhoto, setPendingPhoto] = useState<FoodLogEntry | null>(null)
+  const [editTarget, setEditTarget] = useState<FoodLogEntry | null>(null)
+  const [detailTarget, setDetailTarget] = useState<FoodLogEntry | null>(null)
+  const [mutating, setMutating] = useState(false)
+  const mutationInFlight = useRef(false)
   const [actionTarget, setActionTarget] = useState<ActionTarget | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ActionTarget | null>(null)
   const [, startTransition] = useTransition()
 
   useEffect(() => {
-    setFoodLogs(resolveRecordFoodLogs(initialCheckins, todayStr, selectedDate))
-  }, [initialCheckins, todayStr, selectedDate])
+    setFoodLogs(resolveRecordFoodLogs(initialCheckins, todayStr, selectedDate, userId))
+  }, [initialCheckins, todayStr, selectedDate, userId])
+
+  useEffect(() => {
+    setEditTarget(null)
+    setDetailTarget(null)
+    setPendingPhoto(null)
+    setActionTarget(null)
+    setDeleteTarget(null)
+  }, [selectedDate])
 
   const applySelectedDate = useCallback(
     (date: string) => {
@@ -233,73 +267,74 @@ export default function RecordV2Screen({
     dateInputRef.current?.click()
   }, [])
 
-  const guardTodayOnly = useCallback((): boolean => {
-    if (isViewingToday) return true
-    toast.message('僅能編輯今天的餐點')
-    return false
-  }, [isViewingToday])
+  function replaceDay(date: string, logs: FoodLogEntry[]) {
+    setFoodLogs(previous => [...previous.filter(log => foodLogNutritionDayKey(log) !== date), ...logs])
+    if (onRefresh) startTransition(() => onRefresh())
+  }
 
-  const refreshAfterMutation = useCallback(
-    (nextLogs: FoodLogEntry[]) => {
-      setFoodLogs(nextLogs)
-      if (onRefresh) {
-        startTransition(() => onRefresh())
-      }
-    },
-    [onRefresh]
-  )
-
-  const handleDelete = useCallback(async () => {
-    if (!deleteTarget) return
-    if (!guardTodayOnly()) {
-      setDeleteTarget(null)
-      return
-    }
-
+  async function changeDayLogs(
+    date: string,
+    update: (logs: FoodLogEntry[]) => FoodLogEntry[],
+    success: string,
+    failure: string,
+  ) {
+    if (mutationInFlight.current) return
+    mutationInFlight.current = true
+    setMutating(true)
     try {
-      if (deleteTarget.kind === 'food') {
-        const next = foodLogs.filter(l => l.id !== deleteTarget.log.id)
-        await deleteTodayFoodLog(deleteTarget.log.id, weeklyPlanId)
-        refreshAfterMutation(next)
-      } else {
-        const ids = new Set(deleteTarget.meal.logs.map(l => l.id))
-        for (const id of ids) {
-          await deleteTodayFoodLog(id, weeklyPlanId)
-        }
-        refreshAfterMutation(foodLogs.filter(l => !ids.has(l.id)))
-      }
-      toast.message('餐點已刪除')
-    } catch {
-      toast.error('刪除失敗，請稍後再試')
-    } finally {
+      const next = await patchFoodLogsForDate(date, update, date === todayStr ? weeklyPlanId : null, foodLogs, userId)
+      replaceDay(date, next)
+      setEditTarget(null)
       setDeleteTarget(null)
       setActionTarget(null)
+      toast.message(success)
+    } catch {
+      toast.error(failure)
+    } finally {
+      mutationInFlight.current = false
+      setMutating(false)
     }
-  }, [deleteTarget, foodLogs, guardTodayOnly, refreshAfterMutation, weeklyPlanId])
+  }
 
-  const handleCopy = useCallback(
-    async (log: FoodLogEntry) => {
-      try {
-        const next = await copyLogToToday(log, weeklyPlanId)
-        setFoodLogs(prev => {
-          const merged = [...prev]
-          const copy = next.find(l => !prev.some(p => p.id === l.id))
-          if (copy) merged.push(copy)
-          return merged
-        })
-        toast.message('餐點已新增')
-        if (onRefresh) {
-          startTransition(() => onRefresh())
-        }
-      } catch {
-        toast.error('複製失敗，請稍後再試')
-      } finally {
-        setActionTarget(null)
-      }
-    },
-    [onRefresh, weeklyPlanId]
-  )
+  async function savePhotoLabelNutrition(photo: FoodLogEntry, correction: PhotoLabelNutrition) {
+    const date = foodLogNutritionDayKey(photo)
+    const next = await updatePhotoLabelNutritionForDate(photo, correction, date === todayStr ? weeklyPlanId : null, foodLogs, userId ?? null)
+    replaceDay(date, next)
+    toast.message('已更新這筆照片紀錄')
+  }
 
+  function editFood(log: FoodLogEntry) {
+    setActionTarget(null)
+    if (isPendingPhoto(log)) setPendingPhoto(log)
+    else setEditTarget(log)
+  }
+
+  function saveEdit(logId: string, update: (log: FoodLogEntry) => FoodLogEntry) {
+    if (!editTarget || editTarget.id !== logId) return
+    void changeDayLogs(foodLogNutritionDayKey(editTarget), logs => {
+      if (!logs.some(log => log.id === logId)) throw new Error('餐點不存在')
+      return logs.map(log => log.id === logId ? update(log) : log)
+    }, '已更新這筆餐點', '餐點更新失敗，請再試一次')
+  }
+
+  function handleDelete() {
+    if (!deleteTarget) return
+    const entries = deleteTarget.kind === 'food' ? [deleteTarget.log] : deleteTarget.meal.logs
+    const ids = new Set(entries.map(log => log.id))
+    void changeDayLogs(foodLogNutritionDayKey(entries[0]), logs => logs.filter(log => !ids.has(log.id)),
+      '餐點已刪除', '刪除失敗，請再試一次')
+  }
+
+  function handleCopy(entries: FoodLogEntry[]) {
+    const now = new Date()
+    const copies = entries.map(log => ({ ...log, id: newFoodLogId(), logged_at: now.toISOString() }))
+    void changeDayLogs(getNutritionDayKey(now), logs => [...logs, ...copies],
+      '已複製到今天的日記', '複製失敗，請再試一次')
+  }
+
+  const deleteTitle = deleteTarget?.kind === 'meal'
+    ? `刪除${deleteTarget.meal.label}的 ${deleteTarget.meal.logs.length} 筆紀錄？`
+    : deleteTarget ? `刪除「${getFoodLogDisplayLabel(deleteTarget.log)}」？` : '刪除餐點'
   const contentKey = contentFadeKey ?? String(fadeKey)
 
   const summaryScoreColor =
@@ -485,6 +520,7 @@ export default function RecordV2Screen({
                         type="button"
                         className="v2-record-meal-more touch-manipulation"
                         aria-label={`${meal.label}選單`}
+                        disabled={!meal.logs.length || mutating}
                         onClick={() => setActionTarget({ kind: 'meal', meal })}
                       >
                         <MoreHorizontal className="h-5 w-5" />
@@ -521,6 +557,7 @@ export default function RecordV2Screen({
                             <button
                               type="button"
                               className="v2-record-food-row touch-manipulation"
+                              disabled={mutating}
                               onClick={() => setActionTarget({ kind: 'food', log, mealLabel: meal.label })}
                             >
                               <span className="v2-record-food-name">{getFoodLogDisplayLabel(log)}</span>
@@ -548,18 +585,28 @@ export default function RecordV2Screen({
 
       </div>
 
+      {editTarget && <MealEditSheet key={editTarget.id} open log={editTarget}
+        onSavePhotoLabelNutrition={savePhotoLabelNutrition}
+        onClose={() => { if (!mutationInFlight.current) setEditTarget(null) }}
+        onManualSave={(id, input) => saveEdit(id, log => applyManualNutritionToLog(log, input))}
+        onFoodRecordSave={(id, item, draft) => saveEdit(id, log => ({ ...log, ...patchFoodRecordOnLog(log, item, draft) }))}
+        onHomeCookedSave={(id, draft) => {
+          const totals = calculateHomeCookedMeal(draft)
+          if (totals) saveEdit(id, log => applyHomeCookedTotalsToLog(log, draft, totals))
+        }} />}
       {pendingPhoto && (
         <PendingPhotoEditor key={pendingPhoto.id} log={pendingPhoto} onClose={() => setPendingPhoto(null)}
+          onSavePhotoLabelNutrition={savePhotoLabelNutrition}
           onSave={async (query, candidate) => {
             const date = foodLogNutritionDayKey(pendingPhoto)
-            const next = await updatePendingPhotoForDate(pendingPhoto, query, candidate, weeklyPlanId, foodLogs)
-            setFoodLogs(prev => [...prev.filter(log => foodLogNutritionDayKey(log) !== date), ...next])
+            const next = await updatePendingPhotoForDate(pendingPhoto, query, candidate, selectedDate === todayStr ? weeklyPlanId : null, foodLogs, userId)
+            replaceDay(date, next)
             toast.message('已更新這筆照片紀錄')
           }} />
       )}
       <AppOverlay
         open={!!actionTarget}
-        onClose={() => setActionTarget(null)}
+        onClose={() => { if (!mutationInFlight.current) setActionTarget(null) }}
         variant="sheet"
         ariaLabel="餐點操作"
       >
@@ -570,47 +617,23 @@ export default function RecordV2Screen({
                 ? getFoodLogDisplayLabel(actionTarget.log)
                 : actionTarget.meal.label}
             </p>
-            <button
-              type="button"
-              className="v2-record-action-item"
-              onClick={() => {
-                setActionTarget(null)
-                if (actionTarget.kind === 'food' && isPendingPhoto(actionTarget.log)) {
-                  setPendingPhoto(actionTarget.log)
-                  return
-                }
-                if (!guardTodayOnly()) return
-                router.push('/dashboard?record=1')
-              }}
-            >
-              {actionTarget.kind === 'food' && isPendingPhoto(actionTarget.log) ? '補登食材與份量' : '編輯'}
-            </button>
-            <button
-              type="button"
-              className="v2-record-action-item"
-              onClick={() => {
-                if (actionTarget.kind === 'food') {
-                  void handleCopy(actionTarget.log)
-                } else {
-                  void (async () => {
-                    for (const log of actionTarget.meal.logs) {
-                      await handleCopy(log)
-                    }
-                  })()
-                }
-              }}
-            >
-              複製
+            {(actionTarget.kind === 'food' ? [actionTarget.log] : actionTarget.meal.logs).map(log => (
+              <button key={log.id} type="button" className="v2-record-action-item"
+                disabled={mutating} onClick={() => editFood(log)}>
+                {isPendingPhoto(log) ? '補登食材與份量' : '編輯'}
+                {actionTarget.kind === 'meal' && actionTarget.meal.logs.length > 1 ? ` ${getFoodLogDisplayLabel(log)}` : ''}
+              </button>
+            ))}
+            <button type="button" className="v2-record-action-item" disabled={mutating}
+              onClick={() => handleCopy(actionTarget.kind === 'food' ? [actionTarget.log] : actionTarget.meal.logs)}>
+              複製到今天
             </button>
             {actionTarget.kind === 'food' && (
               <button
                 type="button"
                 className="v2-record-action-item"
                 onClick={() => {
-                  const log = actionTarget.log
-                  toast.message(
-                    `${getFoodLogDisplayLabel(log)} · ${formatLogMacroSummary(log)}`
-                  )
+                  setDetailTarget(actionTarget.log)
                   setActionTarget(null)
                 }}
               >
@@ -620,6 +643,7 @@ export default function RecordV2Screen({
             <button
               type="button"
               className="v2-record-action-item v2-record-action-item--danger"
+              disabled={mutating}
               onClick={() => {
                 setDeleteTarget(actionTarget)
                 setActionTarget(null)
@@ -627,22 +651,23 @@ export default function RecordV2Screen({
             >
               刪除
             </button>
-            <button type="button" className="v2-record-action-cancel" onClick={() => setActionTarget(null)}>
+            <button type="button" className="v2-record-action-cancel" disabled={mutating} onClick={() => setActionTarget(null)}>
               取消
             </button>
           </div>
         )}
       </AppOverlay>
 
-      <AppOverlay open={!!deleteTarget} onClose={() => setDeleteTarget(null)} variant="dialog">
+      {detailTarget && <RecordNutritionDetails log={detailTarget} onClose={() => setDetailTarget(null)} />}
+      <AppOverlay open={!!deleteTarget} onClose={() => { if (!mutationInFlight.current) setDeleteTarget(null) }} variant="dialog" ariaLabel={deleteTitle}>
         <div className="v2-record-delete-dialog" onClick={e => e.stopPropagation()}>
-          <p className="v2-record-delete-title">刪除這筆餐點？</p>
+          <p className="v2-record-delete-title">{deleteTitle}</p>
           <p className="v2-record-delete-desc">刪除後無法復原。</p>
           <div className="v2-record-delete-actions">
-            <button type="button" className="v2-record-delete-cancel" onClick={() => setDeleteTarget(null)}>
+            <button type="button" className="v2-record-delete-cancel" disabled={mutating} onClick={() => setDeleteTarget(null)}>
               取消
             </button>
-            <button type="button" className="v2-record-delete-confirm" onClick={() => void handleDelete()}>
+            <button type="button" className="v2-record-delete-confirm" disabled={mutating} onClick={() => void handleDelete()}>
               刪除
             </button>
           </div>

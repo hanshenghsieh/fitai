@@ -9,6 +9,7 @@ import StaleDataBanner from '@/features/shared/StaleDataBanner'
 
 export default function RecordPageClient() {
   const {
+    userId,
     selectedDate,
     setSelectedDate,
     data,
@@ -28,7 +29,7 @@ export default function RecordPageClient() {
     return <RecordErrorState onRetry={() => void refetch()} />
   }
 
-  if (!data || !selectedDate) {
+  if (!data || !selectedDate || !userId) {
     return <RecordV2Skeleton />
   }
 
@@ -42,6 +43,8 @@ export default function RecordPageClient() {
       ) : null}
       {showStaleBanner ? <StaleDataBanner /> : null}
       <RecordV2Screen
+        key={userId}
+        userId={userId}
         todayStr={data.todayStr}
         checkins={data.checkins}
         dayPlansByDate={data.dayPlansByDate}

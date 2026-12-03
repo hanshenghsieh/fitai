@@ -58,12 +58,10 @@ export function manualPhotoCorrectionReady(result: ManualPhotoCorrectionResult):
   if (result.mode === 'verified') return Boolean(result.candidate)
   if (result.mode === 'unknown_photo') return result.label.trim().length > 0
   const n = result.nutrition
-  return (
-    n.calories != null ||
-    n.protein_g != null ||
-    n.fat_g != null ||
-    n.carbs_g != null
-  )
+  const entered = [n.calories, n.protein_g, n.fat_g, n.carbs_g, n.fiber_g, n.sugar_g, n.sodium_mg]
+    .filter((value): value is number => value != null)
+  return result.label.trim().length > 0 && entered.length > 0 &&
+    entered.every(value => Number.isFinite(value) && value >= 0)
 }
 
 export function buildFoodLogFromManualPhotoCorrection(
@@ -123,6 +121,7 @@ export function buildFoodLogFromManualPhotoCorrection(
   }
 
   if (result.mode === 'user_entered') {
+    if (!manualPhotoCorrectionReady(result)) throw new Error('請填寫餐點名稱及有效的營養數值')
     const n = result.nutrition
     const label = result.label.trim()
     return {
@@ -133,8 +132,11 @@ export function buildFoodLogFromManualPhotoCorrection(
       store: result.restaurant,
       calories: n.calories,
       protein_g: n.protein_g,
-      carbs_g: n.carbs_g,
-      fat_g: n.fat_g,
+      carbs_g: n.carbs_g ?? undefined,
+      fat_g: n.fat_g ?? undefined,
+      fiber_g: n.fiber_g ?? undefined,
+      sugar_g: n.sugar_g ?? undefined,
+      sodium_mg: n.sodium_mg ?? undefined,
       nutrition_status: 'user_entered',
       nutrition_confidence: 'user_confirmed',
       capture_status: 'resolved',
@@ -149,9 +151,9 @@ export function buildFoodLogFromManualPhotoCorrection(
           n.protein_g == null ||
           n.fat_g == null ||
           n.carbs_g == null,
-        fiber_g: n.fiber_g,
-        sugar_g: n.sugar_g,
-        sodium_mg: n.sodium_mg,
+        fiber_g: n.fiber_g ?? undefined,
+        sugar_g: n.sugar_g ?? undefined,
+        sodium_mg: n.sodium_mg ?? undefined,
       },
     }
   }

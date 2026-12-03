@@ -18,7 +18,7 @@ interface Props {
   onHomeCookedSave: (draft: HomeCookedMealDraft) => void
   onManualSave?: (input: ManualNutritionInput) => void
   title?: string
-  subtitle?: string
+  subtitle?: React.ReactNode
   saveLabel?: string
   cancelLabel?: string
   initialManual?: {
@@ -57,6 +57,8 @@ export default function UnifiedPortionSheet({
         subtitle={subtitle ?? '依資料庫估算份量、油量與烹調方式。'}
         saveLabel={saveLabel}
         initialDraft={ctx.draft}
+        savedLog={initialManual ? log ?? undefined : undefined}
+        onSavedNutritionChange={onManualSave}
         onClose={onClose}
         onSave={(draft, _nutrition) => onFoodRecordSave(ctx.item, draft)}
       />

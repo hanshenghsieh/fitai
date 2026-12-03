@@ -1,3 +1,4 @@
+import { oatPorridgeReview } from '../home-cooked/oat-porridge'
 import { sesameOilReview } from '../home-cooked/sesame-oil'
 import { dryTeaLeafUse, plainTeaDescription } from '../plain-tea'
 import { cookedEggWeightClarification } from '../home-cooked/cooking-adjustments'
@@ -5,7 +6,7 @@ import { isCornWithCob } from '../home-cooked/kitchen-reference-map'
 import { meatWeightClarification } from '../home-cooked/meat-weight'
 import { tofuPortionChoices } from '../tofu-portion-choices'
 import { foodSampleChoices } from '../food-sample-choice'
-import { hasWrittenFoodMeasurement, isNutritionLabelOnly, readFoodQuantity } from '../food-quantity'
+import { hasUnspecifiedMarketWeight, hasWrittenFoodMeasurement, isNutritionLabelOnly, readFoodQuantity } from '../food-quantity'
 import { resolveWhiteRicePortion, WHITE_RICE_CANONICAL_ID, WHITE_RICE_PORTIONS } from '../rice-portion-profile'
 import { defaultFoodRecordDraft, inferPresetFromAmount } from './calculate'
 import { getP0FoodByNormalizedLabel } from './catalog'
@@ -65,9 +66,28 @@ export function kitchenPortionClarification(query: string): string | null {
   if (/^(?:無糖|微糖|半糖|全糖|少糖)(?:\s*[0-9.]+\s*(?:g|ml|cc|克|公克|毫升))?$/iu.test(query.normalize('NFKC').trim())) {
     return '這是甜度，請補上飲料或食物的名稱與份量。'
   }
+  if (hasUnspecifiedMarketWeight(query)) return '請註明市場重量的單位，例如「半台斤」或「半市斤」，也可以直接填可食重量的公克數。1 台斤為 600 克，1 市斤為 500 克，1 台兩為 37.5 克。'
   if (isNutritionLabelOnly(query)) return '這是營養標示。請補上食物或產品名稱，以及實際吃了幾份或幾克。'
   const quantity = readFoodQuantity(query)
   const label = (quantity?.name ?? query).normalize('NFKC').replace(/\s+/g, '')
+  if (/^(?:植物性|植脂|動物性|液態|無糖|含糖|加糖|未打發|打發|噴式)*鮮奶油(?:\((?:植物性|動物性|液態|未打發|打發|加糖)\))?$/u.test(label)) {
+    if (getP0FoodByNormalizedLabel(label)?.id === 'ingredient_tfda-liquid-dairy-cream-m0900301') {
+      if (quantity && quantity.unit !== 'g') return `請將「${query}」換成實際加入的克數。此液態鮮奶油的參考資料按重量換算。`
+    } else if (/植物性|植脂|含糖|加糖|(?<!未)打發|噴式/u.test(label)) {
+      return `請依「${query}」的產品包裝與食用重量記錄。如果是自己打發，請分別填原料鮮奶油與加糖的實際克數。`
+    } else {
+      return `請確認「${query}」的種類。未加糖且未打發的乳脂可填「動物性液態鮮奶油」及原克數。植物性、已調甜或打發產品請按包裝品名與重量記錄。`
+    }
+  }
+  if (/^(?:有福|得福|GELITA)?(?:乾|已?泡(?:水|軟|發)(?:後)?)?(?:吉利丁片|明膠片)(?:乾重|濕重|\((?:乾|乾重|泡軟|泡發)\))?$/iu.test(label)) {
+    const dry = getP0FoodByNormalizedLabel(label)?.id.endsWith('-dry-leaf-gelatin')
+    if (!dry || quantity?.unit !== 'g') {
+      return `請確認「${query}」泡水前的乾重。請填「乾吉利丁片」和泡水前的實秤克數，或按包裝每片重量換算。泡軟後的重量含水。`
+    }
+  }
+  if (label.endsWith('果醬') && !getP0FoodByNormalizedLabel(label)) {
+    return `請依「${query}」的品牌與營養標示換算。自製果醬可分別填水果、糖的用量，以及整鍋成品重量與實際吃的克數。`
+  }
   if (/^(?:乾)?枸杞(?:子)?(?:乾)?(?:少許|適量)?$/u.test(label)) {
     if (!quantity) return '請補上「' + label + '」的實際克數，並註明是乾重或泡發後重量。'
     if (/^枸杞(?:子)?$/u.test(label)) return '已收到「' + query + '」的用量，請註明是乾重或泡發後重量。乾貨請填「乾枸杞 ' + quantity.token + '」。'
@@ -108,6 +128,8 @@ export function kitchenPortionClarification(query: string): string | null {
   if (/^(?:原味|無糖)?(?:乳清(?:蛋白(?:粉)?)?|蛋白粉|高蛋白粉|乳清高蛋白)(?:粉末)?$/u.test(label)) {
     return '請填乳清或蛋白粉的品牌、品名和喝了幾份。若依包裝記錄，請區分每份粉末重量與每份蛋白質克數。'
   }
+  const oats = oatPorridgeReview(query)
+  if (oats) return oats.message
   const choice = foodSampleChoices(query)
   if (choice) return choice.hint
   if (label.includes('龍鬚菜')) return '請看包裝或確認植物名稱。「龍鬚菜」可能指隼人瓜苗或蘆筍，請填實際食材、生熟與可食重量。'
@@ -125,6 +147,14 @@ export function kitchenPortionClarification(query: string): string | null {
   }
   if (label === '雞汁' || label === '烤雞汁') {
     return '雞汁可能含雞油。請依包裝營養標示換算，或把分離出的油脂與湯汁分開記錄。'
+  }
+  if (/^(?:自製|手作|自家|自煮|烘焙|美式|烤|炸|酥皮|手持式)*蘋果派(?:\(手持式\))?$/u.test(label)) {
+    const amount = quantity ? '已收到「' + quantity.token + '」。' : ''
+    return amount + '蘋果派的餅皮和內餡會影響熱量。買的請填品牌及品名，例如「麥當勞蘋果派」。自製請填餅皮、蘋果、糖和油脂的用量，再填自己吃的比例。'
+  }
+  if (/^(?:自製|自煮|洋芋|馬鈴薯|刨絲|美式|早餐|冷凍|氣炸|油炸|香煎|煎|烤|炸)*薯餅$/u.test(label)) {
+    const amount = quantity ? '已收到「' + quantity.token + '」。' : ''
+    return amount + '薯餅成品的用油和配方不同。外食或包裝品請搜尋確切品牌與商品，按標示的份量記錄。自製請分別填去皮馬鈴薯的生重、實際吃下的用油及其他食材，再填分食比例。'
   }
   if (/^(?:原味)?豆[漿奶]$/.test(label)) {
     return '請註明是無糖或含糖豆漿，例如「無糖豆漿 250ml」。若有品牌包裝，可依營養標示填寫。'

@@ -9,7 +9,16 @@ export function foodRecordDraftFromLog(log: FoodLogEntry): FoodRecordDraft | nul
   if (meta) return { ...meta }
 
   const item = resolveFoodItemForLog(log)
-  if (item) return foodRecordDraftForQuery(item, log.user_input_label || log.display_label || log.name)
+  if (item) {
+    const draft = foodRecordDraftForQuery(item, log.user_input_label || log.display_label || log.name)
+    const portion = log.nutrition_accuracy_meta?.portion_adjustments
+    const grams = portion?.consumed_weight_g
+    if (portion?.portion_size === 'measured' && item.defaultUnit === 'g' &&
+        typeof grams === 'number' && Number.isFinite(grams) && grams > 0) {
+      return { ...draft, amount: grams, unit: 'g', portionPreset: 'custom' }
+    }
+    return draft
+  }
 
   return null
 }

@@ -11,7 +11,7 @@ export function foodSampleChoices(query: string) {
     choices: ['全脂原味無糖優格', '低脂原味無糖優格'], ids: ['da004', 'usda-yogurt-plain-lowfat'],
     hint: '請按包裝選全脂原味無糖優格或低脂原味無糖優格。希臘優格、調味優格或植物優格請填自己的品名。',
   }
-  if (name === '燕麥') return {
+  if (name === '燕麥' || name === '燕麥片') return {
     choices: ['乾燕麥片', '清水煮燕麥粥'], ids: ['st003', 'st035'],
     hint: '這個重量是加水前的乾燕麥片，還是加水煮好的燕麥粥？請按秤重時的狀態填寫。',
   }

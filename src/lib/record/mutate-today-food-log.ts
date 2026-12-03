@@ -3,7 +3,7 @@ import { resolveFoodLogsFromSession, writeFoodLogsSessionCache } from '@/lib/foo
 import { readTodayOfflineSnapshot } from '@/lib/today-offline-cache'
 import { getNutritionDayKey, isLocalDateKey } from '@/lib/timezone'
 import { userMemoryForPersist, type UserMemoryMeta } from '@/lib/checkin-utils'
-import { completePendingPhoto } from '@/lib/nutrition/pending-photo-log'
+import { applyPhotoLabelNutrition, completePendingPhoto, isPendingPhoto, type PhotoLabelNutrition } from '@/lib/nutrition/pending-photo-log'
 import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 import { createClient } from '@/lib/supabase/client'
 import {
@@ -35,7 +35,8 @@ export async function patchFoodLogsForDate(
   date: string,
   updater: (logs: FoodLogEntry[], memory: UserMemoryMeta | undefined) => FoodLogEntry[],
   weeklyPlanId: string | null,
-  serverLogs: FoodLogEntry[] = []
+  serverLogs: FoodLogEntry[] = [],
+  expectedUserId?: string | null
 ): Promise<FoodLogEntry[]> {
   if (!isLocalDateKey(date)) throw new Error('Invalid targetDate')
   const supabase = createClient()
@@ -43,7 +44,9 @@ export async function patchFoodLogsForDate(
     data: { session },
   } = await supabase.auth.getSession()
   const userId = session?.user.id
-  if (!userId) throw new Error('登入狀態失效，無法安全儲存')
+  if (!userId || (expectedUserId !== undefined && expectedUserId !== userId)) {
+    throw new Error('登入狀態已變更，請重新開啟日記後再試')
+  }
 
   const pendingEntry = readPendingCheckinMutation(userId, date)
   const pendingMemory = pendingEntry?.payload.notes_patch?.user_memory
@@ -109,17 +112,32 @@ export async function patchFoodLogsForDate(
   return nextLogs
 }
 
-export function updatePendingPhotoForDate(
-  photo: FoodLogEntry, query: string, candidate: SearchV2Candidate,
-  weeklyPlanId: string | null, serverLogs: FoodLogEntry[]
+function updateDiaryPhotoForDate(
+  photo: FoodLogEntry, update: (original: FoodLogEntry) => FoodLogEntry,
+  weeklyPlanId: string | null, serverLogs: FoodLogEntry[], expectedUserId?: string | null
 ): Promise<FoodLogEntry[]> {
   const date = foodLogNutritionDayKey(photo)
   return patchFoodLogsForDate(date, logs => {
     const original = logs.find(log => log.id === photo.id)
     if (!original) throw new Error('找不到這筆照片紀錄，請重新開啟日記。')
-    const updated = completePendingPhoto(original, query, candidate)
+    if (isPendingPhoto(photo) && !isPendingPhoto(original)) throw new Error('這張照片已經補登，請重新開啟紀錄。')
+    const updated = update(original)
     return logs.map(log => log.id === photo.id ? updated : log)
-  }, weeklyPlanId, serverLogs)
+  }, weeklyPlanId, serverLogs, expectedUserId)
+}
+
+export function updatePendingPhotoForDate(
+  photo: FoodLogEntry, query: string, candidate: SearchV2Candidate,
+  weeklyPlanId: string | null, serverLogs: FoodLogEntry[], expectedUserId?: string | null
+) {
+  return updateDiaryPhotoForDate(photo, original => completePendingPhoto(original, query, candidate), weeklyPlanId, serverLogs, expectedUserId)
+}
+
+export function updatePhotoLabelNutritionForDate(
+  photo: FoodLogEntry, correction: PhotoLabelNutrition,
+  weeklyPlanId: string | null, serverLogs: FoodLogEntry[], expectedUserId: string | null
+) {
+  return updateDiaryPhotoForDate(photo, original => applyPhotoLabelNutrition(original, correction), weeklyPlanId, serverLogs, expectedUserId)
 }
 
 export async function patchTodayFoodLogs(

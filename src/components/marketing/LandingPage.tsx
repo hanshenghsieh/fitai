@@ -53,14 +53,14 @@ export default function LandingPage() {
         {/* Hero */}
         <div className="text-center" style={{ marginTop: 2 }}>
           <h1 style={{ fontSize: 22, lineHeight: 1.4, fontWeight: 700, color: BB_V2.text.deepGreen, margin: 0 }}>
-            外食減脂不用算，
+            記下外食和自煮餐，
             <br />
-            BetterBit 幫你算好
+            看懂每天的營養
           </h1>
           <p style={{ fontSize: 14, lineHeight: 1.65, color: BB_V2.text.secondary, marginTop: 12 }}>
-            拍一餐、看懂今天還能吃多少，
+            外食可拍照或搜尋餐點，
             <br />
-            讓每一次外食都更接近目標。
+            自己煮可輸入食材、重量和用油。
           </p>
         </div>
 
@@ -133,10 +133,10 @@ export default function LandingPage() {
             <div>
               <p style={{ fontSize: 12, color: BB_V2.text.secondary, margin: 0 }}>今日剩餘熱量範例</p>
               <p style={{ margin: '2px 0 0', display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                <span style={{ fontSize: 30, fontWeight: 700, color: BB_V2.text.deepGreen, lineHeight: 1 }}>650</span>
+                <span style={{ fontSize: 30, fontWeight: 700, color: BB_V2.text.deepGreen, lineHeight: 1 }}>665</span>
                 <span style={{ fontSize: 13, color: BB_V2.text.secondary }}>kcal</span>
               </p>
-              <p style={{ fontSize: 11, color: BB_V2.text.muted, margin: '3px 0 0' }}>目標 1900 kcal</p>
+              <p style={{ fontSize: 11, color: BB_V2.text.secondary, margin: '3px 0 0' }}>目標 1900 kcal</p>
             </div>
           </div>
           <ProgressRing percent={65} />
@@ -149,7 +149,7 @@ export default function LandingPage() {
             className="block text-center v2-btn-press touch-manipulation"
             style={{
               width: '100%',
-              background: BB_V2.accent.green,
+              background: BB_V2.accent.greenDeep,
               color: '#fff',
               border: 'none',
               borderRadius: 18,
@@ -158,7 +158,7 @@ export default function LandingPage() {
               cursor: 'pointer',
             }}
           >
-            <span style={{ display: 'block', fontSize: 16, fontWeight: 700 }}>開始使用</span>
+            <span style={{ display: 'block', fontSize: 16, fontWeight: 700 }}>建立帳號</span>
             <span style={{ display: 'block', fontSize: 12, opacity: 0.92, marginTop: 2 }}>全部功能免費．不需訂閱</span>
           </Link>
           <Link
@@ -181,7 +181,7 @@ export default function LandingPage() {
         </div>
 
         {/* Terms */}
-        <p style={{ fontSize: 12, textAlign: 'center', color: BB_V2.text.muted, lineHeight: 1.6, margin: 0 }}>
+        <p style={{ fontSize: 12, textAlign: 'center', color: BB_V2.text.secondary, lineHeight: 1.6, margin: 0 }}>
           繼續使用即表示同意{' '}
           <Link href="/terms" style={{ color: BB_V2.text.secondary, textDecoration: 'underline' }}>
             服務條款
@@ -228,7 +228,7 @@ function ProgressRing({ percent }: { percent: number }) {
         }}
       >
         <span style={{ fontSize: 15, fontWeight: 700, color: BB_V2.text.deepGreen, lineHeight: 1 }}>{percent}%</span>
-        <span style={{ fontSize: 9, color: BB_V2.text.muted, marginTop: 1 }}>已攝取</span>
+        <span style={{ fontSize: 9, color: BB_V2.text.secondary, marginTop: 1 }}>已攝取</span>
       </div>
     </div>
   )
