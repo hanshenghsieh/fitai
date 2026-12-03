@@ -1,3 +1,4 @@
+import { oatPorridgeReview } from '../home-cooked/oat-porridge'
 import { sesameOilReview } from '../home-cooked/sesame-oil'
 import { dryTeaLeafUse, plainTeaDescription } from '../plain-tea'
 import { cookedEggWeightClarification } from '../home-cooked/cooking-adjustments'
@@ -109,6 +110,8 @@ export function kitchenPortionClarification(query: string): string | null {
   if (/^(?:原味|無糖)?(?:乳清(?:蛋白(?:粉)?)?|蛋白粉|高蛋白粉|乳清高蛋白)(?:粉末)?$/u.test(label)) {
     return '請填乳清或蛋白粉的品牌、品名和喝了幾份。若依包裝記錄，請區分每份粉末重量與每份蛋白質克數。'
   }
+  const oats = oatPorridgeReview(query)
+  if (oats) return oats.message
   const choice = foodSampleChoices(query)
   if (choice) return choice.hint
   if (label.includes('龍鬚菜')) return '請看包裝或確認植物名稱。「龍鬚菜」可能指隼人瓜苗或蘆筍，請填實際食材、生熟與可食重量。'

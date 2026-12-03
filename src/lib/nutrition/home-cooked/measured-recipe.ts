@@ -1,3 +1,4 @@
+import { incompleteOatRecipe } from './oat-porridge'
 import { normalizeMarketWeights, readFoodQuantity } from '../food-quantity'
 import { calculateUnroundedFoodRecordNutrition } from '../p0-common-foods/calculate'
 import { foodRecordDraftForQuery, kitchenPortionClarification, portionFromQuery } from '../p0-common-foods/portion-from-query'
@@ -118,6 +119,8 @@ function reviewIngredient(label: string, oilSpecified: boolean) {
 
 // Sum only an explicitly measured ingredient list. Unknown lines cannot become zero-calorie ingredients.
 export function measuredRecipeForQuery(query: string): RecipeResult | null {
+  const draftHint = incompleteOatRecipe(query)
+  if (draftHint) return { clarification: draftHint }
   // These phrases describe who cooked, not which weight was measured.
   const text = normalizeMarketWeights(query).trim()
     .replace(/^(?:(?:我(?:自己)?|自己|自家)(?:煮|做)的|自煮(?:的)?)\s*:?\s*/u, '')

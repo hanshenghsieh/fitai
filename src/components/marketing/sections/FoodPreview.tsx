@@ -20,6 +20,7 @@ export default function FoodPreview() {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState<{ displaySingleResult: boolean } | null>(null)
   const [clarification, setClarification] = useState<string | undefined>()
+  const inputRef = useRef<HTMLInputElement>(null)
   const activeRequest = useRef<AbortController | null>(null)
   const portion = selected?.portions[portionIndex]
   const queryLength = query.trim().length
@@ -94,7 +95,7 @@ export default function FoodPreview() {
         <p className="mt-2 text-gray-600">免登入。外食可查品名或品牌，自煮可輸入食材和用量。分食時可加上「我吃一半」。</p>
         <form className="mt-6 flex gap-2" onSubmit={submit}>
           <label htmlFor="public-food-query" className="sr-only">食物、品牌或份量</label>
-          <input id="public-food-query" type="search" value={query} onChange={event => edit(event.target.value)}
+          <input ref={inputRef} id="public-food-query" type="search" value={query} onChange={event => edit(event.target.value)}
             aria-invalid={tooLong || undefined} aria-describedby={tooLong ? 'public-food-status' : undefined}
             placeholder="例如：白飯 100g" className="min-w-0 flex-1 rounded-xl border border-[#a5bdaf] bg-white px-4 py-3 text-base text-gray-900" />
           <button disabled={!queryLength || tooLong || busy} className="min-h-11 shrink-0 rounded-xl bg-[#345e49] px-5 font-semibold text-white disabled:opacity-50">{failed ? '重新查詢' : '查詢'}</button>
@@ -117,7 +118,10 @@ export default function FoodPreview() {
         </div>
         {!!choices.length && <div className="mt-2 flex flex-wrap gap-2">
           {choices.map(choice => <button type="button" key={choice.query} className={actionClass}
-            onClick={() => void search(choice.query, true)}>{choice.name}</button>)}
+            onClick={() => {
+              void search(choice.query, true)
+              if (choice.query.includes('＿')) inputRef.current?.focus()
+            }}>{choice.name}</button>)}
         </div>}
         {!!results?.length && <div className="mt-2 flex flex-wrap gap-2">
           {results.map(item => <button type="button" key={item.id} aria-pressed={selected?.id === item.id}

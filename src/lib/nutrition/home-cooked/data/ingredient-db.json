@@ -2620,15 +2620,14 @@
   {
     "id": "st035",
     "food_id": "ST035",
-    "name_zh": "燕麥粥（熟）",
+    "name_zh": "清水煮燕麥粥",
     "category": "carb",
     "excel_category": "主食/澱粉",
     "state": "熟/可食部",
     "aliases": [
-      "燕麥粥（熟）",
-      "燕麥粥",
       "清水煮燕麥粥",
-      "熟燕麥粥"
+      "水煮燕麥粥",
+      "用清水煮的燕麥粥"
     ],
     "calories_per_100": 71,
     "protein_g_per_100": 2.54,

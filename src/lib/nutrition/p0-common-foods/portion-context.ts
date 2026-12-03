@@ -1,4 +1,5 @@
 import type { FoodLogEntry } from '@/lib/banks/types'
+import { oatPorridgeReview } from '../home-cooked/oat-porridge'
 import { homeCookedDraftFromLog } from '@/lib/nutrition/home-cooked/draft-from-log'
 import { isCompositeMealLabel, parseMealLabelToDraft } from '@/lib/nutrition/home-cooked/parse-meal-label'
 import { withSuggestedDefaults } from '@/lib/nutrition/home-cooked/meal-quick-adjust'
@@ -17,7 +18,7 @@ export type PortionContext =
 
 export function resolvePortionContextFromLabel(label: string): PortionContext {
   const cleaned = cleanLabelForP0Resolve(label)
-  if (!cleaned) return { kind: 'unresolved', label }
+  if (!cleaned || oatPorridgeReview(label)) return { kind: 'unresolved', label }
 
   if (!isCompositeMealLabel(readFoodQuantity(label)?.name ?? cleaned)) {
     const p0 = resolveP0FoodByLabel(label)

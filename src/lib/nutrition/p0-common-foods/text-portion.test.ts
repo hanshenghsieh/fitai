@@ -16,7 +16,7 @@ describe('typed food quantity through search, portion confirmation, and logging'
     ['白米（熟）100克', '白飯', 100, 'g', 130],
     ['白米100克', '白米（生）', 100, 'g', 365],
     ['乾燕麥片30g', '燕麥片（乾）', 30, 'g', 114],
-    ['清水煮燕麥粥30g', '燕麥粥（熟）', 30, 'g', 21],
+    ['清水煮燕麥粥30g', '清水煮燕麥粥', 30, 'g', 21],
     ['1/2碗白飯', '白飯', 75, 'g', 98],
     ['兩顆水煮蛋', '水煮蛋', 2, '顆', 155],
     ['水煮蛋（50g）', '水煮蛋', 50, 'g', 78],
@@ -49,7 +49,7 @@ describe('typed food quantity through search, portion confirmation, and logging'
     const { searchPublicFoods } = await import('../../public-food-search')
     const options = searchPublicFoods('燕麥片30g')
     assert.deepEqual(options.map(option => [option.name, option.portions[option.initialIndex].calories]), [
-      ['燕麥片（乾）', 114], ['燕麥粥（熟）', 21],
+      ['燕麥片（乾）', 114], ['清水煮燕麥粥', 21],
     ])
     for (const option of options) {
       const portion = option.portions[option.initialIndex]
@@ -157,4 +157,31 @@ describe('typed food quantity through search, portion confirmation, and logging'
     assert.equal(verifiedProductForQuery('兩個熱狗堡'), null)
     assert.equal(verifiedProductForQuery('摩斯漢堡'), null)
   })
+})
+
+it('keeps cooked oat weight and milk or sugar preparation through public lookup', async () => {
+  const { POST } = await import('../../../app/api/food-preview/route')
+  const preview = async (query: string) =>
+    (await POST(new Request('http://localhost/api/food-preview', { method: 'POST', body: JSON.stringify({ query }) }))).json()
+  for (const query of ['煮熟燕麥粥100g', '熟燕麥粥100g', '煮好的燕麥粥100g', '燕麥粥100g']) {
+    const review = await preview(query)
+    assert.deepEqual(review.results, [], query)
+    assert.deepEqual(review.choices.map((item: { name: string }) => item.name), ['清水煮燕麥粥 100g', '填我的燕麥粥配方'], query)
+    assert.equal(resolvePortionContextFromLabel(query).kind, 'unresolved', query)
+  }
+  for (const query of ['牛奶燕麥粥100g', '燕麥粥100g加糖', '燕麥粥100g加奶、加糖']) {
+    const review = await preview(query)
+    assert.deepEqual(review.results, [], query)
+    assert.equal(review.choices.length, 1, query)
+    assert.match(review.choices[0].query, /，吃100g$/u, query)
+  }
+  const milk = await preview('燕麥粥加牛奶100g')
+  assert.match(milk.choices[0].query, /，吃＿g$/u)
+  const completed = await preview('燕麥粥配方：乾燕麥片40g＋全脂鮮奶100g＋白砂糖5g，成品總重250g，吃100g')
+  assert.equal(completed.results[0].portions[0].calories, 94)
+  const plain = await preview('清水煮燕麥粥100g')
+  const result = plain.results[0]
+  const portion = result.portions[result.initialIndex]
+  assert.equal(portion.calories, 71)
+  assert.equal(resolvePortionContextFromLabel(portion.query).kind, 'p0')
 })
