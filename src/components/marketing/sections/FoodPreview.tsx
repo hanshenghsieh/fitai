@@ -21,10 +21,14 @@ export default function FoodPreview() {
   const [failed, setFailed] = useState<{ displaySingleResult: boolean } | null>(null)
   const [clarification, setClarification] = useState<string | undefined>()
   const activeRequest = useRef<AbortController | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const portion = selected?.portions[portionIndex]
   const queryLength = query.trim().length
   const tooLong = queryLength > PUBLIC_FOOD_QUERY_MAX_LENGTH
-  useEffect(() => () => activeRequest.current?.abort(), [])
+  useEffect(() => {
+    if (inputRef.current) setQuery(inputRef.current.value)
+    return () => activeRequest.current?.abort()
+  }, [])
 
   async function continueToLogin(event: MouseEvent<HTMLAnchorElement>) {
     if (!selected || !portion || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -51,6 +55,7 @@ export default function FoodPreview() {
   }
 
   async function search(value: string, displaySingleResult = false) {
+    if (inputRef.current) inputRef.current.value = value
     edit(value)
     const trimmed = value.trim()
     if (!trimmed || trimmed.length > PUBLIC_FOOD_QUERY_MAX_LENGTH) return
@@ -64,9 +69,7 @@ export default function FoodPreview() {
       const data = await response.json() as { results: PublicFoodResult[]; clarification?: string; choices?: { name: string; query: string }[] }
       if (!controller.signal.aborted) {
         const onlyResult = data.results.length === 1 ? data.results[0] : undefined
-        // A broad text search can return one approximate match. Keep the
-        // selector in that case, even after the visitor confirms it.
-        if (onlyResult && (displaySingleResult || onlyResult.id.startsWith('recipe-') || onlyResult.name === trimmed)) {
+        if (onlyResult && (displaySingleResult || onlyResult.id.startsWith('recipe-') || onlyResult.exactBrandedPortion)) {
           setSelected(onlyResult)
           setPortionIndex(onlyResult.initialIndex)
         } else {
@@ -78,13 +81,18 @@ export default function FoodPreview() {
     } catch {
       if (!controller.signal.aborted) setFailed({ displaySingleResult })
     } finally {
-      if (!controller.signal.aborted) setBusy(false)
+      if (activeRequest.current === controller) {
+        activeRequest.current = null
+        setBusy(false)
+      }
     }
   }
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    void search(query, failed?.displaySingleResult)
+    if (activeRequest.current && !activeRequest.current.signal.aborted) return
+    const value = inputRef.current?.value ?? ''
+    void search(value, value === query && failed?.displaySingleResult)
   }
 
   return (
@@ -94,10 +102,11 @@ export default function FoodPreview() {
         <p className="mt-2 text-gray-600">免登入。外食可查品名或品牌，自煮可輸入食材和用量。分食時可加上「我吃一半」。</p>
         <form className="mt-6 flex gap-2" onSubmit={submit}>
           <label htmlFor="public-food-query" className="sr-only">食物、品牌或份量</label>
-          <input id="public-food-query" type="search" value={query} onChange={event => edit(event.target.value)}
+          <input ref={inputRef} id="public-food-query" type="search" required pattern={'.*\\S.*'}
+            onChange={event => edit(event.target.value)} onInvalid={event => edit(event.currentTarget.value)}
             aria-invalid={tooLong || undefined} aria-describedby={tooLong ? 'public-food-status' : undefined}
             placeholder="例如：白飯 100g" className="min-w-0 flex-1 rounded-xl border border-[#a5bdaf] bg-white px-4 py-3 text-base text-gray-900" />
-          <button disabled={!queryLength || tooLong || busy} className="min-h-11 shrink-0 rounded-xl bg-[#345e49] px-5 font-semibold text-white disabled:opacity-50">{failed ? '重新查詢' : '查詢'}</button>
+          <button type="submit" disabled={busy} className="min-h-11 shrink-0 rounded-xl bg-[#345e49] px-5 font-semibold text-white disabled:opacity-50">{failed ? '重新查詢' : '查詢'}</button>
         </form>
         <div className="mt-3 flex flex-wrap gap-2" aria-label="常見查詢">
           {examples.map(({ label, ingredients }) => (
@@ -117,7 +126,10 @@ export default function FoodPreview() {
         </div>
         {!!choices.length && <div className="mt-2 flex flex-wrap gap-2">
           {choices.map(choice => <button type="button" key={choice.query} className={actionClass}
-            onClick={() => void search(choice.query, true)}>{choice.name}</button>)}
+            onClick={() => {
+              void search(choice.query, true)
+              if (choice.query.includes('＿')) inputRef.current?.focus()
+            }}>{choice.name}</button>)}
         </div>}
         {!!results?.length && <div className="mt-2 flex flex-wrap gap-2">
           {results.map(item => <button type="button" key={item.id} aria-pressed={selected?.id === item.id}

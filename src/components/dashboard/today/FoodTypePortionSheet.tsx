@@ -55,7 +55,7 @@ export interface FoodTypePortionSheetProps {
   onClose: () => void
   onSave: (draft: FoodRecordDraft, nutrition: ReturnType<typeof calculateFoodRecordNutrition>) => void
   title?: string
-  subtitle?: string
+  subtitle?: React.ReactNode
   saveLabel?: string
   initialDraft?: FoodRecordDraft
   savedLog?: FoodLogEntry

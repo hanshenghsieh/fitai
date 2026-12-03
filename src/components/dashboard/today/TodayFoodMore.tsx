@@ -13,6 +13,7 @@ import { foodSearchHitForP0, type FoodSearchHit } from '@/lib/food-search'
 import { ingredientPreparationChoices } from '@/lib/nutrition/ingredient-preparation-choices'
 import { restaurantItemReview } from '@/lib/nutrition/restaurant-item-review'
 import { kitchenPortionClarification } from '@/lib/nutrition/p0-common-foods/portion-from-query'
+import { oatPorridgeReview } from '@/lib/nutrition/home-cooked/oat-porridge'
 import { measuredRecipeForQuery } from '@/lib/nutrition/home-cooked/measured-recipe'
 import { findP0FoodCandidates } from '@/lib/nutrition/p0-common-foods/resolve-p0-food'
 import { TextSearchAiFallbackController } from '@/lib/nutrition/text-search-ai-fallback-controller'
@@ -140,6 +141,7 @@ export default function TodayFoodMore({
   const exactPortionHit = firstHit?.categoryServingEstimate ? null : firstHit?.searchSource === 'p0' && (firstHit.p0MatchScore ?? 0) >= 95
     ? firstHit : firstHit?.portionLabel ? firstHit : null
   const restaurantReview = useMemo(() => noSearchHits ? restaurantItemReview(trimmed) : null, [noSearchHits, trimmed])
+  const preparationReview = useMemo(() => noSearchHits ? oatPorridgeReview(trimmed) : null, [noSearchHits, trimmed])
   const portionClarification = useMemo(() => noSearchHits
     ? restaurantReview?.message ?? measuredRecipeForQuery(trimmed)?.clarification ?? kitchenPortionClarification(trimmed)
     : null, [noSearchHits, trimmed, restaurantReview])
@@ -367,8 +369,12 @@ export default function TodayFoodMore({
 
           {portionClarification && <p role="status" className="mb-4 whitespace-pre-line text-[14px]" style={{ color: DS.text }}>{portionClarification}</p>}
 
-          {restaurantReview?.choices.map(choice => <button type="button" key={choice.query} className="mr-2 mb-3 min-h-11 rounded-lg border px-3"
-            onClick={() => { setSelectedSearchHit(null); onQueryChange(choice.query) }}>{choice.name}</button>)}
+          {(preparationReview ?? restaurantReview)?.choices.map(choice => <button type="button" key={choice.query} className="mr-2 mb-3 min-h-11 rounded-lg border px-3"
+            onClick={() => {
+              setSelectedSearchHit(null)
+              onQueryChange(choice.query)
+              if (choice.query.includes('＿')) inputRef.current?.focus()
+            }}>{choice.name}</button>)}
           {restaurantReview && onCreateFreeText && <button type="button" className="mb-3 min-h-11 rounded-lg border px-3"
             onClick={() => onCreateFreeText(trimmed, { forceUnknown: true })}>先記品名，營養待補</button>}
           {portionClarification && ingredientPreparationChoices(trimmed).map(choice => (

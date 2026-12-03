@@ -156,7 +156,7 @@ export async function parseFoodImage(imageBase64: string, mimeType: string): Pro
 9. 針對混合餐，檢視整盤、前後與邊緣；若看得到有份量的肉、魚、蛋、豆製品、主食或其他配料，用中性描述保留在 visual_portion_context 中。主食要有可辨認的飯粒、麵條或麵皮等線索，配菜的排列或盤底的顏色不能證明底下有飯。無法辨認的部分說明不確定，不推測被遮住的內容。只見一種主食材時保持單純。
 10. visual_portion_context 描述可見份量及待確認之處，例如有幾塊、各食材約占盤面多少、容器盛得多滿、是否有看得出的大小參照。若明顯是備料中的生食材、已盛盤的熟菜、帶骨或帶殼，請保留可見的狀態；無法分辨時省略。畫面資訊不足便留空。不得自行假設盤徑、克數、看不見的油量或一整份外食規格。杯、碗的容量未知時，portion 留空，幾杯或盛得多滿只放在 visual_portion_context；勿用一杯代替已知毫升數。
 
-份量判斷規則（重要）：同一份食材被切開、對半、切片，仍是同一份，不要因為看到多塊/多半就把數量往上加。例如一顆蛋切成兩半，數量是 1 顆，不是 2 顆；一片吐司切成四小塊，數量是 1 片，不是 4 片。"name" 欄位不要包含數量或倍數（不要寫成「蛋 x2」「2份蛋」），看不清份量時將 "portion" 留空；confidence 只反映品項的辨識信心。可數出完整份數時填顆數並標記 visible_count。克數或毫升只可抄錄實際盛裝食物的秤重讀數（scale_readout），或可確認整包入鏡且確實食用整份的淨重標示（serving_label）。比例尺、盤徑、杯子容量或外觀只能放在 visual_portion_context，不能換算成克數或毫升。其他情形 portion 留空。畫面沒有食物或無法辨識時，items 回傳空陣列，dish_name 留空。
+份量判斷規則（重要）：先確認實際入鏡的單位。完整個體可填其顆數（counted_form=whole）。切開後，只有各片的外形及切面明確拼回完整個體，才能填原本的個數（complete_cut_set），例如完整一顆蛋的兩半都在盤中。盤中只有幾片、幾塊或幾條時，填 pieces 並只數看得清的片或塊，不能推回原本有幾顆或幾支；碎片重疊數不清時把 portion 留空。"name" 欄位不要包含數量或倍數（不要寫成「蛋 x2」「2份蛋」），看不清份量時將 "portion" 留空；confidence 只反映品項的辨識信心。可數出完整份數時填顆數並標記 visible_count。克數或毫升只可抄錄實際盛裝食物的秤重讀數（scale_readout），或可確認整包入鏡且確實食用整份的淨重標示（serving_label）。比例尺、盤徑、杯子容量或外觀只能放在 visual_portion_context，不能換算成克數或毫升。其他情形 portion 留空。畫面沒有食物或無法辨識時，items 回傳空陣列，dish_name 留空。
 
 輸出 JSON：
 {
@@ -166,6 +166,7 @@ export async function parseFoodImage(imageBase64: string, mimeType: string): Pro
     "name": "食物名稱",
     "portion": "可數出的數量或可讀取的實際量值（可選）",
     "portion_evidence": "visible_count"|"scale_readout"|"serving_label"|"none",
+    "counted_form": "whole"|"complete_cut_set"|"pieces"（使用 visible_count 時填寫）,
     "confidence": "high"|"medium"|"low"
   }],
   "meal_summary": "一句話描述整餐",

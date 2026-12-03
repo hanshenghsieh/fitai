@@ -25,6 +25,7 @@ import {
 import { toast } from 'sonner'
 import V2Header from '@/components/betterbit-v2/V2Header'
 import AppOverlay from '@/components/ui/AppOverlay'
+import RecordNutritionDetails from './RecordNutritionDetails'
 import FoodPhotoThumb from '@/components/dashboard/today/FoodPhotoThumb'
 import type { FoodLogEntry } from '@/lib/banks/types'
 import type { AnalysisDayPlanHint } from '@/lib/analytics/analysis-summary'
@@ -36,8 +37,8 @@ import { readOfflineMutationsForUser } from '@/lib/offline-mutation-queue'
 import { newFoodLogId } from '@/lib/food-memory'
 import { getNutritionDayKey } from '@/lib/timezone'
 import PendingPhotoEditor from '@/components/dashboard/today/PendingPhotoEditor'
-import { isPendingPhoto } from '@/lib/nutrition/pending-photo-log'
-import { formatLogCaloriesLine, formatLogMacroSummary, getFoodLogDisplayLabel } from '@/lib/nutrition/food-log-display'
+import { isPendingPhoto, type PhotoLabelNutrition } from '@/lib/nutrition/pending-photo-log'
+import { formatLogCaloriesLine, getFoodLogDisplayLabel } from '@/lib/nutrition/food-log-display'
 import { resolveFoodLogsFromSession, writeFoodLogsSessionCache } from '@/lib/food-log-session-cache'
 import { foodLogNutritionDayKey, filterFoodLogsForNutritionDay } from '@/lib/nutrition-day-food-logs'
 import {
@@ -52,6 +53,7 @@ import {
 import {
   patchFoodLogsForDate,
   updatePendingPhotoForDate,
+  updatePhotoLabelNutritionForDate,
 } from '@/lib/record/mutate-today-food-log'
 import { addDays, format, parseISO } from 'date-fns'
 import {
@@ -168,6 +170,7 @@ export default function RecordV2Screen({
   const [fadeKey, setFadeKey] = useState(0)
   const [pendingPhoto, setPendingPhoto] = useState<FoodLogEntry | null>(null)
   const [editTarget, setEditTarget] = useState<FoodLogEntry | null>(null)
+  const [detailTarget, setDetailTarget] = useState<FoodLogEntry | null>(null)
   const [mutating, setMutating] = useState(false)
   const mutationInFlight = useRef(false)
   const [actionTarget, setActionTarget] = useState<ActionTarget | null>(null)
@@ -180,6 +183,7 @@ export default function RecordV2Screen({
 
   useEffect(() => {
     setEditTarget(null)
+    setDetailTarget(null)
     setPendingPhoto(null)
     setActionTarget(null)
     setDeleteTarget(null)
@@ -292,6 +296,13 @@ export default function RecordV2Screen({
     }
   }
 
+  async function savePhotoLabelNutrition(photo: FoodLogEntry, correction: PhotoLabelNutrition) {
+    const date = foodLogNutritionDayKey(photo)
+    const next = await updatePhotoLabelNutritionForDate(photo, correction, date === todayStr ? weeklyPlanId : null, foodLogs, userId ?? null)
+    replaceDay(date, next)
+    toast.message('已更新這筆照片紀錄')
+  }
+
   function editFood(log: FoodLogEntry) {
     setActionTarget(null)
     if (isPendingPhoto(log)) setPendingPhoto(log)
@@ -321,6 +332,9 @@ export default function RecordV2Screen({
       '已複製到今天的日記', '複製失敗，請再試一次')
   }
 
+  const deleteTitle = deleteTarget?.kind === 'meal'
+    ? `刪除${deleteTarget.meal.label}的 ${deleteTarget.meal.logs.length} 筆紀錄？`
+    : deleteTarget ? `刪除「${getFoodLogDisplayLabel(deleteTarget.log)}」？` : '刪除餐點'
   const contentKey = contentFadeKey ?? String(fadeKey)
 
   const summaryScoreColor =
@@ -572,6 +586,7 @@ export default function RecordV2Screen({
       </div>
 
       {editTarget && <MealEditSheet key={editTarget.id} open log={editTarget}
+        onSavePhotoLabelNutrition={savePhotoLabelNutrition}
         onClose={() => { if (!mutationInFlight.current) setEditTarget(null) }}
         onManualSave={(id, input) => saveEdit(id, log => applyManualNutritionToLog(log, input))}
         onFoodRecordSave={(id, item, draft) => saveEdit(id, log => ({ ...log, ...patchFoodRecordOnLog(log, item, draft) }))}
@@ -581,6 +596,7 @@ export default function RecordV2Screen({
         }} />}
       {pendingPhoto && (
         <PendingPhotoEditor key={pendingPhoto.id} log={pendingPhoto} onClose={() => setPendingPhoto(null)}
+          onSavePhotoLabelNutrition={savePhotoLabelNutrition}
           onSave={async (query, candidate) => {
             const date = foodLogNutritionDayKey(pendingPhoto)
             const next = await updatePendingPhotoForDate(pendingPhoto, query, candidate, selectedDate === todayStr ? weeklyPlanId : null, foodLogs, userId)
@@ -617,10 +633,7 @@ export default function RecordV2Screen({
                 type="button"
                 className="v2-record-action-item"
                 onClick={() => {
-                  const log = actionTarget.log
-                  toast.message(
-                    `${getFoodLogDisplayLabel(log)} · ${formatLogMacroSummary(log)}`
-                  )
+                  setDetailTarget(actionTarget.log)
                   setActionTarget(null)
                 }}
               >
@@ -645,9 +658,10 @@ export default function RecordV2Screen({
         )}
       </AppOverlay>
 
-      <AppOverlay open={!!deleteTarget} onClose={() => { if (!mutationInFlight.current) setDeleteTarget(null) }} variant="dialog">
+      {detailTarget && <RecordNutritionDetails log={detailTarget} onClose={() => setDetailTarget(null)} />}
+      <AppOverlay open={!!deleteTarget} onClose={() => { if (!mutationInFlight.current) setDeleteTarget(null) }} variant="dialog" ariaLabel={deleteTitle}>
         <div className="v2-record-delete-dialog" onClick={e => e.stopPropagation()}>
-          <p className="v2-record-delete-title">刪除這筆餐點？</p>
+          <p className="v2-record-delete-title">{deleteTitle}</p>
           <p className="v2-record-delete-desc">刪除後無法復原。</p>
           <div className="v2-record-delete-actions">
             <button type="button" className="v2-record-delete-cancel" disabled={mutating} onClick={() => setDeleteTarget(null)}>

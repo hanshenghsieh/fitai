@@ -26,7 +26,7 @@ import MealEditSheet from '@/components/dashboard/today/MealEditSheet'
 import { patchFoodRecordOnLog } from '@/lib/nutrition/p0-common-foods/apply-to-log'
 import type { CommonFoodItem, FoodRecordDraft } from '@/lib/nutrition/p0-common-foods/types'
 import PendingPhotoEditor from '@/components/dashboard/today/PendingPhotoEditor'
-import { isPendingPhoto } from '@/lib/nutrition/pending-photo-log'
+import { isPendingPhoto, type PhotoLabelNutrition } from '@/lib/nutrition/pending-photo-log'
 import PendingNutritionQueueSheet from '@/components/dashboard/today/PendingNutritionQueueSheet'
 import { filterPendingNutritionLogs } from '@/lib/nutrition/food-log-display'
 import AppOverlay from '@/components/ui/AppOverlay'
@@ -115,6 +115,7 @@ import {
   mergeCapturedFoodLogsForDate,
   patchFoodLogsForDate,
   updatePendingPhotoForDate,
+  updatePhotoLabelNutritionForDate,
 } from '@/lib/record/mutate-today-food-log'
 import { traceRecordDate } from '@/lib/record-date-trace'
 
@@ -988,6 +989,17 @@ export default function BetterBitHome({
     [displayFoodLogs, confirmLogLive, patchFoodLog]
   )
 
+  async function savePhotoLabelNutrition(photo: FoodLogEntry, correction: PhotoLabelNutrition) {
+    const isToday = foodLogNutritionDayKey(photo) === trackedDayKey
+    const next = await updatePhotoLabelNutritionForDate(photo, correction, isToday ? weeklyPlanId : null, displayFoodLogs, userId)
+    if (isToday) {
+      const memory = { ...userMemoryRef.current, food_logs_today: next }
+      userMemoryRef.current = memory
+      setUserMemory(memory)
+    }
+    toast.message('已更新這筆照片紀錄')
+  }
+
   const handleEditMealSave = useCallback(
     (logId: string, draft: HomeCookedMealDraft) => {
       const log = displayFoodLogs.find(l => l.id === logId) ?? editLogLive
@@ -1344,6 +1356,7 @@ export default function BetterBitHome({
 
       {confirmLogLive && isPendingPhoto(confirmLogLive) && (
         <PendingPhotoEditor key={confirmLogLive.id} log={confirmLogLive} onClose={() => setConfirmLog(null)}
+          onSavePhotoLabelNutrition={savePhotoLabelNutrition}
           onSave={async (query, candidate) => {
             const isToday = foodLogNutritionDayKey(confirmLogLive) === trackedDayKey
             const next = await updatePendingPhotoForDate(confirmLogLive, query, candidate, isToday ? weeklyPlanId : null, displayFoodLogs, userId)
@@ -1373,6 +1386,7 @@ export default function BetterBitHome({
         onHomeCookedSave={handleEditMealSave}
         onManualSave={handleEditManualSave}
         onFoodRecordSave={handleEditFoodRecordSave}
+        onSavePhotoLabelNutrition={savePhotoLabelNutrition}
       />
 
       <AppOverlay

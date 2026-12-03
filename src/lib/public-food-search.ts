@@ -5,6 +5,7 @@ import { getP0FoodById, getP0FoodByNormalizedLabel } from './nutrition/p0-common
 import { foodRecordDraftForQuery } from './nutrition/p0-common-foods/portion-from-query'
 import { calculateFoodRecordNutrition } from './nutrition/p0-common-foods/calculate'
 import { verifiedProductForQuery } from './nutrition/verified-product-lookup'
+import { restaurantQuery } from './nutrition/restaurant-query'
 import type { PublicFoodPortion, PublicFoodResult } from './public-food-preview'
 
 function resultFor(hit: FoodSearchHit, query: string): PublicFoodResult | null {
@@ -37,7 +38,8 @@ function resultFor(hit: FoodSearchHit, query: string): PublicFoodResult | null {
       initialIndex: Math.max(0, portions.findIndex(p => p.label === `${base.amount} ${unit}`)) }
   }
 
-  const product = verifiedProductForQuery(query) ?? verifiedProductForQuery(hit.name, hit.store)
+  const exact = verifiedProductForQuery(query)
+  const product = exact ?? verifiedProductForQuery(hit.name, hit.store)
   if (!product || product.id !== hit.id) return null
   const portions: PublicFoodPortion[] = []
   const current = product.reference_serving.servings
@@ -51,6 +53,7 @@ function resultFor(hit: FoodSearchHit, query: string): PublicFoodResult | null {
   }
   if (!portions.length) return null
   return { id: hit.id, name: product.name, detail: `${product.store} · ${product.serving_size || '每份'} · 官方標示`,
+    exactBrandedPortion: Boolean(exact?.portionLabel && restaurantQuery(query)),
     sourceUrl: product.source_url, portions, initialIndex: Math.max(0, portions.findIndex(p => p.label === `${current} 份`)) }
 }
 

@@ -72,6 +72,7 @@ test('reset form accepts an email, offers another attempt, and rejects a bare re
     await act(async () => root.render(createElement(Forgot)))
     assert.match(document.querySelector('[role="alert"]')!.textContent, /過期/)
     assert.equal(document.querySelector('input[type="password"]'), null)
+    assert.ok(document.querySelector('a[href="/support"]'))
     const email = document.querySelector<HTMLInputElement>('input[type="email"]')!
     await act(async () => {
       Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')!.set!.call(email, 'fixture@example.test')
@@ -79,7 +80,9 @@ test('reset form accepts an email, offers another attempt, and rejects a bare re
     })
     await act(async () => document.querySelector<HTMLButtonElement>('button[type="submit"]')!.click())
     assert.equal(requests, 1)
-    assert.match(document.querySelector('[role="status"]')!.textContent, /如果這個信箱有帳號/)
+    assert.match(document.querySelector('[role="status"]')!.textContent, /查看收件匣與垃圾郵件/)
+    assert.doesNotMatch(document.querySelector('[role="status"]')!.textContent, /已寄|已發送|會收到/)
+    assert.ok(document.querySelector('a[href="/support"]'))
     await act(async () => document.querySelector<HTMLButtonElement>('button[type="button"]')!.click())
     assert.equal(document.querySelector<HTMLInputElement>('input[type="email"]')!.value, 'fixture@example.test')
   } finally { await act(async () => root.unmount()) }

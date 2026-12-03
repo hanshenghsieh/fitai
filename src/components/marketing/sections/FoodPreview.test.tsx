@@ -5,6 +5,72 @@ import { act } from 'react'
 import { POST } from '@/app/api/food-preview/route'
 import { claimPublicFoodReview, clearPublicFoodReview, rememberPublicFood } from '@/lib/public-food-preview'
 
+test('the food form submits a restored or pre-hydration value and opens only an explicitly identified branded portion', async t => {
+  const { default: FoodPreview } = await import('./FoodPreview')
+  const { renderToString } = await import('react-dom/server')
+  const dom = new JSDOM('<main>' + renderToString(<FoodPreview />) + '</main>', { url: 'https://example.invalid/' })
+  const { document } = dom.window
+  const container = document.querySelector('main')!
+  const input = container.querySelector('input')!
+  const button = container.querySelector('form button') as HTMLButtonElement
+  const query = '麥當勞蘋果派半份'
+  input.value = query // A real visitor can edit the server-rendered input before React attaches a listener.
+  let releaseRequest!: () => void
+  const delayed = new Promise<void>(resolve => { releaseRequest = resolve })
+  const calls: string[] = []
+  const fetch = async (url: string, options: RequestInit) => {
+    calls.push(JSON.parse(options.body as string).query)
+    await delayed
+    return POST(new Request('https://example.invalid' + url, options))
+  }
+  const restores: (() => void)[] = []
+  for (const [key, value] of Object.entries({ window: dom.window, document, HTMLElement: dom.window.HTMLElement,
+    fetch, IS_REACT_ACT_ENVIRONMENT: true })) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, key)
+    Object.defineProperty(globalThis, key, { configurable: true, value })
+    restores.push(() => { if (previous) Object.defineProperty(globalThis, key, previous); else Reflect.deleteProperty(globalThis, key) })
+  }
+  const { hydrateRoot } = await import('react-dom/client')
+  let root!: ReturnType<typeof hydrateRoot>
+  t.after(async () => { await act(async () => root.unmount()); dom.window.close(); restores.forEach(restore => restore()) })
+  await act(async () => { root = hydrateRoot(container, <FoodPreview />) })
+  assert.equal(input.value, query)
+  assert.ok(!button.disabled, 'the value typed before hydration can be submitted')
+  await act(async () => button.click())
+  assert.deepEqual(calls, [query])
+  assert.ok(button.disabled)
+  await act(async () => { input.form!.requestSubmit() })
+  assert.deepEqual(calls, [query], 'the pending search is not repeated')
+  await act(async () => releaseRequest())
+  assert.equal(container.querySelector('h3')?.textContent, '蘋果派')
+  assert.match(container.querySelector('[role=status]')!.textContent, /0.5 份，108 大卡/)
+  input.value = '白飯 100g' // Browser restore/autofill can also change the value without emitting an input event.
+  await act(async () => button.click())
+  assert.equal(calls.at(-1), input.value)
+  assert.equal(container.querySelector('h3'), null)
+  assert.match(container.querySelector('[role=status]')!.textContent, /請選你吃的那一種/)
+  const total = calls.length
+  input.value = '米'.repeat(361)
+  await act(async () => button.click())
+  assert.equal(calls.length, total)
+  assert.match(container.querySelector('[role=status]')!.textContent, /361 字/)
+  input.value = ''
+  assert.ok(input.required)
+  assert.equal(input.validity.valueMissing, true)
+  await act(async () => button.click())
+  assert.equal(calls.length, total)
+  input.value = '   '
+  await act(async () => button.click())
+  assert.equal(calls.length, total)
+  input.value = '摩斯熱狗堡半份'
+  await act(async () => button.click())
+  assert.match(container.querySelector('[role=status]')!.textContent, /熱狗堡，0.5 份，139 大卡/)
+  input.value = '麥當勞蘋果派'
+  await act(async () => button.click())
+  assert.equal(container.querySelector('h3'), null)
+  assert.match(container.querySelector('[role=status]')!.textContent, /請選你吃的那一種/)
+})
+
 test('a visitor compares actual portions, opens sign-in explicitly, and sees distinct no-match and outage states', async t => {
   const dom = new JSDOM('<main></main>', { url: 'https://example.invalid/' })
   const calls: string[] = []

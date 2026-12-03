@@ -53,6 +53,9 @@ type Mode = 'search' | 'manual' | 'unknown'
 
 interface Props {
   open: boolean
+  manualOnly?: boolean
+  saveLabel?: string
+  saving?: boolean
   initialLabel: string
   initialRestaurant?: string
   visualParse: PhotoVisualParse
@@ -104,6 +107,9 @@ const SAUCE_OPTIONS: { id: SauceLevel; label: string }[] = [
 
 export default function ManualPhotoCorrectionSheet({
   open,
+  manualOnly = false,
+  saveLabel = '加入今日紀錄',
+  saving = false,
   initialLabel,
   initialRestaurant,
   visualParse,
@@ -111,17 +117,20 @@ export default function ManualPhotoCorrectionSheet({
   onClose,
   onCommit,
 }: Props) {
-  const [mode, setMode] = useState<Mode>('search')
+  const [selectedMode, setMode] = useState<Mode>('search')
+  const mode = manualOnly ? 'manual' : selectedMode
   const [label, setLabel] = useState(initialLabel)
   const [labelEdited, setLabelEdited] = useState(false)
   const [restaurant, setRestaurant] = useState(initialRestaurant ?? '')
-  const [category, setCategory] = useState<FoodCategory>(visualParse.visual_category)
+  const initialCategory = initialLabel.trim() !== visualParse.detected_label.trim()
+    ? inferCategoryFromText(initialLabel) : visualParse.visual_category
+  const [category, setCategory] = useState<FoodCategory>(initialCategory)
+  const categoryChosen = useRef(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [calories, setCalories] = useState('')
   const [protein, setProtein] = useState('')
   const [fat, setFat] = useState('')
   const [carbs, setCarbs] = useState('')
-  const [advancedOpen, setAdvancedOpen] = useState(false)
   const [fiber, setFiber] = useState('')
   const [sugar, setSugar] = useState('')
   const [sodium, setSodium] = useState('')
@@ -132,9 +141,6 @@ export default function ManualPhotoCorrectionSheet({
   const [gramsOpen, setGramsOpen] = useState(false)
   const initializedForOpenRef = useRef(false)
   const userEditedMacrosRef = useRef(false)
-
-  const visualCategory = visualParse.visual_category
-  const detectedLabel = visualParse.detected_label
 
   useEffect(() => {
     if (!open) {
@@ -149,7 +155,8 @@ export default function ManualPhotoCorrectionSheet({
     setLabel(initialLabel)
     setLabelEdited(false)
     setRestaurant(initialRestaurant ?? '')
-    setCategory(visualCategory)
+    setCategory(initialCategory)
+    categoryChosen.current = false
     setSelectedId(null)
     setCalories('')
     setProtein('')
@@ -160,11 +167,10 @@ export default function ManualPhotoCorrectionSheet({
     setSodium('')
     setPortion('')
     setNotes('')
-    setAdvancedOpen(false)
     setHomeDraft(null)
     setQuickAdjust(DEFAULT_MEAL_QUICK_ADJUST)
     setGramsOpen(false)
-  }, [open, initialLabel, initialRestaurant, visualCategory, detectedLabel])
+  }, [open, initialLabel, initialRestaurant, initialCategory])
 
   // Only a person entering ingredient quantities can declare them as measured.
   const measured = useMemo(() => labelEdited && !restaurant.trim() ? measuredRecipeForQuery(label) : null, [labelEdited, restaurant, label])
@@ -173,14 +179,14 @@ export default function ManualPhotoCorrectionSheet({
     ? measured?.clarification ?? kitchenPortionClarification(label) : null
 
   useEffect(() => {
-    if (measured || !isCompositeMealLabel(label.trim())) {
+    if (manualOnly || measured || !isCompositeMealLabel(label.trim())) {
       setHomeDraft(null)
       return
     }
     const next = withSuggestedDefaults(parseMealLabelToDraft(label.trim()))
     setHomeDraft(next)
     setQuickAdjust(next.quick_adjust ?? DEFAULT_MEAL_QUICK_ADJUST)
-  }, [label, measured])
+  }, [label, measured, manualOnly])
 
   const homeFields = useMemo(() => (homeDraft ? getHomeCookedFieldVisibility(homeDraft) : null), [homeDraft])
   const homeWeightLines = useMemo(
@@ -205,7 +211,7 @@ export default function ManualPhotoCorrectionSheet({
 
   const searchCandidates = useMemo<SearchV2Candidate[]>(() => {
     const name = label.trim()
-    if (!name || portionHint) return []
+    if (mode !== 'search' || !name || portionHint) return []
     if (measured) {
       if (!measured.recipe) return []
       const { name: recipeName, portionLabel, macros, detail } = measured.recipe
@@ -227,35 +233,26 @@ export default function ManualPhotoCorrectionSheet({
       photo_mode: true,
     })
     return outcome.candidates.filter(c => c.source_tier !== 'unknown').slice(0, PHOTO_MANUAL_SEARCH_LIMIT)
-  }, [label, labelEdited, restaurant, category, measured, portionHint])
+  }, [mode, label, labelEdited, restaurant, category, measured, portionHint])
 
   const selectedCandidate = searchCandidates.find(candidate => candidate.id === selectedId)
   const hasTemplate = searchCandidates.some(candidate => candidate.source_tier === 'food_dna')
 
   const photoAi = buildPhotoAiMeta(visualParse, originalCandidates)
 
-  const hasManualMacros =
-    userEditedMacrosRef.current &&
-    (parseNum(calories) != null ||
-      parseNum(protein) != null ||
-      parseNum(fat) != null ||
-      parseNum(carbs) != null)
-
-  const canCommit =
-    mode === 'search'
-      ? Boolean(selectedCandidate)
-      : mode === 'unknown'
-        ? label.trim().length > 0
-        : hasManualMacros ||
-          (homeDraft != null && isHomeCookedDraftComplete(homeDraft) && homePreview != null) ||
-          parseNum(calories) != null ||
-          parseNum(protein) != null ||
-          parseNum(fat) != null ||
-          parseNum(carbs) != null
+  const enteredFields = [calories, protein, fat, carbs, fiber, sugar, sodium].filter(value => value.trim() !== '')
+  const invalidNutrition = enteredFields.some(value => parseNum(value) == null)
+  const hasManualMacros = enteredFields.length > 0
+  const usePortionEstimate = !manualOnly && !userEditedMacrosRef.current && homeDraft != null &&
+    homePreview != null && isHomeCookedDraftComplete(homeDraft)
+  const canCommit = !saving && label.trim().length > 0 && (
+    mode === 'search' ? Boolean(selectedCandidate) :
+    mode === 'unknown' || (!invalidNutrition && (hasManualMacros || usePortionEstimate))
+  )
 
   const handleCommit = () => {
+    if (!canCommit) return
     const trimmedLabel = label.trim()
-    if (!trimmedLabel) return
     const rest = restaurant.trim() || undefined
     const cat = category || inferCategoryFromText(trimmedLabel)
 
@@ -272,7 +269,6 @@ export default function ManualPhotoCorrectionSheet({
     }
 
     if (mode === 'manual') {
-      const usePortionEstimate = homeDraft && homePreview && isHomeCookedDraftComplete(homeDraft) && !hasManualMacros
       const nutrition: ManualNutritionInput = usePortionEstimate
         ? {
             calories: homePreview.calories,
@@ -325,9 +321,9 @@ export default function ManualPhotoCorrectionSheet({
       </span>
       <div className="flex items-center gap-2 px-4 py-3 rounded-2xl" style={{ backgroundColor: BB_V2.bg.canvas }}>
         <input
-          type="number"
+          type="text"
           inputMode="decimal"
-          min={0}
+          aria-invalid={value.trim() !== '' && parseNum(value) == null}
           value={value}
           onChange={e => {
             userEditedMacrosRef.current = true
@@ -343,7 +339,7 @@ export default function ManualPhotoCorrectionSheet({
   )
 
   return (
-    <AppOverlay open={open} onClose={onClose} variant="sheet">
+    <AppOverlay open={open} onClose={() => { if (!saving) onClose() }} variant="sheet" ariaLabel={manualOnly ? '手動輸入營養' : '微調這餐'}>
       <div
         className="ios-bottom-sheet max-w-lg mx-auto w-full"
         style={{
@@ -356,18 +352,19 @@ export default function ManualPhotoCorrectionSheet({
         <div className="px-5 pt-5 pb-3 flex items-start justify-between gap-3">
           <div>
             <h2 className="text-[18px]" style={{ color: BB_V2.text.primary, fontWeight: 700 }}>
-              微調這餐
+              {manualOnly ? '手動輸入營養' : '微調這餐'}
             </h2>
             <p className="text-[13px] mt-1 leading-relaxed" style={{ color: BB_V2.text.secondary }}>
-              輸入正確的食物和份量，例如「糙米飯 112 克」，再選擇相符品項。
+              {manualOnly ? '填寫實際吃下份量的營養數值，沒有標示的項目可留白。' :
+                '輸入正確的食物和份量，例如「糙米飯 112 克」，再選擇相符品項。'}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="p-1.5" aria-label="關閉">
+          <button type="button" disabled={saving} onClick={onClose} className="p-1.5" aria-label="關閉">
             <X className="h-5 w-5" strokeWidth={ICON_STROKE} style={{ color: BB_V2.text.secondary }} />
           </button>
         </div>
 
-        <div className="ios-bottom-sheet__scroll px-5 pb-4 space-y-4 max-h-[60vh] overflow-y-auto">
+        <div inert={saving} className="ios-bottom-sheet__scroll px-5 pb-4 space-y-4 max-h-[60vh] overflow-y-auto">
           <label className="block space-y-1">
             <span className="text-[13px]" style={{ color: BB_V2.text.secondary, fontWeight: 500 }}>餐點名稱</span>
             <input
@@ -377,7 +374,7 @@ export default function ManualPhotoCorrectionSheet({
                 setLabel(e.target.value)
                 setLabelEdited(true)
                 setSelectedId(null)
-                setCategory(inferCategoryFromText(e.target.value))
+                if (!categoryChosen.current) setCategory(inferCategoryFromText(e.target.value))
               }}
               className="w-full px-4 py-3 text-base outline-none rounded-2xl"
               style={{ backgroundColor: BB_V2.bg.canvas, color: BB_V2.text.primary }}
@@ -404,6 +401,7 @@ export default function ManualPhotoCorrectionSheet({
             <select
               value={category}
               onChange={e => {
+                categoryChosen.current = true
                 setCategory(e.target.value as FoodCategory)
                 setSelectedId(null)
               }}
@@ -416,7 +414,7 @@ export default function ManualPhotoCorrectionSheet({
             </select>
           </label>
 
-          <div className="flex gap-2">
+          {!manualOnly && <div className="flex gap-2">
             {(['search', 'manual', 'unknown'] as Mode[]).map(m => {
               const active = mode === m
               const text =
@@ -437,7 +435,7 @@ export default function ManualPhotoCorrectionSheet({
                 </button>
               )
             })}
-          </div>
+          </div>}
 
           {mode === 'search' && (
             <div className="space-y-3">
@@ -489,11 +487,48 @@ export default function ManualPhotoCorrectionSheet({
 
           {mode === 'manual' && (
             <div className="space-y-3">
+              {!manualOnly && <p className="text-[13px]" style={{ color: BB_V2.text.secondary }}>
+                填寫實際吃下份量的營養數值，沒有標示的項目可留白。
+              </p>}
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  {field('熱量', calories, setCalories, 'kcal')}
+                  {field('蛋白質', protein, setProtein, 'g')}
+                  {field('脂肪', fat, setFat, 'g')}
+                  {field('碳水', carbs, setCarbs, 'g')}
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  {field('纖維', fiber, setFiber, 'g')}
+                  {field('糖', sugar, setSugar, 'g')}
+                  {field('鈉', sodium, setSodium, 'mg')}
+                </div>
+                <label className="block space-y-1">
+                  <span className="text-[13px]" style={{ color: BB_V2.text.secondary, fontWeight: 500 }}>份量說明</span>
+                  <input
+                    type="text"
+                    value={portion}
+                    onChange={e => setPortion(e.target.value)}
+                    className="w-full px-4 py-3 text-base outline-none rounded-2xl"
+                    style={{ backgroundColor: BB_V2.bg.canvas, color: BB_V2.text.primary }}
+                  />
+                </label>
+                <label className="block space-y-1">
+                  <span className="text-[13px]" style={{ color: BB_V2.text.secondary, fontWeight: 500 }}>備註</span>
+                  <input
+                    type="text"
+                    value={notes}
+                    onChange={e => setNotes(e.target.value)}
+                    className="w-full px-4 py-3 text-base outline-none rounded-2xl"
+                    style={{ backgroundColor: BB_V2.bg.canvas, color: BB_V2.text.primary }}
+                  />
+                </label>
+              </div>
+              {invalidNutrition && <p role="alert" className="text-sm">營養數值請填 0 或正數。</p>}
               {homeDraft && homeWeightLines.length > 0 ? (
                 <>
                   <p className="text-[14px] leading-relaxed" style={{ color: BB_V2.text.primary, fontWeight: 500 }}>
                     {missingIngredients.length
-                      ? `尚未計入${missingIngredients.join('、')}。請在下方手動填寫整餐營養。`
+                      ? `尚未計入${missingIngredients.join('、')}。請填寫整餐營養。`
                       : '已依食材與份量估算，可調整後儲存。'}
                   </p>
                   <p className="text-[13px] leading-relaxed" style={{ color: BB_V2.text.secondary }}>
@@ -634,56 +669,7 @@ export default function ManualPhotoCorrectionSheet({
                     </div>
                   ) : null}
                 </>
-              ) : (
-                <p className="text-[13px] leading-relaxed" style={{ color: BB_V2.text.secondary }}>
-                  找不到可拆分的食材資料。請展開進階欄位手動填寫營養素，或改用「搜尋可信資料」。
-                </p>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setAdvancedOpen(v => !v)}
-                className="flex items-center gap-1 text-[13px]"
-                style={{ color: BB_V2.text.secondary, fontWeight: 500 }}
-              >
-                進階：手動修正營養素
-                {advancedOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              </button>
-              {advancedOpen && (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-2 gap-3">
-                    {field('熱量', calories, setCalories, 'kcal')}
-                    {field('蛋白質', protein, setProtein, 'g')}
-                    {field('脂肪', fat, setFat, 'g')}
-                    {field('碳水', carbs, setCarbs, 'g')}
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    {field('纖維', fiber, setFiber, 'g')}
-                    {field('糖', sugar, setSugar, 'g')}
-                    {field('鈉', sodium, setSodium, 'mg')}
-                  </div>
-                  <label className="block space-y-1">
-                    <span className="text-[13px]" style={{ color: BB_V2.text.secondary, fontWeight: 500 }}>份量說明</span>
-                    <input
-                      type="text"
-                      value={portion}
-                      onChange={e => setPortion(e.target.value)}
-                      className="w-full px-4 py-3 text-base outline-none rounded-2xl"
-                      style={{ backgroundColor: BB_V2.bg.canvas, color: BB_V2.text.primary }}
-                    />
-                  </label>
-                  <label className="block space-y-1">
-                    <span className="text-[13px]" style={{ color: BB_V2.text.secondary, fontWeight: 500 }}>備註</span>
-                    <input
-                      type="text"
-                      value={notes}
-                      onChange={e => setNotes(e.target.value)}
-                      className="w-full px-4 py-3 text-base outline-none rounded-2xl"
-                      style={{ backgroundColor: BB_V2.bg.canvas, color: BB_V2.text.primary }}
-                    />
-                  </label>
-                </div>
-              )}
+              ) : null}
             </div>
           )}
 
@@ -702,10 +688,11 @@ export default function ManualPhotoCorrectionSheet({
             className="w-full h-14 rounded-[22px] text-[15px] disabled:opacity-40 active:opacity-90"
             style={{ backgroundColor: BB_V2.accent.orange, color: '#fff', fontWeight: 600 }}
           >
-            加入今日紀錄
+            {saving ? '儲存中…' : saveLabel}
           </button>
           <button
             type="button"
+            disabled={saving}
             onClick={onClose}
             className="w-full h-11 text-[14px] active:opacity-80"
             style={{ color: BB_V2.text.secondary, fontWeight: 500 }}
