@@ -81,6 +81,19 @@ function soyDrinkProfile(sweetened: boolean): P0ItemOverride {
   }
 }
 
+// TFDA samples are per 100 g. FAO/INFOODS Density Database v2 gives 1.03 g/ml for fluid milk.
+function milkProfile(id: 'da001' | 'da002'): P0ItemOverride {
+  const sample = getWholeFoodById(id)!
+  return {
+    aliases: sample.aliases.filter(name => /(?:全脂|低脂)/u.test(name)), exactSearchOnly: true, baseUnit: 'g', densityGPerMl: sample.density_g_per_ml,
+    kcalBase: sample.calories_per_100, proteinBase_g: sample.protein_g_per_100,
+    carbsBase_g: sample.carbs_g_per_100, fatBase_g: sample.fat_g_per_100, sodiumBase_mg: sample.sodium_mg_per_100,
+    referenceSample: 'TFDA ' + sample.food_id, referenceUrl: sample.source_url,
+    hasSodiumReference: true, referenceDescription: sample.source + '。' + sample.note,
+    estimationAssumption: sample.note,
+  }
+}
+
 // TFDA measures the filtered brewed liquid. The calorie and protein references are for tea without additions.
 function unsweetenedTea(sample: string, proteinBase_g: number): P0ItemOverride {
   return {
@@ -97,6 +110,8 @@ const whiteRice = getWholeFoodById('st001')!
 const bowlOfWhiteRice = calculateWhiteRiceNutrition(WHITE_RICE_PORTIONS.bowl.amount)
 
 export const P0_ITEM_OVERRIDES: Record<string, P0ItemOverride> = {
+  bb_p0_0470: milkProfile('da002'),
+  bb_p0_0471: milkProfile('da001'),
   bb_p0_0454: { aliases: ['哈蜜瓜'], exactSearchOnly: true, referenceDescription: '一般哈密瓜可食果肉估算，品種未指定。' },
   bb_p0_0621: { exactSearchOnly: true },
   bb_p0_0560: {

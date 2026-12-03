@@ -127,6 +127,10 @@ export function kitchenPortionClarification(query: string): string | null {
   if (label === '雞汁' || label === '烤雞汁') {
     return '雞汁可能含雞油。請依包裝營養標示換算，或把分離出的油脂與湯汁分開記錄。'
   }
+  if (/^(?:自製|自煮|洋芋|馬鈴薯|刨絲|美式|早餐|冷凍|氣炸|油炸|香煎|煎|烤|炸)*薯餅$/u.test(label)) {
+    const amount = quantity ? '已收到「' + quantity.token + '」。' : ''
+    return amount + '薯餅成品的用油和配方不同。外食或包裝品請搜尋確切品牌與商品，按標示的份量記錄。自製請分別填去皮馬鈴薯的生重、實際吃下的用油及其他食材，再填分食比例。'
+  }
   if (/^(?:原味)?豆[漿奶]$/.test(label)) {
     return '請註明是無糖或含糖豆漿，例如「無糖豆漿 250ml」。若有品牌包裝，可依營養標示填寫。'
   }

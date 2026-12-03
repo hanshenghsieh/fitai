@@ -54,6 +54,7 @@ const curatedKitchenFoods: KitchenFood[] = [
   { ref: 'st050', aliases: ['乾義大利麵條', '義大利乾麵', '義大利麵乾重'] },
   { ref: 'vg070', aliases: ['蘆筍', '生蘆筍'] }, { ref: 'vg023', aliases: ['熟蘆筍', '水煮蘆筍', '燙蘆筍'] },
   { ref: 'fr005', p0: 445, aliases: ['柳橙', '柳橙果肉', '柳丁果肉'] },
+  { ref: 'tfda-raw-potato-b0700202', exactSearchOnly: true, photoPreparation: 'raw', includeReferenceAliases: true },
   { ref: 'st061', aliases: ['烤馬鈴薯', '烤洋芋'] },
   { ref: 'st005', aliases: ['蒸馬鈴薯'] },
   { ref: 'st-boiled-potato', aliases: ['水煮洋芋', '水煮馬鈴薯'] },

@@ -253,3 +253,29 @@ test('ask when the market system, exact quantity, or edible weight is missing', 
     assert.match(data.clarification, /請|克/, query)
   }
 })
+
+test('single-food photo corrections and recipes respect milk volume and a homemade hash brown’s actual ingredients', async () => {
+  const { previewPhotoIngredients } = await import('../photo-ingredient-correction')
+  const { searchPublicFoods } = await import('../../public-food-search')
+  for (const [input, kcal] of [
+    ['全脂鮮奶 240ml', 156], ['低脂鮮乳 240cc', 106], ['全脂牛奶 100g', 63],
+    ['低脂牛乳 100g', 43], ['全脂鮮奶240ml＋砂糖25g', 252],
+    ['生馬鈴薯100g＋橄欖油5g', 114], ['生馬鈴薯100g＋橄欖油5g，分2份', 57],
+  ] as const) {
+    const result = searchPublicFoods(input)[0]!
+    assert.equal(result.portions[result.initialIndex].calories, kcal, input)
+    assert.equal(searchFoodMenu(input)[0]?.calories, kcal, input)
+    const photo = previewPhotoIngredients(input)
+    assert.ok('candidate' in photo && photo.candidate.macros.calories === kcal, input)
+  }
+  for (const input of ['薯餅 50g', '刨絲薯餅50克＋雞蛋1顆']) {
+    const photo = previewPhotoIngredients(input)
+    assert.ok('hint' in photo && /50[g克].*品牌與商品.*去皮馬鈴薯.*用油/.test(photo.hint), input)
+    assert.deepEqual(searchPublicFoods(input), [], input)
+  }
+  const brand = previewPhotoIngredients('全脂鮮奶茶240ml')
+  assert.ok('hint' in brand)
+  const recipe = measuredRecipeForQuery('吉利丁片5g＋全脂鮮奶240ml＋砂糖25g＋鮮奶油15g＋藍莓果醬10g')
+  assert.match(recipe?.clarification ?? '', /吉利丁片5g/)
+  assert.doesNotMatch(recipe?.clarification ?? '', /全脂鮮奶|砂糖/)
+})
