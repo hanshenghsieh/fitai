@@ -36,7 +36,7 @@ import { readOfflineMutationsForUser } from '@/lib/offline-mutation-queue'
 import { newFoodLogId } from '@/lib/food-memory'
 import { getNutritionDayKey } from '@/lib/timezone'
 import PendingPhotoEditor from '@/components/dashboard/today/PendingPhotoEditor'
-import { isPendingPhoto } from '@/lib/nutrition/pending-photo-log'
+import { isPendingPhoto, type PhotoLabelNutrition } from '@/lib/nutrition/pending-photo-log'
 import { formatLogCaloriesLine, formatLogMacroSummary, getFoodLogDisplayLabel } from '@/lib/nutrition/food-log-display'
 import { resolveFoodLogsFromSession, writeFoodLogsSessionCache } from '@/lib/food-log-session-cache'
 import { foodLogNutritionDayKey, filterFoodLogsForNutritionDay } from '@/lib/nutrition-day-food-logs'
@@ -52,6 +52,7 @@ import {
 import {
   patchFoodLogsForDate,
   updatePendingPhotoForDate,
+  updatePhotoLabelNutritionForDate,
 } from '@/lib/record/mutate-today-food-log'
 import { addDays, format, parseISO } from 'date-fns'
 import {
@@ -290,6 +291,13 @@ export default function RecordV2Screen({
       mutationInFlight.current = false
       setMutating(false)
     }
+  }
+
+  async function savePhotoLabelNutrition(photo: FoodLogEntry, correction: PhotoLabelNutrition) {
+    const date = foodLogNutritionDayKey(photo)
+    const next = await updatePhotoLabelNutritionForDate(photo, correction, date === todayStr ? weeklyPlanId : null, foodLogs, userId ?? null)
+    replaceDay(date, next)
+    toast.message('已更新這筆照片紀錄')
   }
 
   function editFood(log: FoodLogEntry) {
@@ -572,6 +580,7 @@ export default function RecordV2Screen({
       </div>
 
       {editTarget && <MealEditSheet key={editTarget.id} open log={editTarget}
+        onSavePhotoLabelNutrition={savePhotoLabelNutrition}
         onClose={() => { if (!mutationInFlight.current) setEditTarget(null) }}
         onManualSave={(id, input) => saveEdit(id, log => applyManualNutritionToLog(log, input))}
         onFoodRecordSave={(id, item, draft) => saveEdit(id, log => ({ ...log, ...patchFoodRecordOnLog(log, item, draft) }))}
@@ -581,6 +590,7 @@ export default function RecordV2Screen({
         }} />}
       {pendingPhoto && (
         <PendingPhotoEditor key={pendingPhoto.id} log={pendingPhoto} onClose={() => setPendingPhoto(null)}
+          onSavePhotoLabelNutrition={savePhotoLabelNutrition}
           onSave={async (query, candidate) => {
             const date = foodLogNutritionDayKey(pendingPhoto)
             const next = await updatePendingPhotoForDate(pendingPhoto, query, candidate, selectedDate === todayStr ? weeklyPlanId : null, foodLogs, userId)

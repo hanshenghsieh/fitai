@@ -3,7 +3,7 @@ import { resolveFoodLogsFromSession, writeFoodLogsSessionCache } from '@/lib/foo
 import { readTodayOfflineSnapshot } from '@/lib/today-offline-cache'
 import { getNutritionDayKey, isLocalDateKey } from '@/lib/timezone'
 import { userMemoryForPersist, type UserMemoryMeta } from '@/lib/checkin-utils'
-import { completePendingPhoto } from '@/lib/nutrition/pending-photo-log'
+import { applyPhotoLabelNutrition, completePendingPhoto, isPendingPhoto, type PhotoLabelNutrition } from '@/lib/nutrition/pending-photo-log'
 import type { SearchV2Candidate } from '@/lib/nutrition/search-v2/types'
 import { createClient } from '@/lib/supabase/client'
 import {
@@ -112,17 +112,32 @@ export async function patchFoodLogsForDate(
   return nextLogs
 }
 
-export function updatePendingPhotoForDate(
-  photo: FoodLogEntry, query: string, candidate: SearchV2Candidate,
+function updateDiaryPhotoForDate(
+  photo: FoodLogEntry, update: (original: FoodLogEntry) => FoodLogEntry,
   weeklyPlanId: string | null, serverLogs: FoodLogEntry[], expectedUserId?: string | null
 ): Promise<FoodLogEntry[]> {
   const date = foodLogNutritionDayKey(photo)
   return patchFoodLogsForDate(date, logs => {
     const original = logs.find(log => log.id === photo.id)
     if (!original) throw new Error('找不到這筆照片紀錄，請重新開啟日記。')
-    const updated = completePendingPhoto(original, query, candidate)
+    if (isPendingPhoto(photo) && !isPendingPhoto(original)) throw new Error('這張照片已經補登，請重新開啟紀錄。')
+    const updated = update(original)
     return logs.map(log => log.id === photo.id ? updated : log)
   }, weeklyPlanId, serverLogs, expectedUserId)
+}
+
+export function updatePendingPhotoForDate(
+  photo: FoodLogEntry, query: string, candidate: SearchV2Candidate,
+  weeklyPlanId: string | null, serverLogs: FoodLogEntry[], expectedUserId?: string | null
+) {
+  return updateDiaryPhotoForDate(photo, original => completePendingPhoto(original, query, candidate), weeklyPlanId, serverLogs, expectedUserId)
+}
+
+export function updatePhotoLabelNutritionForDate(
+  photo: FoodLogEntry, correction: PhotoLabelNutrition,
+  weeklyPlanId: string | null, serverLogs: FoodLogEntry[], expectedUserId: string | null
+) {
+  return updateDiaryPhotoForDate(photo, original => applyPhotoLabelNutrition(original, correction), weeklyPlanId, serverLogs, expectedUserId)
 }
 
 export async function patchTodayFoodLogs(

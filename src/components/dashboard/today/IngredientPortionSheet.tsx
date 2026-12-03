@@ -56,7 +56,7 @@ export interface IngredientPortionSheetProps {
   onSave: (draft: HomeCookedMealDraft) => void
   onManualSave?: (input: ManualNutritionInput) => void
   title?: string
-  subtitle?: string
+  subtitle?: React.ReactNode
   saveLabel?: string
   cancelLabel?: string
   initialDraft?: HomeCookedMealDraft

@@ -1,7 +1,7 @@
 import type { PhotoVegetablePortion } from './photo-vegetable-portion'
 import type { PhotoComponentSelection } from './photo-meal-components'
 import type { FoodLogEntry } from '@/lib/banks/types'
-import { buildPhotoAiMeta, buildFoodLogFromManualPhotoCorrection } from './photo-manual-correction'
+import { buildPhotoAiMeta, buildFoodLogFromManualPhotoCorrection, type ManualPhotoCorrectionResult } from './photo-manual-correction'
 import { buildPhotoVisualParse } from './photo-visual-parse'
 import { isNutritionPendingConfirmation } from './nutrition-pending-status'
 import type { PhotoV2State } from './search-v2/photo-pipeline'
@@ -22,6 +22,21 @@ export function buildDeferredPhotoLog(
 
 export function isPendingPhoto(log: FoodLogEntry): boolean {
   return log.source === 'photo' && log.capture_status === 'photo_only' && isNutritionPendingConfirmation(log)
+}
+
+export type PhotoLabelNutrition = Extract<ManualPhotoCorrectionResult, { mode: 'user_entered' }>
+
+/** Replace the mistaken identity and its nutrition, retaining the original diary entry and photo. */
+export function applyPhotoLabelNutrition(log: FoodLogEntry, correction: PhotoLabelNutrition): FoodLogEntry {
+  if (log.source !== 'photo') throw new Error('找不到這筆照片紀錄。')
+  const updated = buildFoodLogFromManualPhotoCorrection(correction, {
+    id: log.id, logged_at: log.logged_at, slot: log.slot, photo_data_url: log.photo_data_url,
+  })
+  return {
+    ...updated,
+    photo_thumbnail_data_url: log.photo_thumbnail_data_url,
+    photo_ai_meta: log.photo_ai_meta ?? updated.photo_ai_meta,
+  }
 }
 
 /** Keep the original capture, date and identity while replacing its pending nutrition. */
