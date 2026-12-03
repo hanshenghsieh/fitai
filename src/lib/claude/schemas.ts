@@ -100,6 +100,7 @@ export const FoodPhotoParseSchema = z.object({
     name: z.string(),
     portion: z.string().optional(),
     portion_evidence: z.enum(['visible_count', 'scale_readout', 'serving_label', 'none']).nullish(),
+    counted_form: z.enum(['whole', 'complete_cut_set', 'pieces']).nullish(),
     confidence: z.enum(['high', 'medium', 'low']),
   }).transform(item => {
     // Validate portions in the food name too. An explicit portion field takes precedence.
@@ -115,6 +116,15 @@ export const FoodPhotoParseSchema = z.object({
     const reportedMetric = quantity?.unit === 'g' || quantity?.unit === 'ml'
     const counted = reportedMetric ? readFoodQuantity(item.portion.normalize('NFKC').replace(quantity.token, '')) : quantity
     if (item.portion_evidence !== 'none' && counted && /^(顆|個|粒|塊|支|片|瓶|包|盒)$/.test(counted.unit)) {
+      if (/^(顆|個|粒|支)$/u.test(counted.unit)) {
+        const cutFood = /切(?:成)?[片塊丁條絲瓣半]|對半|楔形[片塊]/u.test(item.name)
+        const explicitWhole = embedded?.unit === counted.unit && embedded.value === counted.value
+        // A handful of slices cannot establish the number of original fruits or vegetables.
+        // Older responses may explicitly say e.g. "一顆切片蘋果" without counted_form.
+        if (item.counted_form === 'pieces' || (cutFood && counted.value >= 1 && !explicitWhole && item.counted_form !== 'complete_cut_set')) {
+          return { ...item, portion: undefined }
+        }
+      }
       return { ...item, portion: counted.token }
     }
     return { ...item, portion: undefined }

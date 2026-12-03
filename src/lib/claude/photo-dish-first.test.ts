@@ -158,3 +158,30 @@ it('carries only the supported portion into the food name used for matching', ()
     }
   }
 })
+
+it('keeps a visible slice count distinct from the number of original whole foods', () => {
+  for (const [name, portion, form, evidence, expected] of [
+    ['酪梨', '1顆', 'pieces', 'visible_count', '酪梨'],
+    ['胡蘿蔔切塊', '1支', undefined, 'visible_count', '胡蘿蔔切塊'],
+    ['蘋果切片', '1顆', 'whole', 'visible_count', '蘋果切片'],
+    ['切片蘋果', '2片', 'pieces', 'visible_count', '2片切片蘋果'],
+    ['切塊鳳梨', '3塊', 'pieces', 'visible_count', '3塊切塊鳳梨'],
+    ['蘋果切片', '1顆', 'complete_cut_set', 'visible_count', '1顆蘋果切片'],
+    ['一顆切片蘋果', undefined, undefined, 'visible_count', '1顆切片蘋果'],
+    ['一顆切片蘋果', '3顆', undefined, 'visible_count', '切片蘋果'],
+    ['一顆切片蘋果', undefined, 'pieces', 'visible_count', '切片蘋果'],
+    ['水煮蛋（切半）', '半顆', undefined, 'visible_count', '0.5顆水煮蛋（切半）'],
+    ['蘋果', '2顆', 'whole', 'visible_count', '2顆蘋果'],
+    ['帶皮酪梨切片', '32g', 'pieces', 'scale_readout', '32g帶皮酪梨切片'],
+  ] as const) {
+    const item = { name, portion, counted_form: form, portion_evidence: evidence, confidence: 'high' }
+    const data = FoodPhotoParseSchema.parse({ items: [item] })
+    assert.equal(parsePhotoApiResponse({ data }).name, expected, JSON.stringify(item))
+  }
+
+  const mixed = FoodPhotoParseSchema.parse({ items: [
+    { name: '切塊芭樂', portion: '1顆', counted_form: 'pieces', portion_evidence: 'visible_count', confidence: 'high' },
+    { name: '水煮蛋', portion: '1顆', counted_form: 'whole', portion_evidence: 'visible_count', confidence: 'high' },
+  ] })
+  assert.equal(parsePhotoApiResponse({ data: mixed }).name, '切塊芭樂 + 1顆水煮蛋')
+})
