@@ -85,9 +85,13 @@ export default function ForgotPasswordPage() {
           </form>
         )}
         {step === 'sent' && <>
-          <p role="status">如果這個信箱有帳號，你會收到重設密碼信。請在剛才申請的裝置和瀏覽器開啟最新的連結。若曾使用 Google 或 Apple 登入，也可回到登入頁選擇原來的方式。</p>
+          <p role="status">請查看收件匣與垃圾郵件。收到 BetterBit 重設密碼信後，請在剛才申請的裝置和瀏覽器開啟最新的連結。</p>
           <button type="button" onClick={() => setStep('request')} className="min-h-11 underline underline-offset-2">重新輸入電子郵件</button>
         </>}
+        {(step === 'sent' || (step === 'request' && error)) && <div className="space-y-1 text-sm">
+          <p>使用 Google 或 Apple 建立的帳號，可返回登入頁選擇原來的登入方式。</p>
+          <Link href="/support" className="inline-flex min-h-11 items-center underline underline-offset-2">收不到重設信？聯絡 BetterBit 客服</Link>
+        </div>}
         {step === 'done' && <p role="status">密碼已更新。下次登入時，請使用新密碼。</p>}
         <Link href={step === 'done' ? '/' : '/login'} className="inline-flex min-h-11 items-center underline underline-offset-2">
           {step === 'done' ? '前往 BetterBit' : '返回登入'}
