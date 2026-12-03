@@ -6,6 +6,7 @@ import type { Session, User } from '@supabase/supabase-js'
 import { configureAppleIap } from '@/lib/apple-iap-client'
 import { clearPublicFoodReview } from '@/lib/public-food-preview'
 import { clearUserLocalState } from '@/lib/clear-user-local-state'
+import { rememberPasswordRecovery } from './password-recovery'
 import { createClient, isCapacitorNative } from '@/lib/supabase/client'
 import { trackClient, detectAnalyticsPlatform } from '@/lib/analytics/track-client'
 
@@ -68,7 +69,13 @@ export class AuthCancelledError extends Error {
 
 const AppleAuth = registerPlugin<AppleAuthPlugin>('AppleAuth')
 const GoogleAuth = registerPlugin<GoogleAuthPlugin>('GoogleAuth')
-const callbackPromises = new Map<string, Promise<AuthCompletion>>()
+type CallbackCompletion = AuthCompletion | { nextPath: '/forgot-password'; session: Session; user: User }
+
+export function callbackDestination(completion: CallbackCompletion): string {
+  return completion.nextPath === '/forgot-password' ? '/forgot-password?step=reset' : `${completion.nextPath}?login=1`
+}
+
+const callbackPromises = new Map<string, Promise<CallbackCompletion>>()
 
 interface GoogleNonceContext {
   requestId: string
@@ -360,11 +367,11 @@ export async function signInWithApple(): Promise<AuthCompletion | null> {
   }
 }
 
-export async function completeOAuthCallback(url: string): Promise<AuthCompletion> {
+export async function completeOAuthCallback(url: string): Promise<CallbackCompletion> {
   const existing = callbackPromises.get(url)
   if (existing) return existing
 
-  const operation = (async () => {
+  const operation = (async (): Promise<CallbackCompletion> => {
     const parsed = new URL(url)
     const oauthError =
       parsed.searchParams.get('error_description') || parsed.searchParams.get('error')
@@ -378,6 +385,12 @@ export async function completeOAuthCallback(url: string): Promise<AuthCompletion
     const supabase = createClient()
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)
     if (error) throw error
+    // The SDK returns the purpose recorded alongside the PKCE verifier.
+    if ('redirectType' in data && data.redirectType === 'recovery' && data.session) {
+      clearUserLocalState()
+      await rememberPasswordRecovery(data.session)
+      return { nextPath: '/forgot-password', session: data.session, user: data.session.user }
+    }
     return verifyAndComplete(data.session)
   })()
 

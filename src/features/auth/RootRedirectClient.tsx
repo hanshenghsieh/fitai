@@ -11,7 +11,7 @@ type ViewState = 'loading' | 'landing' | 'redirecting' | 'retry'
 
 // Routes that never require a session to recover to — safe to trust the
 // address bar path alone.
-const PUBLIC_RECOVERY_PREFIXES = ['/login', '/register', '/privacy', '/terms', '/support', '/health-sources']
+const PUBLIC_RECOVERY_PREFIXES = ['/login', '/register', '/forgot-password', '/privacy', '/terms', '/support', '/health-sources']
 
 // Routes that gate real user data — recovering to these without a verified
 // session would hand an unauthenticated cold start straight into a

@@ -17,13 +17,15 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const [errorText, setErrorText] = useState('')
   const [accountCreated, setAccountCreated] = useState(false)
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault()
     if (loading || accountCreated) return
+    setErrorText('')
     if (password.length < 8) {
-      toast.error('密碼至少 8 個字')
+      setErrorText('密碼至少 8 個字')
       return
     }
     setLoading(true)
@@ -81,7 +83,7 @@ export default function RegisterPage() {
       toast.success('帳號已建立。')
       window.location.assign('/onboarding?login=1')
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : pickZaiJianLine('error').text)
+      setErrorText(err instanceof Error ? err.message : pickZaiJianLine('error').text)
       setLoading(false)
     }
   }
@@ -100,16 +102,17 @@ export default function RegisterPage() {
         >
           <div className="space-y-2">
             <Label htmlFor="name" className="text-[13px]">暱稱（選填）</Label>
-            <Input id="name" autoComplete="nickname" placeholder="怎麼叫你？" value={displayName} onChange={e => setDisplayName(e.target.value)} />
+            <Input id="name" name="nickname" autoComplete="nickname" placeholder="怎麼叫你？" value={displayName} onChange={e => setDisplayName(e.target.value)} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="email" className="text-[13px]">Email</Label>
-            <Input id="email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required />
+            <Input id="email" name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} onChange={e => setEmail(e.target.value)} required />
           </div>
           <div className="space-y-2">
             <Label htmlFor="password" className="text-[13px]">密碼（8 字以上）</Label>
-            <Input id="password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} />
+            <Input id="password" name="password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} />
           </div>
+          {errorText && <p role="alert" className="text-sm">{errorText}</p>}
           <button
             type="submit"
             disabled={loading || accountCreated}
@@ -117,7 +120,7 @@ export default function RegisterPage() {
             className="w-full py-3 rounded-xl text-[15px] font-semibold disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ backgroundColor: colors.accent.action, color: '#FFFDF9' }}
           >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : accountCreated ? '帳號已建立' : '建立帳號'}
+            {loading ? <span className="inline-flex items-center gap-2"><Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />建立帳號中…</span> : accountCreated ? '帳號已建立' : '建立帳號'}
           </button>
           {accountCreated && !loading && (
             <p role="status" className="text-sm">帳號已建立，請使用剛才的電子郵件和密碼登入。</p>
