@@ -15,7 +15,8 @@ describe('typed food quantity through search, portion confirmation, and logging'
     ['熟白飯100克', '白飯', 100, 'g', 130],
     ['白米（熟）100克', '白飯', 100, 'g', 130],
     ['白米100克', '白米（生）', 100, 'g', 365],
-    ['燕麥片30g', '燕麥片（乾）', 30, 'g', 117],
+    ['乾燕麥片30g', '燕麥片（乾）', 30, 'g', 114],
+    ['清水煮燕麥粥30g', '燕麥粥（熟）', 30, 'g', 21],
     ['1/2碗白飯', '白飯', 75, 'g', 98],
     ['兩顆水煮蛋', '水煮蛋', 2, '顆', 155],
     ['水煮蛋（50g）', '水煮蛋', 50, 'g', 78],
@@ -43,6 +44,24 @@ describe('typed food quantity through search, portion confirmation, and logging'
       assert.equal(log.fat_g, hit.fat_g)
     })
   }
+
+  it('carries each weighed oat preparation from public search into the same food log', async () => {
+    const { searchPublicFoods } = await import('../../public-food-search')
+    const options = searchPublicFoods('燕麥片30g')
+    assert.deepEqual(options.map(option => [option.name, option.portions[option.initialIndex].calories]), [
+      ['燕麥片（乾）', 114], ['燕麥粥（熟）', 21],
+    ])
+    for (const option of options) {
+      const portion = option.portions[option.initialIndex]
+      assert.equal(portion.label, '30 g')
+      const context = resolvePortionContextFromLabel(portion.query)
+      assert.equal(context.kind, 'p0')
+      assert.equal(context.item.name, option.name)
+      const log = applyFoodRecordToLog(context.item, context.draft)
+      assert.equal(log.food_record_meta?.amount, 30)
+      assert.equal(log.calories, portion.calories)
+    }
+  })
 
   it('does not mistake protein powder for egg whites or accept an unknown mass per piece', () => {
     for (const query of ['蛋白粉 28g', '雞胸肉兩塊', '水煮蛋 200ml']) {
