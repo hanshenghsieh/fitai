@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { hasLargeEnergyMismatch } from '@/lib/nutrition/nutrition-override'
 import { readFoodQuantity } from '@/lib/nutrition/food-quantity'
 import type { FoodLogEntry } from '@/lib/banks/types'
 import type { ManualNutritionInput } from '@/lib/nutrition/unknown-food-flow'
@@ -215,12 +216,19 @@ export default function FoodTypePortionSheet({
     sodium: String(savedLog?.sodium_mg ?? ''),
   }
   const visibleManual = showingSaved ? { ...savedFields, ...savedEdits } : manual
+  const reviewedNutrition = showingSaved ? {
+    calories: parseNum(visibleManual.calories) ?? 0, protein_g: parseNum(visibleManual.protein) ?? 0,
+    carbs_g: parseNum(visibleManual.carbs) ?? 0, fat_g: parseNum(visibleManual.fat) ?? 0,
+  } : nutrition
+  const energyMismatch = hasLargeEnergyMismatch(reviewedNutrition)
+  const energyEdited = showingSaved ? Object.keys(savedEdits).some(key => key !== 'sodium')
+    : ['calories', 'protein', 'carbs', 'fat'].some(key => manual[key as keyof typeof manual] !== '')
   const missingSavedPortion = savedLog != null && !savedLog.food_record_meta && initialDraft?.portionPreset !== 'custom'
     && !readFoodQuantity(savedLog.user_input_label || savedLog.display_label || savedLog.name)
   const customIncomplete = draft.portionPreset === 'custom' && fields.portion && (parseNum(customAmount) ?? 0) <= 0
   const manualInvalid = Object.values(visibleManual).some(v => v.trim() !== '' && parseNum(v) == null)
   const emptyManualEdit = showingSaved && Object.keys(savedEdits).length > 0 && Object.values(visibleManual).every(value => value.trim() === '')
-  const saveDisabled = (!showingSaved && customIncomplete) || manualInvalid || emptyManualEdit
+  const saveDisabled = (!showingSaved && customIncomplete) || manualInvalid || emptyManualEdit || (energyEdited && energyMismatch)
 
   function updatePortion(patch: Partial<FoodRecordDraft>) {
     if (showingSaved) setManual(previous => ({ ...previous, ...savedEdits }))
@@ -488,6 +496,11 @@ export default function FoodTypePortionSheet({
               {manualInvalid ? '營養數值應為 0 或正數。' : '請至少保留一項營養數值。'}
             </p>
           ) : null}
+          {energyMismatch && (
+            <p role="status" className="pb-2 text-sm" style={{ color: BB_V2.text.secondary }}>
+              熱量與三大營養素的換算差距較大。請一併核對蛋白質、碳水及脂肪後再儲存；不會自動改寫未輸入的數值。
+            </p>
+          )}
           <button
             type="button"
             onClick={save}
