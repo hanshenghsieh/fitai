@@ -6,6 +6,7 @@ import type { CommonFoodItem, P0SeedRow } from './types'
 import { WHITE_RICE_CANONICAL_ID, WHITE_RICE_DEPRECATED_VARIANT_IDS } from '@/lib/nutrition/rice-portion-profile'
 import { applyKitchenCatalog } from './kitchen-catalog'
 import { getWholeFoodById } from '../home-cooked/whole-food-registry'
+import { auditedIncompleteSeedIds } from '../home-cooked/tfda-audit-references'
 
 function applyItemOverrides(item: CommonFoodItem): CommonFoodItem {
   const ov = P0_ITEM_OVERRIDES[item.id]
@@ -88,7 +89,7 @@ function buildCatalog(): {
 
   const historicalIds = new Set(kitchenFoods.filter(food => food.replacesSearchId != null)
     .map(food => `bb_p0_${String(food.replacesSearchId).padStart(4, '0')}`))
-  const items = [...byId.values()].filter(item => !historicalIds.has(item.id))
+  const items = [...byId.values()].filter(item => !historicalIds.has(item.id) && !auditedIncompleteSeedIds.includes(item.id))
   const byNormalizedLabel = new Map<string, CommonFoodItem>()
   for (const item of items) {
     for (const label of item.aliases) {

@@ -104,6 +104,7 @@ function officialToHit(hit: {
   carbs_g: number
   fat_g: number
   sodium_mg?: number | null
+  nutritionSourceType?: 'official' | 'database_estimate'
 }): FoodSearchHit {
   return {
     id: hit.id,
@@ -114,9 +115,9 @@ function officialToHit(hit: {
     carbs_g: hit.carbs_g,
     fat_g: hit.fat_g,
     sodium_mg: hit.sodium_mg ?? undefined,
-    sourceType: 'official',
-    searchSource: 'official',
-    sourceLabel: '官方資料',
+    sourceType: hit.nutritionSourceType ?? 'database_estimate',
+    searchSource: hit.nutritionSourceType === 'official' ? 'official' : 'runtime',
+    sourceLabel: hit.nutritionSourceType === 'official' ? '官方資料' : '資料庫估算',
   }
 }
 
@@ -319,9 +320,9 @@ export function searchFoodMenu(query: string, limit = 8): FoodSearchHit[] {
         carbs_g: item.carbs_g,
         fat_g: item.fat_g,
         aliases: item.aliases,
-        sourceType: 'official',
+        sourceType: 'database_estimate',
         searchSource: 'runtime',
-        sourceLabel: '官方資料',
+        sourceLabel: '資料庫估算',
       })
     }
   }

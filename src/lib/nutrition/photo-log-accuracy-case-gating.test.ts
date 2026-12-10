@@ -23,8 +23,8 @@ describe('Build 38 BUG 2 Task C — the three CASEs are mutually exclusive (Regr
     assert.equal(state.show_macros, false)
   })
 
-  it('CASE 2 resolved (user picks + confirms): picker hides, macro card shows — never both at once', () => {
-    let state = createPhotoAccuracyState('三明治', { photo_id: 'case2b' })
+  it('CASE 2 unverified catalog selection: confirmation alone cannot establish the photo recipe or serving', () => {
+    const state = createPhotoAccuracyState('三明治', { photo_id: 'case2b' })
     const pickedId = state.candidates[0]!.id
     const v2After = state.v2
     const updated = photoAccuracyStateFromV2({
@@ -33,7 +33,7 @@ describe('Build 38 BUG 2 Task C — the three CASEs are mutually exclusive (Regr
       user_confirmed: true,
     })
     assert.equal(updated.show_candidate_picker, false)
-    assert.equal(updated.show_macros, true)
+    assert.equal(updated.show_macros, false)
   })
 
   it('CASE 3 (AI fallback, Level C): requests a serving before showing calories, without a product picker', () => {

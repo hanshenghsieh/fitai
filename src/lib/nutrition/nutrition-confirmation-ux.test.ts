@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { describe, it, beforeEach } from 'node:test'
+import { describe, it } from 'node:test'
 import type { FoodLogEntry } from '@/lib/banks/types'
 import {
   countPendingNutritionLogs,
@@ -115,7 +115,7 @@ describe('Nutrition Confirmation UX', () => {
     assert.equal(log.protein_g, null)
   })
 
-  it('11. verified pick requires explicit user confirm action', () => {
+  it('11. catalog selection requires confirmation and keeps its estimated provenance', () => {
     const hit: MenuLookupHit = {
       id: 'h1',
       name: '高麗菜包',
@@ -128,7 +128,7 @@ describe('Nutrition Confirmation UX', () => {
       confidence: 0.9,
     }
     const patch = hitToFoodLogPatch(hit)
-    assert.equal(patch.nutrition_status, 'official')
+    assert.equal(patch.nutrition_status, 'estimated')
     const keep = applyRematchProposal(
       {
         queue_entry_id: 'q1',

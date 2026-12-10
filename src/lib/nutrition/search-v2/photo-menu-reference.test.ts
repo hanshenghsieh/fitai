@@ -124,7 +124,8 @@ test('a photographed dish with an exact retailer recipe name still needs product
   }
   for (const state of [createPhotoV2State('7-11 ' + label), createPhotoV2State(label, { store: '7-11' })]) {
     const payload = buildPhotoLogCommitFromAccuracy(photoAccuracyStateFromV2(state), { id: 'test' }).payload
-    assert.deepEqual([payload?.nutrition_status, payload?.matched_restaurant, payload?.calories], ['official', '7-11', 609])
+    // A store name plus an unverified catalog row is not a nutrition label.
+    assert.deepEqual([payload?.nutrition_status, payload?.matched_restaurant, payload?.calories], ['unknown', undefined, null])
   }
 })
 

@@ -21,7 +21,7 @@ export interface TextFoodLogPayload {
   carbs_g?: number | null
   fat_g?: number | null
   sodium_mg?: number
-  nutrition_status: 'official' | 'unknown'
+  nutrition_status: 'official' | 'estimated' | 'estimated_pending_confirmation' | 'unknown'
   nutrition_confidence: 'A' | 'B' | 'Unknown'
   capture_status: 'resolved' | 'photo_only'
   source: 'search' | 'free_text'
@@ -51,7 +51,7 @@ function officialPayload(candidate: SearchV2Candidate, clarified: boolean): Text
     carbs_g: candidate.macros.carbs,
     fat_g: candidate.macros.fat,
     sodium_mg: candidate.macros.sodium ?? undefined,
-    nutrition_status: 'official',
+    nutrition_status: candidate.nutrition_status === 'official' ? 'official' : 'estimated',
     nutrition_confidence: confidence === 'C' ? 'B' : confidence,
     capture_status: 'resolved',
     source: 'free_text',

@@ -66,11 +66,13 @@ describe('Photo Nutrition V2 — Level B clarification required', () => {
     assert.equal(payload, null)
   })
 
-  it('P4: 便當 photo must clarification', () => {
+  it('P4: an unspecified bento asks for its actual ingredients and can only save a pending photo', () => {
     const state = createPhotoV2State('便當')
-    assert.equal(state.outcome.action, 'clarify')
-    assert.ok(state.clarification)
-    assert.equal(photoV2ReadyForLog(state), false)
+    assert.equal(state.outcome.photo_review_reason, 'menu_portion')
+    const payload = finalizePhotoV2ToFoodLogPayload(state, { id: 'p4' })
+    assert.equal(payload?.capture_status, 'photo_only')
+    assert.equal(payload?.calories, null)
+    assert.equal(payload?.nutrition_status, 'unknown')
   })
 
   it('P5: 滷味 photo must clarification', () => {
@@ -268,9 +270,9 @@ describe('Photo Nutrition V2 — high risk', () => {
   })
 
   it('P27: save path blocked until photoAccuracyReadyForLog', () => {
-    const bento = createPhotoAccuracyState('便當')
-    assert.equal(photoAccuracyReadyForLog(bento), false)
-    assert.equal(buildPhotoLogCommitFromAccuracy(bento, { id: 'p27' }).payload, null)
+    const soup = createPhotoAccuracyState('竹筍湯')
+    assert.equal(photoAccuracyReadyForLog(soup), false)
+    assert.equal(buildPhotoLogCommitFromAccuracy(soup, { id: 'p27' }).payload, null)
     const unknown = createPhotoAccuracyState('家常菜')
     assert.equal(photoAccuracyReadyForLog(unknown), true)
     assert.equal(buildPhotoLogCommitFromAccuracy(unknown, { id: 'p27b' }).payload!.calories, null)

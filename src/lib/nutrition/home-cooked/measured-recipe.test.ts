@@ -38,7 +38,7 @@ for (const [query, calories] of [
   ['白飯100g、熟雞胸肉100g、橄欖油1茶匙', 335],
   ['白飯100g、熟雞胸肉100g、橄欖油1大匙', 414],
   ['生雞胸肉200g＋生番茄150g＋橄欖油5g，整鍋分成兩份', 155],
-  ['雞蛋2顆＋醬油5g', 158],
+  ['雞蛋2顆＋辣椒醬5g', 159],
   ['熟白飯150g 雞蛋2顆', 350],
 ] as const) {
   test(`recipe public selection resolves to the same signed serving: ${query}`, async () => {

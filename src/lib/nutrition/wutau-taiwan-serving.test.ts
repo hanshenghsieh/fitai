@@ -29,8 +29,8 @@ test('every published Wutau bento uses the same official serving on the website 
       assert.equal(preview?.sourceUrl, 'https://wu-tau.tw/product.php')
     }
   }
-  assert.equal(ids.size, 15)
-  assert.equal(verifiedMenuChoices.filter(item => item.store === '悟饕池上飯包').length, 15)
+  assert.equal(ids.size, 17)
+  assert.equal(verifiedMenuChoices.filter(item => item.store === '悟饕池上飯包').length, 17)
 })
 
 test('whole box, half box, different pork cuts and changed side dishes stay distinct', () => {

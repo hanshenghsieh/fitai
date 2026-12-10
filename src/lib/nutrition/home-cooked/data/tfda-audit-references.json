@@ -1,0 +1,1293 @@
+{
+  "source": "https://data.gov.tw/dataset/8543",
+  "download": "https://data.fda.gov.tw/data/opendata/export/20/csv",
+  "downloaded_at": "2026-12-10",
+  "sha256": "9aeb0cdbefad3f82be9b4089f044c8d0bc087a6b7453ba96832d126ff6ea3aa1",
+  "rows": [
+    {
+      "id": "audit-tfda-c0710101",
+      "sample_id": "C0710101",
+      "name": "熟開心果",
+      "aliases": [
+        "熟開心果"
+      ],
+      "state": "熟",
+      "category": "other",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 628,
+      "clarifyNames": [
+        "開心果"
+      ],
+      "sample": {
+        "id": "C0710101",
+        "name": "開心果",
+        "aliases": "",
+        "category": "堅果及種子類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:熟; 前處理描述:去殼,混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 573.0,
+          "fat_g": 52.7,
+          "protein_g": 22.4,
+          "sodium_mg": 462.0,
+          "calories": 601.0,
+          "fiber_g": 13.6,
+          "carbs_g": 20.1
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-k0150101",
+      "sample_id": "K0150101",
+      "name": "煎蛋(不加油)",
+      "aliases": [
+        "煎蛋(不加油)",
+        "不加油煎蛋",
+        "無油煎蛋",
+        "煎蛋（無油）",
+        "煎蛋（沒有加油）"
+      ],
+      "state": "熟",
+      "category": "protein",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "K0150101",
+        "name": "煎蛋(不加油)",
+        "aliases": "",
+        "category": "蛋類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:雞蛋去殼打勻,小火加熱不沾鍋2~3分鐘,分五次倒入蛋液,兩面煎熟後,取出放冷均質",
+        "per100g": {
+          "corrected_calories": 161.0,
+          "fat_g": 11.3,
+          "protein_g": 13.5,
+          "sodium_mg": 145.0,
+          "calories": 161.0,
+          "carbs_g": 4.9
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-k0123101",
+      "sample_id": "K0123101",
+      "name": "荷包蛋(不加油)",
+      "aliases": [
+        "荷包蛋(不加油)",
+        "不加油荷包蛋",
+        "無油荷包蛋",
+        "荷包蛋（無油）",
+        "荷包蛋（沒有加油）"
+      ],
+      "state": "熟",
+      "category": "protein",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "K0123101",
+        "name": "荷包蛋(不加油)",
+        "aliases": "",
+        "category": "蛋類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:不沾鍋中不加油,待鍋熱打入蛋,約1~2分鐘後翻面,每粒約煎2~3分鐘,取出放冷均質",
+        "per100g": {
+          "corrected_calories": 162.0,
+          "fat_g": 11.2,
+          "protein_g": 14.0,
+          "sodium_mg": 151.0,
+          "calories": 162.0,
+          "carbs_g": 1.4
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-k0110101",
+      "sample_id": "K0110101",
+      "name": "真空包裝調味溫泉蛋",
+      "aliases": [
+        "真空包裝調味溫泉蛋"
+      ],
+      "state": "熟",
+      "category": "protein",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 237,
+      "clarifyNames": [
+        "溫泉蛋"
+      ],
+      "sample": {
+        "id": "K0110101",
+        "name": "溫泉蛋",
+        "aliases": "",
+        "category": "蛋類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:熟,真空包裝(雞蛋,醬油,鹽,糖等); 前處理描述:去殼,混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 137.0,
+          "fat_g": 7.8,
+          "protein_g": 12.9,
+          "sodium_mg": 494.0,
+          "calories": 137.0,
+          "carbs_g": 3.8
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-p1003201",
+      "sample_id": "P1003201",
+      "name": "辣椒醬",
+      "aliases": [
+        "辣椒醬"
+      ],
+      "state": "成品",
+      "category": "sauce",
+      "reference_serving_g": 15,
+      "p0": 593,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "P1003201",
+        "name": "辣椒醬",
+        "aliases": "",
+        "category": "調味料及香辛料類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:混合均勻打碎(紅辣椒,鹽,糖,麻油,香油,味精等)",
+        "per100g": {
+          "fiber_g": 4.7,
+          "carbs_g": 11.5,
+          "corrected_calories": 73.0,
+          "fat_g": 2.9,
+          "protein_g": 2.6,
+          "sodium_mg": 4948.0,
+          "calories": 83.0
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-p1002501",
+      "sample_id": "P1002501",
+      "name": "甜辣醬",
+      "aliases": [
+        "甜辣醬"
+      ],
+      "state": "成品",
+      "category": "sauce",
+      "reference_serving_g": 15,
+      "p0": 594,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "P1002501",
+        "name": "甜辣醬",
+        "aliases": "",
+        "category": "調味料及香辛料類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:混合均勻(蕃茄,辣椒,糖,鹽,香菇汁等)",
+        "per100g": {
+          "corrected_calories": 115.0,
+          "fat_g": 0.0,
+          "protein_g": 1.0,
+          "sodium_mg": 1968.0,
+          "calories": 116.0,
+          "fiber_g": 0.6,
+          "carbs_g": 28.1
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-p1100101",
+      "sample_id": "P1100101",
+      "name": "沙拉醬",
+      "aliases": [
+        "沙拉醬"
+      ],
+      "state": "成品",
+      "category": "sauce",
+      "reference_serving_g": 15,
+      "p0": 597,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "P1100101",
+        "name": "沙拉醬",
+        "aliases": "",
+        "category": "調味料及香辛料類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:混合均勻(沙拉油,雞蛋,醋,糖,鹽,香辛料等)",
+        "per100g": {
+          "sodium_mg": 980.0,
+          "calories": 645.0,
+          "fiber_g": 0.1,
+          "carbs_g": 11.4,
+          "corrected_calories": 644.0,
+          "fat_g": 65.7,
+          "protein_g": 1.9
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-r0700101",
+      "sample_id": "R0700101",
+      "name": "未炸肉圓半成品",
+      "aliases": [
+        "未炸肉圓半成品"
+      ],
+      "state": "成品",
+      "category": "carb",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 74,
+      "clarifyNames": [
+        "肉圓"
+      ],
+      "sample": {
+        "id": "R0700101",
+        "name": "肉圓",
+        "aliases": "肉丸",
+        "category": "加工調理食品及其他類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:未炸半成品(豬肉等),不加醬料; 前處理描述:混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 135.0,
+          "fat_g": 1.6,
+          "protein_g": 3.1,
+          "sodium_mg": 217.0,
+          "calories": 136.0,
+          "fiber_g": 0.3,
+          "carbs_g": 27.3
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-p1000301",
+      "sample_id": "P1000301",
+      "name": "肉燥",
+      "aliases": [
+        "肉燥"
+      ],
+      "state": "成品",
+      "category": "sauce",
+      "reference_serving_g": 15,
+      "p0": 56,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "P1000301",
+        "name": "肉燥",
+        "aliases": "",
+        "category": "調味料及香辛料類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:混合均勻打碎(精肉碎,醬油,蔥乾,味精等)",
+        "per100g": {
+          "corrected_calories": 397.0,
+          "fat_g": 38.1,
+          "protein_g": 9.5,
+          "sodium_mg": 941.0,
+          "calories": 397.0,
+          "carbs_g": 4.2
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-p1003701",
+      "sample_id": "P1003701",
+      "name": "蘑菇醬",
+      "aliases": [
+        "蘑菇醬"
+      ],
+      "state": "成品",
+      "category": "sauce",
+      "reference_serving_g": 15,
+      "p0": 608,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "P1003701",
+        "name": "蘑菇醬",
+        "aliases": "",
+        "category": "調味料及香辛料類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:混合均勻打碎(蘑菇片,蕃茄醬,鹽,肉骨醬,洋蔥等)",
+        "per100g": {
+          "corrected_calories": 56.0,
+          "fat_g": 2.4,
+          "protein_g": 1.5,
+          "sodium_mg": 355.0,
+          "calories": 58.0,
+          "fiber_g": 1.3,
+          "carbs_g": 7.7
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-p1004101",
+      "sample_id": "P1004101",
+      "name": "豆瓣醬",
+      "aliases": [
+        "豆瓣醬"
+      ],
+      "state": "成品",
+      "category": "sauce",
+      "reference_serving_g": 15,
+      "p0": 604,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "P1004101",
+        "name": "豆瓣醬",
+        "aliases": "",
+        "category": "調味料及香辛料類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:混合均勻打碎(蠶豆,黃豆,麵粉,食鹽,麻油等)",
+        "per100g": {
+          "corrected_calories": 170.0,
+          "fat_g": 8.1,
+          "protein_g": 14.2,
+          "sodium_mg": 5042.0,
+          "calories": 178.0,
+          "fiber_g": 4.1,
+          "carbs_g": 12.2
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-p0600701",
+      "sample_id": "P0600701",
+      "name": "烏醋",
+      "aliases": [
+        "烏醋"
+      ],
+      "state": "成品",
+      "category": "sauce",
+      "reference_serving_g": 15,
+      "p0": 591,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "P0600701",
+        "name": "烏醋",
+        "aliases": "",
+        "category": "調味料及香辛料類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:混合均勻(米醋,酒,醬油,果汁,蔬菜汁,糖,鹽等)",
+        "per100g": {
+          "corrected_calories": 37.0,
+          "fat_g": 0.0,
+          "protein_g": 0.5,
+          "sodium_mg": 1571.0,
+          "calories": 37.0,
+          "fiber_g": 0.0,
+          "carbs_g": 8.7
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-p1001701",
+      "sample_id": "P1001701",
+      "name": "沙茶醬",
+      "aliases": [
+        "沙茶醬"
+      ],
+      "state": "成品",
+      "category": "sauce",
+      "reference_serving_g": 15,
+      "p0": 603,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "P1001701",
+        "name": "沙茶醬",
+        "aliases": "",
+        "category": "調味料及香辛料類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:混合均質(扁魚,蝦米,黃豆油,大蒜,蔥干,辣椒等)",
+        "per100g": {
+          "corrected_calories": 721.0,
+          "fat_g": 71.8,
+          "protein_g": 10.2,
+          "sodium_mg": 421.0,
+          "calories": 729.0,
+          "fiber_g": 3.7,
+          "carbs_g": 10.4
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-d1500301",
+      "sample_id": "D1500301",
+      "name": "紅心芭樂",
+      "aliases": [
+        "紅心芭樂"
+      ],
+      "state": "生",
+      "category": "veg",
+      "reference_serving_g": 100,
+      "p0": 448,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "D1500301",
+        "name": "紅心芭樂",
+        "aliases": "番石榴,芭樂,拔仔,扒仔,朳仔,那拔仔,藍拔",
+        "category": "水果類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:梨形,綠皮紅肉; 前處理描述:去蒂及籽,混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 36.0,
+          "fat_g": 0.1,
+          "protein_g": 0.8,
+          "sodium_mg": 1.0,
+          "calories": 42.0,
+          "fiber_g": 3.9,
+          "carbs_g": 10.7
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-p1003001",
+      "sample_id": "P1003001",
+      "name": "蒜蓉醬",
+      "aliases": [
+        "蒜蓉醬"
+      ],
+      "state": "成品",
+      "category": "sauce",
+      "reference_serving_g": 15,
+      "p0": 605,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "P1003001",
+        "name": "蒜蓉醬",
+        "aliases": "",
+        "category": "調味料及香辛料類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:混合均勻打碎(蒜,豆油,鹽,糖,果酸等)",
+        "per100g": {
+          "corrected_calories": 279.0,
+          "fat_g": 20.0,
+          "protein_g": 4.2,
+          "sodium_mg": 817.0,
+          "calories": 282.0,
+          "fiber_g": 1.2,
+          "carbs_g": 21.2
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-r1900301",
+      "sample_id": "R1900301",
+      "name": "未煮麵線",
+      "aliases": [
+        "未煮麵線",
+        "乾麵線",
+        "麵線乾重"
+      ],
+      "state": "乾",
+      "category": "carb",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 340,
+      "clarifyNames": [
+        "麵線",
+        "麵食線"
+      ],
+      "sample": {
+        "id": "R1900301",
+        "name": "麵線",
+        "aliases": "",
+        "category": "加工調理食品及其他類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:混合均勻打碎(麵粉,鹽,水,澱粉等)",
+        "per100g": {
+          "corrected_calories": 345.0,
+          "fat_g": 1.5,
+          "protein_g": 11.7,
+          "sodium_mg": 752.0,
+          "calories": 350.0,
+          "fiber_g": 2.5,
+          "carbs_g": 72.4
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-d3800101",
+      "sample_id": "D3800101",
+      "name": "檸檬",
+      "aliases": [
+        "檸檬"
+      ],
+      "state": "生",
+      "category": "veg",
+      "reference_serving_g": 100,
+      "p0": 464,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "D3800101",
+        "name": "檸檬",
+        "aliases": "",
+        "category": "水果類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:去皮及籽,混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 31.0,
+          "fat_g": 0.5,
+          "protein_g": 0.7,
+          "sodium_mg": 4.0,
+          "calories": 33.0,
+          "fiber_g": 1.2,
+          "carbs_g": 7.4
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-p1002801",
+      "sample_id": "P1002801",
+      "name": "黑胡椒醬",
+      "aliases": [
+        "黑胡椒醬"
+      ],
+      "state": "成品",
+      "category": "sauce",
+      "reference_serving_g": 15,
+      "p0": 607,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "P1002801",
+        "name": "黑胡椒醬",
+        "aliases": "",
+        "category": "調味料及香辛料類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:混合均勻均質",
+        "per100g": {
+          "fiber_g": 1.5,
+          "carbs_g": 25.5,
+          "corrected_calories": 114.0,
+          "fat_g": 0.5,
+          "protein_g": 2.5,
+          "sodium_mg": 1762.0,
+          "calories": 117.0
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-r4100101",
+      "sample_id": "R4100101",
+      "name": "未煮芋圓",
+      "aliases": [
+        "未煮芋圓"
+      ],
+      "state": "成品",
+      "category": "carb",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 654,
+      "clarifyNames": [
+        "芋圓"
+      ],
+      "sample": {
+        "id": "R4100101",
+        "name": "芋圓",
+        "aliases": "",
+        "category": "加工調理食品及其他類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:未烹調; 前處理描述:混合均勻打碎",
+        "per100g": {
+          "calories": 214.0,
+          "fiber_g": 0.8,
+          "carbs_g": 52.1,
+          "corrected_calories": 212.0,
+          "fat_g": 0.2,
+          "protein_g": 0.9,
+          "sodium_mg": 2.0
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-r4800101",
+      "sample_id": "R4800101",
+      "name": "冷藏素肉參考",
+      "aliases": [
+        "冷藏素肉參考"
+      ],
+      "state": "成品",
+      "category": "other",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 270,
+      "clarifyNames": [
+        "素肉"
+      ],
+      "sample": {
+        "id": "R4800101",
+        "name": "素肉",
+        "aliases": "",
+        "category": "加工調理食品及其他類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:冷藏產品; 前處理描述:混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 199.0,
+          "fat_g": 10.1,
+          "protein_g": 23.9,
+          "sodium_mg": 731.0,
+          "calories": 210.0,
+          "fiber_g": 5.5,
+          "carbs_g": 6.0
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-r4401401",
+      "sample_id": "R4401401",
+      "name": "酸菜",
+      "aliases": [
+        "酸菜"
+      ],
+      "state": "成品",
+      "category": "other",
+      "reference_serving_g": 100,
+      "p0": 506,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "R4401401",
+        "name": "酸菜",
+        "aliases": "鹹菜,鹼菜,醃(大/鹹)酸菜,大鹹菜,鹹菜仁",
+        "category": "加工調理食品及其他類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:鹽漬發酵; 前處理描述:混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 14.0,
+          "fat_g": 0.3,
+          "protein_g": 0.8,
+          "sodium_mg": 1447.0,
+          "calories": 19.0,
+          "fiber_g": 2.3,
+          "carbs_g": 3.2
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-i0120301",
+      "sample_id": "I0120301",
+      "name": "生牛筋",
+      "aliases": [
+        "生牛筋"
+      ],
+      "state": "生",
+      "category": "protein",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 19,
+      "clarifyNames": [
+        "牛筋"
+      ],
+      "sample": {
+        "id": "I0120301",
+        "name": "牛筋",
+        "aliases": "蹄筋",
+        "category": "肉類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:生,牛臟器,真空冷凍包裝; 前處理描述:混合均勻打碎",
+        "per100g": {
+          "protein_g": 21.7,
+          "sodium_mg": 50.0,
+          "calories": 157.0,
+          "carbs_g": 3.3,
+          "corrected_calories": 157.0,
+          "fat_g": 7.2
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-r4600201",
+      "sample_id": "R4600201",
+      "name": "乾冬粉",
+      "aliases": [
+        "乾冬粉",
+        "未煮冬粉",
+        "冬粉乾重"
+      ],
+      "state": "乾",
+      "category": "carb",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 337,
+      "clarifyNames": [
+        "冬粉"
+      ],
+      "sample": {
+        "id": "R4600201",
+        "name": "冬粉",
+        "aliases": "粉絲",
+        "category": "加工調理食品及其他類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:混合均勻打碎(綠豆,澱粉,水等)",
+        "per100g": {
+          "fat_g": 0.1,
+          "protein_g": 0.1,
+          "sodium_mg": 10.0,
+          "calories": 351.0,
+          "fiber_g": 1.4,
+          "carbs_g": 87.5,
+          "corrected_calories": 349.0
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-i0600101",
+      "sample_id": "I0600101",
+      "name": "生帶皮鵝肉",
+      "aliases": [
+        "生帶皮鵝肉"
+      ],
+      "state": "生",
+      "category": "protein",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 138,
+      "clarifyNames": [
+        "鵝肉"
+      ],
+      "sample": {
+        "id": "I0600101",
+        "name": "鵝肉",
+        "aliases": "",
+        "category": "肉類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:生,全鵝肉; 前處理描述:含皮,去頭腳,去骨及內臟,混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 187.0,
+          "fat_g": 13.4,
+          "protein_g": 15.6,
+          "sodium_mg": 54.0,
+          "calories": 187.0,
+          "carbs_g": 2.4
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-i0100301",
+      "sample_id": "I0100301",
+      "name": "生沙朗牛排",
+      "aliases": [
+        "生沙朗牛排"
+      ],
+      "state": "生",
+      "category": "protein",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 12,
+      "clarifyNames": [
+        "沙朗牛排",
+        "沙朗牛",
+        "沙朗",
+        "sirloin",
+        "sirloin steak"
+      ],
+      "sample": {
+        "id": "I0100301",
+        "name": "沙朗牛排",
+        "aliases": "里肌,大里肌,肋眼,修清肋眼肉;修清肉眼",
+        "category": "肉類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:生,牛肋脊部位,冷凍產品; 前處理描述:混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 162.0,
+          "fat_g": 8.3,
+          "protein_g": 20.4,
+          "sodium_mg": 46.0,
+          "calories": 162.0,
+          "carbs_g": 1.5
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-i0304301",
+      "sample_id": "I0304301",
+      "name": "生去骨豬小排",
+      "aliases": [
+        "生去骨豬小排"
+      ],
+      "state": "生",
+      "category": "protein",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 48,
+      "clarifyNames": [
+        "豬小排"
+      ],
+      "sample": {
+        "id": "I0304301",
+        "name": "豬小排",
+        "aliases": "里肌小排,肋小排,肋骨排",
+        "category": "肉類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:生,豬背脊部位; 前處理描述:去骨,混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 287.0,
+          "fat_g": 23.3,
+          "protein_g": 18.0,
+          "sodium_mg": 74.0,
+          "calories": 287.0,
+          "carbs_g": 0.0
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-i0504101",
+      "sample_id": "I0504101",
+      "name": "生去骨鴨腿",
+      "aliases": [
+        "生去骨鴨腿"
+      ],
+      "state": "生",
+      "category": "protein",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 128,
+      "clarifyNames": [
+        "鴨腿"
+      ],
+      "sample": {
+        "id": "I0504101",
+        "name": "鴨腿",
+        "aliases": "",
+        "category": "肉類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:生,鴨腿部位; 前處理描述:去骨,混合均勻打碎",
+        "per100g": {
+          "sodium_mg": 48.0,
+          "calories": 282.0,
+          "carbs_g": 3.4,
+          "corrected_calories": 282.0,
+          "fat_g": 24.5,
+          "protein_g": 14.4
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-i0102101",
+      "sample_id": "I0102101",
+      "name": "生板腱牛",
+      "aliases": [
+        "生板腱牛"
+      ],
+      "state": "生",
+      "category": "protein",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 11,
+      "clarifyNames": [
+        "板腱牛",
+        "板腱牛排",
+        "板腱",
+        "blade steak",
+        "flat iron steak"
+      ],
+      "sample": {
+        "id": "I0102101",
+        "name": "板腱 ",
+        "aliases": "板腱牛排;白蘭地牛排;上肩胛脊底肌",
+        "category": "肉類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:生,牛肩胛部位,冷凍產品; 前處理描述:混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 166.0,
+          "fat_g": 9.0,
+          "protein_g": 19.8,
+          "sodium_mg": 70.0,
+          "calories": 166.0,
+          "carbs_g": 0.2
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-g0100101",
+      "sample_id": "G0100101",
+      "name": "木耳",
+      "aliases": [
+        "木耳"
+      ],
+      "state": "生",
+      "category": "veg",
+      "reference_serving_g": 100,
+      "p0": 436,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "G0100101",
+        "name": "木耳",
+        "aliases": "黑木耳,桑耳,白背毛木耳,木樟(檽/菌/茸/蛾/樅),樹雞(毛木耳)",
+        "category": "菇類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 24.0,
+          "fat_g": 0.1,
+          "protein_g": 0.9,
+          "sodium_mg": 12.0,
+          "calories": 38.0,
+          "fiber_g": 7.4,
+          "carbs_g": 8.8
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-i0520201",
+      "sample_id": "I0520201",
+      "name": "生鴨胗",
+      "aliases": [
+        "生鴨胗",
+        "生鴨肫"
+      ],
+      "state": "生",
+      "category": "protein",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 137,
+      "clarifyNames": [
+        "鴨胗"
+      ],
+      "sample": {
+        "id": "I0520201",
+        "name": "鴨胗",
+        "aliases": "鴨肫",
+        "category": "肉類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:生,鴨臟器; 前處理描述:混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 97.0,
+          "fat_g": 1.1,
+          "protein_g": 20.5,
+          "sodium_mg": 79.0,
+          "calories": 97.0,
+          "carbs_g": 0.3
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-i0320601",
+      "sample_id": "I0320601",
+      "name": "生豬血",
+      "aliases": [
+        "生豬血"
+      ],
+      "state": "生",
+      "category": "protein",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 68,
+      "clarifyNames": [
+        "豬血"
+      ],
+      "sample": {
+        "id": "I0320601",
+        "name": "豬血",
+        "aliases": "",
+        "category": "肉類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:生; 前處理描述:混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 29.0,
+          "fat_g": 0.3,
+          "protein_g": 6.3,
+          "sodium_mg": 179.0,
+          "calories": 29.0,
+          "carbs_g": 0.5
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-i0320801",
+      "sample_id": "I0320801",
+      "name": "生豬肝",
+      "aliases": [
+        "生豬肝"
+      ],
+      "state": "生",
+      "category": "protein",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 67,
+      "clarifyNames": [
+        "豬肝"
+      ],
+      "sample": {
+        "id": "I0320801",
+        "name": "豬肝",
+        "aliases": "",
+        "category": "肉類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:生,豬臟器; 前處理描述:混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 137.0,
+          "fat_g": 5.3,
+          "protein_g": 20.8,
+          "sodium_mg": 84.0,
+          "calories": 137.0,
+          "carbs_g": 1.7
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-j0416501",
+      "sample_id": "J0416501",
+      "name": "生去皮秋刀魚肉",
+      "aliases": [
+        "生去皮秋刀魚肉"
+      ],
+      "state": "生",
+      "category": "protein",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 183,
+      "clarifyNames": [
+        "秋刀魚"
+      ],
+      "sample": {
+        "id": "J0416501",
+        "name": "秋刀魚",
+        "aliases": "竹刀魚,山瑪魚",
+        "category": "魚貝類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:生; 前處理描述:去鱗,去皮,去頭尾,去內臟及骨刺,混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 277.0,
+          "fat_g": 21.8,
+          "protein_g": 18.8,
+          "sodium_mg": 55.0,
+          "calories": 277.0,
+          "carbs_g": 4.1
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-r5101101",
+      "sample_id": "R5101101",
+      "name": "去骨滷豬腳",
+      "aliases": [
+        "去骨滷豬腳"
+      ],
+      "state": "成品",
+      "category": "other",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 66,
+      "clarifyNames": [
+        "滷豬腳"
+      ],
+      "sample": {
+        "id": "R5101101",
+        "name": "滷豬腳",
+        "aliases": "",
+        "category": "加工調理食品及其他類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:去骨,混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 237.0,
+          "fat_g": 15.4,
+          "protein_g": 28.4,
+          "sodium_mg": 187.0,
+          "calories": 237.0,
+          "carbs_g": 0.0
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-i0100201",
+      "sample_id": "I0100201",
+      "name": "生牛肋條",
+      "aliases": [
+        "生牛肋條"
+      ],
+      "state": "生",
+      "category": "protein",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 5,
+      "clarifyNames": [
+        "牛肋條"
+      ],
+      "sample": {
+        "id": "I0100201",
+        "name": "牛肋條",
+        "aliases": "腩條,條肉",
+        "category": "肉類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:生,牛肋脊部位,冷凍產品; 前處理描述:混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 225.0,
+          "fat_g": 16.2,
+          "protein_g": 18.6,
+          "sodium_mg": 81.0,
+          "calories": 225.0,
+          "carbs_g": 1.1
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-r5300201",
+      "sample_id": "R5300201",
+      "name": "生豬肉香腸",
+      "aliases": [
+        "生豬肉香腸"
+      ],
+      "state": "成品",
+      "category": "other",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": 60,
+      "clarifyNames": [
+        "香腸"
+      ],
+      "sample": {
+        "id": "R5300201",
+        "name": "香腸",
+        "aliases": "",
+        "category": "加工調理食品及其他類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:生(豬肉,豬腸衣,鹽,糖,食品添加物等); 前處理描述:混合均勻打碎",
+        "per100g": {
+          "corrected_calories": 354.0,
+          "fat_g": 26.3,
+          "protein_g": 17.0,
+          "sodium_mg": 1026.0,
+          "calories": 354.0,
+          "carbs_g": 12.3
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-r0700201",
+      "sample_id": "R0700201",
+      "name": "清蒸蝦仁肉圓",
+      "aliases": [
+        "清蒸蝦仁肉圓"
+      ],
+      "state": "熟",
+      "category": "carb",
+      "reference_serving_g": 100,
+      "p0": null,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "R0700201",
+        "name": "清蒸蝦仁肉圓",
+        "aliases": "肉丸",
+        "category": "加工調理食品及其他類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:混合均勻打碎(豬肉,蝦仁等)",
+        "per100g": {
+          "calories": 152.0,
+          "fiber_g": 1.3,
+          "carbs_g": 16.7,
+          "corrected_calories": 149.0,
+          "fat_g": 7.4,
+          "protein_g": 4.6,
+          "sodium_mg": 429.0
+        }
+      }
+    }
+  ],
+  "incomplete": [
+    {
+      "id": "audit-tfda-p0700701",
+      "sample_id": "P0700701",
+      "name": "醬油膏",
+      "aliases": [
+        "醬油膏"
+      ],
+      "state": "成品",
+      "category": "sauce",
+      "reference_serving_g": 15,
+      "p0": 590,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "P0700701",
+        "name": "醬油膏",
+        "aliases": "",
+        "category": "調味料及香辛料類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:混合均勻(黃豆,小麥,鹽 ,糖,澱粉,米等)",
+        "per100g": {
+          "corrected_calories": 103.0,
+          "protein_g": 6.8,
+          "sodium_mg": 4050.0,
+          "calories": 103.0,
+          "carbs_g": 19.0
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-p0700101",
+      "sample_id": "P0700101",
+      "name": "醬油",
+      "aliases": [
+        "醬油"
+      ],
+      "state": "成品",
+      "category": "sauce",
+      "reference_serving_g": 15,
+      "p0": 589,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "P0700101",
+        "name": "醬油",
+        "aliases": "",
+        "category": "調味料及香辛料類",
+        "kind": "樣品基本資料",
+        "description": "前處理描述:混合均勻(黃豆,小麥,鹽,糖,調味料等)",
+        "per100g": {
+          "corrected_calories": 90.0,
+          "protein_g": 7.8,
+          "sodium_mg": 4997.0,
+          "calories": 90.0,
+          "carbs_g": 14.7
+        }
+      }
+    },
+    {
+      "id": "audit-tfda-p0600101",
+      "sample_id": "P0600101",
+      "name": "米醋",
+      "aliases": [
+        "米醋",
+        "白醋",
+        "醋",
+        "食用醋",
+        "vinegar",
+        "white vinegar"
+      ],
+      "state": "成品",
+      "category": "sauce",
+      "reference_serving_g": 15,
+      "p0": 592,
+      "replacesSearchId": null,
+      "clarifyNames": [],
+      "sample": {
+        "id": "P0600101",
+        "name": "米醋",
+        "aliases": "",
+        "category": "調味料及香辛料類",
+        "kind": "樣品基本資料",
+        "description": "樣品狀態:白醋; 前處理描述:混合均勻",
+        "per100g": {
+          "corrected_calories": 10.0,
+          "sodium_mg": 8.0,
+          "calories": 10.0,
+          "carbs_g": 2.4
+        }
+      }
+    }
+  ]
+}

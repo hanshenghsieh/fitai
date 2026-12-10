@@ -73,8 +73,8 @@ export function hitToFoodLogPatch(hit: MenuLookupHit): Pick<
     carbs_g: hit.carbs_g,
     fat_g: hit.fat_g,
     sodium_mg: hit.sodium_mg ?? undefined,
-    nutrition_status: 'official',
-    nutrition_confidence: hit.confidence >= 0.85 ? 'A' : 'B',
+    nutrition_status: hit.nutritionSourceType === 'official' ? 'official' : 'estimated',
+    nutrition_confidence: hit.nutritionSourceType === 'official' && hit.confidence >= 0.85 ? 'A' : 'B',
     capture_status: 'resolved',
   }
 }

@@ -24,7 +24,7 @@ export interface FreeTextMealResult {
   /** @deprecated use nutrition_status — true when blocked from commit (Level B clarify) */
   estimated: boolean
   blocked?: boolean
-  nutrition_status?: FoodNutritionStatus
+  nutrition_status?: FoodNutritionStatus | 'estimated'
   nutrition_confidence?: 'A' | 'B' | 'Unknown' | 'user_confirmed'
   capture_status?: 'resolved' | 'photo_only'
   explanation?: string
@@ -124,10 +124,10 @@ export function resolveOrEstimateFreeTextMeal(
       sodium_mg: verified.sodium_mg ?? undefined,
       source: 'search',
       estimated: false,
-      nutrition_status: 'official',
-      nutrition_confidence: 'A',
+      nutrition_status: verified.nutritionSourceType === 'official' ? 'official' : 'estimated',
+      nutrition_confidence: verified.nutritionSourceType === 'official' ? 'A' : 'B',
       capture_status: 'resolved',
-      explanation: 'food-kb / runtime 官方匹配',
+      explanation: verified.nutritionSourceType === 'official' ? '官方營養資料配對' : '資料庫估算，請確認品項與份量',
     }
   }
 

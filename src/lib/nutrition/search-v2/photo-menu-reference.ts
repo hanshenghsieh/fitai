@@ -70,7 +70,7 @@ function lookupPhotoMenuOutcome(label: string, store: string | undefined, outcom
     }
   }
   const match = outcome.official_record
-  if (!match || match.nutrition_status !== 'official') return outcome
+  if (!match || (match.nutrition_status !== 'official' && match.estimate_provenance !== 'generic_menu_estimate')) return outcome
   // Whole-food records describe an ingredient. A restaurant recipe or package also needs a product identity.
   const compound = isCompositeMealLabel(label)
   const singleIngredient = match.id.startsWith('wholefood-')

@@ -80,6 +80,7 @@ export function verifiedProductForQuery(query: string, storeHint?: string) {
         serving_size: item.serving_size,
         confidence: 1,
         source: 'food_kb' as const,
+        nutritionSourceType: 'official' as const,
         portionLabel: portion?.token,
       }
     }

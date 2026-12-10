@@ -31,11 +31,11 @@ function officialFromKb(
     carbs_g: hit.carbs_g,
     fat_g: hit.fat_g,
     sodium_mg: hit.sodium_mg ?? undefined,
-    nutrition_status: 'official',
-    nutrition_confidence: 'A',
+    nutrition_status: hit.nutritionSourceType === 'official' ? 'official' : 'estimated',
+    nutrition_confidence: hit.nutritionSourceType === 'official' ? 'A' : 'B',
     capture_status: 'resolved',
     source: 'free_text',
-    explanation: `官方匹配：${hit.name}（${hit.source}）`,
+    explanation: `${hit.nutritionSourceType === 'official' ? '官方營養資料配對' : '資料庫估算'}：${hit.name}，請確認品項與份量。`,
   }
 }
 
@@ -164,11 +164,11 @@ export function resolveFreeTextMealClient(query: string): TextMealResolveResult 
         carbs_g: top.carbs_g,
         fat_g: top.fat_g,
         sodium_mg: top.sodium_mg ?? undefined,
-        nutrition_status: 'official',
-        nutrition_confidence: 'A',
+        nutrition_status: top.nutritionSourceType === 'official' ? 'official' : 'estimated',
+        nutrition_confidence: top.nutritionSourceType === 'official' ? 'A' : 'B',
         capture_status: 'resolved',
         source: 'free_text',
-        explanation: `搜尋匹配：${top.name}`,
+        explanation: `${top.nutritionSourceType === 'official' ? '官方營養資料配對' : '資料庫估算'}：${top.name}`,
       },
     }
   }
