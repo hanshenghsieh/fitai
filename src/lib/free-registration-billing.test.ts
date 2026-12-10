@@ -289,10 +289,12 @@ describe('legacy trial analytics are safely acknowledged, not stored', () => {
     ])
   })
 
-  it('preserves the deduplicated first-meal path', async () => {
+  it('requires a persisted checkin instead of trusting a client first-meal signal', async () => {
     const { handlers, calls, request } = await analyticsHarness()
-    assert.equal((await handlers.POST(request('first_meal_logged'))).status, 200)
-    assert.deepEqual(calls, [['auth'], ['adminClient'], ['firstMeal']])
+    const response = await handlers.POST(request('first_meal_logged'))
+    assert.equal(response.status, 200)
+    assert.equal((await response.json()).code, 'REQUIRES_PERSISTED_CHECKIN')
+    assert.deepEqual(calls, [['auth']])
   })
 })
 
