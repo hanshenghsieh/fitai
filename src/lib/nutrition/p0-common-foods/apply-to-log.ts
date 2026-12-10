@@ -52,7 +52,7 @@ function resolvedNutritionStatus(
   draft: FoodRecordDraft
 ): FoodLogEntry['nutrition_status'] {
   const sourceType = draft.sourceType ?? item.sourceType
-  if (hasManualOverride(draft) || sourceType === 'user_custom') return 'user_entered'
+  if (hasManualOverride(draft)) return 'user_entered'
   if (sourceType === 'official') return 'official'
   return 'estimated'
 }
