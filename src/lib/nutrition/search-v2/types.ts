@@ -19,6 +19,7 @@ export type SearchMatchLevel = 'A' | 'B' | 'C'
 export type SearchSourceTier =
   | 'official'
   | 'onr'
+  | 'database_estimate'
   | 'food_dna'
   | 'recent'
   | 'favorite'

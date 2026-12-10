@@ -8,7 +8,7 @@ export function preserveFoodState(name: string): string {
     .replace(/([^（(]+)[（(](水煮去皮|水煮|清蒸|蒸|烤|生去皮|熟去皮|生帶皮|熟帶皮)[)）]/g, '$2$1')
     .replace(/^(.+?)(生|熟|乾)重$/, '$2$1')
     // Discard only a complete, non-nutritional annotation. A filling or topping is part of the food name.
-    .replace(/[（(]\s*(?:實秤|秤重|實際重量|食用部|可食部|無油|沒(?:有)?加油|不加油|切塊|切片|切段|切丁)\s*[)）]/g, '')
+    .replace(/[（(]\s*(?:實秤|秤重|實際重量|食用部|可食部|切塊|切片|切段|切丁)\s*[)）]/g, '')
 }
 
 /** P0 lookup normalizer — do NOT apply menu synonym collapsing (e.g. 雞排 ≠ 地瓜球). */

@@ -1,11 +1,14 @@
 import { readFoodQuantity } from './food-quantity'
 import { normalizeP0Name } from './p0-common-foods/normalize'
+import { auditedFoodChoices } from './home-cooked/tfda-audit-references'
 
 export const COOKED_SCRAMBLED_EGG = '炒蛋成品參考'
 
 /** These names refer to different preparations or samples. Only the person eating can choose. */
 export function foodSampleChoices(query: string) {
   const quantity = readFoodQuantity(query)
+  const audited = auditedFoodChoices(quantity?.name ?? query)
+  if (audited) return audited
   const name = normalizeP0Name(quantity?.name ?? query)
   if (['優格', '無糖優格', '原味無糖優格', '無糖原味優格'].includes(name)) return {
     choices: ['全脂原味無糖優格', '低脂原味無糖優格'], ids: ['da004', 'usda-yogurt-plain-lowfat'],

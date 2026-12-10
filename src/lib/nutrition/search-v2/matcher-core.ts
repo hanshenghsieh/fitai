@@ -139,14 +139,15 @@ function runtimeCandidates(query: string, limit = 8): SearchV2Candidate[] {
     name: hit.name,
     store: hit.store,
     macros: hitToMacros(hit),
-    nutrition_status: 'official' as const,
-    nutrition_confidence: (hit.confidence >= LEVEL_A_THRESHOLD ? 'A' : 'B') as 'A' | 'B',
-    nutrition_source: hit.source === 'food_kb' ? 'Official Nutrition Reference' : 'Runtime Menu',
-    source_tier: (hit.source === 'food_kb' ? 'official' : 'onr') as SearchSourceTier,
+    nutrition_status: hit.nutritionSourceType === 'official' ? 'official' as const : 'estimated' as const,
+    estimate_provenance: hit.nutritionSourceType === 'official' ? undefined : 'generic_menu_estimate' as const,
+    nutrition_confidence: (hit.nutritionSourceType === 'official' && hit.confidence >= LEVEL_A_THRESHOLD ? 'A' : 'B') as 'A' | 'B',
+    nutrition_source: hit.nutritionSourceType === 'official' ? '官方營養資料' : '餐點資料庫估算',
+    source_tier: (hit.nutritionSourceType === 'official' ? 'official' : 'database_estimate') as SearchSourceTier,
     match_score: Math.round(hit.confidence * 100),
     explanation:
       hit.source === 'food_kb'
-        ? `food-kb 官方匹配：${hit.name}（${hit.store}）`
+        ? `食物資料庫配對：${hit.name}（${hit.store}），請確認份量與來源`
         : `Runtime menu：${hit.name}（${hit.store}）`,
   }))
 }
@@ -177,7 +178,9 @@ export function classifyClientMatchLevel(
   query: string,
   candidates: SearchV2Candidate[]
 ): { level: SearchMatchLevel; best: SearchV2Candidate | null; ambiguous: boolean } {
-  const withNutrition = candidates.filter(c => c.nutrition_status === 'official')
+  // Match identity before source tier: a partial ingredient match must not replace an exact meal.
+  const withNutrition = candidates.filter(c => c.nutrition_status === 'official' || c.estimate_provenance === 'generic_menu_estimate')
+    .sort((a, b) => b.match_score - a.match_score)
   if (!withNutrition.length) {
     return { level: 'C', best: null, ambiguous: false }
   }

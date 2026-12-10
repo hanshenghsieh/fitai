@@ -5,6 +5,7 @@ import { portionFromQuery } from './portion-from-query'
 import { normalizeP0Name, preserveFoodState } from './normalize'
 import { searchP0CommonFoods } from './search'
 import type { CommonFoodItem, P0SearchHit } from './types'
+import { auditedFoodChoices } from '../home-cooked/tfda-audit-references'
 
 const RESOLVE_MIN_SCORE = 68
 
@@ -27,6 +28,7 @@ export function resolveP0FoodByLabel(
   if (!cleaned) return null
 
   const quantity = readFoodQuantity(trimmed)
+  if (auditedFoodChoices(quantity?.name ?? trimmed)) return null
   const norm = normalizeP0Name(quantity ? cleanLabelForP0Resolve(quantity.name) : cleaned)
   const exact = getP0FoodByNormalizedLabel(norm)
   if (exact) return quantity && !portionFromQuery(exact, trimmed) ? null : exact

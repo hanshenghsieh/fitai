@@ -17,6 +17,7 @@ import {
   portionPlausible,
 } from './menu-confidence-core'
 import allowlistJson from '../../../data/food-kb/food-source-allowlist.json'
+import { menuNutritionUsable } from './menu-nutrition-integrity'
 
 export type MenuAccessMode = 'recommend' | 'search' | 'dice'
 
@@ -50,6 +51,7 @@ export function evaluateMenuItemConfidence(
   registry?: RestaurantMenuRegistry,
   allowlistMeta?: Map<string, AllowlistEntryMeta>
 ): QaConfidenceGrade {
+  if (!menuNutritionUsable(item)) return 'D'
   const cached = gradeCache.get(item.id)
   if (cached) return cached
 
@@ -110,6 +112,7 @@ export function isRuntimeSearchable(item: ConvenienceItem): boolean {
 }
 
 export function isDiceRecommendable(item: ConvenienceItem): boolean {
+  if (!menuNutritionUsable(item)) return false
   if (isRuntimeRecommendable(item)) return true
   const store = (item.store ?? '').trim()
   if (store === '自助餐組件') return true

@@ -214,7 +214,7 @@ it('keeps all weighed ingredients, sodium and exact sample provenance in family 
     ['涼拌西芹：西芹80g＋黃甜椒25g＋蒜末2g＋橄欖油3g＋食鹽0.3g', 45, 186],
     ['雙蔬菇菇炊飯：乾白米120g＋鴻喜菇90g＋胡蘿蔔35g＋水200ml，分成兩份', 239, undefined],
     ['熟蛋白96g＋熟青花菜88.78g＋橄欖油2.22g', 109, 200],
-    ['醬油5g＋鹽0.5g', 3, undefined],
+    ['辣椒醬5g＋鹽0.5g', 4, 441], // TFDA P1003201 + USDA 02047, weighed separately.
   ] as const
   for (const [q, kcal, sodium] of tests) {
     const hit = searchFoodMenu(q)[0]!

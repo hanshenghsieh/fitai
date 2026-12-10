@@ -19,11 +19,12 @@ export function applyKitchenCatalog(byId: Map<string, CommonFoodItem>): void {
     const existing = byId.get(id)
     const name = existing?.name ?? ref.name_zh
     const isOil = liquidKitchenOil(ref.id)
-    const foodType: FoodType = ref.category === 'carb' ? 'staple' : isOil ? 'sauce' : 'ingredient'
+    const foodType: FoodType = ref.category === 'carb' ? 'staple' : isOil || ref.category === 'sauce' ? 'sauce' : 'ingredient'
+    const normalGrams = isOil ? 10 : ref.reference_serving_g ?? 100
     const countBased = existing?.defaultUnit === '顆' && ref.grams_per_piece != null
     const serving = countBased
       ? { foodType, defaultUnit: '顆', smallAmount: existing.smallAmount, normalAmount: existing.normalAmount, largeAmount: existing.largeAmount }
-      : { foodType, defaultUnit: 'g', smallAmount: isOil ? 5 : 50, normalAmount: isOil ? 10 : 100, largeAmount: isOil ? 15 : 150 }
+      : { foodType, defaultUnit: 'g', smallAmount: normalGrams / 2, normalAmount: normalGrams, largeAmount: normalGrams * 1.5 }
     const defaultRatio = serving.normalAmount * (countBased ? ref.grams_per_piece! : 1) / 100
     const displayState = food.friedVegetable ? '熟菜可食重量，用油另計' : ref.name_zh
     byId.set(id, {

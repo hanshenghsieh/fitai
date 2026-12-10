@@ -1,5 +1,6 @@
 import { pureSesameOilNames } from './sesame-oil'
 import { cookedLotusSamples, tfdaRawProduce } from './tfda-raw-produce'
+import { auditedKitchenFoods } from './tfda-audit-references'
 
 // Liquid cooking oil: USDA common measures, 4.5 g per teaspoon and 13.5 g per tablespoon.
 export const LIQUID_OIL_GRAMS_PER_ML = 0.9
@@ -30,9 +31,9 @@ export interface KitchenFood {
   friedVegetable?: boolean
 }
 
-// These three legacy vegetable rows used the same unsourced 25-kcal estimate.
+// Legacy vegetable rows used unsourced estimates.
 // Retain their existing IDs while replacing the exact sample and edible-weight basis.
-const produceSeedIds: Record<string, number> = { E1500101: 440, E3900101: 404, E6800101: 416 }
+const produceSeedIds: Record<string, number> = { B0900101: 425, E1500101: 440, E3900101: 404, E6800101: 416 }
 
 /** Selected references are per 100 g of the edible ingredient in the stated condition. */
 const curatedKitchenFoods: KitchenFood[] = [
@@ -190,6 +191,7 @@ export const kitchenFoods: KitchenFood[] = [
   ...tfdaRawProduce.filter(food => !configuredIds.has(food.id)).map(food => ({
     ref: food.id, p0: produceSeedIds[food.food_id], ...exactRawSample,
   })),
+  ...auditedKitchenFoods,
 ]
 
 export function kitchenAliases(food: KitchenFood, name: string, reference: { name_zh: string; state?: string; aliases?: string[] }): string[] {

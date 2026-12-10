@@ -30,8 +30,8 @@ export function photoDishNeedsIngredients(label: string, outcome: SearchV2Outcom
   if (outcome.photo_review_reason === 'corn_cob') return
   if (outcome.photo_review_reason) return outcome.photo_review_reason
   if (photoVegetableContext(label)) return 'vegetable'
-  if (outcome.action === 'clarify') return
   if (category.test(labelName(label))) return 'menu_portion'
+  if (outcome.action === 'clarify') return
   const selected = outcome.official_record
   if (!selected || selected.id.startsWith('wholefood-')) return
   // An unbranded restaurant row or food-DNA category offers no physical denominator for the photographed food.

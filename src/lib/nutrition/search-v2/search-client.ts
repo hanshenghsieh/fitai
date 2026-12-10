@@ -128,9 +128,9 @@ export function searchNutritionV2Client(
       level: 'A',
       action: 'create_official',
       query: trimmed,
-      explanation: explainConfidence('A', best.nutrition_source),
+      explanation: best.nutrition_status === 'official' ? explainConfidence('A', best.nutrition_source) : best.explanation,
       candidates: rankSearchCandidates(candidates),
-      official_record: { ...best, nutrition_confidence: 'A' },
+      official_record: { ...best, nutrition_confidence: best.nutrition_status === 'official' ? 'A' : 'B' },
     }
   }
 
@@ -166,7 +166,7 @@ export function finalizeClarification(session: ClarificationSession): SearchV2Ou
       level: 'A',
       action: 'create_official',
       query: refinedQuery,
-      explanation: explainConfidence('B', best.nutrition_source),
+      explanation: best.nutrition_status === 'official' ? explainConfidence('B', best.nutrition_source) : best.explanation,
       candidates,
       official_record: { ...best, nutrition_confidence: 'B' },
     }
