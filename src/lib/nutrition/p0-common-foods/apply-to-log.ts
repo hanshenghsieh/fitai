@@ -28,8 +28,8 @@ export function applyFoodRecordToLog(
     fat_g: totals.fat_g,
     sodium_mg: recordedSodium(item, draft, totals.sodium_mg),
     source: base?.source ?? 'search',
-    nutrition_status: sourceType === 'official' ? 'official' : 'estimated',
-    nutrition_confidence: sourceType === 'official' ? 'A' : sourceType === 'user_custom' ? 'C' : 'B',
+    nutrition_status: resolvedNutritionStatus(item, draft),
+    nutrition_confidence: hasManualOverride(draft) || sourceType === 'user_custom' ? 'C' : sourceType === 'official' ? 'A' : 'B',
     capture_status: 'resolved',
     food_record_meta: draft,
   }
@@ -52,8 +52,8 @@ function resolvedNutritionStatus(
   draft: FoodRecordDraft
 ): FoodLogEntry['nutrition_status'] {
   const sourceType = draft.sourceType ?? item.sourceType
-  if (sourceType === 'official') return 'official'
   if (hasManualOverride(draft) || sourceType === 'user_custom') return 'user_entered'
+  if (sourceType === 'official') return 'official'
   return 'estimated'
 }
 

@@ -76,7 +76,7 @@ export const DEFAULT_MEAL_MODES: MealModes = {
   dinner: 'convenience',
 }
 
-export function parseCheckinMeta(checkin: DailyCheckin | null): CheckinMeta {
+export function parseCheckinMeta(checkin: { notes?: string | null } | null): CheckinMeta {
   if (!checkin?.notes) return {}
   try {
     return JSON.parse(checkin.notes) as CheckinMeta

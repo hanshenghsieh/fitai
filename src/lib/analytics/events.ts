@@ -63,6 +63,7 @@ export interface AnalyticsEventPropertiesMap {
     confidence_bucket: ConfidenceBucket
     duration_ms: number
   }
+  meal_log_submitted: AnalyticsEventPropertiesMap['meal_log_succeeded']
   meal_log_failed: {
     source: MealLogSource
     failure_type: PhotoPipelineFailureType
@@ -114,6 +115,7 @@ export const ANALYTICS_EVENT_NAMES = [
   'onboarding_completed',
   'meal_log_started',
   'meal_log_succeeded',
+  'meal_log_submitted',
   'meal_log_failed',
   'first_meal_logged',
   'app_opened',
@@ -155,6 +157,7 @@ export const ANALYTICS_PROPERTY_ALLOWLIST: Record<AnalyticsEventName, readonly s
     'confidence_bucket',
     'duration_ms',
   ],
+  meal_log_submitted: ['source', 'meal_type', 'nutrition_status', 'match_type', 'confidence_bucket', 'duration_ms'],
   meal_log_failed: ['source', 'failure_type', 'stage'],
   first_meal_logged: [],
   app_opened: [],
@@ -208,10 +211,11 @@ export function sanitizeAnalyticsProperties(
   eventName: AnalyticsEventName,
   properties: Record<string, unknown> | null | undefined
 ): Record<string, unknown> {
-  const allowlist = new Set(ANALYTICS_PROPERTY_ALLOWLIST[eventName])
+  const allowlist = new Set([...ANALYTICS_PROPERTY_ALLOWLIST[eventName], 'app_version', 'app_build'])
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(properties ?? {})) {
     if (!allowlist.has(key)) continue
+    if ((key === 'app_version' || key === 'app_build') && (typeof value !== 'string' || !/^[0-9]+(?:\.[0-9]+){0,3}$/.test(value) || value.length > 32)) continue
     if (ANALYTICS_BLOCKED_PROPERTY_KEY_PATTERN.test(key)) continue
     if (value === null || value === undefined) continue
     const type = typeof value

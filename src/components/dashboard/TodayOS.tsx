@@ -956,7 +956,7 @@ export default function TodayOS({
       const startedAt = mealLogStartRef.current
       mealLogStartRef.current = null
       trackClient({
-        name: 'meal_log_succeeded',
+        name: 'meal_log_submitted',
         properties: {
           source: mealLogSourceForAnalytics(full.source),
           meal_type: full.slot ?? 'other',
@@ -966,7 +966,6 @@ export default function TodayOS({
           duration_ms: startedAt != null ? Date.now() - startedAt : 0,
         },
       })
-      trackClient({ name: 'first_meal_logged', properties: {} })
       queueMicrotask(() => {
         loggingRef.current = false
       })

@@ -122,4 +122,21 @@ test('editing a logged individual food keeps the original nutrition and accepts 
   assert.equal(button('儲存修正').disabled, true, 'empty manual input must not silently fall back to recalculated ingredients')
   const micronutrients = applyManualNutritionToLog(withSodium, { ...manual[0], sodium_mg: 0, fiber_g: 4, sugar_g: null })
   assert.deepEqual([micronutrients.sodium_mg, micronutrients.fiber_g, micronutrients.sugar_g], [0, 4, undefined])
+  await render('large-calorie-only-correction', {
+    ...weighedRice, name: '麵包', source: 'search', calories: 554, protein_g: 20, carbs_g: 78, fat_g: 18,
+  })
+  await click('進階：手動修正營養素')
+  const inputFor = (label: string) => [...body.querySelectorAll('label')].find(l => l.textContent.includes(label))!.querySelector('input')!
+  await edit(inputFor('熱量'), '100')
+  assert.equal(button('儲存修正').disabled, true)
+  assert.equal(inputFor('蛋白質').value, '20', 'never invent replacement macros')
+  assert.match(body.textContent!, /一併核對/)
+  await edit(inputFor('蛋白質'), '5')
+  await edit(inputFor('碳水'), '11')
+  await edit(inputFor('脂肪'), '4')
+  assert.equal(button('儲存修正').disabled, false)
+  await click('儲存修正')
+  assert.equal(manual.at(-1)?.calories, 100)
+  assert.equal(manual.at(-1)?.protein_g, 5)
+
 })
