@@ -5,7 +5,7 @@ import { requireApiUser } from '@/lib/api/auth'
 import { handleCorsOptions, jsonWithCors } from '@/lib/api/cors'
 import { createAdminClient } from '@/lib/supabase/server'
 import { isAnalyticsEventName, type AnalyticsEventInput } from '@/lib/analytics/events'
-import { recordFirstMealLoggedOnce, trackServer } from '@/lib/analytics/track-server'
+import { trackServer } from '@/lib/analytics/track-server'
 import { captureError } from '@/lib/observability/capture-error'
 import { BETTERBIT_FREE_ACCESS } from '@/lib/free-access'
 
@@ -31,19 +31,20 @@ export async function POST(request: NextRequest) {
     return jsonWithCors({ received: true, ignored: true, code: 'PRODUCT_IS_FREE' }, request)
   }
 
+  // Legacy clients report success before storage; only the checkin API can confirm it.
+  if (body.name === 'meal_log_succeeded' || body.name === 'first_meal_logged') {
+    return jsonWithCors({ received: true, ignored: true, code: 'REQUIRES_PERSISTED_CHECKIN' }, request)
+  }
+
   const platform = typeof body?.platform === 'string' ? body.platform : undefined
   const admin = createAdminClient()
 
   try {
-    if (body.name === 'first_meal_logged') {
-      await recordFirstMealLoggedOnce({ supabase: admin, userId: auth.user.id, platform })
-    } else {
-      const event = {
-        name: body.name,
-        properties: (body.properties as Record<string, unknown>) ?? {},
-      } as AnalyticsEventInput
-      await trackServer(event, { supabase: admin, userId: auth.user.id, platform })
-    }
+    const event = {
+      name: body.name,
+      properties: (body.properties as Record<string, unknown>) ?? {},
+    } as AnalyticsEventInput
+    await trackServer(event, { supabase: admin, userId: auth.user.id, platform })
     return jsonWithCors({ received: true }, request)
   } catch (err) {
     captureError(err, {

@@ -1,3 +1,6 @@
+import { createAdminClient } from '@/lib/supabase/server'
+import { newlySavedMeals, recordPersistedMeals } from '@/lib/analytics/persisted-meals'
+import type { FoodLogEntry } from '@/lib/banks/types'
 import { NextRequest } from 'next/server'
 import { requireApiUser } from '@/lib/api/auth'
 import { handleCorsOptions, jsonWithCors } from '@/lib/api/cors'
@@ -130,16 +133,19 @@ async function mergeCheckinBodyWithExistingNotes(
   userId: string,
   checkinDate: string,
   body: Record<string, unknown>,
-  notesPatch?: Record<string, unknown>
+  notesPatch?: Record<string, unknown>,
+  onExisting?: (logs: FoodLogEntry[]) => void
 ): Promise<Record<string, unknown>> {
   if (typeof body.notes !== 'string' && !notesPatch) return body
 
-  const { data: existing } = await supabase
+  const { data: existing, error: readError } = await supabase
     .from('daily_checkins')
     .select('notes')
     .eq('user_id', userId)
     .eq('checkin_date', checkinDate)
     .maybeSingle()
+
+  if (!readError) onExisting?.(parseCheckinMeta(existing ?? {}).user_memory?.food_logs_today ?? [])
 
   if (notesPatch) {
     return {
@@ -234,7 +240,8 @@ export async function POST(request: NextRequest) {
 
   const body = await request.json()
   const today = getNutritionDayKey()
-  const mergedBody = await mergeCheckinBodyWithExistingNotes(supabase, user.id, today, body)
+  let previousLogs: FoodLogEntry[] | null = null
+  const mergedBody = await mergeCheckinBodyWithExistingNotes(supabase, user.id, today, body, undefined, logs => { previousLogs = logs })
 
   const { data, error } = await supabase
     .from('daily_checkins')
@@ -257,6 +264,19 @@ export async function POST(request: NextRequest) {
       extra: { method: 'POST' },
     })
     return jsonWithCors({ error: error.message }, request, { status: 500 })
+  }
+
+  // Analytics follows confirmed storage, including replay from older installed apps.
+  if (previousLogs !== null) {
+    const savedLogs = parseCheckinMeta(data).user_memory?.food_logs_today ?? []
+    const added = newlySavedMeals(previousLogs, savedLogs)
+    if (added.length) {
+      try {
+        await recordPersistedMeals(added, { supabase: createAdminClient(), userId: user.id })
+      } catch (error) {
+        captureError(error, { feature: 'analytics', operation: 'persisted-meals', userId: user.id })
+      }
+    }
   }
 
   const { data: profile } = await supabase
@@ -293,13 +313,15 @@ export async function PATCH(request: NextRequest) {
     }
     return jsonWithCors({ error: 'Invalid request body' }, request, { status: 400 })
   }
+  let previousLogs: FoodLogEntry[] | null = null
   const checkinDate = parsed.contract?.nutritionDate ?? getNutritionDayKey()
   const mergedBody = await mergeCheckinBodyWithExistingNotes(
     supabase,
     user.id,
     checkinDate,
     parsed.body,
-    parsed.notesPatch
+    parsed.notesPatch,
+    logs => { previousLogs = logs }
   )
 
   const { data, error } = await supabase
@@ -323,6 +345,19 @@ export async function PATCH(request: NextRequest) {
       extra: { method: 'PATCH' },
     })
     return jsonWithCors({ error: error.message }, request, { status: 500 })
+  }
+
+  // Analytics follows confirmed storage, including replay from older installed apps.
+  if (previousLogs !== null) {
+    const savedLogs = parseCheckinMeta(data).user_memory?.food_logs_today ?? []
+    const added = newlySavedMeals(previousLogs, savedLogs)
+    if (added.length) {
+      try {
+        await recordPersistedMeals(added, { supabase: createAdminClient(), userId: user.id })
+      } catch (error) {
+        captureError(error, { feature: 'analytics', operation: 'persisted-meals', userId: user.id })
+      }
+    }
   }
 
   const { data: profile } = await supabase

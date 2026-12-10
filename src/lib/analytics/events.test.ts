@@ -9,6 +9,15 @@ import {
 
 const SNAKE_CASE = /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/
 
+it('allows native release identifiers while rejecting arbitrary version payloads', () => {
+  assert.deepEqual(sanitizeAnalyticsProperties('app_opened', {
+    app_version: '1.0.7', app_build: '52', email: 'user@example.com',
+  }), { app_version: '1.0.7', app_build: '52' })
+  assert.deepEqual(sanitizeAnalyticsProperties('app_opened', {
+    app_version: 'user@example.com', app_build: '9'.repeat(33),
+  }), {})
+})
+
 describe('Phase 2 TASK 8 — analytics event schema', () => {
   it('every canonical event name is snake_case', () => {
     for (const name of ANALYTICS_EVENT_NAMES) {
