@@ -4,9 +4,10 @@ import ingredientDb from '@/lib/nutrition/home-cooked/data/ingredient-db.json'
 import { SYNTHETIC_WHOLE_FOODS, getSyntheticWholeFood } from '@/lib/nutrition/home-cooked/synthetic-foods'
 import { cookedLotusSamples, tfdaRawProduce } from './tfda-raw-produce'
 import type { WholeFoodReference } from '@/lib/nutrition/home-cooked/types'
+import { auditedReferences, auditedFoodChoices } from './tfda-audit-references'
 
 const REGISTRY = new Map<string, WholeFoodReference>(
-  [...(ingredientDb as WholeFoodReference[]), ...tfdaRawProduce, ...cookedLotusSamples].map(f => [f.id, f])
+  [...(ingredientDb as WholeFoodReference[]), ...tfdaRawProduce, ...cookedLotusSamples, ...auditedReferences].map(f => [f.id, f])
 )
 
 // Use the same preparation-qualified names in photo correction and typed food lookup.
@@ -67,6 +68,7 @@ export function resolveWholeFoodLabel(rawLabel: string): {
   food: WholeFoodReference | null
   confidence: 'high' | 'medium' | 'low' | 'unmatched'
 } {
+  if (auditedFoodChoices(rawLabel)) return { food: null, confidence: 'unmatched' }
   if (isCornWithCob(rawLabel)) return { food: null, confidence: 'unmatched' }
   const exact = exactLabel(rawLabel)
   const drink = exact.replace(/[()]/g, '')

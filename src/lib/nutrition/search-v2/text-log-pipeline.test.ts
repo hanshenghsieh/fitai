@@ -8,11 +8,12 @@ import { clearUnknownQueueForTests } from '@/lib/nutrition/search-v2/unknown-que
 beforeEach(() => clearUnknownQueueForTests())
 
 describe('Text Log V2 — Level A', () => {
-  it('T1: 711竹筍排骨湯 resolves official with calories', () => {
+  it('T1: 711竹筍排骨湯 retains the database estimate without claiming official provenance', () => {
     const r = resolveFreeTextMeal('711竹筍排骨湯')
     assert.equal(r.can_commit, true)
     if (r.action === 'create_official') {
-      assert.equal(r.payload.nutrition_status, 'official')
+      assert.equal(r.payload.nutrition_status, 'estimated')
+      assert.equal(r.payload.nutrition_confidence, 'B')
       assert.equal(r.payload.calories, 103)
       assert.notEqual(r.payload.calories, 632)
     }

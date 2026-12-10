@@ -5,6 +5,7 @@ import { passesMenuAccessGate } from '@/lib/nutrition/menu-confidence-runtime'
 import kbIndex from '../../data/food-kb/menu-lookup-index.json'
 import { verifiedProductForQuery } from '@/lib/nutrition/verified-product-lookup'
 import { canonicalRestaurantName, restaurantQuery, sameRestaurantServing } from '@/lib/nutrition/restaurant-query'
+import { menuNutritionUsable } from '@/lib/nutrition/menu-nutrition-integrity'
 
 export interface MenuLookupHit {
   id: string
@@ -17,6 +18,7 @@ export interface MenuLookupHit {
   sodium_mg?: number | null
   source: 'runtime_menu' | 'food_kb'
   confidence: number
+  nutritionSourceType?: 'official' | 'database_estimate'
 }
 
 type KbRow = (typeof kbIndex)['items'][number]
@@ -153,6 +155,7 @@ function scoreNormalizedName(queryNorm: string, nameNorm: string, officialAlias?
 function rowToHit(
   row: Pick<ConvenienceItem, 'id' | 'name' | 'store' | 'calories' | 'protein_g' | 'carbs_g' | 'fat_g'> & {
     confidence?: number
+    nutrition_trace?: { source_type?: string; source_url?: string; nutrition_conflict_status?: string }
   },
   source: MenuLookupHit['source'],
   confidence: number
@@ -167,6 +170,8 @@ function rowToHit(
     fat_g: row.fat_g ?? 0,
     source,
     confidence,
+    nutritionSourceType: row.nutrition_trace?.source_type === 'official' && row.nutrition_trace.source_url &&
+      row.nutrition_trace.nutrition_conflict_status !== 'unresolved' ? 'official' : 'database_estimate',
   }
 }
 
@@ -230,6 +235,7 @@ function searchFoodKb(query: string, storeHint?: string, limit = 8): MenuLookupH
 
   return (kbIndex.items as KbRow[])
     .map(row => {
+      if (!menuNutritionUsable(row)) return null
       if (restaurant && (canonicalRestaurantName(row.store) !== restaurant.store || !sameRestaurantServing(restaurant.foodName, row.name))) return null
       const nameScore = scoreNormalizedName(qNorm, normalizedMenuName(row.name), officialAlias)
       if (nameScore === 0) return null
@@ -252,7 +258,7 @@ function searchFoodKb(query: string, storeHint?: string, limit = 8): MenuLookupH
           name: row.name,
           store: row.store,
           calories: row.calories,
-          protein_g: row.protein_g,
+          protein_g: row.protein_g!, // All four nutrients passed menuNutritionUsable above.
           carbs_g: row.carbs_g,
           fat_g: row.fat_g,
         },

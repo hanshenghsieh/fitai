@@ -35,12 +35,10 @@ describe('P0 common foods search', () => {
     assert.equal(resolveP0FoodByLabel('鳳梨（切塊）47g')?.name, resolveP0FoodByLabel('鳳梨47g')?.name)
   })
 
-  it('finds 白醋 for 白醋, 醋, vinegar', () => {
-    assert.equal(searchP0CommonFoods('白醋', 3)[0]?.item.name, '白醋')
-    const vinegarHits = searchP0CommonFoods('vinegar', 5).map(h => h.item.name)
-    assert.ok(vinegarHits.includes('白醋'))
-    const cuHits = searchP0CommonFoods('醋', 5).map(h => h.item.name)
-    assert.ok(cuHits.includes('白醋'))
+  it('does not offer incomplete white-vinegar samples as full nutrition', () => {
+    assert.equal(resolveP0FoodByLabel('白醋'), null)
+    assert.equal(resolveP0FoodByLabel('vinegar'), null)
+    assert.equal(searchP0CommonFoods('白醋', 3).some(h => h.item.id === 'bb_p0_0592'), false)
   })
 
   it('finds 牛小排 first for 牛小排 and short rib aliases', () => {
@@ -59,10 +57,12 @@ describe('P0 common foods search', () => {
   })
 
   it('steak cuts resolve by alias', () => {
-    assert.equal(resolveP0FoodByLabel('沙朗牛')?.name, '沙朗牛排')
-    assert.equal(resolveP0FoodByLabel('sirloin')?.name, '沙朗牛排')
+    assert.equal(resolveP0FoodByLabel('沙朗牛'), null)
+    assert.equal(resolveP0FoodByLabel('生沙朗牛排')?.name, '生沙朗牛排')
+    assert.equal(resolveP0FoodByLabel('sirloin'), null)
     assert.equal(resolveP0FoodByLabel('ribeye')?.name, '肋眼牛排')
-    assert.equal(resolveP0FoodByLabel('flat iron steak')?.name, '板腱牛')
+    assert.equal(resolveP0FoodByLabel('flat iron steak'), null)
+    assert.equal(resolveP0FoodByLabel('生板腱牛')?.name, '生板腱牛')
     assert.equal(resolveP0FoodByLabel('new york strip')?.name, '紐約客牛排')
   })
 })
@@ -196,7 +196,7 @@ describe('P0 catalog connectivity audit', () => {
   })
 
   it('portion context connects P0 for core ingredients', () => {
-    for (const q of ['菲力牛排', '雞胸', '鮭魚', '白飯', '白醋', '拿鐵', '洋芋片']) {
+    for (const q of ['菲力牛排', '雞胸', '鮭魚', '白飯', '沙茶醬', '拿鐵', '洋芋片']) {
       const ctx = resolvePortionContextFromLabel(q)
       assert.equal(ctx.kind, 'p0', `expected P0 portion for ${q}, got ${ctx.kind}`)
     }
@@ -228,11 +228,11 @@ describe('P0 smoke search list', () => {
     '牛小排',
     '菲力牛排',
     '菲力牛',
-    '沙朗牛排',
+    '生沙朗牛排',
     '肋眼牛排',
-    '板腱牛',
+    '生板腱牛',
     '牛五花',
-    '牛肋條',
+    '生牛肋條',
     '牛肉片',
     '牛排',
   ]
@@ -243,8 +243,8 @@ describe('P0 smoke search list', () => {
     '鯖魚',
     '白飯',
     '地瓜',
-    '白醋',
-    '醬油',
+    '烏醋',
+    '沙茶醬',
     '拿鐵',
     '無糖茶',
     '洋芋片',

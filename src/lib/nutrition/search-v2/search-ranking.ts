@@ -3,10 +3,11 @@ import type { SearchSourceTier, SearchV2Candidate } from '@/lib/nutrition/search
 const TIER_ORDER: Record<SearchSourceTier, number> = {
   official: 0,
   onr: 1,
-  food_dna: 2,
-  recent: 3,
-  favorite: 4,
-  unknown: 5,
+  database_estimate: 2,
+  food_dna: 3,
+  recent: 4,
+  favorite: 5,
+  unknown: 6,
 }
 
 export function compareSearchCandidates(a: SearchV2Candidate, b: SearchV2Candidate): number {
@@ -25,6 +26,7 @@ export function sourceTierLabel(tier: SearchSourceTier): string {
   const labels: Record<SearchSourceTier, string> = {
     official: 'Official',
     onr: 'ONR',
+    database_estimate: '資料庫估算',
     food_dna: 'Food DNA',
     recent: 'Recent Foods',
     favorite: 'Favorites',

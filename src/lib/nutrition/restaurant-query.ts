@@ -18,6 +18,8 @@ for (const entry of stores.entries) {
 for (const short of ['摩斯', '肯德基', 'KFC', '星巴克', 'Starbucks']) names.set(storeKey(short), normalizeBrandName(short))
 names.set('麥當勞', '麥當勞')
 names.set('漢堡王', '漢堡王')
+// Supermarket food courts also need a brand boundary; never borrow another kitchen.
+for (const name of ['Costco', '好市多', '好市多熟食']) names.set(storeKey(name), '好市多熟食')
 
 function prefixPattern(key: string) {
   return Array.from(key, char => char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join("[\\s’']*") + (/[a-z]$/i.test(key) ? '(?![a-z])' : '')
